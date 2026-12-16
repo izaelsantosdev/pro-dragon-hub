@@ -1,0 +1,94 @@
+"""Atualiza data/catalogo.json com os vídeos e os Shorts dos canais Rafa PRO e PRO English.
+
+1. Tenta listar TODOS os vídeos de cada canal com o yt-dlp (sem chave de API).
+2. Se o yt-dlp falhar, usa o feed RSS público do YouTube (traz os 15 mais recentes).
+Vídeos que já estão no catálogo mantêm o tipo que tinham (inclusive correções feitas à mão).
+"""
+import json, os, re, subprocess, sys, urllib.request, xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CAT = os.path.join(ROOT, 'data', 'catalogo.json')
+CHANNELS = [('Rafa PRO', '@rafapro1', 'UC7kgzE1jGr4htFEOuzeCQ1g'), ('PRO English', '@proenglish1', 'UC0CTzgFIVI_UQ2A6HstWJXQ')]
+LANG = {'Rafa PRO': 'pt-BR', 'PRO English': 'en'}   # título no idioma do canal, não a tradução automática do YouTube
+
+FORA = re.compile(r'naruto|itachi|kakashi|hinata|boruto|luffy|nami\b|robin|zoro|monkey d|sasuke|jiraiya|squid game|one piece|bleach|jujutsu|demon slayer', re.I)
+EP = re.compile(r'(daima|heroes)\s+(episódio|episodio|episode)|episodio final|episode \d|opening|official trailer', re.I)
+ANALISE = re.compile(r'explica|análise|analise|analysis|vazou|leak|#teorias|theory|teoria|trailer|bomba|next saga|notícia|news|cap[ií]tulo|chapter|remake|ep \d|epis[oó]dio \d+ ', re.I)
+DB = re.compile(r'dragon ?ball|goku|vegeta|beerus|bills|whis|zeno|freeza|frieza|gohan|piccolo|daishinkan|shenlong|shenron|saiyajin|sayajin|saiyan|gogeta|vegetto|vegito|broly|cell|majin|buu|boo|trunks|bardock|kakarot|oozaru|hakaishin|zarama|zalama|arinsu|caulifla|daima|heroes', re.I)
+CHARS = {'goku': r'goku|kakarot', 'vegeta': r'vegeta', 'beerus': r'beerus|bills', 'whis': r'whis', 'zeno': r'zeno|zen.oh|omni king',
+         'daishinkan': r'daishinkan|grand priest|great priest|high priest', 'freeza': r'freeza|frieza', 'black-freeza': r'black fr',
+         'gohan': r'gohan', 'zalama': r'zarama|zalama', 'arinsu': r'arinsu', 'caulifla': r'caulifla', 'shenlong': r'shenlong|shenron',
+         'gogeta': r'gogeta', 'vegetto': r'vegetto|vegito', 'broly': r'broly', 'piccolo': r'piccolo', 'bardock': r'bardock', 'champa': r'champa',
+         'gomah': r'gomah', 'majin-boo': r'\bboo\b|buu'}
+
+def serie(t):
+    tl = t.lower()
+    if 'daima' in tl: return 'Daima'
+    if 'heroes' in tl: return 'Heroes'
+    if re.search(r'\bgt\b|dbgt', tl): return 'GT'
+    return 'Super'
+
+def tipo(t, formato='video'):
+    if FORA.search(t) or not DB.search(t): return 'fora_do_tema'
+    if formato == 'short': return 'short'
+    if ANALISE.search(t): return 'analise_ou_noticia'
+    if EP.search(t): return 'video_de_episodio'
+    return 'historia_de_fa'
+
+def by_ytdlp(handle, tab='videos', lang='en'):
+    out = subprocess.run(['yt-dlp', '--flat-playlist', '--ignore-errors', '--extractor-args', f'youtube:lang={lang}',
+                          '--add-header', f'Accept-Language:{lang}', '--print', '%(id)s\t%(title)s',
+                          f'https://www.youtube.com/{handle}/{tab}'], capture_output=True, text=True, timeout=900)
+    rows = [l.split('\t', 1) for l in out.stdout.splitlines() if '\t' in l]
+    return [(i, t) for i, t in rows if re.fullmatch(r'[\w-]{11}', i)]
+
+def by_rss(cid):
+    url = f'https://www.youtube.com/feeds/videos.xml?channel_id={cid}'
+    xml = urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
+    ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
+    return [(e.find('yt:videoId', ns).text, e.find('a:title', ns).text) for e in ET.fromstring(xml).findall('a:entry', ns)]
+
+def main():
+    data = json.load(open(CAT, encoding='utf-8'))
+    old = {v['youtube_id']: v for v in data['videos']}
+    merged, added = [], 0
+    for canal, handle, cid in CHANNELS:
+        listing, shorts = [], []
+        try:
+            listing = by_ytdlp(handle, 'videos', LANG[canal])
+            print(canal, 'yt-dlp vídeos:', len(listing))
+        except Exception as ex:
+            print(canal, 'yt-dlp falhou:', ex)
+        try:
+            shorts = by_ytdlp(handle, 'shorts', LANG[canal])
+            print(canal, 'yt-dlp shorts:', len(shorts))
+        except Exception as ex:
+            print(canal, 'yt-dlp shorts falhou:', ex)
+        if len(listing) < 10:
+            try:
+                listing = by_rss(cid); print(canal, 'rss:', len(listing))
+            except Exception as ex:
+                print(canal, 'rss falhou:', ex)
+        seen = set()
+        for formato, rows in (('video', listing), ('short', shorts)):
+            for vid, title in rows:
+                if vid in seen: continue
+                seen.add(vid)
+                if vid in old:
+                    v = old[vid]   # mantém o título salvo (o YouTube pode devolver tradução automática)
+                    if formato == 'short' and v.get('formato') != 'short':
+                        v['formato'] = 'short'; v['tipo_sugerido'] = tipo(v['titulo_no_youtube'], 'short')
+                else:
+                    v = {'canal': canal, 'youtube_id': vid, 'titulo_no_youtube': title, 'formato': formato, 'tipo_sugerido': tipo(title, formato), 'serie': serie(title),
+                         'personagens': [k for k, rx in CHARS.items() if re.search(rx, title, re.I)], 'materia_pronta': False, 'par_no_outro_canal': None}
+                    added += 1
+                v.setdefault('formato', 'video')
+                merged.append(v)
+        # mantém vídeos antigos que a listagem não trouxe (ex.: só veio o RSS)
+        merged += [v for v in data['videos'] if v['canal'] == canal and v['youtube_id'] not in seen]
+    data['videos'] = merged
+    json.dump(data, open(CAT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+    print('novos vídeos:', added, 'total:', len(merged))
+
+if __name__ == '__main__':
+    main()

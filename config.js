@@ -1,0 +1,16 @@
+// CONFIGURAÇÃO DO PRO DRAGON HUB
+// Quando o Google AdSense aprovar o site, cole aqui o seu código de editor (começa com ca-pub-)
+// e salve. Os espaços "Publicidade" do site viram anúncios sozinhos.
+window.ADSENSE_CLIENT = '';   // exemplo: 'ca-pub-1234567890123456'
+
+// Seu ID de afiliado da Amazon (Associados). Exemplo: 'prodragonhub-20'
+// Com ele preenchido, todos os links da página Colecionáveis passam a contar comissão.
+window.AMAZON_TAG = '';
+
+// COMENTÁRIOS
+// Opção 1 (recomendada): Disqus. O fã comenta entrando com Google, Facebook ou X, ou como visitante.
+// Crie o site em https://disqus.com/admin/create/ e cole aqui o "shortname" (ex.: 'prodragonhub').
+window.DISQUS_SHORTNAME = '';
+
+// Opção 2: giscus (usa as Discussions do GitHub; quem comenta precisa de conta no GitHub).
+window.GISCUS = { repo: '', repoId: '', category: '', categoryId: '' };   // exemplo: repo: 'izaelsantosdev/pro-dragon-hub'

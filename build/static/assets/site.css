@@ -346,7 +346,8 @@ footer a{color:var(--gold)}
 @keyframes ballOut{to{transform:scale(0) rotate(200deg)}}
 /* tela de carregamento */
 .loader{position:fixed;inset:0;z-index:300;display:none;place-items:center;background:radial-gradient(ellipse at 50% 45%,#1a2a5c,#0B1026 62%,#060a1c)}
-.js .loader.on{display:grid}
+html.firstload .loader{display:grid}
+html.firstload body{overflow:hidden}
 .loader.bye{animation:lbye .45s ease forwards}
 @keyframes lbye{to{opacity:0;visibility:hidden}}
 .loader .stage{display:grid;justify-items:center;gap:18px}
@@ -354,13 +355,14 @@ footer a{color:var(--gold)}
 .loader .fly .ball{position:absolute;left:84px;top:0;width:72px;height:72px;animation:spinb 2.4s linear infinite;filter:drop-shadow(0 0 18px #ffb81c)}
 .loader .fly .cloud{position:absolute;left:0;bottom:0;width:240px;height:90px}
 .loader .trail{position:absolute;right:200px;bottom:26px;width:180px;height:30px;background:linear-gradient(90deg,transparent,#ffd76a88);border-radius:30px;filter:blur(4px);animation:trail .5s linear infinite}
+.loader p::before{content:attr(data-t)}
 .loader p{font:400 34px/1 var(--disp);letter-spacing:.12em;color:var(--gold);text-shadow:3px 3px 0 #030717}
 .loader p span{display:inline-block;animation:dot 1.2s infinite}.loader p span:nth-child(2){animation-delay:.2s}.loader p span:nth-child(3){animation-delay:.4s}
 @keyframes bob{50%{transform:translate(10px,-10px)}}
 @keyframes spinb{to{transform:rotate(1turn)}}
 @keyframes trail{50%{opacity:.5;transform:scaleX(.85)}}
 @keyframes dot{50%{opacity:.2}}
-@media (prefers-reduced-motion:reduce){.warp,.loader{display:none!important}}
+@media (prefers-reduced-motion:reduce){.warp{display:none!important}}
 
 .tag.t-guia{background:#2bb673;color:#04170d}
 /* destaques em carrossel */
@@ -549,3 +551,14 @@ dialog.vertical .player{aspect-ratio:9/16;max-height:72vh;margin-inline:auto}
 .lang a[aria-current] .flag{filter:drop-shadow(0 0 6px #fff8)}
 @media (max-width:680px){.hright{gap:6px}.lang a{min-width:0;padding:0 8px 0 6px;gap:5px}.lang a .flag{width:22px;height:22px}}
 @media (max-width:420px){.lang a span{display:none}.lang a{padding:0 8px}}
+
+/* mural do canal */
+.posts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.posts.big{grid-template-columns:repeat(3,minmax(0,1fr))}
+.postcard{display:grid;align-content:start;gap:8px;padding:10px;background:var(--tile);border:2px solid var(--ink);box-shadow:var(--hard);transition:transform .2s,box-shadow .2s}
+.postcard img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#0a1130}
+.postcard .ptxt{font-weight:700;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.postcard small{color:var(--sub);font-size:12.5px;display:flex;justify-content:space-between;gap:8px}
+.postcard:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--gold),6px 6px 0 var(--ink)}
+.postcard:hover .ptxt{color:var(--gold)}
+@media (max-width:1023px){.posts,.posts.big{grid-template-columns:repeat(2,minmax(0,1fr))}}

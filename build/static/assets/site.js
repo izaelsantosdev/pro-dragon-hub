@@ -3,14 +3,14 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   function ss(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k); if(v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
 
-  // tela de carregamento: só na primeira página da visita
-  var loader = document.querySelector('.loader');
-  if(loader && !RM && !ss('pdh-seen')){
-    ss('pdh-seen', '1'); loader.classList.add('on');
-    var t0 = Date.now();
-    function bye(){ setTimeout(function(){ loader.classList.add('bye'); setTimeout(function(){ loader.remove(); }, 500); }, Math.max(0, 900 - (Date.now() - t0))); }
+  // tela de carregamento: aparece desde o primeiro desenho da página, só na primeira visita da sessão
+  var loader = document.querySelector('.loader'), H = document.documentElement;
+  if(loader && H.classList.contains('firstload')){
+    ss('pdh-seen', '1');
+    var t0 = performance.now ? performance.now() : 0;
+    var bye = function(){ if(bye.done) return; bye.done = 1; setTimeout(function(){ loader.classList.add('bye'); setTimeout(function(){ H.classList.remove('firstload'); loader.remove(); }, 450); }, Math.max(0, 1100 - ((performance.now ? performance.now() : 0) - t0))); };
     if(document.readyState === 'complete') bye(); else addEventListener('load', bye);
-    setTimeout(bye, 2200);
+    setTimeout(bye, 3000);
   } else if(loader) loader.remove();
   if(RM || !document.querySelector('.warp')) document.documentElement.classList.remove('warping');
 
@@ -45,11 +45,13 @@
     en:{d:'days',h:'hours',m:'min',s:'sec',none:'No videos match these filters.',more:'Load more videos',count:function(n){return n+' videos'},copied:'Link copied',fan:'Fan-made story. Not official Dragon Ball content.',yt:'Watch on YouTube'}
   }[L];
 
-  // thumbnails: swap maxres for hq when YouTube has no maxres version
+  // capas do YouTube: tenta a maior, e se não existir cai para a próxima (maxres > sd > hq)
+  function nextImg(img){ var n = img.dataset.hq; if(n){ img.removeAttribute('data-hq'); if(img.dataset.hq2){ img.dataset.hq = img.dataset.hq2; img.removeAttribute('data-hq2'); } img.src = n; } }
   document.querySelectorAll('img[data-hq]').forEach(function(img){
-    function check(){ if(img.naturalWidth && img.naturalWidth <= 120){ img.src = img.dataset.hq; img.removeAttribute('data-hq'); } }
-    if(img.complete) check(); else img.addEventListener('load', check);
-    img.addEventListener('error', function(){ if(img.dataset.hq){ img.src = img.dataset.hq; img.removeAttribute('data-hq'); } });
+    function check(){ if(img.naturalWidth && img.naturalWidth <= 120) nextImg(img); }
+    if(img.complete) check();
+    img.addEventListener('load', check);
+    img.addEventListener('error', function(){ nextImg(img); });
   });
 
   // menu no celular

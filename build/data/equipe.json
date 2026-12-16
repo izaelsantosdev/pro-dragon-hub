@@ -1,0 +1,13 @@
+{
+ "LEIA": "Quem faz o PRO Dragon Hub. Pode editar os textos à vontade e fazer o Commit. A foto do Rafa usa o avatar do canal; o desenvolvedor aparece com as iniciais.",
+ "pessoas": [
+  {"nome": "Rafael (Rafa PRO)", "papel": ["Criador dos canais e dono do portal", "Channel creator and site owner"], "foto": "avatar", "iniciais": "RP",
+   "bio": ["Criador dos canais Rafa PRO, em português, e PRO English, em inglês, que juntos passam de 640 mil inscritos. Há anos ele analisa episódios, capítulos do mangá e teorias de Dragon Ball, e é dele a linha editorial do PRO Dragon Hub: separar sempre o que é oficial, o que é análise e o que é teoria.",
+           "Creator of the Rafa PRO channel, in Portuguese, and PRO English, which together have over 640K subscribers. He has spent years analyzing Dragon Ball episodes, manga chapters and theories, and he sets PRO Dragon Hub's editorial line: always separate what is official, what is analysis and what is theory."],
+   "links": [["YouTube Rafa PRO", "https://www.youtube.com/@rafapro1"], ["YouTube PRO English", "https://www.youtube.com/@proenglish1"]]},
+  {"nome": "Izael Pereira dos Santos", "papel": ["Desenvolvedor do site", "Site developer"], "foto": null, "iniciais": "IZ",
+   "bio": ["Responsável pelo desenvolvimento do PRO Dragon Hub: o design, a estrutura em dois idiomas, a atualização automática com os vídeos dos canais, a busca, os quizzes, a tier list e os recursos de acessibilidade. Estudante de Engenharia de Software.",
+           "Responsible for building PRO Dragon Hub: the design, the two-language structure, the automatic updates from the channels' videos, the search, the quizzes, the tier list and the accessibility features. Software Engineering student."],
+   "links": []}
+ ]
+}

@@ -65,3 +65,21 @@ A busca automática agora traz também os Shorts dos dois canais. Eles aparecem 
 
 O site antigo do Netlify deve mandar todo mundo para o novo, para o Google não ver duas cópias.
 No painel do Netlify, abra o site, vá em **Deploys** e arraste a pasta **netlify-redireciona** (do zip netlify-redireciona.zip) para a área de deploy manual.
+
+## Calendário de lançamentos
+
+Arquivo **build/calendario.py**. Cada data é um bloco com dia, texto em português e inglês e a fonte. Para adicionar uma data nova, copie um bloco, ajuste e faça o Commit. Os episódios de Dragon Ball Super: Beerus entram sozinhos, e datas que já passaram somem sozinhas.
+
+## Equipe (página Sobre)
+
+Arquivo **build/data/equipe.json**: nome, função e biografia de quem faz o site. Pode editar à vontade.
+
+## Comissão da Amazon (Colecionáveis)
+
+1. Cadastre-se no programa de Associados da Amazon (associados.amazon.com.br).
+2. Copie o seu ID de associado (algo como prodragonhub-20).
+3. Cole em `window.AMAZON_TAG` no arquivo **build/static/assets/config.js** e faça o Commit. Todos os links da loja e das seções passam a contar comissão.
+
+## Acessibilidade
+
+O botão redondo azul no canto da tela abre: ouvir a página, tamanho do texto, alto contraste, texto espaçado e pausar animações. As páginas em português têm o VLibras (Libras). Os vídeos abrem com legenda quando existe.

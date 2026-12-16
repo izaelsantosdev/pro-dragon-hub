@@ -78,7 +78,7 @@
 
   // player com capa (só carrega o YouTube no clique)
   function embed(box, id, start){
-    var src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0' + (start ? '&start=' + start : '');
+    var src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&cc_load_policy=1&cc_lang_pref=' + L + '&hl=' + L + (start ? '&start=' + start : '');
     box.innerHTML = '<iframe src="' + src + '" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
   }
   document.querySelectorAll('.player[data-id]').forEach(function(box){
@@ -217,7 +217,7 @@
       slides.forEach(function(x, k){ x.classList.toggle('on', k === si); });
       dots.forEach(function(x, k){ x.classList.toggle('on', k === si); });
       bar.classList.remove('run'); void bar.offsetWidth; if(!RM) bar.classList.add('run');
-      clearTimeout(tm); if(!RM) tm = setTimeout(function(){ show(si + 1); }, 7000);
+      clearTimeout(tm); if(!RM && !document.documentElement.classList.contains('a11y-nm')) tm = setTimeout(function(){ show(si + 1); }, 7000);
     }
     dots.forEach(function(d){ d.addEventListener('click', function(){ show(+d.dataset.go); }); });
     sl.querySelectorAll('[data-step]').forEach(function(b){ b.addEventListener('click', function(){ show(si + (+b.dataset.step)); }); });
@@ -445,6 +445,69 @@
       });
     }
     render();
+  }
+
+  // acessibilidade: preferências, leitura em voz alta
+  var A = {}; try{ A = JSON.parse(localStorage.getItem('pdh-a11y') || '{}'); }catch(_){ A = {}; }
+  var HTML = document.documentElement;
+  function applyA11y(){
+    HTML.classList.remove('a11y-f1', 'a11y-f2', 'a11y-f3');
+    if(A.font) HTML.classList.add('a11y-f' + A.font);
+    HTML.classList.toggle('a11y-hc', !!A.contrast); HTML.classList.toggle('a11y-sp', !!A.spacing); HTML.classList.toggle('a11y-nm', !!A.motion);
+    document.querySelectorAll('[data-a11y=contrast]').forEach(function(b){ b.setAttribute('aria-pressed', !!A.contrast); });
+    document.querySelectorAll('[data-a11y=spacing]').forEach(function(b){ b.setAttribute('aria-pressed', !!A.spacing); });
+    document.querySelectorAll('[data-a11y=motion]').forEach(function(b){ b.setAttribute('aria-pressed', !!A.motion); });
+    try{ localStorage.setItem('pdh-a11y', JSON.stringify(A)); }catch(_){}
+  }
+  applyA11y();
+  var SY = window.speechSynthesis, speaking = false;
+  var LBL = L === 'pt' ? {listen:'Ouvir esta página', stop:'Parar leitura', art:'Ouvir matéria'} : {listen:'Listen to this page', stop:'Stop reading', art:'Listen'};
+  function readable(){
+    var root = document.querySelector('.article') || document.querySelector('.wiki') || document.querySelector('main'), parts = [];
+    root.querySelectorAll('h1,h2,h3,p,li,dt,dd,summary,td').forEach(function(el){
+      if(el.closest('.ad,.share,.crumbs,.byline,.sources,.comments,.tagrow,.explore,.cards,.charchips,.filters,.slidenav,.tactions,.quizbox,.tierapp,.toc,.shopgrid,.posts,.shorts,.gallery,.hits,.searchbox,.chips')) return;
+      var t = (el.innerText || '').replace(/\s+/g, ' ').trim(); if(t) parts.push(t);
+    });
+    return parts;
+  }
+  function chunks(parts){ var out = []; parts.forEach(function(p){ (p.match(/[^.!?]+[.!?]*\s*/g) || [p]).forEach(function(s){ var last = out[out.length - 1]; if(last && last.length + s.length < 220) out[out.length - 1] = last + ' ' + s; else out.push(s); }); }); return out; }
+  function setLabels(on){
+    document.querySelectorAll('[data-a11y=listen] span').forEach(function(x){ x.textContent = on ? LBL.stop : LBL.listen; });
+    document.querySelectorAll('[data-listen] span').forEach(function(x){ x.textContent = on ? LBL.stop : LBL.art; });
+    document.querySelectorAll('[data-a11y=listen],[data-listen]').forEach(function(b){ b.setAttribute('aria-pressed', on); });
+  }
+  function stopRead(){ if(SY) SY.cancel(); speaking = false; setLabels(false); }
+  function startRead(){
+    if(!SY) return; SY.cancel();
+    var list = chunks(readable()), voices = SY.getVoices(), want = L === 'pt' ? 'pt' : 'en';
+    var voice = voices.filter(function(v){ return v.lang.toLowerCase().indexOf(L === 'pt' ? 'pt-br' : 'en') === 0; })[0] || voices.filter(function(v){ return v.lang.toLowerCase().indexOf(want) === 0; })[0];
+    speaking = true; setLabels(true);
+    list.forEach(function(txt, i){
+      var u = new SpeechSynthesisUtterance(txt); u.lang = L === 'pt' ? 'pt-BR' : 'en-US'; if(voice) u.voice = voice; u.rate = 1;
+      if(i === list.length - 1) u.onend = function(){ speaking = false; setLabels(false); };
+      SY.speak(u);
+    });
+  }
+  function toggleRead(){ if(speaking) stopRead(); else startRead(); }
+  if(!SY) document.querySelectorAll('[data-a11y=listen],[data-listen]').forEach(function(b){ b.hidden = true; });
+  else { SY.getVoices(); addEventListener('pagehide', stopRead); }
+  document.querySelectorAll('[data-listen]').forEach(function(b){ b.addEventListener('click', toggleRead); });
+  var aBtn = document.querySelector('.a11y-btn'), aPanel = document.getElementById('a11y');
+  if(aBtn && aPanel){
+    aBtn.addEventListener('click', function(){ var o = aPanel.hidden; aPanel.hidden = !o; aBtn.setAttribute('aria-expanded', o); if(o) aPanel.querySelector('button').focus(); });
+    aPanel.addEventListener('click', function(e){
+      var b = e.target.closest('[data-a11y]'); if(!b) return; var k = b.dataset.a11y;
+      if(k === 'close'){ aPanel.hidden = true; aBtn.setAttribute('aria-expanded', 'false'); aBtn.focus(); return; }
+      if(k === 'listen') return toggleRead();
+      if(k === 'font+') A.font = Math.min(3, (A.font || 0) + 1);
+      if(k === 'font-') A.font = Math.max(0, (A.font || 0) - 1);
+      if(k === 'font0') A.font = 0;
+      if(k === 'contrast') A.contrast = !A.contrast;
+      if(k === 'spacing') A.spacing = !A.spacing;
+      if(k === 'motion') A.motion = !A.motion;
+      applyA11y();
+    });
+    document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !aPanel.hidden){ aPanel.hidden = true; aBtn.setAttribute('aria-expanded', 'false'); aBtn.focus(); } });
   }
 
   // comentários: Disqus ou giscus, ligam sozinhos quando houver os dados em assets/config.js

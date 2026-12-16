@@ -5,7 +5,9 @@ from sections import SAGAS, SHOP
 from enciclopedia import WIKI
 from chars_bio import BIO
 from series import SERIES
-import quiz_data
+import quiz_data, hashlib
+from calendario import EVENTOS, CATS
+from chars_extra import EXTRA, FANDOM, FANDOM_SLUG
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, '..', 'dist')
@@ -15,6 +17,8 @@ if not DOMAIN and os.environ.get('GITHUB_REPOSITORY_OWNER') and BASE_PATH != '/'
     DOMAIN = f"https://{os.environ['GITHUB_REPOSITORY_OWNER'].lower()}.github.io{BASE_PATH.rstrip('/')}"
 TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date()   # hoje em Brasília
 e = html.escape
+EQUIPE = json.load(open(os.path.join(ROOT, 'data', 'equipe.json'), encoding='utf-8'))['pessoas']
+VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js'))).hexdigest()[:8]
 POSTS = json.load(open(os.path.join(ROOT, 'data', 'posts.json'), encoding='utf-8'))
 try: GV = json.load(open(os.path.join(ROOT, 'google.json'), encoding='utf-8'))
 except Exception: GV = {}
@@ -168,9 +172,9 @@ S = {
    wiki_intro='Seven entries, one for each Dragon Ball: transformations, the balls themselves, the gods, the techniques and the story behind the series.', wiki_videos='Channel videos on this topic', wiki_more='More entries'),
 }
 P = {  # caminhos por idioma
- 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
+ 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', cal='pt/calendario.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
             beerus='pt/dragon-ball-super-beerus.html', about='pt/sobre.html', privacy='pt/privacidade.html', contact='pt/contato.html', ads='pt/anuncie.html', terms='pt/termos.html', copyright='pt/direitos-autorais.html'),
- 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
+ 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', cal='en/calendar.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
             beerus='en/dragon-ball-super-beerus.html', about='en/about.html', privacy='en/privacy.html', contact='en/contact.html', ads='en/advertise.html', terms='en/terms.html', copyright='en/copyright.html'),
 }
 MONTHS = {'pt': 'jan fev mar abr mai jun jul ago set out nov dez'.split(), 'en': 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()}
@@ -262,6 +266,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <script>try{{var d=document.documentElement;if(sessionStorage.getItem('pdh-warp'))d.classList.add('warping');if(!sessionStorage.getItem('pdh-seen'))d.classList.add('firstload')}}catch(e){{}}</script>
 </head>
 <body>
+<a class="skip" href="#conteudo">{'Pular para o conteúdo' if L == 'pt' else 'Skip to content'}</a>
 {SVGDEFS}
 <div class="loader" aria-hidden="true"><div class="stage"><div class="fly"><span class="trail"></span><span class="ball">{BALL4}</span>{CLOUD}</div><p data-t="{'CARREGANDO' if L=='pt' else 'LOADING'}"><span>.</span><span>.</span><span>.</span></p></div></div>
 <div class="warp" aria-hidden="true"><span class="disc"></span>{BALL4}</div>
@@ -277,18 +282,32 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 {layout}
 <footer><div class="wrap foot">
 <div><b>{e(s['footer_who'])}</b><p>{s['footer_txt']}</p><p class="legal">{e(s['legal'])}</p></div>
-<nav aria-label="{e(s['news'])}"><b>{'Seções' if L=='pt' else 'Sections'}</b><a href="{r}{p['news']}">{e(s['news'])}</a><a href="{r}{p['videos']}">{e(s['videos'])}</a><a href="{r}{p['chars']}">{e(s['chars'])}</a><a href="{r}{p['wiki']}">{e(s['nav']['wiki'])}</a><a href="{r}{p['posts']}">{'Mural do canal' if L=='pt' else 'Community'}</a><a href="{r}{p['beerus']}">Dragon Ball Super: Beerus</a></nav>
+<nav aria-label="{e(s['news'])}"><b>{'Seções' if L=='pt' else 'Sections'}</b><a href="{r}{p['news']}">{e(s['news'])}</a><a href="{r}{p['videos']}">{e(s['videos'])}</a><a href="{r}{p['chars']}">{e(s['chars'])}</a><a href="{r}{p['wiki']}">{e(s['nav']['wiki'])}</a><a href="{r}{p['posts']}">{'Mural do canal' if L=='pt' else 'Community'}</a><a href="{r}{p['cal']}">{'Calendário' if L=='pt' else 'Calendar'}</a><a href="{r}{p['beerus']}">Dragon Ball Super: Beerus</a></nav>
 <nav aria-label="YouTube"><b>{'Canal' if L=='pt' else 'Channel'}</b>{'<a href="https://www.youtube.com/@rafapro1" target="_blank" rel="noopener">Rafa PRO no YouTube</a><a href="https://www.youtube.com/@rafapro1/shorts" target="_blank" rel="noopener">Shorts</a><a href="https://www.youtube.com/@rafapro1/posts" target="_blank" rel="noopener">Posts</a>' if L=='pt' else '<a href="https://www.youtube.com/@proenglish1" target="_blank" rel="noopener">PRO English on YouTube</a><a href="https://www.youtube.com/@proenglish1/shorts" target="_blank" rel="noopener">Shorts</a><a href="https://www.youtube.com/@proenglish1/posts" target="_blank" rel="noopener">Posts</a>'}</nav>
 <nav aria-label="{e(s['about'])}"><b>{'Institucional' if L=='pt' else 'Company'}</b><a href="{r}{p['about']}">{e(s['about'])}</a><a href="{r}{p['contact']}">{'Contato' if L=='pt' else 'Contact'}</a><a href="{r}{p['ads']}">{'Anuncie' if L=='pt' else 'Advertise'}</a><a href="{r}{p['editorial']}">{'Política editorial' if L=='pt' else 'Editorial policy'}</a><a href="{r}{p['privacy']}">{'Privacidade' if L=='pt' else 'Privacy'}</a><a href="{r}{p['terms']}">{'Termos' if L=='pt' else 'Terms'}</a><a href="{r}{p['copyright']}">{'Direitos autorais' if L=='pt' else 'Copyright'}</a></nav>
 </div></footer>
 <a class="totop" href="#conteudo" aria-label="{'Voltar ao topo' if L=='pt' else 'Back to top'}"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="url(#gb)" stroke="#030717" stroke-width="1.4"/><path d="M10 18l6-6 6 6" fill="none" stroke="#7a1d00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 <div class="kibar" aria-hidden="true"></div>
+{a11y_panel(L, r)}
 {modal}
 {scripts}
 <script src="{r}assets/config.js"></script>
 <script src="{r}assets/site.js" defer></script>
 </body>
 </html>'''
+
+A11Y_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2.2"/><path d="M4 7.5c2.6.9 5.3 1.3 8 1.3s5.4-.4 8-1.3M12 8.8V14m0 0-3.2 7M12 14l3.2 7"/></svg>'
+SPK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
+def a11y_panel(L, r):
+    t = dict(pt=dict(title='Acessibilidade', listen='Ouvir esta página', smaller='Diminuir texto', normal='Texto normal', bigger='Aumentar texto', contrast='Alto contraste', spacing='Texto espaçado', motion='Pausar animações', more='Como o site é acessível', close='Fechar'),
+             en=dict(title='Accessibility', listen='Listen to this page', smaller='Smaller text', normal='Normal text', bigger='Bigger text', contrast='High contrast', spacing='Wider spacing', motion='Pause animations', more='How this site is accessible', close='Close'))[L]
+    vl = '' if L != 'pt' else '<div vw class="enabled"><div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div><script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script><script>addEventListener("load",function(){try{new window.VLibras.Widget("https://vlibras.gov.br/app")}catch(e){}});</script>'
+    return f'''<button class="a11y-btn" type="button" aria-expanded="false" aria-controls="a11y" title="{t['title']}">{A11Y_ICON}<span class="vh">{t['title']}</span></button>
+<div class="a11y" id="a11y" role="dialog" aria-label="{t['title']}" hidden><div class="a11y-head"><b>{t['title']}</b><button type="button" data-a11y="close" aria-label="{t['close']}">×</button></div>
+<button type="button" class="a11y-listen" data-a11y="listen">{SPK_ICON}<span>{t['listen']}</span></button>
+<div class="a11y-row"><button type="button" data-a11y="font-" aria-label="{t['smaller']}">A−</button><button type="button" data-a11y="font0" aria-label="{t['normal']}">A</button><button type="button" data-a11y="font+" aria-label="{t['bigger']}">A+</button></div>
+<button type="button" data-a11y="contrast" aria-pressed="false">{t['contrast']}</button><button type="button" data-a11y="spacing" aria-pressed="false">{t['spacing']}</button><button type="button" data-a11y="motion" aria-pressed="false">{t['motion']}</button>
+<a href="{r}{P[L]['about']}#acessibilidade">{t['more']}</a></div>{vl}'''
 
 def ad(L, cls=''):
     return f'<div class="ad {cls}" role="complementary" aria-label="{S[L]["ad"]}">{S[L]["ad"]}</div>'
@@ -306,12 +325,52 @@ def aside_html(L, r):
     else:
         one = '<a class="channel" href="https://www.youtube.com/@proenglish1?sub_confirmation=1" target="_blank" rel="noopener"><span><b>PRO English</b><small>About 171K subscribers talking Dragon Ball</small></span><span class="yt">Subscribe</span></a>'
     chans = f'<section class="panel"><h2 class="asidehead">{"O canal" if L == "pt" else "The channel"}</h2><div class="channels">{one}</div></section>'
-    return cd + ch + chans + ad(L, 'tall')
+    ev = upcoming(L)[:3]
+    evh = ''.join(f'<li><span class="evd">{e(x["quando"])}</span><b>{e(x["t"])}</b></li>' for x in ev)
+    calp = f'<section class="panel"><h2 class="asidehead">{"Próximas datas" if L == "pt" else "Coming up"}</h2><ul class="evmini">{evh}</ul><a class="entry" href="{r}{p["cal"]}"><span><b>{"Calendário completo" if L == "pt" else "Full calendar"}</b></span>{ARROW}</a></section>' if ev else ''
+    return cd + calp + ch + chans + ad(L, 'tall')
+
+def upcoming(L):
+    out = []
+    for n, dt in EPS:
+        if dt and dt.date() >= TODAY:
+            out.append(dict(d=dt.strftime('%Y-%m-%d'), cat='anime', quando=fdate(dt.strftime('%Y-%m-%d'), L), t=(f'Dragon Ball Super: Beerus, episódio {n}' if L == 'pt' else f'Dragon Ball Super: Beerus, episode {n}'),
+                            x=('Na Crunchyroll às 13h, horário de Brasília.' if L == 'pt' else 'On Crunchyroll, same day as Japan.'), src=None, art=None, ep=True))
+    for ev in EVENTOS:
+        if ev.get('pt_only') and L == 'en': continue
+        if (ev.get('fim') or ev['d']) < TODAY.isoformat(): continue
+        out.append(dict(d=ev['d'], cat=ev['cat'], quando=ev['quando'][0 if L == 'pt' else 1], t=ev['t'][0 if L == 'pt' else 1], x=ev['x'][0 if L == 'pt' else 1], src=ev.get('src'), art=ev.get('art')))
+    out.sort(key=lambda x: x['d'])
+    return out
 
 def art_card(a, L, r, wide=False):
     s = S[L]; i = imgid(a, L)
     tk = 't-' + TKC[a['tipo']]
     return f'''<article class="post{' wide' if wide else ''}"><div class="thumb">{img_sd(i)}</div><div class="copy"><div class="tagrow"><span class="tag {tk}">{e(s['tipo'][a['tipo']])}</span><span>{e(a['serie'])}</span></div><h3><a href="{r}{P[L]['art'].format(a['slug'])}">{e(a[L]['titulo'])}</a></h3><small><span>{fdate(a['date'], L)}</span><span>{readmin(a, L)} {s['min']}</span></small></div></article>'''
+
+SECSHOP = {
+ 'manga': [('Mangá Dragon Ball Super', 'Dragon Ball Super manga', 'Volumes do mangá de Toyotarou', 'Toyotarou\'s manga volumes', 'dragon ball super manga'),
+           ('Dragon Ball clássico', 'Classic Dragon Ball manga', 'Edições do mangá de Toriyama', 'Toriyama\'s original manga', 'dragon ball manga toriyama'),
+           ('Edições especiais e boxes', 'Box sets', 'Coleções completas e edições de luxo', 'Complete collections and deluxe editions', 'dragon ball box manga'),
+           ('Guias e artbooks', 'Guides and artbooks', 'Livros oficiais sobre a série', 'Official books about the series', 'dragon ball artbook guia')],
+ 'games': [('Sparking! ZERO', 'Sparking! ZERO', 'Para PS5, Xbox, PC e Switch', 'For PS5, Xbox, PC and Switch', 'dragon ball sparking zero'),
+           ('Xenoverse 2', 'Xenoverse 2', 'O RPG de luta com criação de personagem', 'The fighting RPG with your own character', 'dragon ball xenoverse 2'),
+           ('FighterZ', 'FighterZ', 'Luta 2D da Arc System Works', 'Arc System Works 2D fighter', 'dragon ball fighterz'),
+           ('Kakarot', 'Kakarot', 'Reviva a história de Z em mundo aberto', 'Relive Z\'s story in an open world', 'dragon ball z kakarot')],
+ 'anime': [('Dragon Ball Z em Blu-ray e DVD', 'Dragon Ball Z on Blu-ray and DVD', 'Para ter a série na estante', 'Keep the series on your shelf', 'dragon ball z blu-ray'),
+           ('Dragon Ball Super em Blu-ray e DVD', 'Dragon Ball Super on Blu-ray and DVD', 'Temporadas e filmes', 'Seasons and movies', 'dragon ball super blu-ray'),
+           ('Camisetas e moletons', 'Shirts and hoodies', 'Roupas oficiais da série', 'Official apparel', 'camiseta dragon ball'),
+           ('Pôsteres e decoração', 'Posters and decor', 'Para o quarto de fã', 'For your fan room', 'poster dragon ball')],
+ 'chars': [('Figures do Goku', 'Goku figures', 'Do Super Saiyajin ao Instinto Superior', 'From Super Saiyan to Ultra Instinct', 'figure goku dragon ball'),
+           ('Figures do Vegeta', 'Vegeta figures', 'O príncipe em várias formas', 'The prince in many forms', 'figure vegeta dragon ball'),
+           ('S.H.Figuarts', 'S.H.Figuarts', 'Bonecos articulados da Bandai', 'Bandai\'s articulated figures', 's.h.figuarts dragon ball'),
+           ('Banpresto e Ichiban Kuji', 'Banpresto and Ichiban Kuji', 'Estátuas para colecionar', 'Collectible statues', 'banpresto dragon ball')],
+}
+def shop_strip(L, key, r):
+    base = 'https://www.amazon.com.br/s?k=' if L == 'pt' else 'https://www.amazon.com/s?k='
+    tiles = ''.join(f'<a class="shoptile aff" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, q in SECSHOP[key])
+    note = 'Links de afiliado da Amazon: o portal pode ganhar uma comissão, sem custo extra para você.' if L == 'pt' else 'Amazon affiliate links: the site may earn a commission at no extra cost to you.'
+    return f'<section style="margin-top:38px">{sectitle(("Colecionáveis" if L == "pt" else "Collectibles"), (("Ver a loja" if L == "pt" else "See the shop"), r + P[L]["shop"]))}<p class="count">{e(note)}</p><div class="shopgrid">{tiles}</div></section>'
 
 def vid_card(v, L):
     s = S[L]
@@ -320,6 +379,15 @@ def vid_card(v, L):
 
 def post_card(x, L):
     return f'<a class="postcard" href="https://www.youtube.com/post/{x["id"]}" target="_blank" rel="noopener"><img loading="lazy" src="{x["img"]}=s720" alt=""><span class="ptxt">{e(x["t"])}</span><small><span>{e(x["quando"])}</span><span>{e(x["likes"])} {"curtidas" if L == "pt" else "likes"}</span></small></a>'
+
+def fandom_box(k, n, L):
+    if k not in FANDOM_SLUG: return ''
+    return f'<p class="notice fan" style="margin-top:30px">{"Quer ainda mais detalhes sobre " + e(n) + "? Veja a ficha completa na" if L == "pt" else "Want even more about " + e(n) + "? See the full entry on the"} <a href="{FANDOM}{FANDOM_SLUG[k]}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Dragon Ball Wiki Brasil (Fandom)</a>.</p>'
+
+def mono(n, color, cls='mono'):
+    dig = re.findall(r'\d+', n)
+    ini = dig[0] if dig else ''.join(w[0] for w in n.split()[:2]).upper()
+    return f'<div class="{cls}" style="--c:{color}" aria-hidden="true"><span>{e(ini)}</span>{BALL4}</div>'
 
 def short_card(v, L):
     return f'<button type="button" class="short" data-video="{vdata(v)}"><span class="sthumb"><img loading="lazy" src="{thumb(v["id"])}" alt=""><span class="play">▶</span></span><span class="stitle">{e(v["t"])}</span></button>'
@@ -352,6 +420,8 @@ def md(text, L):
 
 def write(path, content):
     fp = os.path.join(OUT, path); os.makedirs(os.path.dirname(fp), exist_ok=True)
+    if path.endswith('.html'):   # força o navegador a pegar a versão nova de CSS e JS
+        content = re.sub(r'(assets/[\w.-]+\.(?:css|js))"', lambda m: m.group(1) + '?v=' + VER + '"', content)
     open(fp, 'w', encoding='utf-8').write(content)
 
 # ---------------------------------------------------------------- páginas
@@ -471,7 +541,7 @@ def build_lang(L):
 <div class="tagrow"><span class="tag t-{tk}">{e(s['tipo'][a['tipo']])}</span><span>{e(a['serie'])}</span></div>
 <h1>{e(a[L]['titulo'])}</h1>
 <p class="dek">{e(a[L]['resumo'])}</p>
-<div class="byline"><img src="{r}assets/avatar.png" alt=""><span>{s['by']} <a href="{r}{p['author']}"><b>{'Rafa PRO' if L=='pt' else 'PRO English'}</b></a></span><time datetime="{a['date']}">{fdate(a['date'], L)}</time><span>{readmin(a, L)} {s['min']}</span></div>
+<div class="byline"><img src="{r}assets/avatar.png" alt=""><span>{s['by']} <a href="{r}{p['author']}"><b>{'Rafa PRO' if L=='pt' else 'PRO English'}</b></a></span><time datetime="{a['date']}">{fdate(a['date'], L)}</time><span>{readmin(a, L)} {s['min']}</span><button type="button" class="listenbtn" data-listen>{SPK_ICON}<span>{'Ouvir matéria' if L == 'pt' else 'Listen'}</span></button></div>
 <figure class="hero">{img_max(imgid(a, L), '', a[L]['titulo'])}</figure><p class="credit">{e(credit)}</p>
 {notice}
 <div class="body">{md(a[L]['corpo'], L)}{extra_art}</div>
@@ -515,7 +585,27 @@ def build_lang(L):
     path = p['chars']; r = r_of(path)
     grid = ''.join(f'<a class="charcard" href="{r}{p["char"].format(k)}"><img loading="lazy" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "sddefault")}" data-hq2="{thumb(vid, "mqdefault")}" alt="" style="object-position:{POS.get(k, "50% 50%")}"><div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>' for k, n, vid, dp, de, _ in CHARS)
     body = f'<div class="pagehead">{sectitle(s["chars"])}<p>{"Os personagens que mais aparecem nos vídeos do canal. Clique para ver a ficha e todos os vídeos de cada um." if L=="pt" else "The characters who show up most in the channel videos. Click one to see their profile and every video about them."}</p></div><div class="chargrid">{grid}</div>'
+    grid2 = ''.join(f'<a class="charcard nophoto" href="{r}{p["char"].format(k)}">{mono(n, col)}<div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>' for k, n, dp, de, facts, rx, col, secs in EXTRA)
+    body += f'<section style="margin-top:38px">{sectitle("Mais personagens" if L == "pt" else "More characters")}<div class="chargrid">{grid2}</div></section>' + shop_strip(L, 'chars', r)
     write(path, page(L, 'chars', path, s['chars'], s['site_desc'], body, po['chars']))
+    for k, n, dp, de, facts, rx, col, secs in EXTRA:
+        path = p['char'].format(k); r = r_of(path)
+        rxc = re.compile(rx, re.I)
+        mine = [v for v in vids if rxc.search(v['t']) or k in v['c']]
+        m_an = [v for v in mine if v['k'] == 'analise_ou_noticia']; m_fa = [v for v in mine if v['k'] == 'historia_de_fa']
+        m_sh = [v for v in SHORTS[L] if rxc.search(v['t'])]
+        fl = ''.join(f'<dt>{e(f[0] if L=="pt" else f[1])}</dt><dd>{e(f[2] if L=="pt" else f[3])}</dd>' for f in facts)
+        bioh = ''.join(f'<h2>{e(sec[0] if L == "pt" else sec[1])}</h2>' + ''.join(f'<p>{e(x)}</p>' for x in (sec[2] if L == 'pt' else sec[3]).split('\n\n')) for sec in secs)
+        blk = ''
+        if m_an: blk += f'<section style="margin-top:38px">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in m_an[:8])}</div></section>'
+        if m_fa: blk += f'<section style="margin-top:38px">{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n)}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in m_fa[:8])}</div></section>'
+        if len(m_sh) >= 2: blk += f'<section style="margin-top:38px">{sectitle(s["shorts"])}<div class="shorts">{"".join(short_card(v, L) for v in m_sh[:6])}</div></section>'
+        body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
+<div class="charhead">{mono(n, col, 'mono big')}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl></div></div>
+<div class="prose charbio">{bioh}</div>{ad(L, 'wide')}
+{blk}
+{fandom_box(k, n, L)}'''
+        write(path, page(L, 'chars', path, (f'Quem é {n}' if L == 'pt' else f'Who is {n}'), dp if L == 'pt' else de, body, po['char'].format(k), None))
     for k, n, vid, dp, de, facts in CHARS:
         path = p['char'].format(k); r = r_of(path)
         mine = [v for v in vids if k in v['c'] or (k == 'freeza' and 'black-freeza' in v['c'])]
@@ -543,8 +633,9 @@ def build_lang(L):
 <div class="charhead"><img src="{thumb(vid, 'maxresdefault')}" data-hq="{thumb(vid, 'sddefault')}" data-hq2="{thumb(vid, 'mqdefault')}" alt="{e(n)}" style="object-position:{POS.get(k, '50% 50%')}"><div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl><a class="cta" href="{r}{p['videos']}?personagem={k}">{e(s['seeall'])}{ARROW}</a></div></div>
 {biohtml}
 {f'<section>{sectitle(s["news_of"] + " " + n)}<div class="cards">{"".join(art_card(a, L, r) for a in arts[:6])}</div></section>' if arts else ''}
-{gal}
-{fanblk}'''
+ {gal}
+{fanblk}
+{fandom_box(k, n, L)}'''
         ctitle = (f'{n}: história, poderes e transformações' if L == 'pt' else f'{n}: story, powers and transformations') if bio.get('tf') else (f'Quem é {n}' if L == 'pt' else f'Who is {n}')
         write(path, page(L, 'chars', path, ctitle, dp if L == 'pt' else de, body, po['char'].format(k), None, og_img=thumb(vid, 'maxresdefault')))
 
@@ -598,7 +689,7 @@ def build_lang(L):
     nxt = next_ep()
     banner = f"""<a class="promo" href="{r}{p['beerus']}"><img src="{thumb('wNY8aWgJMBw', 'maxresdefault')}" data-hq="{thumb('wNY8aWgJMBw', 'sddefault')}" data-hq2="{thumb('wNY8aWgJMBw', 'mqdefault')}" alt=""><span><small>{'Central do episódio' if L=='pt' else 'Episode hub'}</small><b>Dragon Ball Super: Beerus</b><em>{('Próximo: episódio ' if L=='pt' else 'Next: episode ') + str(nxt[0])}, {fdate(nxt[1].strftime('%Y-%m-%d'), L) if nxt[1] else ('data a confirmar' if L == 'pt' else 'date TBA')}</em></span></a>"""
     anime = [a for a in AL if a['cat'] in ('Anime', 'Notícias')]
-    stiles = '<div class="wikigrid small seriesgrid">' + ''.join(f'<a class="wikitile" href="{r}{p["serie"].format(x["slug"])}">{ball_svg(k + 1)}<b>{e(x["nome"])}</b><small>{e(x[L]["dek"])}</small></a>' for k, x in enumerate(SERIES)) + f'<a class="wikitile" href="{r}{p["beerus"]}">{ball_svg(7)}<b>Dragon Ball Super: Beerus</b><small>{e("O remake de 2026: guia de episódios e contagem." if L == "pt" else "The 2026 remake: episode guide and countdown.")}</small></a></div>'
+    stiles = '<div class="wikigrid small seriesgrid">' + ''.join(f'<a class="wikitile" href="{r}{p["serie"].format(x["slug"])}">{ball_svg(k + 1)}<b>{e(x["nome"])}</b><small>{e(x[L]["dek"])}</small></a>' for k, x in enumerate(SERIES)) + f'<a class="wikitile" href="{r}{p["beerus"]}">{ball_svg(6)}<b>Dragon Ball Super: Beerus</b><small>{e("O remake de 2026: guia de episódios e contagem." if L == "pt" else "The 2026 remake: episode guide and countdown.")}</small></a></div>'
     banner += f'<section style="margin:6px 0 30px">{sectitle("Séries" if L == "pt" else "Series")}{stiles}</section>'
     for x in SERIES:
         path = p['serie'].format(x['slug']); r2 = r_of(path); X = x[L]
@@ -632,13 +723,13 @@ def build_lang(L):
         write(path, page(L, 'anime', path, x['nome'] + (': história, sagas e episódios' if L == 'pt' else ': story, arcs and episodes'), X['dek'], body, po['serie'].format(x['slug']), aside_html(L, r2),
               extra_head=f'<script type="application/ld+json">{json.dumps(fld, ensure_ascii=False)}</script><script type="application/ld+json">{json.dumps(tv, ensure_ascii=False)}</script>', og_img=thumb(x['foto'][0], 'maxresdefault') if x.get('foto') else None))
     listpage('anime', 'Anime', 'Dragon Ball Super: Beerus, Daima, GT e tudo o que sai no anime.' if L == 'pt' else 'Dragon Ball Super: Beerus, Daima, GT and everything from the anime.',
-             anime, extra_top=banner, extra_bottom=f'<section style="margin-top:38px">{sectitle(s["newvideos"], (s["allvideos"], r + p["videos"]))}{vidgrid(an[:8], r)}</section>')
+             anime, extra_top=banner, extra_bottom=f'<section style="margin-top:38px">{sectitle(s["newvideos"], (s["allvideos"], r + p["videos"]))}{vidgrid(an[:8], r)}</section>' + shop_strip(L, 'anime', r))
     # Mangá
     manga = [a for a in AL if a['cat'] == 'Mangá' or 'mangá' in a['pt']['corpo'].lower()]
-    listpage('manga', S[L]['nav']['manga'], 'O mangá de Dragon Ball Super: capítulos, arcos e o que pode virar anime.' if L == 'pt' else 'The Dragon Ball Super manga: chapters, arcs and what could become anime.', manga)
+    listpage('manga', S[L]['nav']['manga'], 'O mangá de Dragon Ball Super: capítulos, arcos e o que pode virar anime.' if L == 'pt' else 'The Dragon Ball Super manga: chapters, arcs and what could become anime.', manga, extra_bottom=shop_strip(L, 'manga', r_of(p['manga'])))
     # Jogos
     games = [a for a in AL if a['cat'] == 'Jogos']
-    listpage('games', S[L]['nav']['games'], 'Sparking! ZERO, Xenoverse, Legends, Dokkan e os próximos lançamentos.' if L == 'pt' else 'Sparking! ZERO, Xenoverse, Legends, Dokkan and upcoming releases.', games)
+    listpage('games', S[L]['nav']['games'], 'Sparking! ZERO, Xenoverse, Legends, Dokkan e os próximos lançamentos.' if L == 'pt' else 'Sparking! ZERO, Xenoverse, Legends, Dokkan and upcoming releases.', games, extra_bottom=shop_strip(L, 'games', r_of(p['games'])))
     # Teorias
     theo = [a for a in AL if a['tipo'] == 'teoria']
     listpage('theories', S[L]['nav']['theories'], 'As teorias do canal, sempre marcadas como teoria, para os fãs debaterem.' if L == 'pt' else 'The channel’s theories, always labeled as theories, for fans to debate.', theo,
@@ -651,7 +742,8 @@ def build_lang(L):
              (p['chars'], 'Fichas dos personagens' if L == 'pt' else 'Character profiles', 'Goku, Vegeta, Beerus, Whis, Zeno e mais.' if L == 'pt' else 'Goku, Vegeta, Beerus, Whis, Zeno and more.', 'KNP1akZoEBQ'),
              (p['wikient'].format(WIKI[0][L + '_slug']), WIKI[0][L]['titulo'], WIKI[0][L]['dek'], 'CzcP3L9acWE'),
              (p['wikient'].format(WIKI[5][L + '_slug']), WIKI[5][L]['titulo'], WIKI[5][L]['dek'], 'Xc9MdwObwDY'),
-             (p['wiki'], S[L]['nav']['wiki'], S[L]['wiki_intro'], 'xFymEKnKtPE')]
+             (p['wiki'], S[L]['nav']['wiki'], S[L]['wiki_intro'], 'xFymEKnKtPE'),
+             (p['cal'], ('Calendário de lançamentos' if L == 'pt' else 'Release calendar'), ('Episódios, jogos e mangás que vêm por aí' if L == 'pt' else 'Episodes, games and manga coming up'), 'RA3k_YNeXjQ')]
     tl = '<div class="cards">' + ''.join(f'<article class="post"><div class="thumb"><img loading="lazy" src="{thumb(v)}" alt=""></div><div class="copy"><div class="tagrow"><span class="tag t-guia">{e(s["tipo"]["guia"])}</span></div><h3><a href="{r}{u}">{e(t)}</a></h3><small><span>{e(d)}</span></small></div></article>' for u, t, d, v in tiles) + '</div>'
     listpage('guides', S[L]['nav']['guides'], 'Por onde começar, ordem para assistir e referências rápidas.' if L == 'pt' else 'Where to start, watch order and quick references.', gl,
              extra_bottom=f'<section style="margin-top:38px">{sectitle("Mais guias" if L == "pt" else "More guides")}{tl}</section>')
@@ -719,6 +811,8 @@ def build_lang(L):
                  x=' '.join((sec[0] + ' ' + sec[2]) if L == 'pt' else (sec[1] + ' ' + sec[3]) for sec in w['secoes'])) for w in WIKI]
     idx += [dict(y='w', n=x['nome'], d=x[L]['dek'], u=r + p['serie'].format(x['slug']), b=k + 1, x=x[L]['texto']) for k, x in enumerate(SERIES)]
     idx += [dict(y='c', n=n, d=(dp if L == 'pt' else de), u=r + p['char'].format(k), i=vid) for k, n, vid, dp, de, _ in CHARS]
+    idx += [dict(y='c', n=n, d=(dp if L == 'pt' else de), u=r + p['char'].format(k), x=' '.join(sec[2] if L == 'pt' else sec[3] for sec in secs)) for k, n, dp, de, facts, rx, col, secs in EXTRA]
+    idx += [dict(y='s', n=('Calendário de lançamentos' if L == 'pt' else 'Release calendar'), d=('Próximas datas de Dragon Ball' if L == 'pt' else 'Upcoming Dragon Ball dates'), u=r + p['cal'])]
     idx += [dict(y='s', n=s['nav'][k], d='', u=r + p[k]) for k in ('news', 'anime', 'manga', 'games', 'shop', 'theories', 'guides', 'chars', 'sagas', 'wiki', 'videos', 'beerus') if k in s['nav']]
     idx += [dict(y='s', n='Dragon Ball Super: Beerus', d=s['epguide'], u=r + p['beerus'])]
     idx += [dict(y='s', n=('Quiz: qual guerreiro você seria?' if L == 'pt' else 'Quiz: which fighter are you?'), d='Quiz', u=r + p['quizp']), dict(y='s', n=('Teste: quanto você sabe de Dragon Ball?' if L == 'pt' else 'Dragon Ball trivia quiz'), d='Quiz', u=r + p['quizt']), dict(y='s', n=('Mural do canal' if L == 'pt' else 'Channel community'), d='', u=r + p['posts']), dict(y='s', n='Tier list', d=('Monte e compartilhe' if L == 'pt' else 'Make and share'), u=r + p['tier'])]
@@ -773,6 +867,30 @@ def build_lang(L):
     tjs = f'<script>window.TIER={json.dumps(titem, ensure_ascii=False)};window.TTXT={json.dumps(ttxt, ensure_ascii=False)};</script>'
     write(path, page(L, 'quiz', path, ('Tier list de Dragon Ball: monte e compartilhe' if L == 'pt' else 'Dragon Ball tier list maker'), intro, body, po['tier'], None, scripts=tjs))
 
+    # calendário
+    path = p['cal']; r = r_of(path)
+    MES = {'pt': 'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(), 'en': 'January February March April May June July August September October November December'.split()}
+    groups = {}
+    for x in upcoming(L):
+        if x['d'].startswith('2099'): g = 'Sem data' if L == 'pt' else 'No date yet'
+        elif x['d'].endswith('-12-31'): g = ('Em ' if L == 'pt' else 'In ') + x['d'][:4]
+        else:
+            y_, m_ = x['d'][:4], int(x['d'][5:7]); g = (f'{MES[L][m_ - 1].capitalize()} de {y_}' if L == 'pt' else f'{MES[L][m_ - 1]} {y_}')
+        groups.setdefault(g, []).append(x)
+    calh = ''
+    for g, items in groups.items():
+        lis = ''
+        for x in items:
+            links = ''
+            if x.get('art') and any(a['slug'] == x['art'] for a in AL): links += f'<a href="{r}{p["art"].format(x["art"])}">{"Ler matéria" if L == "pt" else "Read story"}</a>'
+            if x.get('ep'): links += f'<a href="{r}{p["beerus"]}">{s["epguide"]}</a>'
+            if x.get('src'): links += f'<a href="{e(x["src"])}" target="_blank" rel="noopener">{"Fonte" if L == "pt" else "Source"}</a>'
+            lis += f'<li class="ev"><span class="evdate">{e(x["quando"])}</span><div><span class="tag t-{"noticia" if x["cat"] in ("anime", "evento") else "analise" if x["cat"] == "jogo" else "teoria"}">{e(CATS[x["cat"]][0 if L == "pt" else 1])}</span><h3>{e(x["t"])}</h3><p>{e(x["x"])}</p><p class="evlinks">{links}</p></div></li>'
+        calh += f'<section class="evgroup">{sectitle(g, ballz=False)}<ol class="evlist">{lis}</ol></section>'
+    intro = ('Episódios, jogos, mangás e eventos de Dragon Ball que vêm por aí, com a fonte de cada data. Datas que já passaram saem sozinhas.' if L == 'pt' else 'Upcoming Dragon Ball episodes, games, manga and events, each with its source. Past dates drop off automatically.')
+    body = f'<div class="pagehead">{sectitle("Calendário de lançamentos" if L == "pt" else "Release calendar")}<p>{e(intro)}</p></div>{calh}{ad(L, "wide")}'
+    write(path, page(L, '', path, ('Calendário de lançamentos de Dragon Ball' if L == 'pt' else 'Dragon Ball release calendar'), intro, body, po['cal'], aside_html(L, r)))
+
     # página do autor
     path = p['author']; r = r_of(path)
     if L == 'pt':
@@ -791,7 +909,14 @@ def build_lang(L):
     # páginas institucionais
     for key, title, content in INFO[L]:
         path = p[key]; r = r_of(path)
-        write(path, page(L, 'about' if key == 'about' else '', path, title, title, f'<div class="pagehead">{sectitle(title, ballz=False)}</div><div class="prose">{content}</div>', po[key]))
+        extra = ''
+        if key == 'about':
+            li = 0 if L == 'pt' else 1
+            team = ''.join(f'''<article class="person">{f'<img src="{r}assets/avatar.png" alt="" width="96" height="96">' if x.get('foto') == 'avatar' else f'<div class="mono small" aria-hidden="true" style="--c:#1b3fa0"><span>{e(x["iniciais"])}</span></div>'}<div><h3>{e(x['nome'])}</h3><p class="role">{e(x['papel'][li])}</p><p>{e(x['bio'][li])}</p>{''.join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(t_)}</a>' for t_, u in x.get('links', []))}</div></article>''' for x in EQUIPE)
+            extra = f'<section class="team"><h2>{"Quem faz o PRO Dragon Hub" if L == "pt" else "Who makes PRO Dragon Hub"}</h2>{team}</section>'
+            extra += ('<section class="prose" id="acessibilidade"><h2>Acessibilidade</h2><p>Queremos que todo fã consiga usar o site. Por isso:</p><ul><li>Toda página pode ser <b>ouvida</b>: use o botão de acessibilidade, no canto da tela, ou o botão "Ouvir matéria" nas matérias. A leitura usa a voz do seu próprio aparelho.</li><li>As páginas em português têm o <b>VLibras</b>, o tradutor de Libras do governo federal, para pessoas surdas.</li><li>Os vídeos abrem com <b>legendas</b> ligadas quando o YouTube tem legenda disponível.</li><li>Dá para <b>aumentar o texto</b>, ligar o <b>alto contraste</b>, deixar o texto mais <b>espaçado</b> e <b>pausar as animações</b>. O site lembra a sua escolha.</li><li>O site funciona com leitores de tela e com o teclado, e respeita a configuração de reduzir movimento do seu aparelho.</li></ul><p>Encontrou alguma barreira? Fale com a gente pela página de contato.</p></section>'
+                      if L == 'pt' else '<section class="prose" id="acessibilidade"><h2>Accessibility</h2><p>We want every fan to be able to use this site. That is why:</p><ul><li>Every page can be <b>listened to</b>: use the accessibility button in the corner of the screen, or the "Listen" button on stories. It uses your own device\'s voice.</li><li>Videos open with <b>captions</b> turned on when YouTube has them.</li><li>You can <b>enlarge text</b>, switch on <b>high contrast</b>, add <b>wider spacing</b> and <b>pause animations</b>. The site remembers your choice.</li><li>The site works with screen readers and the keyboard, and respects your device\'s reduced motion setting.</li></ul><p>Found a barrier? Tell us through the contact page.</p></section>')
+        write(path, page(L, 'about' if key == 'about' else '', path, title, title, f'<div class="pagehead">{sectitle(title, ballz=False)}</div><div class="prose">{content}</div>{extra}', po[key]))
 
 POS = {'goku': '74% 40%', 'vegeta': '55% 40%', 'beerus': '26% 40%', 'whis': '52% 40%', 'freeza': '55% 40%', 'zeno': '68% 40%', 'daishinkan': '30% 40%', 'gohan': '35% 40%', 'gogeta': '22% 40%', 'caulifla': '35% 40%', 'vegetto': '22% 45%', 'broly': '18% 40%', 'majin-boo': '42% 30%', 'gomah': '62% 30%', 'shenlong': '82% 40%'}
 

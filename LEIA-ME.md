@@ -28,3 +28,14 @@ Para editar no GitHub: abra o arquivo, clique no lápis, mude e clique em Commit
 ## Rodar a atualização na hora
 
 Aba **Actions > Atualizar e publicar o site > Run workflow**.
+
+## Comentários (giscus)
+
+1. No repositório, vá em **Settings > General > Features** e marque **Discussions**.
+2. Instale o app giscus em https://github.com/apps/giscus e dê acesso a este repositório.
+3. Abra https://giscus.app/pt, digite o repositório, escolha a categoria **Announcements** e copie os valores de repo, repo-id, category e category-id.
+4. Cole esses valores em **window.GISCUS**, no arquivo **build/static/assets/config.js**, e faça o Commit.
+
+## Shorts
+
+A busca automática agora traz também os Shorts dos dois canais. Eles aparecem na home e na aba Shorts da página de vídeos.

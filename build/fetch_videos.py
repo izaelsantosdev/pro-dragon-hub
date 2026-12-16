@@ -1,4 +1,4 @@
-"""Atualiza data/catalogo.json com os vídeos dos canais Rafa PRO e PRO English.
+"""Atualiza data/catalogo.json com os vídeos e os Shorts dos canais Rafa PRO e PRO English.
 
 1. Tenta listar TODOS os vídeos de cada canal com o yt-dlp (sem chave de API).
 2. Se o yt-dlp falhar, usa o feed RSS público do YouTube (traz os 15 mais recentes).
@@ -27,15 +27,16 @@ def serie(t):
     if re.search(r'\bgt\b|dbgt', tl): return 'GT'
     return 'Super'
 
-def tipo(t):
+def tipo(t, formato='video'):
     if FORA.search(t) or not DB.search(t): return 'fora_do_tema'
+    if formato == 'short': return 'short'
     if ANALISE.search(t): return 'analise_ou_noticia'
     if EP.search(t): return 'video_de_episodio'
     return 'historia_de_fa'
 
-def by_ytdlp(handle):
+def by_ytdlp(handle, tab='videos'):
     out = subprocess.run(['yt-dlp', '--flat-playlist', '--ignore-errors', '--print', '%(id)s\t%(title)s',
-                          f'https://www.youtube.com/{handle}/videos'], capture_output=True, text=True, timeout=900)
+                          f'https://www.youtube.com/{handle}/{tab}'], capture_output=True, text=True, timeout=900)
     rows = [l.split('\t', 1) for l in out.stdout.splitlines() if '\t' in l]
     return [(i, t) for i, t in rows if re.fullmatch(r'[\w-]{11}', i)]
 
@@ -50,27 +51,37 @@ def main():
     old = {v['youtube_id']: v for v in data['videos']}
     merged, added = [], 0
     for canal, handle, cid in CHANNELS:
-        listing = []
+        listing, shorts = [], []
         try:
             listing = by_ytdlp(handle)
-            print(canal, 'yt-dlp:', len(listing))
+            print(canal, 'yt-dlp vídeos:', len(listing))
         except Exception as ex:
             print(canal, 'yt-dlp falhou:', ex)
+        try:
+            shorts = by_ytdlp(handle, 'shorts')
+            print(canal, 'yt-dlp shorts:', len(shorts))
+        except Exception as ex:
+            print(canal, 'yt-dlp shorts falhou:', ex)
         if len(listing) < 10:
             try:
                 listing = by_rss(cid); print(canal, 'rss:', len(listing))
             except Exception as ex:
                 print(canal, 'rss falhou:', ex)
         seen = set()
-        for vid, title in listing:
-            seen.add(vid)
-            if vid in old:
-                v = old[vid]; v['titulo_no_youtube'] = title or v['titulo_no_youtube']
-            else:
-                v = {'canal': canal, 'youtube_id': vid, 'titulo_no_youtube': title, 'tipo_sugerido': tipo(title), 'serie': serie(title),
-                     'personagens': [k for k, rx in CHARS.items() if re.search(rx, title, re.I)], 'materia_pronta': False, 'par_no_outro_canal': None}
-                added += 1
-            merged.append(v)
+        for formato, rows in (('video', listing), ('short', shorts)):
+            for vid, title in rows:
+                if vid in seen: continue
+                seen.add(vid)
+                if vid in old:
+                    v = old[vid]; v['titulo_no_youtube'] = title or v['titulo_no_youtube']
+                    if formato == 'short' and v.get('formato') != 'short':
+                        v['formato'] = 'short'; v['tipo_sugerido'] = tipo(v['titulo_no_youtube'], 'short')
+                else:
+                    v = {'canal': canal, 'youtube_id': vid, 'titulo_no_youtube': title, 'formato': formato, 'tipo_sugerido': tipo(title, formato), 'serie': serie(title),
+                         'personagens': [k for k, rx in CHARS.items() if re.search(rx, title, re.I)], 'materia_pronta': False, 'par_no_outro_canal': None}
+                    added += 1
+                v.setdefault('formato', 'video')
+                merged.append(v)
         # mantém vídeos antigos que a listagem não trouxe (ex.: só veio o RSS)
         merged += [v for v in data['videos'] if v['canal'] == canal and v['youtube_id'] not in seen]
     data['videos'] = merged

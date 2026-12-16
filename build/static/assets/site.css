@@ -525,3 +525,27 @@ dialog.vertical .player{aspect-ratio:9/16;max-height:72vh;margin-inline:auto}
 .faq details[open] summary::after{content:"−"}
 .faq details[open] summary{color:var(--gold)}
 .faq details p{padding:0 0 14px;margin:0}
+
+/* séries e continue explorando */
+.seriesfacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 24px}
+.seriesfacts dt{font:400 15px var(--disp);letter-spacing:.05em;color:var(--gold);text-transform:uppercase}
+.seriesfacts dd{margin:2px 0 0;font-weight:700;font-size:15px}
+.seriesfacts>div{padding:12px 14px;background:var(--tile);border:2px solid var(--ink)}
+.explore{margin-top:34px}
+.explinks{display:flex;flex-wrap:wrap;gap:10px}
+.explinks a{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 8px;background:#101939;border:1px solid #45557a;font-weight:700;font-size:14.5px}
+.explinks a svg{width:24px;height:24px;flex:none}
+.explinks a:hover{border-color:var(--gold);color:var(--gold)}
+@media (max-width:680px){.seriesfacts{grid-template-columns:1fr 1fr}}
+
+/* idiomas com bandeira */
+.hright{grid-column:3;grid-row:1;justify-self:end;display:flex;align-items:center;gap:10px;position:relative;z-index:2}
+.hright .hsearch,.hright .lang{grid-column:auto;grid-row:auto;justify-self:auto;margin:0}
+.lang{gap:0}
+.lang a{width:auto;min-width:74px;padding:0 12px 0 8px;display:flex;align-items:center;gap:7px;transition:background .15s,border-color .15s}
+.lang a .flag{width:26px;height:26px;flex:none;transition:transform .5s}
+.lang a:hover{border-color:var(--gold)}
+.lang a:hover .flag{transform:rotate(1turn)}
+.lang a[aria-current] .flag{filter:drop-shadow(0 0 6px #fff8)}
+@media (max-width:680px){.hright{gap:6px}.lang a{min-width:0;padding:0 8px 0 6px;gap:5px}.lang a .flag{width:22px;height:22px}}
+@media (max-width:420px){.lang a span{display:none}.lang a{padding:0 8px}}

@@ -117,3 +117,38 @@ BIO = {
     'A Universe 6 Saiyan who leads a gang on her planet. She learns Super Saiyan from Cabba right before the Tournament of Power and improves at shocking speed, reaching the second level in no time.\n\nIn the tournament she fuses with Kale using the Potara earrings and becomes Kefla, who faces Goku in one of the arc\'s most intense fights.'),
   ], tf=[]),
 }
+
+BIO.update({
+ 'vegetto': dict(sec=[
+   ('Quem é Vegetto', 'Who is Vegito',
+    'Vegetto nasce quando Goku e Vegeta usam os brincos Potara, dos Supremos Senhores Kaioh. Estreia na saga Majin Boo, tão forte que brinca com Super Boo e se deixa absorver de propósito para salvar os amigos.\n\nEm Dragon Ball Super volta como Vegetto Blue contra o Zamasu fundido, na saga de Trunks do Futuro. A fusão Potara costuma ser permanente, mas em Super ela se desfaz antes da hora quando o poder é grande demais.',
+    'Vegito is born when Goku and Vegeta wear the Supreme Kais\' Potara earrings. He debuts in the Buu saga, so strong he toys with Super Buu and lets himself be absorbed on purpose to save his friends.\n\nIn Dragon Ball Super he returns as Vegito Blue against Fused Zamasu, in the Future Trunks saga. Potara fusion is usually permanent, but in Super it wears off early when the power is too great.'),
+   ('Vegetto ou Gogeta?', 'Vegito or Gogeta?',
+    'Os dois são Goku e Vegeta juntos. Vegetto vem dos brincos Potara, e Gogeta vem da Dança da Fusão, que dura 30 minutos.',
+    'Both are Goku and Vegeta combined. Vegito comes from the Potara earrings, and Gogeta comes from the Fusion Dance, which lasts 30 minutes.')], tf=[]),
+ 'broly': dict(sec=[
+   ('Quem é Broly', 'Who is Broly',
+    'Broly é um Saiyajin de poder fora do comum. Apareceu primeiro no filme de 1993, como vilão de uma história à parte, e virou um dos personagens mais populares dos fãs.\n\nEm Dragon Ball Super: Broly (2018), com história de Akira Toriyama, ele entra na linha oficial. Ainda bebê, é mandado pelo Rei Vegeta ao planeta Vampa, onde cresce só com o pai, Paragus.',
+    'Broly is a Saiyan with extraordinary power. He first appeared in the 1993 movie, as the villain of a side story, and became a fan favorite.\n\nIn Dragon Ball Super: Broly (2018), written by Akira Toriyama, he joins the main timeline. As a baby he is sent by King Vegeta to planet Vampa, where he grows up with only his father, Paragus.'),
+   ('Depois do filme', 'After the movie',
+    'A luta contra Goku e Vegeta só termina com Gogeta. Broly sobrevive, faz amizade com Cheelai e Lemo e, em Super Hero (2022), aparece treinando com Goku e Vegeta no planeta de Beerus.',
+    'The fight with Goku and Vegeta only ends with Gogeta. Broly survives, befriends Cheelai and Lemo and, in Super Hero (2022), is shown training with Goku and Vegeta on Beerus\'s planet.')], tf=[]),
+ 'majin-boo': dict(sec=[
+   ('Quem é Majin Boo', 'Who is Majin Buu',
+    'Majin Boo foi criado há milhões de anos pelo mago Bibidi e acordado pelo filho dele, Babidi, na saga que leva seu nome. Muda de forma várias vezes: o Boo gordo, infantil e brincalhão, o Super Boo, que absorve inimigos, e o Boo puro, a forma original e a mais perigosa.\n\nGoku vence o Boo puro com a Genki Dama. O Boo gordo vira amigo de Mr. Satan e passa a viver com ele.',
+    'Majin Buu was created millions of years ago by the wizard Bibidi and awakened by his son, Babidi, in the saga named after him. He changes form several times: the childish, playful Fat Buu, Super Buu, who absorbs enemies, and Kid Buu, his original and most dangerous form.\n\nGoku beats Kid Buu with the Spirit Bomb. Fat Buu becomes Mr. Satan\'s friend and moves in with him.'),
+   ('Depois da saga', 'After the saga',
+    'Goku pede que o Boo puro renasça como uma boa pessoa, e assim nasce Uub, o garoto que aparece no fim de Z. Em Super, Boo seria um dos lutadores do Torneio do Poder, mas cai num sono profundo e é substituído pelo Número 17.',
+    'Goku wishes for Kid Buu to be reborn as a good person, and so comes Uub, the boy at the end of Z. In Super, Buu was set to fight in the Tournament of Power but falls into a deep sleep and is replaced by Android 17.')], tf=[]),
+ 'gomah': dict(sec=[
+   ('Quem é Gomah', 'Who is Gomah',
+    'Gomah assume o trono do Reino Demoníaco como Rei Demônio Supremo depois da morte de Dabura. Com medo de Goku, ele vai à Terra com o assistente Degesu e usa as Esferas do Dragão para transformar Goku e os amigos em crianças.\n\nÉ o grande vilão de Dragon Ball Daima, e a luta final contra ele traz de volta o Super Saiyajin 4 de Goku.',
+    'Gomah takes the Demon Realm\'s throne as Supreme Demon King after Dabura\'s death. Afraid of Goku, he travels to Earth with his assistant Degesu and uses the Dragon Balls to turn Goku and his friends into kids.\n\nHe is the main villain of Dragon Ball Daima, and the final fight against him brings back Goku\'s Super Saiyan 4.')], tf=[]),
+ 'shenlong': dict(sec=[
+   ('Quem é Shenlong', 'Who is Shenron',
+    'Shenlong é o Dragão Eterno da Terra. Quando as sete Esferas do Dragão se juntam e alguém o chama, ele aparece e realiza pedidos. Foi criado por Kami e, depois, Dende assumiu e deixou o dragão mais forte.\n\nO primeiro pedido da série é famoso: para impedir o Imperador Pilaf de dominar o mundo, Oolong pede uma calcinha.',
+    'Shenron is Earth\'s Eternal Dragon. When the seven Dragon Balls are gathered and someone calls him, he appears and grants wishes. He was created by Kami, and later Dende took over and made the dragon stronger.\n\nThe series\' first wish is famous: to stop Emperor Pilaf from ruling the world, Oolong asks for a pair of panties.'),
+   ('Limites', 'Limits',
+    'Shenlong não realiza pedidos acima do poder de quem o criou. Por isso existem outros dragões, como Porunga, em Namekusei, e Super Shenlong, das Super Esferas do Dragão.',
+    'Shenron can\'t grant wishes beyond the power of his creator. That is why there are other dragons, like Porunga on Namek and Super Shenron of the Super Dragon Balls.')], tf=[]),
+})

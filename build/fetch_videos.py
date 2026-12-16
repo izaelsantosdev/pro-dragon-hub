@@ -9,6 +9,7 @@ import json, os, re, subprocess, sys, urllib.request, xml.etree.ElementTree as E
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CAT = os.path.join(ROOT, 'data', 'catalogo.json')
 CHANNELS = [('Rafa PRO', '@rafapro1', 'UC7kgzE1jGr4htFEOuzeCQ1g'), ('PRO English', '@proenglish1', 'UC0CTzgFIVI_UQ2A6HstWJXQ')]
+LANG = {'Rafa PRO': 'pt-BR', 'PRO English': 'en'}   # título no idioma do canal, não a tradução automática do YouTube
 
 FORA = re.compile(r'naruto|itachi|kakashi|hinata|boruto|luffy|nami\b|robin|zoro|monkey d|sasuke|jiraiya|squid game|one piece|bleach|jujutsu|demon slayer', re.I)
 EP = re.compile(r'(daima|heroes)\s+(episódio|episodio|episode)|episodio final|episode \d|opening|official trailer', re.I)
@@ -34,8 +35,9 @@ def tipo(t, formato='video'):
     if EP.search(t): return 'video_de_episodio'
     return 'historia_de_fa'
 
-def by_ytdlp(handle, tab='videos'):
-    out = subprocess.run(['yt-dlp', '--flat-playlist', '--ignore-errors', '--print', '%(id)s\t%(title)s',
+def by_ytdlp(handle, tab='videos', lang='en'):
+    out = subprocess.run(['yt-dlp', '--flat-playlist', '--ignore-errors', '--extractor-args', f'youtube:lang={lang}',
+                          '--add-header', f'Accept-Language:{lang}', '--print', '%(id)s\t%(title)s',
                           f'https://www.youtube.com/{handle}/{tab}'], capture_output=True, text=True, timeout=900)
     rows = [l.split('\t', 1) for l in out.stdout.splitlines() if '\t' in l]
     return [(i, t) for i, t in rows if re.fullmatch(r'[\w-]{11}', i)]
@@ -53,12 +55,12 @@ def main():
     for canal, handle, cid in CHANNELS:
         listing, shorts = [], []
         try:
-            listing = by_ytdlp(handle)
+            listing = by_ytdlp(handle, 'videos', LANG[canal])
             print(canal, 'yt-dlp vídeos:', len(listing))
         except Exception as ex:
             print(canal, 'yt-dlp falhou:', ex)
         try:
-            shorts = by_ytdlp(handle, 'shorts')
+            shorts = by_ytdlp(handle, 'shorts', LANG[canal])
             print(canal, 'yt-dlp shorts:', len(shorts))
         except Exception as ex:
             print(canal, 'yt-dlp shorts falhou:', ex)
@@ -73,7 +75,7 @@ def main():
                 if vid in seen: continue
                 seen.add(vid)
                 if vid in old:
-                    v = old[vid]; v['titulo_no_youtube'] = title or v['titulo_no_youtube']
+                    v = old[vid]   # mantém o título salvo (o YouTube pode devolver tradução automática)
                     if formato == 'short' and v.get('formato') != 'short':
                         v['formato'] = 'short'; v['tipo_sugerido'] = tipo(v['titulo_no_youtube'], 'short')
                 else:

@@ -32,7 +32,7 @@
       var a = e.target.closest('a[href]');
       if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
       var href = a.getAttribute('href');
-      if(!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/.test(href) || a.hasAttribute('data-video')) return;
+      if(!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:|blob:|data:)/.test(href) || a.hasAttribute('data-video') || a.hasAttribute('download')) return;
       e.preventDefault(); ss('pdh-warp', '1');
       warp.classList.remove('in'); warp.classList.add('out');
       setTimeout(function(){ location.href = a.href; }, 400);
@@ -273,6 +273,145 @@
     }
     qi.addEventListener('input', run);
     var q0 = new URLSearchParams(location.search).get('q'); if(q0){ qi.value = q0; } run(); qi.focus();
+  }
+
+  // quiz
+  var qb = document.getElementById('quiz');
+  if(qb && window.QUIZ){
+    var Q = window.QUIZ, X = window.QTXT, kind = qb.dataset.kind, rr = qb.dataset.r;
+    var esc5 = function(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+    var base = location.href.split('?')[0].split('#')[0];
+    function share(text, url){
+      return '<div class="share qshare"><a href="https://wa.me/?text=' + encodeURIComponent(text + ' ' + url) + '" target="_blank" rel="noopener">WhatsApp</a><a href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">X</a><button type="button" data-qcopy="' + esc5(url) + '">' + (L === 'pt' ? 'Copiar link' : 'Copy link') + '</button></div>';
+    }
+    qb.addEventListener('click', function(e){ var b = e.target.closest('[data-qcopy]'); if(b){ try{ navigator.clipboard.writeText(b.dataset.qcopy); b.textContent = T.copied; }catch(_){} } });
+    function progress(i, n){ return '<div class="qprog"><span style="width:' + Math.round(i / n * 100) + '%"></span></div><p class="qcount">' + (i + 1) + ' ' + X.of + ' ' + n + '</p>'; }
+    if(kind === 'pers'){
+      var P = Q.pers, pts = {}, max = {};
+      P.qs.forEach(function(q){ var seen = {}; q.o.forEach(function(o){ o.c.forEach(function(c){ if(!seen[c]){ max[c] = (max[c] || 0) + 1; seen[c] = 1; } }); }); });
+      function result(k){
+        var R = P.res[k]; var url = base + '?r=' + k;
+        qb.innerHTML = '<div class="qresult"><img src="' + R.img + '" alt="" style="object-position:' + R.pos + '"><div><p class="qkicker">' + X.you + '</p><h2>' + esc5(R.n) + '</h2><p>' + esc5(R.d) + '</p><p><a class="cta ghost" href="' + rr + R.u + '">' + X.seeprof + '</a> <button type="button" class="cta" data-again>' + X.again + '</button></p>' + share((L === 'pt' ? 'Deu ' : 'I got ') + R.n + (L === 'pt' ? ' no quiz do PRO Dragon Hub! E você?' : ' on the PRO Dragon Hub quiz! What about you?'), url) + '</div></div>';
+        qb.querySelector('[data-again]').addEventListener('click', function(){ pts = {}; ask(0); history.replaceState(null, '', base); });
+        qb.scrollIntoView({behavior:'smooth', block:'start'});
+      }
+      function ask(i){
+        if(i >= P.qs.length){
+          var best = null, bv = -1;
+          Object.keys(P.res).forEach(function(k){ var v = (pts[k] || 0) / (max[k] || 1); if(v > bv){ bv = v; best = k; } });
+          history.replaceState(null, '', base + '?r=' + best); return result(best);
+        }
+        var q = P.qs[i];
+        qb.innerHTML = progress(i, P.qs.length) + '<h2 class="qq">' + esc5(q.q) + '</h2><div class="qopts">' + q.o.map(function(o, k){ return '<button type="button" data-k="' + k + '">' + esc5(o.t) + '</button>'; }).join('') + '</div>';
+        qb.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){ q.o[+b.dataset.k].c.forEach(function(c){ pts[c] = (pts[c] || 0) + 1; }); ask(i + 1); }); });
+      }
+      var pre = new URLSearchParams(location.search).get('r');
+      if(pre && P.res[pre]) result(pre); else ask(0);
+    } else {
+      var TV = Q.triv, ok = 0;
+      function end(){
+        var lv = X.lvl[ok >= 10 ? 3 : ok >= 7 ? 2 : ok >= 4 ? 1 : 0];
+        qb.innerHTML = '<div class="qresult score"><span class="qball">' + ok + '<small>/' + TV.length + '</small></span><div><p class="qkicker">' + X.score + '</p><h2>' + ok + ' ' + X.of + ' ' + TV.length + '</h2><p>' + esc5(lv) + '</p><p><button type="button" class="cta" data-again>' + X.again + '</button></p>' + share((L === 'pt' ? 'Acertei ' : 'I got ') + ok + '/' + TV.length + (L === 'pt' ? ' no teste de Dragon Ball do PRO Dragon Hub. Duvido você bater!' : ' on the PRO Dragon Hub Dragon Ball quiz. Bet you can\'t beat it!'), base) + '</div></div>';
+        qb.querySelector('[data-again]').addEventListener('click', function(){ ok = 0; ask(0); });
+      }
+      function ask(i){
+        if(i >= TV.length) return end();
+        var q = TV[i];
+        qb.innerHTML = progress(i, TV.length) + '<h2 class="qq">' + esc5(q.q) + '</h2><div class="qopts">' + q.o.map(function(o, k){ return '<button type="button" data-k="' + k + '">' + esc5(o) + '</button>'; }).join('') + '</div><div class="qfeed" hidden></div>';
+        qb.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){
+          var k = +b.dataset.k, right = k === q.a; if(right) ok++;
+          qb.querySelectorAll('[data-k]').forEach(function(x){ x.disabled = true; if(+x.dataset.k === q.a) x.classList.add('right'); });
+          if(!right) b.classList.add('wrong');
+          var f = qb.querySelector('.qfeed'); f.hidden = false;
+          f.innerHTML = '<p><b>' + (right ? X.right : X.wrong) + '</b> ' + esc5(q.x) + '</p><button type="button" class="cta">' + (i + 1 < TV.length ? X.next : (L === 'pt' ? 'Ver resultado' : 'See result')) + '</button>';
+          f.querySelector('button').addEventListener('click', function(){ ask(i + 1); }); f.querySelector('button').focus();
+        }); });
+      }
+      ask(0);
+    }
+  }
+
+  // tier list
+  var ta = document.getElementById('tierapp');
+  if(ta && window.TIER){
+    var TI = window.TIER, TT = window.TTXT, KEY = 'pdh-tier-' + L, sel = null;
+    var byId = {}; TI.forEach(function(c){ byId[c.id] = c; });
+    var state = {}; try{ state = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(_){ state = {}; }
+    function tile(c){ return '<button type="button" class="titem" draggable="true" data-id="' + c.id + '" title="' + c.n + '"><img src="' + c.img + '" data-hq="' + c.img2 + '" alt="" style="object-position:' + c.pos + '"><span>' + c.n + '</span></button>'; }
+    function render(){
+      ta.querySelectorAll('.tzone').forEach(function(z){ z.innerHTML = ''; });
+      TI.forEach(function(c){ var z = ta.querySelector('[data-zone="' + (state[c.id] || 'pool') + '"]') || ta.querySelector('[data-zone="pool"]'); z.insertAdjacentHTML('beforeend', tile(c)); });
+      ta.querySelectorAll('.titem img').forEach(function(img){
+        var fb = function(){ if(img.dataset.hq){ img.src = img.dataset.hq; img.removeAttribute('data-hq'); } };
+        img.addEventListener('error', fb); img.addEventListener('load', function(){ if(img.naturalWidth <= 120) fb(); });
+      });
+      try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(_){}
+    }
+    function move(id, zone){ if(zone === 'pool') delete state[id]; else state[id] = zone; sel = null; render(); }
+    ta.addEventListener('dragstart', function(e){ var it = e.target.closest('.titem'); if(it){ e.dataTransfer.setData('text/plain', it.dataset.id); it.classList.add('drag'); } });
+    ta.addEventListener('dragover', function(e){ var z = e.target.closest('.tzone'); if(z){ e.preventDefault(); z.classList.add('over'); } });
+    ta.addEventListener('dragleave', function(e){ var z = e.target.closest('.tzone'); if(z) z.classList.remove('over'); });
+    ta.addEventListener('drop', function(e){ var z = e.target.closest('.tzone'); if(!z) return; e.preventDefault(); z.classList.remove('over'); move(e.dataTransfer.getData('text/plain'), z.dataset.zone); });
+    ta.addEventListener('click', function(e){
+      var it = e.target.closest('.titem');
+      if(it){ e.stopPropagation(); if(sel === it.dataset.id){ sel = null; it.classList.remove('sel'); return; } ta.querySelectorAll('.titem.sel').forEach(function(x){ x.classList.remove('sel'); }); sel = it.dataset.id; it.classList.add('sel'); ta.classList.add('picking'); return; }
+      var z = e.target.closest('.trow, .tpoolwrap');
+      if(z && sel){ var zone = z.querySelector('.tzone').dataset.zone; ta.classList.remove('picking'); move(sel, zone); }
+    });
+    ta.querySelector('[data-treset]').addEventListener('click', function(){ state = {}; render(); });
+    function loadImg(src, cors){ return new Promise(function(ok){ var i = new Image(); if(cors) i.crossOrigin = 'anonymous'; i.onload = function(){ ok(i.naturalWidth > 120 ? i : null); }; i.onerror = function(){ ok(null); }; i.src = src; }); }
+    function siteUrl(){ var h = location.href.split('?')[0], m = h.match(/^https?:\/\/(.*?)\/(pt|en)\//); return m ? m[1] : location.host; }
+    function cover(ctx, img, x, y, w, h, pos){
+      var px = parseFloat(pos) / 100 || .5, py = parseFloat((pos || '').split(' ')[1]) / 100 || .5;
+      var s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
+      ctx.drawImage(img, (img.width - sw) * px, (img.height - sh) * py, sw, sh, x, y, w, h);
+    }
+    async function makePng(){
+      try{ await document.fonts.load('40px Bangers'); }catch(_){}
+      var tiers = [['S', '#ff5a5a'], ['A', '#ff9d2e'], ['B', '#ffd23f'], ['C', '#7ddc6f'], ['D', '#5ab4ff']];
+      var W = 1200, LB = 130, TS = 112, GAP = 8, PER = Math.floor((W - LB - 24) / (TS + GAP)), HEAD = 120, FOOT = 70;
+      var rowsH = tiers.map(function(t){ var n = TI.filter(function(c){ return state[c.id] === t[0]; }).length; return Math.max(1, Math.ceil(n / PER)) * (TS + GAP) + GAP; });
+      var H = HEAD + rowsH.reduce(function(a, b){ return a + b; }, 0) + FOOT;
+      var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var ctx = cv.getContext('2d');
+      var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#16245a'); g.addColorStop(1, '#0b1026'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      var logo = await loadImg(ta.dataset.logo, false);
+      if(logo) ctx.drawImage(logo, 20, 14, 245, 92);
+      ctx.fillStyle = '#ffb81c'; ctx.font = '46px Bangers, Impact, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(TT.title.toUpperCase(), W - 24, 62);
+      var imgs = {}; await Promise.all(TI.map(function(c){ return loadImg(c.img, true).then(function(i){ return i || loadImg(c.img2, true); }).then(function(i){ imgs[c.id] = i; }); }));
+      var y = HEAD;
+      tiers.forEach(function(t, k){
+        var h = rowsH[k];
+        ctx.fillStyle = '#121a3a'; ctx.fillRect(12, y, W - 24, h - 4);
+        ctx.fillStyle = t[1]; ctx.fillRect(12, y, LB - 12, h - 4);
+        ctx.fillStyle = '#030717'; ctx.font = '64px Bangers, Impact, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t[0], 12 + (LB - 12) / 2, y + (h - 4) / 2 + 4);
+        var list = TI.filter(function(c){ return state[c.id] === t[0]; });
+        list.forEach(function(c, i){
+          var cx = LB + 8 + (i % PER) * (TS + GAP), cy = y + GAP / 2 + Math.floor(i / PER) * (TS + GAP);
+          if(imgs[c.id]) cover(ctx, imgs[c.id], cx, cy, TS, TS, c.pos); else { ctx.fillStyle = '#26345f'; ctx.fillRect(cx, cy, TS, TS); }
+          ctx.fillStyle = 'rgba(3,7,23,.78)'; ctx.fillRect(cx, cy + TS - 24, TS, 24);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Archivo, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.n, cx + TS / 2, cy + TS - 11);
+          ctx.strokeStyle = '#030717'; ctx.lineWidth = 2; ctx.strokeRect(cx, cy, TS, TS);
+        });
+        y += h;
+      });
+      ctx.fillStyle = '#ff6b00'; ctx.fillRect(0, H - FOOT + 10, W, 3);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 26px Archivo, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(siteUrl(), 24, H - FOOT / 2 + 6);
+      ctx.fillStyle = '#ffb81c'; ctx.font = '30px Bangers, Impact, sans-serif'; ctx.textAlign = 'right'; ctx.fillText('PRO DRAGON HUB', W - 24, H - FOOT / 2 + 6);
+      return new Promise(function(ok){ cv.toBlob(function(b){ ok(b); }, 'image/png'); });
+    }
+    var saveBtn = ta.querySelector('[data-tsave]'), shareBtn = ta.querySelector('[data-tshare]');
+    saveBtn.addEventListener('click', async function(){
+      var old = saveBtn.textContent; saveBtn.textContent = TT.saving; saveBtn.disabled = true;
+      try{ var b = await makePng(); var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'tier-list-pro-dragon-hub.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }catch(_){}
+      saveBtn.textContent = old; saveBtn.disabled = false;
+    });
+    if(navigator.canShare){
+      try{ if(navigator.canShare({files:[new File([''], 'x.png', {type:'image/png'})]})) shareBtn.hidden = false; }catch(_){}
+      shareBtn.addEventListener('click', async function(){
+        try{ var b = await makePng(); await navigator.share({files:[new File([b], 'tier-list-pro-dragon-hub.png', {type:'image/png'})], title: TT.title, text: TT.title + ' ' + location.href.split('?')[0]}); }catch(_){}
+      });
+    }
+    render();
   }
 
   // comentários: Disqus ou giscus, ligam sozinhos quando houver os dados em assets/config.js

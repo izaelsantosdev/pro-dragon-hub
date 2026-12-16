@@ -7,6 +7,10 @@ window.ADSENSE_CLIENT = '';   // exemplo: 'ca-pub-1234567890123456'
 // Com ele preenchido, todos os links da página Colecionáveis passam a contar comissão.
 window.AMAZON_TAG = '';
 
-// Comentários com giscus (usa as Discussions do GitHub, de graça e sem anúncios).
-// Preencha com os dados que o site giscus.app mostra depois de configurar. Vazio = sem comentários.
+// COMENTÁRIOS
+// Opção 1 (recomendada): Disqus. O fã comenta entrando com Google, Facebook ou X, ou como visitante.
+// Crie o site em https://disqus.com/admin/create/ e cole aqui o "shortname" (ex.: 'prodragonhub').
+window.DISQUS_SHORTNAME = '';
+
+// Opção 2: giscus (usa as Discussions do GitHub; quem comenta precisa de conta no GitHub).
 window.GISCUS = { repo: '', repoId: '', category: '', categoryId: '' };   // exemplo: repo: 'izaelsantosdev/pro-dragon-hub'

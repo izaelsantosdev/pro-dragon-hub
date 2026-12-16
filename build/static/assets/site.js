@@ -273,11 +273,18 @@
     var q0 = new URLSearchParams(location.search).get('q'); if(q0){ qi.value = q0; } run(); qi.focus();
   }
 
-  // comentários (giscus): liga sozinho quando houver os dados em assets/config.js
+  // comentários: Disqus ou giscus, ligam sozinhos quando houver os dados em assets/config.js
   var cm = document.querySelector('[data-comments]');
   if(cm){
-    var G = window.GISCUS || {};
-    if(G.repo && G.repoId && G.categoryId){
+    var G = window.GISCUS || {}, DQ = window.DISQUS_SHORTNAME;
+    if(DQ){
+      // Disqus: o fã comenta com Google, Facebook, X ou como visitante
+      var box = document.createElement('div'); box.id = 'disqus_thread'; cm.appendChild(box);
+      var ident = location.pathname.replace(/^.*?\/(pt|en)\//, '$1/');
+      window.disqus_config = function(){ this.page.url = location.href.split('#')[0].split('?')[0]; this.page.identifier = ident; this.language = L === 'pt' ? 'pt_BR' : 'en'; };
+      var loadDq = function(){ if(loadDq.done) return; loadDq.done = 1; var ds = document.createElement('script'); ds.src = 'https://' + DQ + '.disqus.com/embed.js'; ds.setAttribute('data-timestamp', +new Date()); document.body.appendChild(ds); };
+      if('IntersectionObserver' in window){ var dio = new IntersectionObserver(function(es){ if(es[0].isIntersecting){ loadDq(); dio.disconnect(); } }, {rootMargin:'600px'}); dio.observe(cm); } else loadDq();
+    } else if(G.repo && G.repoId && G.categoryId){
       var gs = document.createElement('script');
       gs.src = 'https://giscus.app/client.js'; gs.async = true; gs.crossOrigin = 'anonymous';
       var at = {'data-repo':G.repo,'data-repo-id':G.repoId,'data-category':G.category || 'Comentarios','data-category-id':G.categoryId,'data-mapping':'pathname','data-strict':'0','data-reactions-enabled':'1','data-emit-metadata':'0','data-input-position':'top','data-theme':'dark_dimmed','data-lang':L === 'pt' ? 'pt' : 'en','data-loading':'lazy'};

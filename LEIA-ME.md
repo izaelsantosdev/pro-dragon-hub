@@ -39,3 +39,29 @@ Aba **Actions > Atualizar e publicar o site > Run workflow**.
 ## Shorts
 
 A busca automática agora traz também os Shorts dos dois canais. Eles aparecem na home e na aba Shorts da página de vídeos.
+
+## Comentários com Disqus (recomendado)
+
+1. Crie uma conta em https://disqus.com e clique em "I want to install Disqus on my site".
+2. Dê um nome ao site. O Disqus mostra o **shortname** (ex.: prodragonhub).
+3. No GitHub, abra **build/static/assets/config.js**, clique no lápis e cole o shortname em `window.DISQUS_SHORTNAME = 'prodragonhub';`.
+4. Clique em Commit. Em 3 minutos os comentários aparecem no fim das matérias e da Enciclopédia.
+
+## Google Search Console (aparecer no Google)
+
+1. Entre em https://search.google.com/search-console e adicione a propriedade do tipo **Prefixo do URL** com o endereço do site.
+2. Escolha o método **Tag HTML** e copie só o código que fica dentro de content="...".
+3. No GitHub, abra **build/google.json**, cole o código em "google_site_verification" e faça o Commit.
+4. Espere o site atualizar (uns 3 minutos) e clique em **Verificar** no Search Console.
+5. Em **Sitemaps**, envie: sitemap.xml
+
+## Google Analytics 4 (ver quantas visitas o site tem)
+
+1. Crie uma propriedade em https://analytics.google.com e um fluxo de dados da Web com o endereço do site.
+2. Copie o **ID da métrica** (começa com G-).
+3. No GitHub, cole em "google_analytics_id" no arquivo **build/google.json** e faça o Commit.
+
+## Netlify antigo
+
+O site antigo do Netlify deve mandar todo mundo para o novo, para o Google não ver duas cópias.
+No painel do Netlify, abra o site, vá em **Deploys** e arraste a pasta **netlify-redireciona** (do zip netlify-redireciona.zip) para a área de deploy manual.

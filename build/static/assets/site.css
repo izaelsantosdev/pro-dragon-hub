@@ -612,3 +612,10 @@ dialog.vertical .player{aspect-ratio:9/16;max-height:72vh;margin-inline:auto}
 .titem.drag{opacity:.5}
 .tactions{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:680px){.trow{grid-template-columns:54px 1fr;min-height:80px}.tlabel{font-size:36px}.titem{width:66px;height:66px}.tzone{min-height:70px}}
+
+/* explore da home: 7 esferas, 4 em cima e 3 embaixo */
+.wikigrid.explore3{grid-template-columns:repeat(12,minmax(0,1fr))}
+.wikigrid.explore3 .wikitile{grid-column:span 3}
+.wikigrid.explore3 .wikitile:nth-child(n+5){grid-column:span 4}
+@media (max-width:1023px){.wikigrid.explore3 .wikitile,.wikigrid.explore3 .wikitile:nth-child(n+5){grid-column:span 6}.wikigrid.explore3 .wikitile:last-child{grid-column:span 12}}
+@media (max-width:840px){.wikigrid.explore3 .wikitile,.wikigrid.explore3 .wikitile:nth-child(n+5),.wikigrid.explore3 .wikitile:last-child{grid-column:span 12}}

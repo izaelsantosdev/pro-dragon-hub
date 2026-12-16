@@ -342,12 +342,12 @@ def md(text, L):
             if rest.strip(): blocks.append(('p', rest.strip()))
         else:
             blocks.append(('p', x))
-    out = []; np_ = 0
+    out = []; np_ = 0; total_p = sum(1 for k_, _ in blocks if k_ == 'p')
     for kind, x in blocks:
         out.append(f'<h2>{e(x)}</h2>' if kind == 'h' else f'<p>{e(x)}</p>')
         if kind == 'p':
             np_ += 1
-            if np_ == 2: out.append(ad(L, 'wide'))
+            if np_ == 2 and total_p >= 4: out.append(ad(L, 'wide'))
     return ''.join(out)
 
 def write(path, content):
@@ -376,16 +376,14 @@ def build_lang(L):
     arrows = f'<div class="sarrows"><button type="button" class="sprev" data-step="-1" aria-label="{e(s["prev"])}">{CHEV}</button><button type="button" class="snext" data-step="1" aria-label="{e(s["next"])}">{CHEV}</button></div>'
     hero = f'''<section class="feature slider" aria-roledescription="carrossel"><span class="aura" aria-hidden="true"></span>{slides}{arrows}<span class="bar" aria-hidden="true"></span></section><div class="slidenav">{dots}</div>'''
     rest = [a for a in AL if a not in tops][:6]
-    ex_items = [(p['art'].format('guia-ordem-para-assistir-dragon-ball'), ('Ordem para assistir' if L == 'pt' else 'Watch order'), ('Séries, filmes e cronologia completa' if L == 'pt' else 'Series, movies and full timeline'), 1),
-                (p['wikient'].format(WIKI[0][L + '_slug']), WIKI[0][L]['titulo'], WIKI[0][L]['dek'], 2),
-                (p['chars'], s['chars'], ('Fichas com história, poderes e transformações' if L == 'pt' else 'Profiles with story, powers and transformations'), 3),
-                (p['anime'], ('Séries' if L == 'pt' else 'Series'), 'Dragon Ball, Z, GT, Super, Daima', 4),
-                (p['wiki'], s['nav']['wiki'], ('Esferas, deuses, técnicas e Toriyama' if L == 'pt' else 'Dragon Balls, gods, techniques and Toriyama'), 5),
-                (p['quizp'], ('Qual guerreiro você seria?' if L == 'pt' else 'Which fighter are you?'), ('Responda 8 perguntas e descubra' if L == 'pt' else 'Answer 8 questions and find out'), 7),
-                (p['tier'], ('Monte sua tier list' if L == 'pt' else 'Make your tier list'), ('Ranqueie os personagens e salve a imagem' if L == 'pt' else 'Rank the characters and save the image'), 6),
-                (p['videos'] + '?formato=shorts', 'Shorts', ('Cortes rápidos do canal' if L == 'pt' else 'Quick clips from the channel'), 3),
-                (p['posts'], ('Mural do canal' if L == 'pt' else 'Channel community'), ('Memes e recados do canal' if L == 'pt' else 'Memes and posts from the channel'), 2)]
-    explore_home = ''.join(f'<a class="wikitile" href="{r}{u}">{ball_svg(n)}<b>{e(t)}</b><small>{e(d)}</small></a>' for u, t, d, n in ex_items)
+    ex_items = [(p['art'].format('guia-ordem-para-assistir-dragon-ball'), ('Ordem para assistir' if L == 'pt' else 'Watch order'), ('Séries, filmes e cronologia completa' if L == 'pt' else 'Series, movies and full timeline')),
+                (p['wikient'].format(WIKI[0][L + '_slug']), WIKI[0][L]['titulo'], ('Todas as formas, do Oozaru ao Ultra Ego' if L == 'pt' else 'Every form, from Great Ape to Ultra Ego')),
+                (p['chars'], s['chars'], ('Fichas com história, poderes e transformações' if L == 'pt' else 'Profiles with story, powers and transformations')),
+                (p['anime'], ('Séries' if L == 'pt' else 'Series'), 'Dragon Ball, Z, GT, Super, Daima'),
+                (p['wiki'], s['nav']['wiki'], ('Esferas, deuses, técnicas e Toriyama' if L == 'pt' else 'Dragon Balls, gods, techniques and Toriyama')),
+                (p['quizp'], ('Qual guerreiro você seria?' if L == 'pt' else 'Which fighter are you?'), ('Responda 8 perguntas e descubra' if L == 'pt' else 'Answer 8 questions and find out')),
+                (p['tier'], ('Monte sua tier list' if L == 'pt' else 'Make your tier list'), ('Ranqueie os personagens e salve a imagem' if L == 'pt' else 'Rank the characters and save the image'))]
+    explore_home = ''.join(f'<a class="wikitile" href="{r}{u}">{ball_svg(n + 1)}<b>{e(t)}</b><small>{e(d)}</small></a>' for n, (u, t, d) in enumerate(ex_items))
     cards = ''.join(art_card(a, L, r) for a in rest)
     theories = [a for a in AL if a['tipo'] == 'teoria' and a not in rest][:2]
     body = f'''<h1 class="vh">PRO Dragon Hub: {e(s['site_desc'])}</h1>
@@ -411,7 +409,7 @@ def build_lang(L):
     kinds = [('', s['all_types'])] + [(k, s['tipo'][k]) for k in ('notícia', 'análise', 'teoria')]
     chips = '<div class="chips" role="group">' + ''.join(f'<button type="button" data-kind="{k}" aria-pressed="{"true" if not k else "false"}">{e(t)}</button>' for k, t in kinds) + '</div>'
     rows = ''.join(f'''<article class="row" data-kind="{a['tipo']}">{img_sd(imgid(a, L))}<div class="copy"><div class="tagrow"><span class="tag t-{ TKC[a['tipo']] }">{e(s['tipo'][a['tipo']])}</span><span>{e(a['serie'])}</span><span>{fdate(a['date'], L)}</span></div><h3><a href="{r}{p['art'].format(a['slug'])}">{e(a[L]['titulo'])}</a></h3><p>{e(a[L]['resumo'])}</p></div></article>''' for a in AL)
-    rows = re.sub(r'((?:<article class="row".*?</article>){5})', lambda m: m.group(1) + ad(L, 'wide'), rows)
+    rows = re.sub(r'((?:<article class="row".*?</article>){5})', lambda m: m.group(1) + ad(L, 'wide listad'), rows)
     body = f'<div class="pagehead">{sectitle(s["news"])}<p>{e(s["site_desc"])}</p></div>{chips}<div class="rows">{rows}</div>'
     write(path, page(L, 'news', path, s['news'], s['site_desc'], body, po['news'], aside_html(L, r)))
 
@@ -477,7 +475,6 @@ def build_lang(L):
 <figure class="hero">{img_max(imgid(a, L), '', a[L]['titulo'])}</figure><p class="credit">{e(credit)}</p>
 {notice}
 <div class="body">{md(a[L]['corpo'], L)}{extra_art}</div>
-{ad(L, 'wide')}
 {player_html}
 {f'<p class="crumbs" style="margin-top:20px">{s["chars"]}: {charlinks}</p>' if charlinks else ''}
 <div class="share"><a href="https://wa.me/?text={e(a[L]['titulo'])}" target="_blank" rel="noopener">WhatsApp</a><a href="https://twitter.com/intent/tweet?text={e(a[L]['titulo'])}" target="_blank" rel="noopener">X</a><button type="button" data-copy>{e(s['copy'])}</button></div>
@@ -485,6 +482,7 @@ def build_lang(L):
 <section class="comments" data-comments>{sectitle(s['comments'], ballz=False)}</section>
 </article>
 <section class="explore">{sectitle("Continue explorando" if L == "pt" else "Keep exploring", ballz=False)}<div class="explinks">{explore}</div></section>
+{ad(L, 'wide')}
 {scenes_html}
 <section style="margin-top:40px">{sectitle(s['related'])}<div class="cards">{''.join(art_card(x, L, r) for x in rel)}</div></section>'''
         ld = {"@context": "https://schema.org", "@type": "Article" if a['tipo'] == 'guia' else "NewsArticle", "headline": a[L]['titulo'], "description": a[L]['resumo'], "datePublished": a['date'], "dateModified": TODAY.isoformat() if a['tipo'] == 'guia' else a['date'],
@@ -756,16 +754,16 @@ def build_lang(L):
 <div class="quizbox" id="quiz" data-kind="{kind}" data-r="{r}"></div>{ad(L, 'wide')}'''
         write(path, page(L, 'quiz', path, title_, intro_, body, po[key_], aside_html(L, r), scripts=qjs))
     path = p['quiz']; r = r_of(path)
-    tiles = ''.join(f'<a class="wikitile" href="{r}{p[k_]}">{ball_svg(n_)}<b>{e(t_)}</b><small>{e(i_)}</small></a>' for (k_, _, t_, i_), n_ in zip(pages_q, (4, 7)))
-    tiles += f'<a class="wikitile" href="{r}{p["tier"]}">{ball_svg(1)}<b>{"Monte sua tier list" if L == "pt" else "Make your tier list"}</b><small>{"Arraste os personagens, salve a imagem e compartilhe" if L == "pt" else "Drag the characters, save the image and share it"}</small></a>'
+    tiles = ''.join(f'<a class="wikitile" href="{r}{p[k_]}">{ball_svg(n_)}<b>{e(t_)}</b><small>{e(i_)}</small></a>' for (k_, _, t_, i_), n_ in zip(pages_q, (1, 2)))
+    tiles += f'<a class="wikitile" href="{r}{p["tier"]}">{ball_svg(3)}<b>{"Monte sua tier list" if L == "pt" else "Make your tier list"}</b><small>{"Arraste os personagens, salve a imagem e compartilhe" if L == "pt" else "Drag the characters, save the image and share it"}</small></a>'
     write(path, page(L, 'quiz', path, 'Quiz', ('Quizzes de Dragon Ball para jogar e compartilhar com os amigos.' if L == 'pt' else 'Dragon Ball quizzes to play and share with friends.'),
-          f'<div class="pagehead">{sectitle("Quiz")}<p>{e("Quizzes de Dragon Ball para jogar e compartilhar com os amigos." if L == "pt" else "Dragon Ball quizzes to play and share with friends.")}</p></div><div class="wikigrid">{tiles}</div>{ad(L, "wide")}', po['quiz'], aside_html(L, r)))
+          f'<div class="pagehead">{sectitle("Quiz")}<p>{e("Quizzes de Dragon Ball para jogar e compartilhar com os amigos." if L == "pt" else "Dragon Ball quizzes to play and share with friends.")}</p></div><div class="wikigrid small">{tiles}</div>{ad(L, "wide")}', po['quiz'], aside_html(L, r)))
 
     # tier list
     path = p['tier']; r = r_of(path)
     titem = [dict(id=k, n=n, img=thumb(vid, 'sddefault'), img2=thumb(vid, 'mqdefault'), pos=POS.get(k, '50% 50%')) for k, n, vid, *_ in CHARS]
-    ttxt = dict(pt=dict(title='Minha tier list de Dragon Ball', pool='Personagens', save='Salvar imagem', share='Compartilhar', reset='Recomeçar', hint='Arraste os personagens para as faixas. No celular, toque no personagem e depois na faixa.', saving='Gerando imagem...', made='Feita em'),
-                en=dict(title='My Dragon Ball tier list', pool='Characters', save='Save image', share='Share', reset='Start over', hint='Drag the characters into the tiers. On a phone, tap a character, then tap a tier.', saving='Creating image...', made='Made at'))[L]
+    ttxt = dict(pt=dict(title='Minha tier list de Dragon Ball', pool='Personagens', save='Salvar imagem', share='Compartilhar', reset='Recomeçar', hint='Arraste os personagens para as faixas. No celular, toque no personagem e depois na faixa.', saving='Gerando imagem...', made='Feita em', cta='Monte a sua tier list em'),
+                en=dict(title='My Dragon Ball tier list', pool='Characters', save='Save image', share='Share', reset='Start over', hint='Drag the characters into the tiers. On a phone, tap a character, then tap a tier.', saving='Creating image...', made='Made at', cta='Make your own tier list at'))[L]
     intro = ('Monte o ranking dos personagens de Dragon Ball, do S ao D, e salve a imagem para postar.' if L == 'pt' else 'Rank the Dragon Ball characters from S to D and save the image to post it.')
     rows_t = ''.join(f'<div class="trow" data-tier="{t}"><span class="tlabel" style="--c:{c}">{t}</span><div class="tzone" data-zone="{t}"></div></div>' for t, c in (('S', '#ff5a5a'), ('A', '#ff9d2e'), ('B', '#ffd23f'), ('C', '#7ddc6f'), ('D', '#5ab4ff')))
     body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['quiz']}">Quiz</a></p><div class="pagehead">{sectitle('Tier list')}<p>{e(intro)}</p></div>

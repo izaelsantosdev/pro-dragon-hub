@@ -1,0 +1,55 @@
+name: Atualizar e publicar o site
+
+on:
+  schedule:
+    - cron: '0 */3 * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Buscar videos novos dos canais
+        run: |
+          pip install --quiet yt-dlp
+          python build/fetch_videos.py
+      - name: Salvar a lista de videos atualizada
+        run: |
+          git config user.name "pro-dragon-hub-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add build/data/catalogo.json
+          git diff --staged --quiet || (git commit -m "Videos novos dos canais" && git push)
+      - name: Montar o site
+        run: |
+          if [ -f CNAME ]; then export BASE_PATH="/"; export SITE_DOMAIN="https://$(cat CNAME)"; else export BASE_PATH="/${{ github.event.repository.name }}/"; fi
+          python build/build.py
+          if [ -f CNAME ]; then cp CNAME dist/CNAME; fi
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

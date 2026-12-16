@@ -82,4 +82,10 @@ Arquivo **build/data/equipe.json**: nome, função e biografia de quem faz o sit
 
 ## Acessibilidade
 
-O botão redondo azul no canto da tela abre: ouvir a página, tamanho do texto, alto contraste, texto espaçado e pausar animações. As páginas em português têm o VLibras (Libras). Os vídeos abrem com legenda quando existe.
+O botão azul no canto da tela abre o painel de acessibilidade:
+
+* Ouvir a página com um player: tempo, pausar e continuar de onde parou, voltar ou avançar um trecho, velocidade de 0,75x a 2x. O trecho lido fica destacado e dá para tocar num parágrafo para ouvir dali.
+* Traduzir em Libras (só nas páginas em português): o intérprete do VLibras sinaliza o texto inteiro, parágrafo por parágrafo. Nas matérias também tem o botão "Ver em Libras".
+* Tamanho do texto, texto espaçado, fonte de leitura fácil, destacar links, alto contraste, pausar animações e legendas nos vídeos.
+
+Legendas: os vídeos abrem como no YouTube, sem legenda forçada. Quem precisa liga "Legendas nos vídeos" no painel e todos os vídeos abrem com legenda.

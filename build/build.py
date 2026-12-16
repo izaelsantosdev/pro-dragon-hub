@@ -1,4 +1,4 @@
-import json, os, re, shutil, html, datetime
+import collections, json, os, re, shutil, html, datetime
 from extra_content import EN, PT_FIX, NEWS
 from scenes import SCENES
 from sections import SAGAS, SHOP
@@ -248,7 +248,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
             "potentialAction": {"@type": "SearchAction", "target": f"{DOMAIN}/{p['search']}?q={{search_term_string}}", "query-input": "required name=search_term_string"},
             "publisher": {"@type": "Organization", "name": "PRO Dragon Hub", "logo": f"{DOMAIN}/assets/logo.png", "sameAs": ["https://www.youtube.com/@rafapro1", "https://www.youtube.com/@proenglish1"]}}, ensure_ascii=False) + '</script>'
     layout = f'<div class="layout wrap"><main id="conteudo">{body}</main><aside>{aside}</aside></div>' if aside else f'<div class="layout single wrap"><main id="conteudo">{body}</main></div>'
-    modal = f'''<dialog id="videoModal" aria-label="{e(s['watch'])}"><div class="dhead"><span>PRO Dragon Hub</span><button class="close" type="button" aria-label="Fechar">×</button></div><div class="player"></div><div class="dfoot"><h3></h3><span class="fanflag" hidden>{e(s['fan'])}</span><a class="cta ghost" target="_blank" rel="noopener" href="#">{e(s['fullyt'])}</a></div></dialog>'''
+    modal = f'''<dialog id="videoModal" aria-label="{e(s['watch'])}"><div class="dhead"><span>PRO Dragon Hub</span><button class="close" type="button" aria-label="Fechar">×</button></div><div class="player"></div><div class="dfoot"><h3></h3><span class="fanflag" hidden>{e(s['fan'])}</span><div class="dbtns"><a class="cta dread" href="#" hidden></a><a class="cta ghost" target="_blank" rel="noopener" href="#">{e(s['fullyt'])}</a></div></div><div class="ad dad" data-lazy-ad role="complementary" aria-label="{e(s['ad'])}">{e(s['ad'])}</div></dialog>'''
     return f'''<!doctype html>
 <html lang="{'pt-BR' if L == 'pt' else 'en'}">
 <head>
@@ -298,16 +298,34 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 
 A11Y_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4" r="2.2"/><path d="M4 7.5c2.6.9 5.3 1.3 8 1.3s5.4-.4 8-1.3M12 8.8V14m0 0-3.2 7M12 14l3.2 7"/></svg>'
 SPK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>'
+HANDS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.3 16a1.6 1.6 0 0 1 2.5-2L7 15.5"/></svg>'
+def _sw(key, label, hint):
+    return f'<button type="button" class="a11y-sw" role="switch" aria-checked="false" data-a11y="{key}"><span><b>{label}</b><small>{hint}</small></span><i aria-hidden="true"></i></button>'
 def a11y_panel(L, r):
-    t = dict(pt=dict(title='Acessibilidade', listen='Ouvir esta página', smaller='Diminuir texto', normal='Texto normal', bigger='Aumentar texto', contrast='Alto contraste', spacing='Texto espaçado', motion='Pausar animações', more='Como o site é acessível', close='Fechar'),
-             en=dict(title='Accessibility', listen='Listen to this page', smaller='Smaller text', normal='Normal text', bigger='Bigger text', contrast='High contrast', spacing='Wider spacing', motion='Pause animations', more='How this site is accessible', close='Close'))[L]
-    vl = '' if L != 'pt' else '<div vw class="enabled"><div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div><script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script><script>addEventListener("load",function(){try{new window.VLibras.Widget("https://vlibras.gov.br/app")}catch(e){}});</script>'
-    return f'''<button class="a11y-btn" type="button" aria-expanded="false" aria-controls="a11y" title="{t['title']}">{A11Y_ICON}<span class="vh">{t['title']}</span></button>
-<div class="a11y" id="a11y" role="dialog" aria-label="{t['title']}" hidden><div class="a11y-head"><b>{t['title']}</b><button type="button" data-a11y="close" aria-label="{t['close']}">×</button></div>
-<button type="button" class="a11y-listen" data-a11y="listen">{SPK_ICON}<span>{t['listen']}</span></button>
-<div class="a11y-row"><button type="button" data-a11y="font-" aria-label="{t['smaller']}">A−</button><button type="button" data-a11y="font0" aria-label="{t['normal']}">A</button><button type="button" data-a11y="font+" aria-label="{t['bigger']}">A+</button></div>
-<button type="button" data-a11y="contrast" aria-pressed="false">{t['contrast']}</button><button type="button" data-a11y="spacing" aria-pressed="false">{t['spacing']}</button><button type="button" data-a11y="motion" aria-pressed="false">{t['motion']}</button>
-<a href="{r}{P[L]['about']}#acessibilidade">{t['more']}</a></div>{vl}'''
+    t = dict(pt=dict(title='Acessibilidade', intro='Ajuste o site do seu jeito. As escolhas ficam salvas neste aparelho.', listen='Ouvir esta página', listen_s='Narração com pausa, velocidade e tempo', libras='Traduzir em Libras', libras_s='O intérprete do VLibras sinaliza o texto inteiro', g_read='Leitura', size='Tamanho do texto', smaller='Diminuir texto', normal='Tamanho normal', bigger='Aumentar texto',
+                     spacing=('Texto espaçado', 'Mais espaço entre linhas e letras'), font=('Fonte de leitura fácil', 'Letras mais simples e largas'), links=('Destacar links', 'Sublinha tudo que é clicável'),
+                     g_view='Visual e vídeos', contrast=('Alto contraste', 'Fundo preto, texto branco e amarelo'), motion=('Pausar animações', 'Para movimentos e trocas automáticas'), cc=('Legendas nos vídeos', 'Abre os vídeos com legenda ligada'),
+                     reset='Restaurar padrão', more='Como o site é acessível', close='Fechar'),
+             en=dict(title='Accessibility', intro='Adjust the site your way. Your choices are saved on this device.', listen='Listen to this page', listen_s='Narration with pause, speed and time', libras='', libras_s='', g_read='Reading', size='Text size', smaller='Smaller text', normal='Normal size', bigger='Bigger text',
+                     spacing=('Wider spacing', 'More room between lines and letters'), font=('Easy-read font', 'Simpler, wider letters'), links=('Highlight links', 'Underlines everything clickable'),
+                     g_view='Display and videos', contrast=('High contrast', 'Black background, white and yellow text'), motion=('Pause animations', 'Stops motion and auto-rotating slides'), cc=('Captions on videos', 'Opens videos with captions turned on'),
+                     reset='Reset to default', more='How this site is accessible', close='Close'))[L]
+    libras_btn = f'<button type="button" class="a11y-big" data-a11y="libras">{HANDS_ICON}<span><b>{t["libras"]}</b><small>{t["libras_s"]}</small></span></button>' if L == 'pt' else ''
+    vl = '' if L != 'pt' else '<script>window.VLibrasWidget={path:"https://vlibras.gov.br/app"};</script><script src="https://vlibras.gov.br/app/vlibras-plugin.js" defer></script>'
+    return f'''<button class="a11y-btn" type="button" aria-expanded="false" aria-controls="a11y">{A11Y_ICON}<span class="a11y-btn-t">{t['title']}</span></button>
+<div class="a11y" id="a11y" role="dialog" aria-modal="false" aria-labelledby="a11y-t" hidden>
+<div class="a11y-head"><div><b id="a11y-t">{t['title']}</b><p>{t['intro']}</p></div><button type="button" class="a11y-x" data-a11y="close" aria-label="{t['close']}">×</button></div>
+<div class="a11y-body">
+<button type="button" class="a11y-big" data-a11y="listen">{SPK_ICON}<span><b>{t['listen']}</b><small>{t['listen_s']}</small></span></button>
+{libras_btn}
+<h3>{t['g_read']}</h3>
+<div class="a11y-size"><span id="a11y-sz">{t['size']}</span><div role="group" aria-labelledby="a11y-sz"><button type="button" data-a11y="font-" aria-label="{t['smaller']}">A−</button><output data-a11y-size>100%</output><button type="button" data-a11y="font+" aria-label="{t['bigger']}">A+</button></div></div>
+{_sw('spacing', *t['spacing'])}{_sw('font', *t['font'])}{_sw('links', *t['links'])}
+<h3>{t['g_view']}</h3>
+{_sw('contrast', *t['contrast'])}{_sw('motion', *t['motion'])}{_sw('cc', *t['cc'])}
+</div>
+<div class="a11y-foot"><button type="button" class="a11y-reset" data-a11y="reset">{t['reset']}</button><a href="{r}{P[L]['about']}#acessibilidade">{t['more']}</a></div>
+</div>{vl}'''
 
 def ad(L, cls=''):
     return f'<div class="ad {cls}" role="complementary" aria-label="{S[L]["ad"]}">{S[L]["ad"]}</div>'
@@ -326,20 +344,24 @@ def aside_html(L, r):
         one = '<a class="channel" href="https://www.youtube.com/@proenglish1?sub_confirmation=1" target="_blank" rel="noopener"><span><b>PRO English</b><small>About 171K subscribers talking Dragon Ball</small></span><span class="yt">Subscribe</span></a>'
     chans = f'<section class="panel"><h2 class="asidehead">{"O canal" if L == "pt" else "The channel"}</h2><div class="channels">{one}</div></section>'
     ev = upcoming(L)[:3]
-    evh = ''.join(f'<li><span class="evd">{e(x["quando"])}</span><b>{e(x["t"])}</b></li>' for x in ev)
+    evh = ''.join(f'<li title="{e(x["quando"])}: {e(x["t"])}"><span class="evd">{e(x["qc"])}</span><b>{e(x["ts"])}</b></li>' for x in ev)
     calp = f'<section class="panel"><h2 class="asidehead">{"Próximas datas" if L == "pt" else "Coming up"}</h2><ul class="evmini">{evh}</ul><a class="entry" href="{r}{p["cal"]}"><span><b>{"Calendário completo" if L == "pt" else "Full calendar"}</b></span>{ARROW}</a></section>' if ev else ''
     return cd + calp + ch + chans + ad(L, 'tall')
+
+MES_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+def shortdate(dt, L):
+    return f'{dt.day} {MES_PT[dt.month - 1]}' if L == 'pt' else dt.strftime('%b ') + str(dt.day)
 
 def upcoming(L):
     out = []
     for n, dt in EPS:
         if dt and dt.date() >= TODAY:
-            out.append(dict(d=dt.strftime('%Y-%m-%d'), cat='anime', quando=fdate(dt.strftime('%Y-%m-%d'), L), t=(f'Dragon Ball Super: Beerus, episódio {n}' if L == 'pt' else f'Dragon Ball Super: Beerus, episode {n}'),
+            out.append(dict(d=dt.strftime('%Y-%m-%d'), cat='anime', quando=fdate(dt.strftime('%Y-%m-%d'), L), qc=shortdate(dt, L), ts=(f'Super: Beerus, ep. {n}'), t=(f'Dragon Ball Super: Beerus, episódio {n}' if L == 'pt' else f'Dragon Ball Super: Beerus, episode {n}'),
                             x=('Na Crunchyroll às 13h, horário de Brasília.' if L == 'pt' else 'On Crunchyroll, same day as Japan.'), src=None, art=None, ep=True))
     for ev in EVENTOS:
         if ev.get('pt_only') and L == 'en': continue
         if (ev.get('fim') or ev['d']) < TODAY.isoformat(): continue
-        out.append(dict(d=ev['d'], cat=ev['cat'], quando=ev['quando'][0 if L == 'pt' else 1], t=ev['t'][0 if L == 'pt' else 1], x=ev['x'][0 if L == 'pt' else 1], src=ev.get('src'), art=ev.get('art')))
+        out.append(dict(d=ev['d'], cat=ev['cat'], quando=ev['quando'][0 if L == 'pt' else 1], qc=ev['qc'][0 if L == 'pt' else 1], ts=ev['ts'][0 if L == 'pt' else 1], t=ev['t'][0 if L == 'pt' else 1], x=ev['x'][0 if L == 'pt' else 1], src=ev.get('src'), art=ev.get('art')))
     out.sort(key=lambda x: x['d'])
     return out
 
@@ -371,6 +393,25 @@ def shop_strip(L, key, r):
     tiles = ''.join(f'<a class="shoptile aff" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, q in SECSHOP[key])
     note = 'Links de afiliado da Amazon: o portal pode ganhar uma comissão, sem custo extra para você.' if L == 'pt' else 'Amazon affiliate links: the site may earn a commission at no extra cost to you.'
     return f'<section style="margin-top:38px">{sectitle(("Colecionáveis" if L == "pt" else "Collectibles"), (("Ver a loja" if L == "pt" else "See the shop"), r + P[L]["shop"]))}<p class="count">{e(note)}</p><div class="shopgrid">{tiles}</div></section>'
+
+def char_shop(L, k, n, r):
+    base = 'https://www.amazon.com.br/s?k=' if L == 'pt' else 'https://www.amazon.com/s?k='
+    q = n.replace('Número', 'Android').replace('Majin ', '')
+    items = [('Action figures e estátuas', 'Action figures and statues', f'Bonecos de {n} para a estante', f'{n} figures for your shelf', f'{q} dragon ball figure'),
+             ('Funko Pop', 'Funko Pop', f'A versão Funko de {n}', f'The Funko version of {n}', f'funko pop {q} dragon ball'),
+             ('Camisetas e moletons', 'T-shirts and hoodies', f'Roupas com estampa de {n}', f'Apparel featuring {n}', (f'camiseta {q} dragon ball' if L == 'pt' else f'{q} dragon ball t-shirt')),
+             ('Chaveiros, cards e pôsteres', 'Keychains, cards and posters', f'Lembranças menores de {n}', f'Smaller {n} keepsakes', f'{q} dragon ball chaveiro' if L == 'pt' else f'{q} dragon ball keychain')]
+    tiles = ''.join(f'<a class="shoptile aff" href="{base}{qq.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, qq in items)
+    note = 'Links de afiliado da Amazon: o portal pode ganhar uma comissão, sem custo extra para você.' if L == 'pt' else 'Amazon affiliate links: the site may earn a commission at no extra cost to you.'
+    return f'<section style="margin-top:38px" id="colecionaveis">{sectitle((f"Colecionáveis de {n}" if L == "pt" else f"{n} collectibles"), (("Ver a loja" if L == "pt" else "See the shop"), r + P[L]["shop"]))}<p class="count">{e(note)}</p><div class="shopgrid">{tiles}</div></section>'
+
+def char_nav(L, has_bio, has_arts, has_vids):
+    it = []
+    if has_bio: it.append(('bio', 'Biografia' if L == 'pt' else 'Biography'))
+    if has_arts: it.append(('materias', 'Matérias' if L == 'pt' else 'Articles'))
+    if has_vids: it.append(('videos', 'Vídeos' if L == 'pt' else 'Videos'))
+    it.append(('colecionaveis', 'Colecionáveis' if L == 'pt' else 'Collectibles'))
+    return '<nav class="charnav" aria-label="' + ('Nesta página' if L == 'pt' else 'On this page') + '">' + ''.join(f'<a href="#{a}">{e(b)}</a>' for a, b in it) + '</nav>'
 
 def vid_card(v, L):
     s = S[L]
@@ -425,10 +466,38 @@ def write(path, content):
     open(fp, 'w', encoding='utf-8').write(content)
 
 # ---------------------------------------------------------------- páginas
+def link_videos(L, AL):
+    """Liga cada vídeo à página de texto mais próxima: a matéria do próprio vídeo, a ficha do personagem ou a página da série."""
+    p = P[L]
+    by_yt = {}
+    for a in AL:
+        for y in (ytid(a, L), a['yt']):
+            if y and y not in by_yt: by_yt[y] = a
+    names = {k: n for k, n, *_ in CHARS}
+    names.update({k: n for k, n, *_ in EXTRA})
+    rx_extra = [(k, n, re.compile(rx, re.I)) for k, n, dp, de, facts, rx, col, secs in EXTRA]
+    allv = VIDEOS[L] + SHORTS[L]
+    freq = collections.Counter(c for v in allv for c in v['c'])
+    ser = {x['vids'].get('serie'): x for x in SERIES if x['vids'].get('serie')}
+    for v in allv:
+        a = by_yt.get(v['id'])
+        if a:
+            v['m'] = p['art'].format(a['slug']); v['ml'] = 'Ver matéria' if L == 'pt' else 'Read the article'; continue
+        cs = sorted([c if c != 'black-freeza' else 'freeza' for c in v['c']], key=lambda c: freq.get(c, 0))
+        k = next((c for c in cs if c in names), None)
+        if not k:
+            k = next((kk for kk, nn, rx in rx_extra if rx.search(v['t'])), None)
+        if k:
+            v['m'] = p['char'].format(k); v['ml'] = (f'Ver matéria sobre {names[k]}' if L == 'pt' else f'Read about {names[k]}'); continue
+        x = ser.get(v['s'])
+        if x:
+            v['m'] = p['serie'].format(x['slug']); v['ml'] = (f'Ver matéria sobre {x["nome"]}' if L == 'pt' else f'Read about {x["nome"]}')
+
 def build_lang(L):
     s = S[L]; p = P[L]; O = 'en' if L == 'pt' else 'pt'; po = P[O]; AL = ART_L[L]
     def r_of(path): return '../' * path.count('/')
     vids = VIDEOS[L]
+    link_videos(L, AL)
     an = [v for v in vids if v['k'] == 'analise_ou_noticia']
     fa = [v for v in vids if v['k'] == 'historia_de_fa']
 
@@ -541,7 +610,7 @@ def build_lang(L):
 <div class="tagrow"><span class="tag t-{tk}">{e(s['tipo'][a['tipo']])}</span><span>{e(a['serie'])}</span></div>
 <h1>{e(a[L]['titulo'])}</h1>
 <p class="dek">{e(a[L]['resumo'])}</p>
-<div class="byline"><img src="{r}assets/avatar.png" alt=""><span>{s['by']} <a href="{r}{p['author']}"><b>{'Rafa PRO' if L=='pt' else 'PRO English'}</b></a></span><time datetime="{a['date']}">{fdate(a['date'], L)}</time><span>{readmin(a, L)} {s['min']}</span><button type="button" class="listenbtn" data-listen>{SPK_ICON}<span>{'Ouvir matéria' if L == 'pt' else 'Listen'}</span></button></div>
+<div class="byline"><img src="{r}assets/avatar.png" alt=""><span>{s['by']} <a href="{r}{p['author']}"><b>{'Rafa PRO' if L=='pt' else 'PRO English'}</b></a></span><time datetime="{a['date']}">{fdate(a['date'], L)}</time><span>{readmin(a, L)} {s['min']}</span><span class="a11yacts"><button type="button" class="listenbtn" data-listen>{SPK_ICON}<span>{'Ouvir matéria' if L == 'pt' else 'Listen'}</span></button>{f'<button type="button" class="listenbtn" data-libras>{HANDS_ICON}<span>Ver em Libras</span></button>' if L == 'pt' else ''}</span></div>
 <figure class="hero">{img_max(imgid(a, L), '', a[L]['titulo'])}</figure><p class="credit">{e(credit)}</p>
 {notice}
 <div class="body">{md(a[L]['corpo'], L)}{extra_art}</div>
@@ -597,23 +666,21 @@ def build_lang(L):
         fl = ''.join(f'<dt>{e(f[0] if L=="pt" else f[1])}</dt><dd>{e(f[2] if L=="pt" else f[3])}</dd>' for f in facts)
         bioh = ''.join(f'<h2>{e(sec[0] if L == "pt" else sec[1])}</h2>' + ''.join(f'<p>{e(x)}</p>' for x in (sec[2] if L == 'pt' else sec[3]).split('\n\n')) for sec in secs)
         blk = ''
-        if m_an: blk += f'<section style="margin-top:38px">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in m_an[:8])}</div></section>'
-        if m_fa: blk += f'<section style="margin-top:38px">{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n)}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in m_fa[:8])}</div></section>'
+        if m_an: blk += f'<section style="margin-top:38px" id="videos">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in m_an[:8])}</div></section>'
+        if m_fa: blk += f'<section style="margin-top:38px"{"" if m_an else " id=videos"}>{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n)}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in m_fa[:8])}</div></section>'
         if len(m_sh) >= 2: blk += f'<section style="margin-top:38px">{sectitle(s["shorts"])}<div class="shorts">{"".join(short_card(v, L) for v in m_sh[:6])}</div></section>'
         body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
 <div class="charhead">{mono(n, col, 'mono big')}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl></div></div>
-<div class="prose charbio">{bioh}</div>{ad(L, 'wide')}
+{char_nav(L, True, False, bool(m_an or m_fa))}
+<div class="prose charbio" id="bio">{bioh}</div>{ad(L, 'wide')}
 {blk}
+{char_shop(L, k, n, r)}
 {fandom_box(k, n, L)}'''
         write(path, page(L, 'chars', path, (f'Quem é {n}' if L == 'pt' else f'Who is {n}'), dp if L == 'pt' else de, body, po['char'].format(k), None))
     for k, n, vid, dp, de, facts in CHARS:
         path = p['char'].format(k); r = r_of(path)
         mine = [v for v in vids if k in v['c'] or (k == 'freeza' and 'black-freeza' in v['c'])]
         arts = [a for a in AL if k in a['chars']]
-        both = []
-        for v in vids:
-            if (k in v['c'] or (k == 'freeza' and 'black-freeza' in v['c'])) and v['id'] != vid and v not in both and v['k'] == 'analise_ou_noticia': both.append(v)
-        gal = f'<section style="margin-top:38px">{sectitle((f"Galeria de {n}" if L == "pt" else f"{n} gallery"))}<div class="gallery">' + ''.join(f'<a href="#" data-video="{vdata(v)}" aria-label="{e(v["t"])}"><img loading="lazy" src="{thumb(v["id"], "mqdefault")}" alt=""></a>' for v in both[:24]) + '</div></section>' if len(both) >= 3 else ''
         fl = ''.join(f'<dt>{e(f[0] if L=="pt" else f[1])}</dt><dd>{e(f[2] if L=="pt" else f[3])}</dd>' for f in facts)
         bio = BIO.get(k, {})
         biohtml = ''
@@ -623,18 +690,20 @@ def build_lang(L):
             rows_tf = ''.join(f'<tr><td>{e(t[0] if L == "pt" else t[1])}</td><td>{e(t[2] if L == "pt" else t[3])}</td></tr>' for t in bio['tf'])
             biohtml += f'<h2>{"Transformações" if L == "pt" else "Transformations"}</h2><table class="eps tftable"><thead><tr><th>{"Forma" if L == "pt" else "Form"}</th><th>{"Primeira aparição" if L == "pt" else "First appearance"}</th></tr></thead><tbody>{rows_tf}</tbody></table>'
             biohtml += f'<p><a href="{r}{p["wikient"].format(WIKI[0][L + "_slug"])}">{"Como funciona cada transformação" if L == "pt" else "How each transformation works"}</a></p>'
-        biohtml = (f'<div class="prose charbio">{biohtml}</div>' if biohtml else '') + ad(L, 'wide')
+        has_bio = bool(biohtml)
+        biohtml = (f'<div class="prose charbio" id="bio">{biohtml}</div>' if biohtml else '') + ad(L, 'wide')
         mine_an = [v for v in mine if v['k'] == 'analise_ou_noticia']
         mine_fa = [v for v in mine if v['k'] == 'historia_de_fa']
         fanblk = ''
-        if mine_an: fanblk += f'<section style="margin-top:38px">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in mine_an[:8])}</div></section>'
-        if mine_fa: fanblk += f'<section style="margin-top:38px">{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n, ((s["seeall"]), r + p["videos"] + "?personagem=" + k))}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in mine_fa[:8])}</div></section>'
+        if mine_an: fanblk += f'<section style="margin-top:38px" id="videos">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in mine_an[:8])}</div></section>'
+        if mine_fa: fanblk += f'<section style="margin-top:38px"{"" if mine_an else " id=videos"}>{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n, ((s["seeall"]), r + p["videos"] + "?personagem=" + k))}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in mine_fa[:8])}</div></section>'
         body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
 <div class="charhead"><img src="{thumb(vid, 'maxresdefault')}" data-hq="{thumb(vid, 'sddefault')}" data-hq2="{thumb(vid, 'mqdefault')}" alt="{e(n)}" style="object-position:{POS.get(k, '50% 50%')}"><div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl><a class="cta" href="{r}{p['videos']}?personagem={k}">{e(s['seeall'])}{ARROW}</a></div></div>
+{char_nav(L, has_bio, bool(arts), bool(mine))}
 {biohtml}
-{f'<section>{sectitle(s["news_of"] + " " + n)}<div class="cards">{"".join(art_card(a, L, r) for a in arts[:6])}</div></section>' if arts else ''}
- {gal}
+{f'<section id="materias">{sectitle(s["news_of"] + " " + n)}<div class="cards">{"".join(art_card(a, L, r) for a in arts[:6])}</div></section>' if arts else ''}
 {fanblk}
+{char_shop(L, k, n, r)}
 {fandom_box(k, n, L)}'''
         ctitle = (f'{n}: história, poderes e transformações' if L == 'pt' else f'{n}: story, powers and transformations') if bio.get('tf') else (f'Quem é {n}' if L == 'pt' else f'Who is {n}')
         write(path, page(L, 'chars', path, ctitle, dp if L == 'pt' else de, body, po['char'].format(k), None, og_img=thumb(vid, 'maxresdefault')))
@@ -914,8 +983,8 @@ def build_lang(L):
             li = 0 if L == 'pt' else 1
             team = ''.join(f'''<article class="person">{f'<img src="{r}assets/avatar.png" alt="" width="96" height="96">' if x.get('foto') == 'avatar' else f'<div class="mono small" aria-hidden="true" style="--c:#1b3fa0"><span>{e(x["iniciais"])}</span></div>'}<div><h3>{e(x['nome'])}</h3><p class="role">{e(x['papel'][li])}</p><p>{e(x['bio'][li])}</p>{''.join(f'<a href="{e(u)}" target="_blank" rel="noopener">{e(t_)}</a>' for t_, u in x.get('links', []))}</div></article>''' for x in EQUIPE)
             extra = f'<section class="team"><h2>{"Quem faz o PRO Dragon Hub" if L == "pt" else "Who makes PRO Dragon Hub"}</h2>{team}</section>'
-            extra += ('<section class="prose" id="acessibilidade"><h2>Acessibilidade</h2><p>Queremos que todo fã consiga usar o site. Por isso:</p><ul><li>Toda página pode ser <b>ouvida</b>: use o botão de acessibilidade, no canto da tela, ou o botão "Ouvir matéria" nas matérias. A leitura usa a voz do seu próprio aparelho.</li><li>As páginas em português têm o <b>VLibras</b>, o tradutor de Libras do governo federal, para pessoas surdas.</li><li>Os vídeos abrem com <b>legendas</b> ligadas quando o YouTube tem legenda disponível.</li><li>Dá para <b>aumentar o texto</b>, ligar o <b>alto contraste</b>, deixar o texto mais <b>espaçado</b> e <b>pausar as animações</b>. O site lembra a sua escolha.</li><li>O site funciona com leitores de tela e com o teclado, e respeita a configuração de reduzir movimento do seu aparelho.</li></ul><p>Encontrou alguma barreira? Fale com a gente pela página de contato.</p></section>'
-                      if L == 'pt' else '<section class="prose" id="acessibilidade"><h2>Accessibility</h2><p>We want every fan to be able to use this site. That is why:</p><ul><li>Every page can be <b>listened to</b>: use the accessibility button in the corner of the screen, or the "Listen" button on stories. It uses your own device\'s voice.</li><li>Videos open with <b>captions</b> turned on when YouTube has them.</li><li>You can <b>enlarge text</b>, switch on <b>high contrast</b>, add <b>wider spacing</b> and <b>pause animations</b>. The site remembers your choice.</li><li>The site works with screen readers and the keyboard, and respects your device\'s reduced motion setting.</li></ul><p>Found a barrier? Tell us through the contact page.</p></section>')
+            extra += ('<section class="prose" id="acessibilidade"><h2>Acessibilidade</h2><p>Queremos que todo fã consiga usar o site, inclusive quem é cego, surdo, tem baixa visão ou dificuldade de leitura. Por isso:</p><ul><li>Toda página pode ser <b>ouvida</b>. O player mostra o tempo, deixa pausar e continuar de onde parou, voltar ou avançar um trecho e mudar a velocidade. Também dá para tocar em qualquer parágrafo para ouvir a partir dele. O trecho lido fica destacado no texto.</li><li>As páginas em português podem ser <b>traduzidas para Libras</b> pelo VLibras, o tradutor do governo federal. O botão "Ver em Libras" faz o intérprete sinalizar a matéria inteira, parágrafo por parágrafo.</li><li>No painel de acessibilidade dá para ligar <b>legendas</b> em todos os vídeos, quando o YouTube tem legenda.</li><li>Também dá para <b>aumentar o texto</b>, usar uma <b>fonte de leitura fácil</b>, deixar o texto mais <b>espaçado</b>, <b>destacar os links</b>, ligar o <b>alto contraste</b> e <b>pausar as animações</b>. O site lembra a sua escolha neste aparelho.</li><li>O site funciona com leitores de tela e só com o teclado, e respeita a configuração de reduzir movimento do seu aparelho.</li></ul><p>Encontrou alguma barreira? Fale com a gente pela página de contato.</p></section>'
+                      if L == 'pt' else '<section class="prose" id="acessibilidade"><h2>Accessibility</h2><p>We want every fan to be able to use this site, including people who are blind, deaf, have low vision or find reading hard. That is why:</p><ul><li>Every page can be <b>listened to</b>. The player shows the time, lets you pause and pick up where you stopped, go back or forward one passage and change the speed. You can also tap any paragraph to listen from there. The passage being read is highlighted in the text.</li><li>In the accessibility panel you can turn on <b>captions</b> for every video, when YouTube has them.</li><li>You can also <b>enlarge text</b>, use an <b>easy-read font</b>, add <b>wider spacing</b>, <b>highlight links</b>, switch on <b>high contrast</b> and <b>pause animations</b>. The site remembers your choice on this device.</li><li>The site works with screen readers and the keyboard alone, and respects your device\'s reduced motion setting.</li></ul><p>Found a barrier? Tell us through the contact page.</p></section>')
         write(path, page(L, 'about' if key == 'about' else '', path, title, title, f'<div class="pagehead">{sectitle(title, ballz=False)}</div><div class="prose">{content}</div>{extra}', po[key]))
 
 POS = {'goku': '74% 40%', 'vegeta': '55% 40%', 'beerus': '26% 40%', 'whis': '52% 40%', 'freeza': '55% 40%', 'zeno': '68% 40%', 'daishinkan': '30% 40%', 'gohan': '35% 40%', 'gogeta': '22% 40%', 'caulifla': '35% 40%', 'vegetto': '22% 45%', 'broly': '18% 40%', 'majin-boo': '42% 30%', 'gomah': '62% 30%', 'shenlong': '82% 40%'}

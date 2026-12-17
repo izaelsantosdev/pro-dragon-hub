@@ -139,3 +139,10 @@ Novidades da versão 20:
 * Personagens separados por grupo (Saiyajins, Deuses e anjos, Vilões, Aliados), agora com foto também para Bardock, Jiren e Zalama.
 * Nenhuma foto repetida na mesma página: o build confere sozinho e avisa se aparecer repetição. Capas sem versão HD carregam direto na versão menor (mais rápido).
 * Rode o comunidade.sql de novo no SQL Editor (cria as colunas admin e avatar_cfg e as funções top_geral e niveis).
+
+Novidades da versão 21:
+* Montador de avatar novo, feito com as peças que o Izael desenhou (pasta AVATAR SITE): 870 peças recortadas e encaixadas no boneco base, masculino e feminino, numa pose só (em pé). Abas: corpo e tom de pele, cabelo, rosto (olhos, boca, expressão completa, barba, extras), cabeça, roupa com cor, calça e calçado com cor, acessórios, mão, costas, companheiro, aura, fundo e moldura.
+* Peças bloqueadas: umas liberam por nível do ranking (Guerreiro Z, Super Saiyajin, Deus, Blue e Instinto Superior) e outras são só de apoiador (companheiros, auras grandes, cabelos arco‑íris, armaduras especiais, cor ouro, tons de pele especiais). A pessoa pode experimentar tudo, mas só salva o que já liberou. O banco confere de novo na hora de salvar (tabela avatar_itens).
+* As peças ficam em build/static/assets/avatar (folhas WebP + manifest.json). Existe uma versão menor (mini-...) só para os avatares pequenos dos comentários e do ranking, para carregar rápido.
+* Rode o comunidade.sql de novo no SQL Editor (cria a tabela avatar_itens e atualiza a conferência do avatar).
+* Subir no GitHub: a pasta build agora tem 85 arquivos e cabe num upload só (o limite do site é 100 por vez).

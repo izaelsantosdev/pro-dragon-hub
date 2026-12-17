@@ -24,7 +24,7 @@ if not DOMAIN and os.environ.get('GITHUB_REPOSITORY_OWNER') and BASE_PATH != '/'
 TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).date()   # hoje em Brasília
 e = html.escape
 EQUIPE = json.load(open(os.path.join(ROOT, 'data', 'equipe.json'), encoding='utf-8'))['pessoas']
-VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js'))).hexdigest()[:8]
+VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js', 'avatar.js', 'comunidade.js'))).hexdigest()[:8]
 POSTS = json.load(open(os.path.join(ROOT, 'data', 'posts.json'), encoding='utf-8'))
 try: GV = json.load(open(os.path.join(ROOT, 'google.json'), encoding='utf-8'))
 except Exception: GV = {}

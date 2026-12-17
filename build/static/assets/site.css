@@ -1121,3 +1121,19 @@ img.hq43{object-view-box:inset(12.5% 0 12.5% 0)}
 .bguide li{counter-increment:bg;padding:16px;border:2px solid var(--ink);background:var(--tile)}
 .bguide li b::before{content:counter(bg) ". ";color:var(--gold)}
 .bguide p{margin:6px 0 0;color:var(--sub);font-size:14.5px;line-height:1.5}
+/* montador v21 (peças em imagem) */
+.abprev{aspect-ratio:549/756;position:relative;background:#0d1536}
+.abprev canvas{width:100%;height:100%;display:block}
+.abload{position:absolute;inset:auto 0 12px 0;text-align:center;font-weight:700;color:var(--gold);text-shadow:0 1px 2px #000}
+.abthumb canvas{width:100%;height:100%;display:block}
+.abthumb{width:84px;height:84px;background:radial-gradient(circle at 50% 40%,#22306a,#0d1536)}
+.abthumb.none{background:#0d1536 linear-gradient(45deg,transparent 47%,#ff6b6b 47%,#ff6b6b 53%,transparent 53%)}
+.abopts{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+#abp{max-height:min(78vh,900px);overflow:auto;padding-right:6px;overscroll-behavior:contain}
+.abopt.locked .abthumb{opacity:.75}
+.ablock.open{opacity:.55}
+.cav.pavw img{width:100%;height:100%;object-fit:cover;display:block}
+.cav.pavw:empty{background:radial-gradient(circle at 50% 35%,#2a3c8a,#1a2350)}
+.avmine .cav{width:64px;height:64px}
+@media (max-width:860px){#abp{max-height:none;overflow:visible}.abprev{max-width:340px}}
+.abswatch.orig{background:conic-gradient(#d8312f,#ffd23f,#2fa86a,#2f6fe0,#7b4fd6,#d8312f)}

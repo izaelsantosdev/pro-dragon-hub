@@ -384,3 +384,138 @@ begin
 end $$;
 drop trigger if exists ao_salvar_avatar on public.profiles;
 create trigger ao_salvar_avatar before insert or update of avatar_cfg on public.profiles for each row execute function public.conferir_avatar();
+
+-- 16. v21: avatar montado com as peças em imagem. Cada peça bloqueada diz o que precisa: 'a' = apoiador, número = nível mínimo
+create table if not exists public.avatar_itens (id text primary key, req text not null);
+alter table public.avatar_itens enable row level security;
+drop policy if exists "avatar_itens leitura" on public.avatar_itens;
+create policy "avatar_itens leitura" on public.avatar_itens for select using (true);
+delete from public.avatar_itens;
+insert into public.avatar_itens (id, req) values
+('cor_ouro', 'a'),
+('004_00', '2'),
+('004_01', '4'),
+('004_02', '2'),
+('004_03', '2'),
+('004_12', '2'),
+('004_13', '2'),
+('004_20', '2'),
+('004_21', '2'),
+('004_22', '2'),
+('004_23', '2'),
+('005_00', '1'),
+('005_01', '1'),
+('005_02', '1'),
+('005_03', '1'),
+('005_10', '1'),
+('005_11', '1'),
+('005_12', '1'),
+('005_13', '1'),
+('005_20', '1'),
+('005_21', '1'),
+('005_22', '5'),
+('005_23', '1'),
+('009_23', '3'),
+('012_10', '2'),
+('012_13', 'a'),
+('014_12', '5'),
+('017_10', '5'),
+('017_12', '4'),
+('017_23', 'a'),
+('018_00', '3'),
+('018_01', '3'),
+('018_02', '4'),
+('018_03', '3'),
+('018_10', '5'),
+('018_11', '3'),
+('018_12', '3'),
+('018_13', '3'),
+('018_20', '3'),
+('018_21', '3'),
+('018_22', '3'),
+('018_23', 'a'),
+('025_13', 'a'),
+('032_00', '1'),
+('032_01', '1'),
+('032_02', '1'),
+('032_10', '1'),
+('032_11', '1'),
+('032_12', '1'),
+('033_11', '2'),
+('033_23', 'a'),
+('045_20', '3'),
+('045_21', '3'),
+('047_03', 'a'),
+('048_20', '2'),
+('050_00', 'a'),
+('050_01', 'a'),
+('050_02', 'a'),
+('050_10', 'a'),
+('050_11', 'a'),
+('052_00', 'a'),
+('052_01', 'a'),
+('052_02', 'a'),
+('055_23', '3'),
+('058_23', '3'),
+('060_01', '2'),
+('060_02', '2'),
+('060_10', '2'),
+('060_11', '2'),
+('060_12', '2'),
+('060_13', '2'),
+('060_21', '2'),
+('060_22', '2'),
+('060_23', '2'),
+('061_00', '1'),
+('061_01', '1'),
+('061_02', '1'),
+('061_10', 'a'),
+('061_11', 'a'),
+('061_12', 'a'),
+('118_00', 'a'),
+('118_01', 'a'),
+('118_02', 'a'),
+('118_10', 'a'),
+('118_11', 'a'),
+('118_12', 'a'),
+('119_00', 'a'),
+('119_01', 'a'),
+('119_02', 'a'),
+('119_10', 'a'),
+('119_11', 'a'),
+('119_12', 'a'),
+('120_00', 'a'),
+('120_01', 'a'),
+('120_02', 'a'),
+('120_10', 'a'),
+('120_11', 'a'),
+('120_12', 'a'),
+('corpoF_x_azul', 'a'),
+('corpoF_x_lilas', 'a'),
+('corpoF_x_verde', 'a'),
+('corpoM_x_azul', 'a'),
+('corpoM_x_lilas', 'a'),
+('corpoM_x_verde', 'a');
+
+create or replace function public.conferir_avatar() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  falta int; minimos int[] := array[0, 500, 2000, 6000, 12000, 25000]; pele text;
+begin
+  if new.avatar_cfg is null or coalesce(new.admin, false) then return new; end if;
+  if coalesce((new.avatar_cfg->>'v')::int, 1) <> 2 then
+    -- avatar antigo (desenho): itens x_ só para apoiador
+    if not coalesce(new.apoiador, false) and exists (select 1 from jsonb_each_text(new.avatar_cfg) x where x.value like 'x\_%') then
+      raise exception 'Itens exclusivos de apoiadores';
+    end if;
+    return new;
+  end if;
+  pele := 'corpo' || coalesce(new.avatar_cfg->>'sexo', 'M') || '_' || coalesce(new.avatar_cfg->>'pele', 't1');
+  select count(*) into falta
+    from (select x.value as id from jsonb_each_text(new.avatar_cfg) x union all select pele) u
+    join public.avatar_itens i on i.id = u.id
+   where (i.req = 'a' and not coalesce(new.apoiador, false))
+      or (i.req <> 'a' and coalesce(new.pontos, 0) < minimos[i.req::int + 1]);
+  if falta > 0 then raise exception 'Peça do avatar ainda bloqueada para este perfil'; end if;
+  return new;
+end $$;

@@ -392,11 +392,8 @@ drop policy if exists "avatar_itens leitura" on public.avatar_itens;
 create policy "avatar_itens leitura" on public.avatar_itens for select using (true);
 delete from public.avatar_itens;
 insert into public.avatar_itens (id, req) values
-('cor_ouro', 'a'),
 ('004_00', '2'),
 ('004_01', '4'),
-('004_02', '2'),
-('004_03', '2'),
 ('004_12', '2'),
 ('004_13', '2'),
 ('004_20', '2'),
@@ -495,7 +492,8 @@ insert into public.avatar_itens (id, req) values
 ('corpoF_x_verde', 'a'),
 ('corpoM_x_azul', 'a'),
 ('corpoM_x_lilas', 'a'),
-('corpoM_x_verde', 'a');
+('corpoM_x_verde', 'a'),
+('cor_ouro', 'a');
 
 create or replace function public.conferir_avatar() returns trigger
 language plpgsql security definer set search_path = public as $$

@@ -59,7 +59,7 @@
     ORDER.forEach(function(cat){
       if(cat === 'corpo'){
         L.push('corpo' + c.sexo + '_' + c.pele);
-        if(!c.expressao){ L.push(c.olhos || 'olhosbase_' + c.sexo); L.push(c.boca || 'bocabase_' + c.sexo); }
+        if(!c.expressao){ L.push(c.olhos || 'olhosbase_' + c.sexo + '_' + c.pele); L.push(c.boca || 'bocabase_' + c.sexo + '_' + c.pele); }
         return;
       }
       if(cat === 'olhos' || cat === 'boca') return;

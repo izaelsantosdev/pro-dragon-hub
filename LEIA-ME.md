@@ -146,3 +146,10 @@ Novidades da versão 21:
 * As peças ficam em build/static/assets/avatar (folhas WebP + manifest.json). Existe uma versão menor (mini-...) só para os avatares pequenos dos comentários e do ranking, para carregar rápido.
 * Rode o comunidade.sql de novo no SQL Editor (cria a tabela avatar_itens e atualiza a conferência do avatar).
 * Subir no GitHub: a pasta build agora tem 85 arquivos e cabe num upload só (o limite do site é 100 por vez).
+
+Novidades da versão 22 (correção do avatar):
+* Recorte refeito em resolução cheia: borda limpa, sem o cinza do fundo em volta das peças, brilho dos cabelos e auras sem a mancha cinza, fundos (cenários) sem buracos.
+* Tom de pele escuro sem branco em volta dos olhos, sobrancelhas e boca: o rosto padrão agora existe em cada tom, e as peças de rosto e roupa deixam a pele do corpo aparecer.
+* Encaixe revisado peça por peça: calças mais largas para cobrir as pernas, brincos um em cada orelha, orelhas nas laterais da cabeça, visores no olho, coroas e auréolas em cima da cabeça, faixas na testa, lenços no pescoço, cintos na cintura, munhequeiras no pulso, rabos e espadas nas costas, asas maiores, itens da mão maiores.
+* Tirei dois cabelos com brilho vermelho que não ficaram bons no recorte.
+* Rode o comunidade.sql de novo (só atualiza a lista de peças bloqueadas).

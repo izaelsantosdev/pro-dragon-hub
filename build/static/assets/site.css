@@ -1137,3 +1137,54 @@ img.hq43{object-view-box:inset(12.5% 0 12.5% 0)}
 .avmine .cav{width:64px;height:64px}
 @media (max-width:860px){#abp{max-height:none;overflow:visible}.abprev{max-width:340px}}
 .abswatch.orig{background:conic-gradient(#d8312f,#ffd23f,#2fa86a,#2f6fe0,#7b4fd6,#d8312f)}
+/* montador v23 (desenho próprio) */
+.abprev{aspect-ratio:3/4;position:relative;background:#0d1536}
+.abprev svg{width:100%;height:100%;display:block}
+.abthumb{width:86px;height:86px;border-radius:12px;overflow:hidden;background:#0d1536;display:block}
+.abthumb.full{height:112px;width:84px}
+.abthumb svg{width:100%;height:100%;display:block}
+.abopt{position:relative}
+.abbadge{position:absolute;top:4px;left:4px;width:24px;height:24px;display:grid;place-items:center;filter:drop-shadow(0 1px 1px #000)}
+.abbadge svg{width:100%;height:100%}
+.ablegend .abbadge{position:static;width:22px;height:22px;flex:none}
+.ablegend{padding:14px;border:2px solid #ffb81c55;background:#ffb81c0d;display:grid;gap:8px}
+.ablegend h3{margin:0;font:400 20px/1 var(--disp);letter-spacing:.03em;color:var(--gold)}
+.ablegend ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ablegend li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sub)}
+.ablegend p{margin:0;font-size:14px;color:var(--sub)}.ablegend .cta{justify-self:start}
+.abopt.locked .abthumb,.abopt.locked .abswatch{filter:saturate(.55) brightness(.75)}
+.abopt .ablock{position:absolute;top:4px;right:4px;width:22px;height:22px;background:#10142a;border-radius:50%;padding:3px}
+.cav.pavw svg{width:100%;height:100%;display:block}
+.abopts{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+/* trilha do guerreiro (v23) */
+.quizhub.solo{grid-template-columns:1fr}
+.trail .trhead{display:flex;justify-content:space-between;gap:18px;align-items:end;flex-wrap:wrap}
+.trail .trhead p{margin:6px 0 0;color:var(--sub);max-width:62ch}
+.trstats{display:flex;gap:10px;margin:0}
+.trstats div{padding:10px 16px;border:2px solid var(--ink);background:var(--tile);text-align:center}
+.trstats dt{font-size:13px;color:var(--sub)}.trstats dd{margin:0;font:400 30px/1 var(--disp);color:var(--gold)}
+.trbar{height:14px;border:2px solid var(--ink);background:#0d1536;border-radius:999px;overflow:hidden;margin:16px 0 6px}
+.trbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffd23f);transition:width .4s}
+.trpath{list-style:none;margin:10px auto 0;padding:10px 0 20px;max-width:560px;display:grid;gap:18px}
+.tn{display:flex;justify-content:center;position:relative}
+.tn.t-l{transform:translateX(-90px)}.tn.t-r{transform:translateX(90px)}
+.tnode{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;max-width:100%}
+.tball{flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--ink);background:radial-gradient(circle at 35% 30%,#ffe7a0,#ffb81c 45%,#e86a00);box-shadow:0 6px 0 #8a3d00}
+.tball b{font:400 30px/1 var(--disp);color:#7a1d00}
+.ttip{display:grid;gap:2px;max-width:280px}.ttip small{color:var(--sub);font-size:12px}.ttip b{font-size:15px;line-height:1.25}.ttip em{font-style:normal;font-size:13px;color:var(--gold)}
+.tn.is-done .tball{background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd23f 50%,#d89a00);box-shadow:0 6px 0 #7a5a00}
+.tn.is-done .tball b::after{content:" ✓";font-size:18px}
+.tn.is-now .tball{animation:tpulse 1.6s ease-in-out infinite}
+.tn.is-lock .tball{background:#2a3150;box-shadow:0 6px 0 #161b30}.tn.is-lock .tball b{color:#6d7697}
+.tn.is-lock .ttip{opacity:.55}.tn.is-lock .ttip em{color:var(--sub)}.tn.is-lock .tnode{cursor:not-allowed}
+.tnode:focus-visible .tball{outline:3px solid #fff;outline-offset:4px}
+@keyframes tpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@media (prefers-reduced-motion:reduce){.tn.is-now .tball{animation:none}}
+@media (max-width:640px){.tn{justify-content:flex-start}.tn.t-l{transform:none}.tn.t-c{transform:translateX(22px)}.tn.t-r{transform:translateX(44px)}.tn .ttip{max-width:calc(100vw - 150px)}.tball{width:60px;height:60px}}
+.lwatch{display:grid;gap:10px;margin:14px 0 20px;padding:16px;border:2px solid var(--ink);background:var(--tile)}
+.lwatch h2{margin:0;font:400 24px/1 var(--disp);color:var(--gold)}
+.lwatch.done{opacity:.6}
+.lmeter{height:12px;border:2px solid var(--ink);border-radius:999px;background:#0d1536;overflow:hidden}
+.lmeter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fa9ff,#c9ecff);transition:width .9s linear}
+.lwatch .cta{justify-self:start}.lwatch .cta:disabled{opacity:.5;cursor:not-allowed}
+.pfav{margin-top:30px}

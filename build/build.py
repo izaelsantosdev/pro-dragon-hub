@@ -432,7 +432,7 @@ def char_nav(L, has_bio, has_arts, has_vids):
 def qrel_html(a, L, path):
     if a['slug'] not in QM: return ''
     r = '../' * path.count('/'); u = r + P[L]['qquiz'].format(a['slug'])
-    t = ('Quiz relâmpago', 'Teste o que você guardou da matéria: 3 perguntas, sem consultar o texto e sem ver as respostas. Na comunidade, cada acerto vale pontos.', 'Fazer o quiz') if L == 'pt' else ('Quick quiz', 'Test what you remember from the story: 3 questions, no peeking at the text and no answers shown. In the community, every right answer earns points.', 'Take the quiz')
+    t = ('Lição da Trilha do Guerreiro', 'Assista a um trecho do vídeo e responda 3 perguntas sem consultar o texto. Cada acerto vale pontos no ranking.', 'Fazer a lição') if L == 'pt' else ('Fighter Path lesson', 'Watch part of the video and answer 3 questions without peeking at the text. Every right answer earns ranking points.', 'Start the lesson')
     return f'<section class="qrel" aria-labelledby="qrel-t"><div><h2 id="qrel-t">{t[0]}</h2><p class="count">{e(t[1])}</p></div><a class="cta" href="{u}" target="_blank" rel="noopener">{t[2]} <span class="vh">{"(abre em nova aba)" if L == "pt" else "(opens in a new tab)"}</span></a></section>'
 
 def vid_card(v, L):
@@ -1007,13 +1007,14 @@ def build_lang(L):
     path = p['profile']; r = r_of(path)
     body = f"""<div class="pagehead">{sectitle("Perfil" if pt else "Profile")}</div>
 <div id="perfil" class="cmroot" aria-live="polite"><p class="count">{"Carregando o perfil..." if pt else "Loading profile..."}</p></div>
+<section id="meuavatar" class="pfav" hidden aria-labelledby="meuavatar-t"><h2 class="cmsub" id="meuavatar-t">{"Monte o seu avatar" if pt else "Build your avatar"}</h2><p class="count">{"Seu avatar é você quem monta: escolha corpo, pele, rosto, cabelo, roupa, acessórios, aura, fundo e moldura. Peças com selo são exclusivas de apoiadores, do pódio e de quem sobe de nível." if pt else "You build your own avatar: pick body, skin, face, hair, outfit, accessories, aura, background and frame. Items with a badge are exclusive to supporters, the podium and those who level up."}</p><div id="avbuilder" class="cmroot"></div></section>
 <noscript><p>{"Ative o JavaScript para ver os perfis da comunidade." if pt else "Turn on JavaScript to see community profiles."}</p></noscript>"""
     write(path, page(L, '', path, ("Perfil do usuário" if pt else "User profile"), ("Seu perfil na comunidade do PRO Dragon Hub." if pt else "Your profile in the PRO Dragon Hub community."), body, po['profile'], None, extra_head='<meta name="robots" content="noindex">'))
     path = p['ranking']; r = r_of(path)
     lv = [("Saibaman", "Saibaman", 0), ("Guerreiro Z", "Z Fighter", 500), ("Super Saiyajin", "Super Saiyan", 2000), ("Super Saiyajin Deus", "Super Saiyan God", 6000), ("Super Saiyajin Blue", "Super Saiyan Blue", 12000), ("Instinto Superior", "Ultra Instinct", 25000)]
     lvh = ''.join(f'<li><b>{e(a_ if pt else b_)}</b><span>{n:,} {"pontos" if pt else "points"}</span></li>'.replace(',', '.' if pt else ',') for a_, b_, n in lv)
-    how = ([("Comentar numa matéria", "10 pontos, até 10 por dia"), ("Publicar uma teoria", "30 pontos, até 2 por dia"), ("Receber uma curtida", "2 pontos"), ("Quiz relâmpago das matérias", "5 por acerto e 10 de bônus se acertar tudo, até 6 por dia"), ("Fazer o teste de Dragon Ball", "10 pontos + 5 por acerto, até 3 por dia"), ("Curtir ou comentar um vídeo no YouTube", "5 pontos por vídeo"), ("Se inscrever no canal", "50 pontos, uma vez"), ("Ser membro do canal", "200 pontos por mês e selo de apoiador"), ("Entrar no site", "5 pontos por dia"), ("Missão da semana", "150 pontos")] if pt else
-           [("Comment on a story", "10 points, up to 10 a day"), ("Post a theory", "30 points, up to 2 a day"), ("Get a like", "2 points"), ("Story quick quiz", "5 per right answer plus a 10 bonus for a perfect score, up to 6 a day"), ("Take the Dragon Ball quiz", "10 points + 5 per right answer, up to 3 a day"), ("Like or comment on a YouTube video", "5 points per video"), ("Subscribe to the channel", "50 points, once"), ("Be a channel member", "200 points a month and the supporter badge"), ("Visit the site", "5 points a day"), ("Weekly mission", "150 points")])
+    how = ([("Comentar numa matéria", "10 pontos, até 10 por dia"), ("Publicar uma teoria", "30 pontos, até 2 por dia"), ("Receber uma curtida", "2 pontos"), ("Lição da Trilha do Guerreiro", "5 por acerto e 10 de bônus se acertar tudo, até 6 por dia"), ("Fazer o teste de Dragon Ball", "10 pontos + 5 por acerto, até 3 por dia"), ("Curtir ou comentar um vídeo no YouTube", "5 pontos por vídeo"), ("Se inscrever no canal", "50 pontos, uma vez"), ("Ser membro do canal", "200 pontos por mês e selo de apoiador"), ("Entrar no site", "5 pontos por dia"), ("Missão da semana", "150 pontos")] if pt else
+           [("Comment on a story", "10 points, up to 10 a day"), ("Post a theory", "30 points, up to 2 a day"), ("Get a like", "2 points"), ("Fighter Path lesson", "5 per right answer plus a 10 bonus for a perfect score, up to 6 a day"), ("Take the Dragon Ball quiz", "10 points + 5 per right answer, up to 3 a day"), ("Like or comment on a YouTube video", "5 points per video"), ("Subscribe to the channel", "50 points, once"), ("Be a channel member", "200 points a month and the supporter badge"), ("Visit the site", "5 points a day"), ("Weekly mission", "150 points")])
     howh = ''.join(f'<li><b>{e(a_)}</b><span>{e(b_)}</span></li>' for a_, b_ in how)
     body = f"""<div class="pagehead">{sectitle("Ranking dos usuários" if pt else "User ranking")}<p>{"Quem mais participa da comunidade sobe no ranking. O ranking da semana zera toda segunda-feira." if pt else "The fans who take part the most climb the ranking. The weekly ranking resets every Monday."}</p></div>
 <div class="rkwrap"><div><div class="ctabs" role="tablist"><button type="button" role="tab" id="rk-s" aria-controls="rk-list" aria-selected="true" data-period="semana">{"Esta semana" if pt else "This week"}</button><button type="button" role="tab" id="rk-g" aria-controls="rk-list" aria-selected="false" tabindex="-1" data-period="geral">{"Geral" if pt else "All time"}</button></div>
@@ -1022,25 +1023,28 @@ def build_lang(L):
     write(path, page(L, '', path, ("Ranking dos usuários" if pt else "User ranking"), ("Os usuários que mais participam da comunidade do PRO Dragon Hub, com pódio e mapa de níveis." if pt else "The most active users in the PRO Dragon Hub community, with a podium and level map."), body, po['ranking'], None))
 
     path = p['avatar']; r = r_of(path)
-    body = f"""<div class="pagehead">{sectitle("Monte seu avatar" if pt else "Build your avatar")}<p>{"Crie o seu guerreiro: pele, cabelo, roupa, calçado, acessórios, aura e fundo. Ele aparece ao lado do seu nome nos comentários, no perfil e no ranking. Quem é membro do canal libera itens exclusivos." if pt else "Create your own fighter: skin, hair, outfit, shoes, accessories, aura and background. It shows next to your name on comments, your profile and the ranking. Channel members unlock exclusive items."}</p></div>
+    body = f"""<div class="pagehead">{sectitle("Monte seu avatar" if pt else "Build your avatar")}<p>{"Crie o seu guerreiro: corpo, pele, rosto, cabelo, roupa, acessórios, aura, fundo e moldura. Ele aparece ao lado do seu nome nos comentários, no perfil e no ranking. Quem é membro do canal libera itens exclusivos." if pt else "Create your own fighter: body, skin, face, hair, outfit, accessories, aura, background and frame. It shows next to your name on comments, your profile and the ranking. Channel members unlock exclusive items."}</p></div>
 <div id="avbuilder" class="cmroot"><p class="count">{"Carregando o montador..." if pt else "Loading the builder..."}</p></div>
 <noscript><p>{"Ative o JavaScript para montar seu avatar." if pt else "Turn on JavaScript to build your avatar."}</p></noscript>{ad(L, "wide")}"""
     write(path, page(L, '', path, ("Monte seu avatar" if pt else "Build your avatar"), ("Monte seu avatar de guerreiro com roupas, cabelos, calçados e auras no PRO Dragon Hub." if pt else "Build your fighter avatar with outfits, hairstyles, shoes and auras on PRO Dragon Hub."), body, po['avatar'], None))
 
     write('assets/avatares.js', 'window.AVATARES=' + json.dumps([dict(k=k, n=n, img=thumb(vid, 'mqdefault'), pos=POS.get(k, '50% 50%')) for k, n, vid, *_ in CHARS], ensure_ascii=False) + ';')
-    # quiz relâmpago: uma página por matéria, sem o gabarito (ele fica no Supabase)
+    # trilha do guerreiro: cada lição é um trecho de vídeo + 3 perguntas (o gabarito fica no Supabase)
     pt = L == 'pt'; i = 0 if pt else 1
-    for a in AL:
+    LESSONS = sorted([a for a in AL if a['slug'] in QM], key=lambda a: a['date'])
+    for n_, a in enumerate(LESSONS):
         qs = QM.get(a['slug'])
-        if not qs: continue
+        nxt = LESSONS[n_ + 1] if n_ + 1 < len(LESSONS) else None
+        vid_ = ytid(a, L)
         path = p['qquiz'].format(a['slug']); r = r_of(path); art = p['art'].format(a['slug'])
         GABARITO.extend((art[:-5], k, x[3]) for k, x in enumerate(QM_GABARITO.get(a['slug'], [])))
         data = [dict(q=x[i], o=[o[i] for o in x[2]]) for x in qs]
-        body = f"""<div class="qqwrap"><p class="qkicker">{"Quiz relâmpago" if pt else "Quick quiz"}</p><h1>{e(a[L]['titulo'])}</h1>
-<p>{"Responda de memória, sem voltar à matéria. As respostas certas não aparecem: no fim você vê só quantas acertou." if pt else "Answer from memory, without going back to the story. The right answers are not shown: at the end you only see how many you got."}</p>
-<div class="quizbox" id="qquiz" data-qq="{e(json.dumps(data, ensure_ascii=False))}" data-page="{e(art[:-5])}" aria-live="polite"></div>
-<p class="count"><a href="{r}{art}">{"Voltar para a matéria" if pt else "Back to the story"}</a></p></div>"""
-        write(path, page(L, 'quiz', path, ("Quiz relâmpago: " if pt else "Quick quiz: ") + a[L]['titulo'], ("Responda 3 perguntas sobre a matéria." if pt else "Answer 3 questions about the story."), body, (po['qquiz'].format(a['slug']) if a['slug'] in {x['slug'] for x in ART_L[O]} else po['quiz']), None, extra_head='<meta name="robots" content="noindex">', alt_ok=False))
+        watch_ = f"""<section class="lwatch" data-lwatch><h2>{"1. Assista ao vídeo" if pt else "1. Watch the video"}</h2><p class="count">{"Assista pelo menos 40 segundos. As perguntas são sobre o que aparece no vídeo do canal." if pt else "Watch at least 40 seconds. The questions are about what the channel shows in the video."}</p><div class="player" data-id="{vid_}"><button class="facade" type="button" aria-label="{"Assistir" if pt else "Watch"}"><img loading="lazy" src="{thumb(vid_, "hqdefault")}" alt=""><span><i></i></span></button></div><div class="lmeter" role="progressbar" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0" aria-label="{"Tempo assistido" if pt else "Time watched"}"><span></span></div><p class="count" data-lwatch-t>{"Aperte o play para liberar as perguntas." if pt else "Press play to unlock the questions."}</p><button type="button" class="cta" data-lgo disabled>{"2. Responder as perguntas" if pt else "2. Answer the questions"}</button></section>""" if vid_ else ''
+        body = f"""<div class="qqwrap"><p class="qkicker">{("Trilha do Guerreiro, lição " if pt else "Fighter Path, lesson ") + str(n_ + 1)}</p><h1>{e(a[L]['titulo'])}</h1>
+{watch_}
+<div class="quizbox" id="qquiz" data-qq="{e(json.dumps(data, ensure_ascii=False))}" data-page="{e(art[:-5])}" data-slug="{a['slug']}" data-next="{(r + p['qquiz'].format(nxt['slug'])) if nxt else ''}" data-trail="{r}{p['quiz']}#trilha" {"data-gate" if vid_ else ""} aria-live="polite"></div>
+<p class="count"><a href="{r}{p['quiz']}#trilha">{"Voltar para a trilha" if pt else "Back to the path"}</a></p></div>"""
+        write(path, page(L, 'quiz', path, ("Lição da trilha: " if pt else "Path lesson: ") + a[L]['titulo'], ("Assista ao vídeo e responda 3 perguntas." if pt else "Watch the video and answer 3 questions."), body, (po['qquiz'].format(a['slug']) if a['slug'] in {x['slug'] for x in ART_L[O]} else po['quiz']), None, extra_head='<meta name="robots" content="noindex">', alt_ok=False))
     # entrar e criar conta
     path = p['login']; r = r_of(path)
     body = f"""<div class="authwrap" id="entrar" aria-live="polite"><p class="count">{"Carregando..." if pt else "Loading..."}</p></div>
@@ -1067,22 +1071,21 @@ def build_lang(L):
     tiles += f'<a class="wikitile" href="{r}{p["tier"]}">{ball_svg(3)}<b>{"Monte sua tier list" if L == "pt" else "Make your tier list"}</b><small>{"Arraste os personagens, salve a imagem e compartilhe" if L == "pt" else "Drag the characters, save the image and share it"}</small></a>'
     pt = L == 'pt'
     dq = [dict(q=q[0 if pt else 1], o=[o[0 if pt else 1] for o in opts], a=ans, x=ex[0 if pt else 1]) for (q, opts, ans, ex) in quiz_data.TRIVIA]
-    tipos = {'noticia': ('Notícias', 'News'), 'teoria': ('Teorias', 'Theories'), 'analise': ('Análises', 'Analysis'), 'guia': ('Guias', 'Guides')}
-    qcards = ''
-    for a in AL:
-        if a['slug'] not in QM: continue
-        tk_ = a['tipo'] if a['tipo'] in tipos else 'noticia'
-        qcards += f'<a class="qqcard" data-cat="{tk_}" data-qq="{a["slug"]}" href="{r}{p["qquiz"].format(a["slug"])}" target="_blank" rel="noopener"><img loading="lazy" class="{hqcls(imgid(a, L)).strip()}" src="{thumb(imgid(a, L), "mqdefault")}" alt=""><span><small>{e(tipos[tk_][0 if pt else 1])} · 3 {"perguntas" if pt else "questions"}</small><b>{e(a[L]["titulo"])}</b></span><em class="qqdone" hidden>{"Feito" if pt else "Done"}</em></a>'
-    chips = f'<button type="button" class="fchip" data-f="" aria-pressed="true">{"Todos" if pt else "All"}</button>' + ''.join(f'<button type="button" class="fchip" data-f="{k_}" aria-pressed="false">{e(v_[0 if pt else 1])}</button>' for k_, v_ in tipos.items() if f'data-cat="{k_}"' in qcards)
+    tnodes = ''
+    for n_, a in enumerate(LESSONS):
+        side_ = ('l', 'c', 'r', 'c')[n_ % 4]
+        tnodes += f'<li class="tn t-{side_}"><a class="tnode" data-qq="{a["slug"]}" href="{r}{p["qquiz"].format(a["slug"])}" target="_blank" rel="noopener"><span class="tball" aria-hidden="true"><b>{n_ + 1}</b></span><span class="ttip"><small>{"Lição" if pt else "Lesson"} {n_ + 1}</small><b>{e(a[L]["titulo"])}</b><em data-tstate></em></span></a></li>'
     body_q = f"""<div class="pagehead">{sectitle("Quiz")}<p>{e("Teste o quanto você sabe de Dragon Ball, descubra seu guerreiro, monte sua tier list e ganhe pontos no ranking." if pt else "Test how much you know about Dragon Ball, find your fighter, build your tier list and earn ranking points.")}</p></div>
-<div class="quizhub">
+<div class="quizhub solo">
 <section class="dq" data-dq="{e(json.dumps(dq, ensure_ascii=False, separators=(',', ':')))}" aria-labelledby="dq-t"><div class="dqhead"><span class="dqball" aria-hidden="true">{ball_svg(4)}</span><div><h2 id="dq-t">{"Pergunta do dia" if pt else "Question of the day"}</h2><p class="count" data-dq-date></p></div><p class="dqstreak" data-dq-streak></p></div><p class="dqq" data-dq-q></p><div class="dqopts" data-dq-o></div><p class="dqx" data-dq-x role="status" aria-live="polite"></p><p class="count">{"Uma pergunta nova todo dia. Volte amanhã para manter a sequência." if pt else "A new question every day. Come back tomorrow to keep your streak."}</p></section>
-<aside class="qstats"><div><b data-qs="best">–</b><span>{"Seu recorde no teste" if pt else "Your best quiz score"}</span></div><div><b data-qs="done">0</b><span>{"Quizzes relâmpago feitos" if pt else "Quick quizzes done"}</span></div><div><b>{len(quiz_data.TRIVIA)}</b><span>{"Perguntas no banco do teste" if pt else "Questions in the quiz bank"}</span></div><a class="cta" href="{r}{p['ranking']}">{"Ver o ranking" if pt else "See the ranking"}</a></aside>
+
 </div>
 <section style="margin-top:34px">{sectitle("Jogos" if pt else "Games")}<div class="wikigrid small">{tiles}<a class="wikitile" href="{r}{p['avatar']}">{ball_svg(5)}<b>{"Monte seu avatar" if pt else "Build your avatar"}</b><small>{"Crie seu guerreiro e use no perfil" if pt else "Create your fighter and use it on your profile"}</small></a></div></section>
 {ad(L, "wide")}
-<section style="margin-top:34px" data-filterbox>{sectitle("Quiz relâmpago das matérias" if pt else "Story quick quizzes")}<p class="count">{"Três perguntas sobre cada matéria. Abre em outra aba, a resposta não aparece na tela e cada acerto vale pontos no ranking." if pt else "Three questions about each story. Opens in another tab, the answers are never shown, and every right answer earns ranking points."}</p><div class="fchips" role="group" aria-label="{"Filtrar" if pt else "Filter"}">{chips}</div><div class="qqgrid">{qcards}</div></section>"""
-    write(path, page(L, 'quiz', path, 'Quiz', ('Quizzes de Dragon Ball: pergunta do dia, teste, qual guerreiro você seria, tier list e quiz relâmpago das matérias.' if pt else 'Dragon Ball quizzes: question of the day, trivia, which fighter are you, tier list and story quick quizzes.'), body_q, po['quiz'], aside_html(L, r)))
+<section id="trilha" class="trail" aria-labelledby="trilha-t" style="margin-top:34px"><div class="trhead"><div><h2 id="trilha-t" class="sectitle">{"Trilha do Guerreiro" if pt else "Fighter Path"}</h2><p>{"Cada lição tem um trecho de vídeo do canal e 3 perguntas sobre ele. Assista, responda e ganhe pontos no ranking. Termine uma lição para liberar a próxima." if pt else "Each lesson has a clip from the channel and 3 questions about it. Watch, answer and earn ranking points. Finish a lesson to unlock the next one."}</p></div><dl class="trstats"><div><dt>{"Lições feitas" if pt else "Lessons done"}</dt><dd data-tr="done">0/{len(LESSONS)}</dd></div><div><dt>{"Dias seguidos" if pt else "Day streak"}</dt><dd data-tr="streak">0</dd></div></dl></div>
+<div class="trbar" role="progressbar" aria-valuemin="0" aria-valuemax="{len(LESSONS)}" aria-valuenow="0" aria-label="{"Progresso na trilha" if pt else "Path progress"}"><span></span></div>
+<ol class="trpath">{tnodes}</ol><p class="count">{"Lição nova aparece na trilha sempre que sai matéria nova dos canais." if pt else "A new lesson shows up on the path every time the channels get a new story."}</p></section>"""
+    write(path, page(L, 'quiz', path, 'Quiz', ('Quizzes de Dragon Ball: pergunta do dia, teste, qual guerreiro você seria, tier list e trilha do guerreiro com vídeos e perguntas.' if pt else 'Dragon Ball quizzes: question of the day, trivia, which fighter are you, tier list and the Fighter Path with videos and questions.'), body_q, po['quiz'], aside_html(L, r)))
 
     # tier list
     path = p['tier']; r = r_of(path)

@@ -153,3 +153,12 @@ Novidades da versão 22 (correção do avatar):
 * Encaixe revisado peça por peça: calças mais largas para cobrir as pernas, brincos um em cada orelha, orelhas nas laterais da cabeça, visores no olho, coroas e auréolas em cima da cabeça, faixas na testa, lenços no pescoço, cintos na cintura, munhequeiras no pulso, rabos e espadas nas costas, asas maiores, itens da mão maiores.
 * Tirei dois cabelos com brilho vermelho que não ficaram bons no recorte.
 * Rode o comunidade.sql de novo (só atualiza a lista de peças bloqueadas).
+
+Novidades da versão 23 (avatar desenhado do zero):
+* O montador agora usa um boneco desenhado pelo próprio site, no estilo do modelo do Izael: cabeção, contorno grosso, sombreado, pose de foto de perfil com as mãos na cintura. Tudo é desenhado em cima da mesma base, então cabelo, olhos, boca, óculos, chapéu, coroa, brinco, colar, roupa e aura já nascem no lugar certo e combinam entre si.
+* Escolhas: corpo (masculino ou feminino), 10 tons de pele, 14 cabelos e 16 cores (com cores de ki que brilham), 7 olhos e 11 cores, 8 bocas, marcas no rosto, barbas, óculos e visor, 10 coisas na cabeça, brincos, colares, munhequeiras e luvas, 13 roupas com cor principal e de detalhe, calças, costas (capa, espada, mochila, rabo, asas), companheiros, 9 auras, 10 fundos e molduras.
+* Peças exclusivas com selo: estrela rosa para apoiador (membro do canal), medalha para Top 1, 2 e 3 do ranking geral, e o ícone do nível para quem sobe no ranking. O banco confere tudo na hora de salvar (tabela avatar_itens).
+* A pasta build/static/assets/avatar (as imagens recortadas da v21 e v22) não é mais usada. No GitHub, pode apagar essa pasta.
+* Rode o comunidade.sql de novo no SQL Editor.
+* Perfil: saiu a escolha de foto de personagem (Goku, Vegeta e outros). Cada pessoa monta o próprio boneco, e o montador fica no próprio perfil, logo embaixo. Quem ainda não montou ganha um boneco inicial só dele.
+* Quiz: saiu o quadro "Quizzes relâmpago / Perguntas do banco do teste". No lugar dos cartões de quiz das matérias entrou a Trilha do Guerreiro, no estilo Duolingo: cada lição mostra um trecho do vídeo do canal (precisa assistir pelo menos 40 segundos), depois 3 perguntas. Acertos valem pontos no ranking, a lição seguinte libera quando termina a anterior, e conta dias seguidos.

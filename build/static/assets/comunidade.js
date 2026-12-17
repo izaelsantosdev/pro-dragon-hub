@@ -22,7 +22,7 @@
     stats:['Comentários', 'Teorias', 'Curtidas recebidas', 'Melhor nota no teste'], badges:'Conquistas', recentp:'Últimas participações', nonep:'Ainda sem participações.',
     notfound:'Perfil não encontrado.', loginprof:'Entre para criar o seu perfil, comentar nas matérias, publicar teorias e subir no ranking.', delacc:'Para apagar sua conta e seus dados, fale com a gente pela página de contato.',
     rkempty:'O ranking ainda está vazio. Comente, publique teorias e faça o teste para aparecer aqui!', quizsaved:'Nota salva no seu perfil e no ranking.', quizlogin:'Entre na comunidade para salvar sua nota no ranking.',
-    seeprof:'Ver perfil', google:'Entrar com Google', or:'ou', supporter:'Apoiador', mission:'Missão da semana', mhint:'Complete tudo até domingo e ganhe 150 pontos.', mitems:['Fazer 3 comentários', 'Publicar 1 teoria', 'Fazer o teste 2 vezes', 'Votar ou curtir 5 vezes'], mclaim:'Resgatar 150 pontos', mdone:'Missão desta semana concluída!', mgot:'150 pontos resgatados!', fanweek:'Fãs da semana', toptheory:'Teoria mais votada do mês', likes:'curtidas', readit:'Ler a teoria', go:'para o próximo nível', max:'Nível máximo alcançado!', ago:['agora', 'há {n} min', 'há {n} h', 'há {n} dias'], th:'Teoria', of:'de'
+    seeprof:'Ver perfil', pwtitle:'Entrar com senha', pw:'Senha', pwlogin:'Entrar', pwbad:'E-mail ou senha incorretos. Se você ainda não criou uma senha, entre pelo link no e-mail e crie a senha no seu perfil.', pwset:'Senha de acesso', pwhint:'Opcional. Com uma senha você entra em qualquer aparelho sem esperar o e-mail. Mínimo de 8 caracteres.', pwnew:'Nova senha', pwconf:'Repita a senha', pwsave:'Salvar senha', pwshort:'A senha precisa ter pelo menos 8 caracteres.', pwdiff:'As duas senhas não são iguais.', pwok:'Senha salva! Agora você também pode entrar com e-mail e senha.', qrelsaved:'Acertos salvos: {p} pontos para o seu ranking.', qrellogin:'Entre na comunidade para os seus acertos valerem pontos no ranking.', google:'Entrar com Google', or:'ou', supporter:'Apoiador', mission:'Missão da semana', mhint:'Complete tudo até domingo e ganhe 150 pontos.', mitems:['Fazer 3 comentários', 'Publicar 1 teoria', 'Fazer o teste 2 vezes', 'Votar ou curtir 5 vezes'], mclaim:'Resgatar 150 pontos', mdone:'Missão desta semana concluída!', mgot:'150 pontos resgatados!', fanweek:'Fãs da semana', toptheory:'Teoria mais votada do mês', likes:'curtidas', readit:'Ler a teoria', go:'para o próximo nível', max:'Nível máximo alcançado!', ago:['agora', 'há {n} min', 'há {n} h', 'há {n} dias'], th:'Teoria', of:'de'
   } : {
     signin:'Sign in', myprofile:'My profile', ranking:'Fan ranking', signout:'Sign out',
     ltitle:'Join the community', lintro:'Type your email. We will send you a sign-in link, no password to remember.', email:'Your email',
@@ -40,7 +40,7 @@
     stats:['Comments', 'Theories', 'Likes received', 'Best quiz score'], badges:'Achievements', recentp:'Latest activity', nonep:'No activity yet.',
     notfound:'Profile not found.', loginprof:'Sign in to create your profile, comment on stories, post theories and climb the ranking.', delacc:'To delete your account and your data, reach us through the contact page.',
     rkempty:'The ranking is still empty. Comment, post theories and take the quiz to show up here!', quizsaved:'Score saved to your profile and the ranking.', quizlogin:'Join the community to save your score to the ranking.',
-    seeprof:'See profile', google:'Sign in with Google', or:'or', supporter:'Supporter', mission:'Weekly mission', mhint:'Finish everything by Sunday and earn 150 points.', mitems:['Post 3 comments', 'Post 1 theory', 'Take the quiz twice', 'Vote or like 5 times'], mclaim:'Claim 150 points', mdone:'This week\'s mission is complete!', mgot:'150 points claimed!', fanweek:'Fans of the week', toptheory:'Top theory of the month', likes:'likes', readit:'Read the theory', go:'to the next level', max:'Top level reached!', ago:['now', '{n} min ago', '{n} h ago', '{n} days ago'], th:'Theory', of:'of'
+    seeprof:'See profile', pwtitle:'Sign in with a password', pw:'Password', pwlogin:'Sign in', pwbad:'Wrong email or password. If you have not created a password yet, sign in with the email link and set one on your profile.', pwset:'Password', pwhint:'Optional. With a password you can sign in on any device without waiting for the email. At least 8 characters.', pwnew:'New password', pwconf:'Repeat the password', pwsave:'Save password', pwshort:'The password needs at least 8 characters.', pwdiff:'The two passwords do not match.', pwok:'Password saved! You can now also sign in with email and password.', qrelsaved:'Score saved: {p} points for your ranking.', qrellogin:'Join the community so your right answers earn ranking points.', google:'Sign in with Google', or:'or', supporter:'Supporter', mission:'Weekly mission', mhint:'Finish everything by Sunday and earn 150 points.', mitems:['Post 3 comments', 'Post 1 theory', 'Take the quiz twice', 'Vote or like 5 times'], mclaim:'Claim 150 points', mdone:'This week\'s mission is complete!', mgot:'150 points claimed!', fanweek:'Fans of the week', toptheory:'Top theory of the month', likes:'likes', readit:'Read the theory', go:'to the next level', max:'Top level reached!', ago:['now', '{n} min ago', '{n} h ago', '{n} days ago'], th:'Theory', of:'of'
   };
   var LEVELS = [[0, 'Saibaman', 'Saibaman'], [500, 'Guerreiro Z', 'Z Fighter'], [2000, 'Super Saiyajin', 'Super Saiyan'], [6000, 'Super Saiyajin Deus', 'Super Saiyan God'], [12000, 'Super Saiyajin Blue', 'Super Saiyan Blue'], [25000, 'Instinto Superior', 'Ultra Instinct']];
   var COLORS = ['#ff6b00', '#5fb8ff', '#b46cff', '#7ee07a', '#ffb81c', '#ff5d8f', '#4dd6c4'];
@@ -127,7 +127,8 @@
       ld.innerHTML = '<div class="dhead"><span id="ld-t">' + TX.ltitle + '</span><button class="close" type="button" aria-label="' + TX.close + '">×</button></div>' +
         '<form class="ldform" novalidate>' + (window.SUPABASE_GOOGLE ? '<button type="button" class="cta ghost ldg" data-google>' + TX.google + '</button><p class="ldor">' + TX.or + '</p>' : '') + '<p>' + TX.lintro + '</p><label for="ld-mail">' + TX.email + '</label><input id="ld-mail" type="email" autocomplete="email" required>' +
         '<label class="ldchk"><input type="checkbox" id="ld-ok"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>' +
-        '<button type="submit" class="cta">' + TX.send + '</button><p class="cmsg" role="status"></p></form>';
+        '<button type="submit" class="cta">' + TX.send + '</button><p class="cmsg" role="status"></p></form>' +
+        '<details class="ldpw"><summary>' + TX.pwtitle + '</summary><form novalidate><label for="ld-pm">' + TX.email + '</label><input id="ld-pm" type="email" autocomplete="email"><label for="ld-pp">' + TX.pw + '</label><input id="ld-pp" type="password" autocomplete="current-password"><button type="submit" class="cta">' + TX.pwlogin + '</button><p class="cmsg" role="status"></p></form></details>';
       document.body.appendChild(ld);
       ld.querySelector('.close').addEventListener('click', function(){ ld.close(); });
       ld.addEventListener('click', function(e){ if(e.target === ld) ld.close(); });
@@ -136,6 +137,16 @@
         var msg = ld.querySelector('.cmsg');
         if(!ld.querySelector('#ld-ok').checked){ status(msg, TX.needconsent, 'err'); ld.querySelector('#ld-ok').focus(); return; }
         sb.auth.signInWithOAuth({provider:'google', options:{redirectTo: location.href.split('#')[0]}});
+      });
+      ld.querySelector('.ldpw form').addEventListener('submit', function(e){
+        e.preventDefault();
+        var f = e.target, msg = f.querySelector('.cmsg'), b = f.querySelector('[type=submit]');
+        b.disabled = true;
+        sb.auth.signInWithPassword({email: f.querySelector('#ld-pm').value.trim(), password: f.querySelector('#ld-pp').value}).then(function(r){
+          b.disabled = false;
+          if(r.error){ status(msg, TX.pwbad, 'err'); return; }
+          ld.close();
+        });
       });
       ld.querySelector('form').addEventListener('submit', function(e){
         e.preventDefault();
@@ -254,6 +265,16 @@
     });
   });
 
+  // quiz relâmpago das matérias
+  document.addEventListener('pdh:qrel', function(e){
+    var d = e.detail || {}, slot = d.box;
+    onReady(function(){
+      var p = document.createElement('p'); p.className = 'cmsg'; if(slot) slot.appendChild(p);
+      if(!myProf){ p.innerHTML = esc(TX.qrellogin) + ' <button type="button" class="linkbtn" data-login>' + TX.signin + '</button>'; return; }
+      sb.from('quiz_materia').insert({pagina: d.page, acertos: d.ok}).then(function(r){ if(r.error){ p.remove(); return; } if(!r.error){ status(p, TX.qrelsaved.replace('{p}', 5 * d.ok + (d.ok === 3 ? 10 : 0)), 'ok'); loadMe().then(header); } });
+    });
+  });
+
   // página de perfil
   var pf = document.getElementById('perfil');
   if(pf){
@@ -296,9 +317,18 @@
         '<label for="pe-b">' + TX.bio + '</label><textarea id="pe-b" rows="3" maxlength="280">' + esc(p.bio || '') + '</textarea>' +
         '<label for="pe-f">' + TX.fav + '</label><select id="pe-f"><option value=""></option>' + A.map(function(a){ return '<option value="' + esc(a.k) + '"' + (p.favorito === a.k ? ' selected' : '') + '>' + esc(a.n) + '</option>'; }).join('') + '</select>' +
         '<label for="pe-l">' + TX.lang + '</label><select id="pe-l"><option value="pt"' + (p.lang === 'pt' ? ' selected' : '') + '>Português</option><option value="en"' + (p.lang === 'en' ? ' selected' : '') + '>English</option></select>' +
-        '<div class="crow"><button type="submit" class="cta">' + TX.save + '</button><button type="button" class="cta ghost" data-out>' + TX.signout + '</button></div><p class="cmsg" role="status"></p><p class="count">' + TX.delacc + '</p></form></section>';
+        '<div class="crow"><button type="submit" class="cta">' + TX.save + '</button><button type="button" class="cta ghost" data-out>' + TX.signout + '</button></div><p class="cmsg" role="status"></p><p class="count">' + TX.delacc + '</p></form></section>' +
+        '<section class="cmedit cmpw"><h3 class="cmsub">' + TX.pwset + '</h3><p class="count">' + TX.pwhint + '</p><form novalidate><label for="pw-1">' + TX.pwnew + '</label><input id="pw-1" type="password" autocomplete="new-password" minlength="8"><label for="pw-2">' + TX.pwconf + '</label><input id="pw-2" type="password" autocomplete="new-password" minlength="8"><div class="crow"><button type="submit" class="cta">' + TX.pwsave + '</button></div><p class="cmsg" role="status"></p></form></section>';
     }
     function bindEdit(p){
+      var pwf = pf.querySelector('.cmpw form');
+      if(pwf) pwf.addEventListener('submit', function(e){
+        e.preventDefault();
+        var a1 = pwf.querySelector('#pw-1').value, a2 = pwf.querySelector('#pw-2').value, m2 = pwf.querySelector('.cmsg');
+        if(a1.length < 8){ status(m2, TX.pwshort, 'err'); return; }
+        if(a1 !== a2){ status(m2, TX.pwdiff, 'err'); return; }
+        sb.auth.updateUser({password: a1}).then(function(r){ if(r.error){ status(m2, TX.error + ' (' + r.error.message + ')', 'err'); return; } pwf.reset(); status(m2, TX.pwok, 'ok'); });
+      });
       var f = pf.querySelector('.cmedit form'), msg = f.querySelector('.cmsg');
       f.querySelector('[data-out]').addEventListener('click', function(){ sb.auth.signOut(); });
       f.addEventListener('submit', function(e){

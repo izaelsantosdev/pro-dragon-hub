@@ -114,3 +114,9 @@ O site usa o projeto Supabase zenly-rafa-pro-dragon-hub. Os dados públicos (URL
 
 O que tem: botão de perfil no topo (Entrar), perfil com avatar, nível, conquistas e missão da semana, comentários e teorias com votos em todas as matérias e na Enciclopédia, ranking da semana e geral, destaques da comunidade na página inicial, nota do teste salva no ranking e 5 pontos por dia de visita.
 
+Novidades da versão 18:
+* Quiz relâmpago no fim de cada matéria: 3 perguntas sobre o texto. Logado, cada acerto vale 5 pontos e acertar as 3 vale mais 10 (uma vez por matéria, até 6 por dia). As perguntas ficam em build/quiz_materias.py; matéria nova ganha quiz copiando um bloco.
+* Entrar com senha: no perfil a pessoa cria uma senha opcional e depois entra com e-mail e senha em qualquer aparelho, sem esperar o e-mail.
+* Login com Google: o botão já está pronto. Depois de ligar o Google no Supabase (Authentication > Sign In / Providers > Google), troque SUPABASE_GOOGLE para true no config.js.
+* Rode o comunidade.sql de novo no SQL Editor (ele cria a tabela do quiz relâmpago e pode ser rodado quantas vezes precisar).
+

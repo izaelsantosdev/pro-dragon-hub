@@ -171,19 +171,7 @@ end $$;
 drop trigger if exists ao_denunciar on public.denuncias;
 create trigger ao_denunciar after insert on public.denuncias for each row execute function public.contar_denuncias();
 
--- 7. Ranking (geral e da semana) e números do perfil
-create or replace function public.ranking(periodo text default 'geral', idioma text default null)
-returns table (id uuid, apelido text, avatar text, pontos bigint)
-language sql stable security definer set search_path = public as $$
-  select p.id, p.apelido, p.avatar,
-         case when periodo = 'semana' then coalesce((select sum(l.valor) from public.pontos_log l where l.usuario = p.id and l.criado_em >= date_trunc('week', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'), 0)
-              else p.pontos end::bigint as pontos
-    from public.profiles p
-   where idioma is null or p.lang = idioma
-   order by 4 desc, p.criado_em
-   limit 50;
-$$;
-grant execute on function public.ranking(text, text) to anon, authenticated;
+-- 7. Números do perfil (o ranking fica no item 11)
 
 create or replace function public.resumo_perfil(u uuid)
 returns table (comentarios bigint, teorias bigint, curtidas bigint, melhor_quiz int)
@@ -265,3 +253,26 @@ language sql stable security definer set search_path = public as $$
    limit 50;
 $$;
 grant execute on function public.ranking(text, text) to anon, authenticated;
+
+-- 12. Quiz relâmpago das matérias: uma vez por matéria, até 6 por dia
+create table if not exists public.quiz_materia (
+  usuario uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  pagina text not null check (char_length(pagina) between 1 and 200),
+  acertos int not null check (acertos between 0 and 3),
+  criado_em timestamptz not null default now(),
+  primary key (usuario, pagina)
+);
+alter table public.quiz_materia enable row level security;
+drop policy if exists "ver meus quizzes de materia" on public.quiz_materia;
+create policy "ver meus quizzes de materia" on public.quiz_materia for select using (usuario = auth.uid());
+drop policy if exists "salvar meu quiz de materia" on public.quiz_materia;
+create policy "salvar meu quiz de materia" on public.quiz_materia for insert to authenticated with check (usuario = auth.uid());
+
+create or replace function public.pontos_quiz_materia() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.dar_pontos(new.usuario, 'quiz_materia', 5 * new.acertos + case when new.acertos = 3 then 10 else 0 end, 6);
+  return new;
+end $$;
+drop trigger if exists ao_fazer_quiz_materia on public.quiz_materia;
+create trigger ao_fazer_quiz_materia after insert on public.quiz_materia for each row execute function public.pontos_quiz_materia();

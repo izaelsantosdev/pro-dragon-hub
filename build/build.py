@@ -6,6 +6,7 @@ from enciclopedia import WIKI
 from chars_bio import BIO
 from series import SERIES
 import quiz_data, hashlib
+from quiz_materias import QM
 from calendario import EVENTOS, CATS
 from chars_extra import EXTRA, FANDOM, FANDOM_SLUG
 
@@ -416,6 +417,14 @@ def char_nav(L, has_bio, has_arts, has_vids):
     it.append(('colecionaveis', 'Colecionáveis' if L == 'pt' else 'Collectibles'))
     return '<nav class="charnav" aria-label="' + ('Nesta página' if L == 'pt' else 'On this page') + '">' + ''.join(f'<a href="#{a}">{e(b)}</a>' for a, b in it) + '</nav>'
 
+def qrel_html(a, L, path):
+    qs = QM.get(a['slug'])
+    if not qs: return ''
+    i = 0 if L == 'pt' else 1
+    data = [dict(q=x[i], o=[o[i] for o in x[2]], a=x[3], x=x[4 + i]) for x in qs]
+    t = ('Quiz relâmpago', 'Leu a matéria? Responda 3 perguntas rápidas sobre ela. Na comunidade, cada acerto vale pontos no ranking.') if L == 'pt' else ('Quick quiz', 'Read the story? Answer 3 quick questions about it. In the community, every right answer earns ranking points.')
+    return f'<section class="qrel" data-qrel="{e(json.dumps(data, ensure_ascii=False))}" data-page="{e(path[:-5])}" aria-labelledby="qrel-t"><h2 id="qrel-t">{t[0]}</h2><p class="count">{t[1]}</p><div class="qrelbox" aria-live="polite"></div></section>'
+
 def vid_card(v, L):
     s = S[L]
     fan = f'<span class="fanflag">{e(s["k_fa"][:-1] if L=="pt" else "Fan story")}</span>' if v['k'] == 'historia_de_fa' else ''
@@ -645,6 +654,7 @@ def build_lang(L):
 {notice}
 <div class="body">{md(a[L]['corpo'], L)}{extra_art}</div>
 {player_html}
+{qrel_html(a, L, path)}
 {f'<p class="crumbs" style="margin-top:20px">{s["chars"]}: {charlinks}</p>' if charlinks else ''}
 <div class="share"><a href="https://wa.me/?text={e(a[L]['titulo'])}" target="_blank" rel="noopener">WhatsApp</a><a href="https://twitter.com/intent/tweet?text={e(a[L]['titulo'])}" target="_blank" rel="noopener">X</a><button type="button" data-copy>{e(s['copy'])}</button></div>
 <div class="sources"><b>{e(s['sources'])}</b><ul>{src}</ul></div>

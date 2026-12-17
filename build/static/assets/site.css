@@ -907,3 +907,14 @@ dialog .vbar{border:0;border-top:1px solid var(--thin)}
 .cmhcard h4{margin:0;font:400 22px/1.1 var(--disp)}
 .cmhcard .rklist{width:100%}
 @media (max-width:760px){.cmhgrid{grid-template-columns:1fr}}
+.qrel{margin:34px 0 0;padding:20px;background:var(--tile);border:2px solid var(--ink);border-top:4px solid var(--orange);box-shadow:var(--hard)}
+.qrel h2{margin:0 0 4px;font:400 30px var(--disp);letter-spacing:.03em}
+.qrel .qq{font-size:22px;margin:6px 0 12px}
+.qrel .cta{margin:8px 0 0}
+.qrelres{font-size:18px;margin:4px 0}
+.qrel .cmsg{margin-top:10px}
+.ldpw{padding:0 20px 18px}
+.ldpw summary{cursor:pointer;color:var(--gold);font-weight:800;padding:6px 0}
+.ldpw form{display:grid;gap:8px;margin-top:8px}
+.ldpw input{width:100%;padding:11px 12px;background:#0b1331;border:1px solid #3b4d80;color:#fff;font:400 15.5px var(--head)}
+.cmpw form{max-width:420px}

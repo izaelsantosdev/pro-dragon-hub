@@ -556,6 +556,41 @@
     }
   }
 
+  // quiz relâmpago no fim das matérias
+  document.querySelectorAll('[data-qrel]').forEach(function(sec){
+    var Q = []; try{ Q = JSON.parse(sec.dataset.qrel); }catch(_){ return; }
+    var bx = sec.querySelector('.qrelbox'), page = sec.dataset.page, key = 'pdh-qrel-' + page, ok = 0;
+    var W = L === 'pt' ? {start:'Começar o quiz', next:'Próxima', right:'Certo!', wrong:'Errou!', res:'Você acertou {n} de 3', again:'Responder de novo', done:'Você já fez este quiz: {n} de 3.', of:'de'}
+                       : {start:'Start the quiz', next:'Next', right:'Correct!', wrong:'Wrong!', res:'You got {n} out of 3', again:'Try again', done:'You already took this quiz: {n} out of 3.', of:'of'};
+    function esc6(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function intro(){
+      var prev = null; try{ prev = localStorage.getItem(key); }catch(_){}
+      bx.innerHTML = (prev !== null ? '<p class="cmsg ok">' + W.done.replace('{n}', prev) + '</p>' : '') + '<button type="button" class="cta" data-go>' + (prev !== null ? W.again : W.start) + '</button>';
+      bx.querySelector('[data-go]').addEventListener('click', function(){ ok = 0; ask(0); });
+    }
+    function ask(i){
+      if(i >= Q.length){
+        var first = false; try{ first = localStorage.getItem(key) === null; localStorage.setItem(key, ok); }catch(_){}
+        bx.innerHTML = '<p class="qrelres"><b>' + W.res.replace('{n}', ok) + '</b></p><button type="button" class="cta ghost" data-go>' + W.again + '</button>';
+        bx.querySelector('[data-go]').addEventListener('click', function(){ ok = 0; ask(0); });
+        try{ document.dispatchEvent(new CustomEvent('pdh:qrel', {detail:{page:page, ok:ok, box:bx}})); }catch(_){}
+        return;
+      }
+      var q = Q[i], idx = [0, 1, 2, 3].sort(function(){ return Math.random() - .5; });
+      bx.innerHTML = '<p class="qcount">' + (i + 1) + ' ' + W.of + ' ' + Q.length + '</p><h3 class="qq">' + esc6(q.q) + '</h3><div class="qopts">' + idx.map(function(k){ return '<button type="button" data-k="' + k + '">' + esc6(q.o[k]) + '</button>'; }).join('') + '</div><div class="qfeed" hidden></div>';
+      bx.querySelector('.qq').setAttribute('tabindex', '-1'); if(i) bx.querySelector('.qq').focus();
+      bx.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){
+        var k = +b.dataset.k, right = k === q.a; if(right) ok++;
+        bx.querySelectorAll('[data-k]').forEach(function(x){ x.disabled = true; if(+x.dataset.k === q.a) x.classList.add('right'); });
+        if(!right) b.classList.add('wrong');
+        var f = bx.querySelector('.qfeed'); f.hidden = false;
+        f.innerHTML = '<p><b>' + (right ? W.right : W.wrong) + '</b> ' + esc6(q.x) + '</p><button type="button" class="cta">' + W.next + '</button>';
+        f.querySelector('button').addEventListener('click', function(){ ask(i + 1); }); f.querySelector('button').focus();
+      }); });
+    }
+    intro();
+  });
+
   // tier list
   var ta = document.getElementById('tierapp');
   if(ta && window.TIER){
@@ -675,7 +710,7 @@
                 : {art:'Listen', stopart:'Stop', play:'Play', pause:'Pause', resume:'Resume', prev:'Back one passage', next:'Forward one passage', speed:'Speed', close:'Close the player', pos:'Reading position', part:'Passage', of:'of', listening:'Listening to this page', tip:'Tap any paragraph to listen from there.', novoice:'Your browser has no reading voice.'};
 
   // monta a lista de trechos a partir do texto da página, guardando onde cada um está para destacar
-  var SKIP = '.ad,.credit,.share,.crumbs,.byline,.sources,.comments,.tagrow,.explore,.cards,.charchips,.charnav,.filters,.slidenav,.tactions,.quizbox,.tierapp,.toc,.shopgrid,.posts,.shorts,.gallery,.hits,.searchbox,.chips,.a11y,.reader,nav,footer,aside';
+  var SKIP = '.ad,.credit,.qrel,.cbox,.share,.crumbs,.byline,.sources,.comments,.tagrow,.explore,.cards,.charchips,.charnav,.filters,.slidenav,.tactions,.quizbox,.tierapp,.toc,.shopgrid,.posts,.shorts,.gallery,.hits,.searchbox,.chips,.a11y,.reader,nav,footer,aside';
   var SEL = 'h1,h2,h3,p,li,dt,dd,summary,td,th,figcaption,blockquote';
   function textMap(el){
     var nodes = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n, raw = '';

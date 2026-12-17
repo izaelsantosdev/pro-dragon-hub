@@ -1188,3 +1188,56 @@ img.hq43{object-view-box:inset(12.5% 0 12.5% 0)}
 .lmeter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#3fa9ff,#c9ecff);transition:width .9s linear}
 .lwatch .cta{justify-self:start}.lwatch .cta:disabled{opacity:.5;cursor:not-allowed}
 .pfav{margin-top:30px}
+.qverd{font-weight:700;margin:6px 0}.qverd.ok{color:#7ee07a}.qverd.no{color:#ffb0a0}
+.trflame{display:inline-block;width:.8em;height:.9em;margin-right:4px;vertical-align:-.05em;background:radial-gradient(ellipse at 50% 70%,#ffd23f 30%,#ff7a1a 60%,transparent 62%);border-radius:50% 50% 45% 45%/60% 60% 40% 40%}
+.trstats dd small{font:600 13px/1 var(--body,inherit);color:var(--sub)}
+.abview{display:flex;gap:6px;margin-bottom:8px}
+.abview button{flex:1;padding:8px 10px;border:2px solid var(--ink);background:var(--tile);color:var(--sub);font-weight:700;cursor:pointer}
+.abview button[aria-pressed=true]{background:#ffb81c;color:#10142a}
+.abprev.full{aspect-ratio:1/2;width:min(100%,39vh);margin:0 auto}
+.abbadge.b-adm svg{filter:drop-shadow(0 0 3px #7b4fd6)}
+/* comunidade estilo fórum + bolão (v24) */
+.fwrap{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+@media (max-width:900px){.fwrap{grid-template-columns:1fr}.fside{order:-1}}
+.fbar{display:grid;gap:10px;margin-bottom:12px}
+.fbar .crow{justify-content:space-between}
+.fcomp:empty{display:none}.fcomp{margin-bottom:14px}
+.fnew label{font-weight:700;font-size:14px;margin-top:6px;display:block}
+.flist{display:grid;gap:10px}
+.fpost{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;padding:14px;border:2px solid var(--ink);background:var(--tile)}
+.fpost.fvid{grid-template-columns:120px minmax(0,1fr);border-color:#ffb81c66}
+.fpost.big{grid-template-columns:52px minmax(0,1fr)}
+.fpost.big:not([data-id]){grid-template-columns:1fr}
+.fvthumb img{width:100%;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--ink);display:block}
+.fvote{display:grid;justify-items:center;align-content:start;gap:2px}
+.fvote button{width:36px;height:30px;border:2px solid var(--ink);background:#0d1536;color:var(--sub);cursor:pointer;font-size:14px}
+.fvote button[aria-pressed=true][data-fv="1"]{background:#ff7a1a;color:#10142a}
+.fvote button[aria-pressed=true][data-fv="-1"]{background:#5fb8ff;color:#10142a}
+.fvote b{font:400 20px/1 var(--disp);color:var(--gold)}
+.fbody{min-width:0}
+.fmeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;color:var(--sub)}
+.fmeta .cav.sm{width:24px;height:24px}
+.froom{padding:2px 8px;background:#ffb81c;color:#10142a;font-weight:800;font-size:12px}
+.fpost h3{margin:0 0 4px;font-size:18px;line-height:1.3}.fpost h3 a{color:inherit;text-decoration:none}.fpost h3 a:hover{text-decoration:underline}
+.fpost h2{margin:4px 0 8px}
+.fsnip{margin:0;color:var(--sub);font-size:15px}
+.ffoot{margin:8px 0 0;font-size:14px}.ffoot a{color:var(--gold);font-weight:700}
+.fplayer{aspect-ratio:16/9;border:2px solid var(--ink);margin:10px 0;background:#000;position:relative}
+.fplayer iframe,.fplayer .facade{position:absolute;inset:0;width:100%;height:100%;border:0}
+.fplayer .facade img{width:100%;height:100%;object-fit:cover}
+.fchat{margin-top:16px;display:grid;gap:12px}
+.fside{display:grid;gap:14px}
+.fbox{padding:16px;border:2px solid var(--ink);background:var(--tile)}
+.fbox h2{margin:0 0 6px;font:400 24px/1 var(--disp);color:var(--gold)}
+.frules{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--sub)}
+.bround{padding:10px 0;border-top:1px solid #ffffff1f}.bround:first-child{border-top:0}
+.bq{font-weight:800;margin:0 0 8px}
+.bops{display:grid;gap:6px}
+.bop{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px 12px;border:2px solid var(--ink);background:#0d1536;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.bop:disabled{cursor:default}.bop:not(:disabled):hover{border-color:#ffb81c}
+.bbar{position:absolute;left:0;top:0;bottom:0;background:#ffb81c33;transition:width .4s}
+.bop .bt,.bop b{position:relative}
+.bop.mine{border-color:#ffb81c}.bop.right{border-color:#7ee07a}.bop.right .bbar{background:#7ee07a44}
+.badm{justify-self:end;font-size:12px;border:1px dashed #b46cff;background:transparent;color:#d6b8ff;padding:3px 8px;cursor:pointer}
+.badmin{margin-top:10px}.badmin summary{cursor:pointer;color:#d6b8ff;font-weight:700}
+.badmin form{display:grid;gap:8px;margin-top:8px}.badmin label{display:grid;gap:4px;font-size:13px}

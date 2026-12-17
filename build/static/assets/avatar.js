@@ -78,41 +78,43 @@
   function eyeShape(style, side){
     var f = side ? mirror : function(x){ return x; };
     var S = {
-      normal: 'M200,320 C212,294 248,284 276,296 C286,312 284,332 274,342 C252,354 216,350 204,336 Z',
-      grande: 'M198,322 C206,286 250,276 280,292 C292,312 290,340 276,352 C250,364 212,358 202,340 Z',
-      determinado: 'M200,322 C214,300 250,292 280,300 C286,314 282,330 272,338 C250,346 218,344 204,334 Z',
-      bravo: 'M200,316 C220,308 252,300 282,292 C288,312 284,330 272,338 C250,346 218,344 204,332 Z',
-      serio: 'M200,326 C214,312 250,306 278,312 C284,322 282,334 272,340 C250,346 218,344 204,336 Z'
+      normal: 'M198,326 C204,292 248,280 280,294 C292,310 292,338 280,350 C256,364 214,360 202,344 Z',
+      grande: 'M194,328 C198,286 250,270 284,288 C298,308 298,344 282,358 C254,374 210,368 198,348 Z',
+      determinado: 'M198,324 C210,300 250,290 282,300 C290,316 288,336 278,346 C254,358 216,354 202,340 Z',
+      bravo: 'M198,318 C220,310 254,300 286,292 C292,312 290,336 278,346 C254,358 216,354 202,338 Z',
+      serio: 'M198,328 C212,310 250,302 282,310 C290,322 288,338 278,346 C254,356 216,354 202,342 Z'
     };
     return f(S[style] || S.normal);
   }
   function eyes(c){
     var st = c.olhos || 'normal', col = EYEC[c.corOlhos] || EYEC.castanho, glow = /^x_/.test(c.corOlhos || ''), o = '', F_ = c.sexo === 'F';
-    var browY = {bravo: 'M198,268 C222,266 256,276 282,292 L278,304 C254,292 224,284 200,284 Z', determinado: 'M196,266 C222,250 256,252 282,264 L278,278 C254,268 226,266 202,280 Z', serio: 'M198,276 C222,266 256,266 280,272 L278,286 C254,280 224,280 202,290 Z', feliz: 'M198,258 C222,236 256,236 280,246 L276,260 C254,252 226,252 204,272 Z', piscando: 'M196,262 C220,242 254,240 278,250 L274,266 C252,258 226,260 202,276 Z'};
+    var browY = {bravo: 'M198,268 C222,266 256,276 284,292 L280,304 C254,292 224,284 200,284 Z', determinado: 'M196,266 C222,250 256,252 282,264 L278,278 C254,268 226,266 202,280 Z', serio: 'M198,278 C222,268 256,268 282,274 L280,288 C254,282 224,282 202,292 Z', feliz: 'M198,258 C222,236 256,236 280,246 L276,260 C254,252 226,252 204,272 Z', piscando: 'M196,262 C220,242 254,240 278,250 L274,266 C252,258 226,260 202,276 Z'};
     var BROW = browY[st] || 'M196,262 C220,242 254,240 278,250 L274,266 C252,258 226,260 202,276 Z';
-    var bw = F_ ? .62 : 1;
-    o += '<g transform="translate(0 ' + (F_ ? 6 : 0) + ')">' + F(BROW, c.corSobrancelha || INK) + F(mirror(BROW), c.corSobrancelha || INK) + '</g>';
-    if(F_) o += '<g opacity="0">' + '</g>';
+    o += '<g transform="translate(0 ' + (F_ ? 4 : 0) + ')">' + F(BROW, INK) + F(mirror(BROW), INK) + '</g>';
+    var CY = {normal: 324, grande: 324, determinado: 324, bravo: 326, serio: 330}[st] || 324;
+    var R = {normal: 25, grande: 30, determinado: 23, bravo: 22, serio: 20}[st] || 25;
     for(var m = 0; m < 2; m++){
-      var cx = m ? 360 : 240, cy = st === 'grande' ? 322 : 322, closed = st === 'feliz' || (st === 'piscando' && m === 1);
+      var cx = m ? 359 : 241, cy = CY, closed = st === 'feliz' || (st === 'piscando' && m === 1);
       if(closed){
-        var arc = m ? mirror('M204,330 C220,306 258,302 278,326') : 'M204,330 C220,306 258,302 278,326';
+        var arc = m ? mirror('M204,332 C220,306 258,302 280,328') : 'M204,332 C220,306 258,302 280,328';
         o += L(arc, INK, 8);
-        if(F_) o += L(m ? mirror('M200,324 L190,316 M206,316 L198,306') : 'M200,324 L190,316 M206,316 L198,306', INK, 4);
+        if(F_) o += L(m ? mirror('M200,326 L190,318 M206,318 L198,308') : 'M200,326 L190,318 M206,318 L198,308', INK, 4);
         continue;
       }
-      var W = eyeShape(st, m), id = 'pe' + (++UID), r = st === 'grande' ? 30 : st === 'serio' ? 20 : 26;
+      var W = eyeShape(st, m), id = 'pe' + (++UID), r = R;
       o += '<clipPath id="' + id + '"><path d="' + W + '"/></clipPath>' + F(W, '#fff');
-      o += '<g clip-path="url(#' + id + ')"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + dk(col, .35) + '"/><circle cx="' + cx + '" cy="' + (cy + 8) + '" r="' + (r - 6) + '" fill="' + col + '"/><circle cx="' + cx + '" cy="' + (cy + 12) + '" r="' + (r - 14) + '" fill="' + lt(col, .25) + '" opacity=".6"/>' +
-        (glow ? '' : '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .45) + '" fill="#140c0a"/>') +
-        F(m ? mirror('M196,296 C230,286 262,286 290,298 L290,316 C262,304 230,304 196,316 Z') : 'M196,296 C230,286 262,286 290,298 L290,316 C262,304 230,304 196,316 Z', '#000', .12) + '</g>';
-      o += '<circle cx="' + (cx - 9) + '" cy="' + (cy - 10) + '" r="' + (st === 'grande' ? 9 : 7.5) + '" fill="#fff"/><circle cx="' + (cx + 9) + '" cy="' + (cy + 10) + '" r="3.5" fill="#fff" opacity=".85"/>';
-      if(st === 'grande') o += '<circle cx="' + (cx + 12) + '" cy="' + (cy - 12) + '" r="3" fill="#fff"/>';
-      var lid = {normal: 'M194,318 C206,288 248,274 284,294', grande: 'M192,320 C200,282 250,268 288,290', determinado: 'M194,320 C210,298 250,288 286,298', bravo: 'M194,316 C220,306 254,296 288,288', serio: 'M194,326 C212,310 250,304 284,310'}[st] || 'M194,318 C206,288 248,274 284,294';
+      o += '<g clip-path="url(#' + id + ')">' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + col + '" stroke="' + dk(col, .5) + '" stroke-width="4"/>' +
+        '<path d="M' + (cx - r) + ',' + cy + ' A' + r + ',' + r + ' 0 0 1 ' + (cx + r) + ',' + cy + ' Z" fill="' + dk(col, .45) + '" opacity=".55"/>' +
+        '<ellipse cx="' + cx + '" cy="' + (cy + r * .5) + '" rx="' + (r * .62) + '" ry="' + (r * .3) + '" fill="' + lt(col, .35) + '" opacity=".7"/>' +
+        (glow ? '' : '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * .42) + '" fill="#140c0a"/>') +
+        L(m ? mirror('M196,302 C228,290 262,290 292,302') : 'M196,302 C228,290 262,290 292,302', '#000', 10, .1) + '</g>';
+      o += '<circle cx="' + (cx - r * .34) + '" cy="' + (cy - r * .36) + '" r="' + (r * .28) + '" fill="#fff"/><circle cx="' + (cx + r * .36) + '" cy="' + (cy + r * .3) + '" r="' + (r * .13) + '" fill="#fff" opacity=".9"/>';
+      var lid = {normal: 'M192,322 C202,288 248,274 286,294', grande: 'M190,324 C196,282 250,264 290,286', determinado: 'M194,322 C210,298 250,286 288,298', bravo: 'M194,318 C220,308 254,298 290,288', serio: 'M194,330 C212,308 250,300 288,308'}[st] || 'M192,322 C202,288 248,274 286,294';
       o += L(m ? mirror(lid) : lid, INK, 9);
-      if(F_) o += L(m ? mirror('M196,316 L184,306 M202,306 L194,294 M212,298 L208,286') : 'M196,316 L184,306 M202,306 L194,294 M212,298 L208,286', INK, 4.5);
-      o += L(m ? mirror('M210,348 C232,356 256,354 272,344') : 'M210,348 C232,356 256,354 272,344', INK, 2.5, .5);
-      if(glow) o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 6) + '" fill="' + col + '" opacity=".25"/>';
+      if(F_) o += L(m ? mirror('M194,318 L182,308 M200,306 L192,294 M212,296 L208,284') : 'M194,318 L182,308 M200,306 L192,294 M212,296 L208,284', INK, 4.5);
+      o += O(W, 3.5).replace('stroke-width="3.5"', 'stroke-width="3.5" opacity=".55"');
+      if(glow) o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 6) + '" fill="' + col + '" opacity=".22"/>';
     }
     return o;
   }
@@ -139,6 +141,7 @@
       case 'marcas': return F(both('M176,372 L222,364 L218,374 L178,382 Z M180,392 L220,384 L216,394 L182,400 Z'), '#d8312f');
       case 'sardas': return '<g fill="' + sk.line + '" opacity=".7">' + [[196, 366], [212, 372], [204, 384], [404, 366], [388, 372], [396, 384]].map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5"/>'; }).join('') + '</g>';
       case 'joia': return '<path d="M300,206 L312,224 L300,242 L288,224 Z" fill="#ff4b8a" stroke="' + INK + '" stroke-width="4"/><path d="M300,212 L306,224 L300,232" fill="#ffc2d8"/>';
+      case 'pontos': return '<g fill="' + sk.line + '">' + [[270, 178], [300, 170], [330, 178], [270, 206], [300, 198], [330, 206]].map(function(p){ return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6"/>'; }).join('') + '</g>';
       case 'x_selo': return '<path d="M300,200 L314,222 L300,244 L286,222 Z" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/><circle cx="300" cy="222" r="5" fill="#fff"/>';
     }
     return '';
@@ -152,6 +155,8 @@
       case 'curta': return '<path d="M172,380 C176,420 230,462 300,462 C370,462 424,420 428,380 C418,414 380,444 340,444 C330,430 316,426 300,430 C284,426 270,430 260,444 C220,444 182,414 172,380 Z" fill="' + col + '" opacity=".85"/>' + O('M172,380 C176,420 230,462 300,462 C370,462 424,420 428,380', 6);
       case 'cheia': return cel('M166,372 C170,440 230,500 300,504 C370,500 430,440 434,372 C420,410 384,432 350,432 C338,424 320,420 300,424 C280,420 262,424 250,432 C216,432 180,410 166,372 Z', col, sh, -8, -6, 6, L('M230,450 C240,470 252,482 264,490 M370,450 C360,470 348,482 336,490 M300,440 L300,496', sh, 4, .7)) + cel('M262,394 C278,384 294,386 300,392 C306,386 322,384 338,394 C324,402 310,400 300,396 C290,400 276,402 262,394 Z', col, sh, -2, -2, 4);
       case 'mestre': return cel('M176,380 C190,460 240,520 278,600 C288,620 312,620 322,600 C360,520 410,460 424,380 C404,420 376,436 350,436 C336,426 318,424 300,428 C282,424 264,426 250,436 C224,436 196,420 176,380 Z', '#eef0f6', '#c4c8d6', -8, -6, 6, L('M250,470 C262,520 276,560 288,596 M350,470 C338,520 324,560 312,596 M300,446 L300,606', '#c4c8d6', 4, .8)) + cel('M250,396 C270,382 292,384 300,392 C308,384 330,382 350,396 C340,420 312,412 300,404 C288,412 260,420 250,396 Z', '#eef0f6', '#c4c8d6', -2, -2, 4);
+      case 'bigode_grosso': return cel('M240,394 C260,370 292,374 300,388 C308,374 340,370 360,394 C380,410 394,400 404,384 C400,420 362,426 336,410 C320,404 308,404 300,400 C292,404 280,404 264,410 C238,426 200,420 196,384 C206,400 220,410 240,394 Z', col, sh, -3, -3, 4.5);
+      case 'barba_lorde': return cel('M276,430 C286,442 314,442 324,430 C330,460 316,500 300,516 C284,500 270,460 276,430 Z', col, sh, -3, -3, 4.5) + cel('M252,398 C270,382 292,384 300,392 C308,384 330,382 348,398 C356,410 366,412 374,404 C370,426 340,428 322,414 C312,408 306,406 300,404 C294,406 288,408 278,414 C260,428 230,426 226,404 C234,412 244,410 252,398 Z', col, sh, -2, -2, 4);
       case 'costeleta': return F('M146,300 C150,340 160,372 180,396 C186,370 178,334 172,300 Z', col) + F(mirror('M146,300 C150,340 160,372 180,396 C186,370 178,334 172,300 Z'), col);
     }
     return o;
@@ -181,6 +186,11 @@
     longo_rebelde: {cap: true, front: spikes([[146, 310], [120, 230], [160, 224], [140, 140], [210, 160], [222, 80], [276, 130], [304, 60], [330, 130], [384, 80], [392, 160], [460, 140], [440, 224], [480, 230], [454, 310], [430, 240], [400, 214], [380, 262], [350, 212], [326, 254], [300, 206], [272, 256], [248, 212], [224, 262], [200, 214], [170, 240]]), back: spikes([[150, 260], [96, 330], [130, 340], [80, 430], [130, 420], [100, 520], [170, 470], [180, 420], [420, 420], [430, 470], [500, 520], [470, 420], [520, 430], [470, 340], [504, 330], [450, 260]])},
     tranca: {front: 'M146,286 C134,170 200,94 300,90 C400,94 466,170 454,286 C440,240 412,206 370,196 C376,210 374,222 368,226 C344,204 300,198 262,214 C266,202 264,196 260,190 C214,204 176,236 146,286 Z', back: '', braid: true},
     cacheado: {front: 'M128,300 C96,260 110,200 140,180 C130,130 170,96 210,104 C230,70 280,60 300,76 C330,56 376,66 394,102 C436,96 476,130 462,180 C494,206 500,262 472,300 C460,270 444,250 424,246 C416,226 396,216 376,220 C360,206 336,204 320,214 C300,200 274,202 260,214 C240,206 216,214 206,232 C182,232 162,250 156,272 C146,280 136,290 128,300 Z', back: 'M128,300 C112,350 130,400 162,420 L170,330 Z M472,300 C488,350 470,400 438,420 L430,330 Z', curly: true},
+    repartido: {front: 'M140,300 C126,176 196,90 300,88 C404,90 474,176 460,300 C452,262 440,236 418,222 C384,212 336,190 300,150 C264,190 216,212 182,222 C160,236 148,262 140,300 Z', back: ''},
+    afro: {front: 'M112,292 C66,210 96,96 186,62 C240,34 360,34 414,62 C504,96 534,210 488,292 C470,252 442,228 412,222 C382,208 342,212 300,212 C258,212 218,208 188,222 C158,228 130,252 112,292 Z', back: '', curly: true, grow: 1.02},
+    mecha: {cap: true, front: spikes([[148, 300], [112, 214], [164, 220], [130, 128], [204, 162], [214, 58], [262, 130], [304, 30], [330, 124], [394, 52], [392, 150], [468, 116], [440, 210], [492, 222], [452, 300], [436, 236], [404, 210], [390, 260], [352, 206], [330, 246], [298, 198], [264, 252], [244, 206], [216, 262], [196, 212], [168, 244]]) + ' M296,200 C276,236 280,272 300,300 C298,268 306,236 318,210 Z', back: ''},
+    besta: {cap: true, front: spikes([[148, 300], [118, 196], [160, 182], [146, 62], [210, 112], [228, -12], [280, 70], [300, -64], [322, 70], [372, -12], [390, 112], [454, 62], [440, 182], [482, 196], [452, 300], [430, 230], [400, 200], [372, 244], [344, 200], [322, 238], [300, 196], [278, 238], [256, 200], [228, 244], [200, 200], [172, 232]]), back: ''},
+    juba: {cap: true, front: spikes([[148, 300], [110, 210], [160, 204], [128, 110], [204, 150], [210, 40], [262, 120], [300, 10], [338, 120], [390, 40], [396, 150], [472, 110], [440, 204], [490, 210], [452, 300], [432, 236], [402, 212], [384, 262], [350, 208], [326, 250], [300, 200], [274, 250], [250, 208], [216, 262], [198, 212], [168, 236]]), back: spikes([[150, 250], [80, 330], [120, 350], [60, 470], [120, 460], [70, 600], [140, 560], [120, 700], [190, 620], [200, 480], [400, 480], [410, 620], [480, 700], [460, 560], [530, 600], [480, 460], [540, 470], [480, 350], [520, 330], [450, 250]])},
     chamas: {cap: true, front: spikes([[148, 300], [100, 200], [152, 196], [110, 90], [196, 130], [190, 20], [256, 96], [300, -20], [344, 96], [410, 20], [404, 130], [490, 90], [448, 196], [500, 200], [452, 300], [430, 232], [398, 196], [380, 250], [348, 196], [326, 240], [300, 190], [274, 240], [252, 196], [220, 250], [202, 196], [170, 232]]), back: spikes([[160, 240], [70, 300], [120, 330], [60, 420], [140, 380], [150, 300], [450, 300], [460, 380], [540, 420], [480, 330], [530, 300], [440, 240]])}
   };
   var CAP = 'M142,268 C134,150 200,70 300,68 C400,70 466,150 458,268 C440,236 420,220 400,214 L200,214 C180,220 160,236 142,268 Z';
@@ -207,11 +217,11 @@
     if(c.corCabelo === 'x_arcoiris'){
       var id = 'pg' + (++UID);
       o += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a7a"/><stop offset=".33" stop-color="#ffd23f"/><stop offset=".66" stop-color="#4fe0a0"/><stop offset="1" stop-color="#6a8cff"/></linearGradient></defs>';
-      return o + '<path d="' + h.front + '" fill="url(#' + id + ')"/>' + O(h.front, 7);
+      return o + '<g' + (h.cap ? '' : ' transform="translate(300 300) scale(' + (h.grow || 1.08) + ') translate(-300 -300)"') + '><path d="' + h.front + '" fill="url(#' + id + ')"/>' + O(h.front, 7) + '</g>';
     }
-    if(h.sides) o += F('M144,300 C140,220 170,140 240,108 L250,214 C210,222 176,250 158,300 Z', col, .28) + F(mirror('M144,300 C140,220 170,140 240,108 L250,214 C210,222 176,250 158,300 Z'), col, .28);
+    if(h.sides) o += F('M136,290 C128,150 198,72 300,70 C402,72 472,150 464,290 C446,246 420,222 392,214 C350,206 250,206 208,214 C180,222 154,246 136,290 Z', dk(col, .1), .55) + L('M150,250 C170,200 200,160 236,140 M450,250 C430,200 400,160 364,140', dk(col, .3), 4, .4);
     if(h.cap) o += cel(CAP, col, dk(col, .32), -10, -10, 7);
-    o += hairPaint(h.front, col);
+    o += h.cap ? hairPaint(h.front, col) : '<g transform="translate(300 300) scale(' + (h.grow || 1.08) + ') translate(-300 -300)">' + hairPaint(h.front, col) + '</g>';
     if(h.curly) o += L('M170,200 C180,190 194,192 198,204 M230,150 C240,140 254,142 258,154 M330,140 C340,130 354,132 358,144 M400,190 C410,180 424,182 428,194', dk(col, .35), 4, .8);
     return o;
   }
@@ -306,6 +316,76 @@
       o += sleeves(c, a, true);
       return o;
     },
+    gi_mestre: function(c){
+      var c2 = {}; for(var k in c) c2[k] = c[k]; c2.corRoupa = c.corRoupa || 'laranja'; c2.corRoupa2 = c.corRoupa2 || 'azul';
+      var o = TOP.kimono(c2);
+      o += '<circle cx="252" cy="580" r="26" fill="#fff" stroke="' + INK + '" stroke-width="5"/><path d="M252,562 C264,566 270,578 266,590 C262,600 248,602 240,594 C250,592 256,584 252,574 C250,570 248,566 252,562 Z" fill="' + INK + '"/>';
+      return o + cel(both('M150,704 L196,692 L208,722 L164,736 Z'), cl(c2.corRoupa2, 'azul'), dk(cl(c2.corRoupa2, 'azul'), .3), -3, -3, 5);
+    },
+    jaqueta_futuro: function(c){
+      var a = cl(c.corRoupa, 'azul'), b = cl(c.corRoupa2, 'preto'), o = '';
+      o += cel(torsoD(c), b, dk(b, .25), -18, -4, 7);
+      o += cel('M262,486 C240,490 214,494 196,502 C178,512 172,560 182,600 C196,650 210,700 212,800 L262,800 C262,700 270,600 282,520 Z', a, dk(a, .25), -10, -4, 6, L('M266,500 L248,560', dk(a, .4), 4));
+      o += cel(mirror('M262,486 C240,490 214,494 196,502 C178,512 172,560 182,600 C196,650 210,700 212,800 L262,800 C262,700 270,600 282,520 Z'), a, dk(a, .25), -10, -4, 6);
+      o += sleeves(c, a, true);
+      o += '<g transform="translate(368 560)"><circle r="20" fill="#fff" stroke="' + INK + '" stroke-width="4"/><path d="M-2,-12 L-8,2 L0,2 L-4,13 L8,-3 L0,-3 L4,-12 Z" fill="' + a + '" stroke="' + INK + '" stroke-width="2"/></g>';
+      return o;
+    },
+    patrulha: function(c){
+      var a = cl(c.corRoupa, 'preto'), b = cl(c.corRoupa2, 'verde'), o = '';
+      o += cel(torsoD(c), a, dk(a, .25), -18, -4, 7, F('M262,486 C276,512 324,512 338,486 C324,496 276,496 262,486 Z', b) + L('M240,520 L360,760', b, 18) + L('M240,520 L360,760', dk(b, .35), 3, .6));
+      o += sleeves(c, a, true);
+      o += L(both('M100,600 L150,616'), b, 8);
+      o += '<g transform="translate(250 580)"><circle r="22" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/><path d="M0,-12 L3.5,-4 L12,-3.5 L5.5,2 L7.5,11 L0,6.5 L-7.5,11 L-5.5,2 L-12,-3.5 L-3.5,-4 Z" fill="' + b + '"/></g>';
+      return o;
+    },
+    armadura_classica: function(c){
+      var under = cl(c.corRoupa2, 'preto'), plate = cl(c.corRoupa, 'marrom'), o = '';
+      o += cel(torsoD(c), under, dk(under, .25), -18, -4, 7);
+      o += cel('M212,524 C250,508 350,508 388,524 C400,580 394,640 382,704 C340,720 260,720 218,704 C206,640 200,580 212,524 Z', plate, dk(plate, .25), -12, -6, 7, L('M224,600 L376,600 M226,650 L374,650', dk(plate, .35), 4, .8) + L('M300,520 L300,600', dk(plate, .3), 4, .6));
+      var flap = 'M226,512 C204,476 158,444 108,446 C98,476 104,520 124,546 C156,532 194,528 226,534 Z';
+      o += cel(flap, plate, dk(plate, .25), -6, -6, 6, L('M120,470 C160,470 196,490 218,516', dk(plate, .35), 4, .7)) + cel(mirror(flap), plate, dk(plate, .25), -6, -6, 6);
+      o += cel('M216,704 C260,720 340,720 384,704 L390,744 C340,760 260,760 210,744 Z', dk(plate, .15), dk(plate, .4), -4, -4, 6);
+      return o;
+    },
+    x_capa_mestre: function(c){
+      var a = cl(c.corRoupa, 'roxo'), b = cl(c.corRoupa2, 'azul'), o = '';
+      o += cel(torsoD(c), a, dk(a, .25), -18, -4, 7, F('M262,486 L300,560 L338,486 Z', dk(a, .35)));
+      o += sleeves(c, a, false);
+      o += cel('M208,712 C260,722 340,722 392,712 L394,758 C340,768 260,768 206,758 Z', b, dk(b, .3), -6, -4, 6);
+      var pad = 'M232,496 C196,466 124,470 96,516 C90,546 104,568 126,574 C150,546 194,530 240,528 Z';
+      o += cel(pad, '#f4f6fc', '#c9cfdf', -8, -6, 7) + cel(mirror(pad), '#f4f6fc', '#c9cfdf', -8, -6, 7);
+      return o;
+    },
+    x_tunica_celestial: function(c){
+      var a = '#3a2236', b = '#ff9a3c', o = '';
+      o += cel(torsoD(c), a, dk(a, .3), -18, -4, 7, F('M262,486 L300,640 L338,486 Z', '#eef2fb') + F('M300,540 L314,566 L300,592 L286,566 Z', b) + L('M262,486 L300,640 L338,486', INK, 4));
+      o += sleeves(c, a, true);
+      o += cel('M206,696 C260,712 340,712 394,696 L396,744 C340,760 260,760 204,744 Z', b, dk(b, .3), -6, -4, 6, L('M240,718 L360,718', lt(b, .5), 4, .7));
+      o += cel('M234,480 C250,520 350,520 366,480 L378,498 C356,544 244,544 222,498 Z', '#eef2fb', '#bfc8de', -4, -4, 5);
+      return o;
+    },
+    x_traje_destruicao: function(c){
+      var a = '#1f2a5c', o = '';
+      o += cel(torsoD(c), a, dk(a, .3), -18, -4, 7, L('M300,600 L300,800', dk(a, .4), 4, .6));
+      o += cel('M206,500 C240,568 360,568 394,500 L412,520 C376,604 224,604 188,520 Z', '#ffd23f', '#d8a420', -6, -6, 6, '<path d="M300,548 L314,566 L300,584 L286,566 Z" fill="#3ccfff" stroke="' + INK + '" stroke-width="3"/>');
+      o += cel('M206,700 C260,716 340,716 394,700 L398,744 C340,760 260,760 202,744 Z', '#e83a3a', '#a82222', -6, -4, 6) + cel('M282,740 L318,740 L326,800 L274,800 Z', '#f4f6fc', '#c9cfdf', -3, -3, 5);
+      o += cel(both('M150,700 L198,686 L212,726 L166,742 Z'), '#ffd23f', '#d8a420', -3, -3, 5);
+      return o;
+    },
+    x_lendario: function(c){
+      var o = '';
+      o += cel('M226,474 C240,526 360,526 374,474 L396,500 C372,560 228,560 204,500 Z', '#ffd23f', '#d8a420', -6, -6, 6, [256, 300, 344].map(function(x){ return '<circle cx="' + x + '" cy="' + (x === 300 ? 528 : 518) + '" r="9" fill="#3fbf6a" stroke="' + INK + '" stroke-width="3"/>'; }).join(''));
+      o += cel('M206,700 C260,716 340,716 394,700 L398,750 C340,766 260,766 202,750 Z', '#e83a3a', '#a82222', -6, -4, 6);
+      o += cel(both('M148,698 L200,684 L214,728 L166,744 Z'), '#ffd23f', '#d8a420', -3, -3, 5, L('M156,712 L204,698', '#fff', 3, .6));
+      return o;
+    },
+    x_armadura_admin: function(c){
+      var c2 = {}; for(var k in c) c2[k] = c[k]; c2.corRoupa = 'x_ouro'; c2.corRoupa2 = 'preto';
+      var o = TOP.armadura(c2);
+      o += '<g transform="translate(300 600)"><path d="M0,-40 L34,-26 L30,14 C24,32 12,42 0,48 C-12,42 -24,32 -30,14 L-34,-26 Z" fill="#7b4fd6" stroke="' + INK + '" stroke-width="5"/><path d="M-16,-6 L-6,6 L0,-14 L6,6 L16,-6 L12,20 L-12,20 Z" fill="#ffd23f" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/></g>';
+      return o;
+    },
     x_armadura_real: function(c){
       var c2 = {}; for(var k in c) c2[k] = c[k]; c2.corRoupa = 'x_ouro'; c2.corRoupa2 = c.corRoupa2 || 'roxo';
       var o = TOP.armadura(c2);
@@ -321,6 +401,38 @@
       return o;
     }
   };
+  var TOPBACK = {
+    x_capa_mestre: function(c, full){ return cel('M190,500 C120,560 90,680 80,' + (full ? 1110 : 800) + ' L520,' + (full ? 1110 : 800) + ' C510,680 480,560 410,500 Z', '#f4f6fc', '#c9cfdf', -14, -6, 7); }
+  };
+  // ---------- pernas, calça e calçado (aparecem no corpo inteiro) ----------
+  var LEG = {
+    reta: 'M206,780 L394,780 C398,880 392,990 384,1084 L310,1084 L304,860 L296,860 L290,1084 L216,1084 C208,990 202,880 206,780 Z',
+    larga: 'M200,780 L400,780 C426,870 424,980 398,1070 L310,1070 L304,860 L296,860 L290,1070 L202,1070 C176,980 174,870 200,780 Z',
+    curta: 'M204,780 L396,780 C400,830 400,880 396,922 L306,922 L302,860 L298,860 L294,922 L204,922 C200,880 200,830 204,780 Z'
+  };
+  function legs(c, sk){
+    var a = cl(c.corCalca, c.calca === 'treino' ? 'laranja' : c.calca === 'jeans' ? 'azul' : 'cinza'), o = '';
+    o += cel(LEG.reta, sk.base, sk.shade, -10, -4, 7);
+    var shape = c.calca === 'bermuda' ? LEG.curta : c.calca === 'treino' ? LEG.larga : LEG.reta;
+    var extra = L('M300,860 L300,800', dk(a, .35), 4, .6);
+    if(c.calca === 'jeans') extra += L('M226,880 C232,960 236,1020 236,1080 M374,880 C368,960 364,1020 364,1080', dk(a, .35), 3.5, .6);
+    if(c.calca === 'treino') extra += L('M232,860 C222,940 220,1000 226,1060 M368,860 C378,940 380,1000 374,1060', dk(a, .3), 4, .6);
+    if(c.calca === 'bermuda') extra += L('M206,900 L296,900 M304,900 L394,900', dk(a, .35), 4, .7);
+    o += cel(shape, a, dk(a, .25), -10, -4, 7, extra);
+    if(c.calca === 'armadura') o += cel(both('M222,930 L284,930 L280,990 L228,990 Z'), '#e8c048', '#b8902a', -3, -3, 5);
+    return o;
+  }
+  var SHOE = 'M212,1062 L294,1062 L298,1120 C300,1140 288,1150 268,1150 L196,1150 C180,1150 178,1132 190,1122 C204,1112 210,1096 212,1062 Z';
+  var BOOT = 'M206,1000 L298,1000 L300,1120 C302,1142 288,1152 268,1152 L190,1152 C174,1152 172,1132 186,1122 C200,1112 206,1090 206,1000 Z';
+  var SHOES = {
+    botas: function(c){ var a = cl(c.corAcessorio, 'azul'); return cel(BOOT, a, dk(a, .3), -6, -4, 6, F('M200,1000 L302,1000 L302,1030 L200,1030 Z', '#e8c57a') + L('M200,1030 L302,1030', INK, 4)) + cel(mirror(BOOT), a, dk(a, .3), -6, -4, 6, F(mirror('M200,1000 L302,1000 L302,1030 L200,1030 Z'), '#e8c57a') + L(mirror('M200,1030 L302,1030'), INK, 4)); },
+    tenis: function(c){ var a = cl(c.corAcessorio, 'vermelho'); return [0, 1].map(function(m){ var d = m ? mirror(SHOE) : SHOE, f = m ? mirror : function(x){ return x; }; return cel(d, a, dk(a, .3), -6, -4, 6, F(f('M180,1134 L300,1134 L300,1152 L180,1152 Z'), '#fff') + L(f('M224,1080 L262,1076 M226,1096 L266,1092'), '#fff', 4)); }).join(''); },
+    sandalia: function(c, sk){ return [0, 1].map(function(m){ var f = m ? mirror : function(x){ return x; }; return cel(f('M214,1080 L292,1080 L296,1130 C296,1144 286,1150 268,1150 L198,1150 C184,1150 182,1134 192,1126 C206,1118 212,1104 214,1080 Z'), sk.base, sk.shade, -4, -4, 6) + cel(f('M186,1140 L298,1140 L298,1156 L184,1156 Z'), '#8a5a32', '#5a3a1e', -2, -2, 5) + L(f('M210,1104 L292,1100'), '#8a5a32', 7); }).join(''); },
+    botas_armadura: function(){ return cel(BOOT, '#f4f6fc', '#c9cfdf', -6, -4, 6, F('M190,1110 L300,1110 L300,1152 L186,1152 Z', '#e8c048')) + cel(mirror(BOOT), '#f4f6fc', '#c9cfdf', -6, -4, 6, F(mirror('M190,1110 L300,1110 L300,1152 L186,1152 Z'), '#e8c048')); },
+    x_botas_douradas: function(){ return cel(BOOT, '#ffd23f', '#d8a420', -6, -4, 6, L('M210,1040 L296,1040 M210,1076 L296,1076', '#fff3b0', 4, .7)) + cel(mirror(BOOT), '#ffd23f', '#d8a420', -6, -4, 6, L(mirror('M210,1040 L296,1040 M210,1076 L296,1076'), '#fff3b0', 4, .7)); },
+    x_botas_admin: function(){ return cel(BOOT, '#2b2c38', '#14141c', -6, -4, 6, F('M200,1000 L302,1000 L302,1030 L200,1030 Z', '#7b4fd6') + F('M186,1130 L300,1130 L300,1152 L184,1152 Z', '#ffd23f')) + cel(mirror(BOOT), '#2b2c38', '#14141c', -6, -4, 6, F(mirror('M200,1000 L302,1000 L302,1030 L200,1030 Z'), '#7b4fd6') + F(mirror('M186,1130 L300,1130 L300,1152 L184,1152 Z'), '#ffd23f')); }
+  };
+  var GROUND = {ceu: '#4f8f5c', deserto: '#d99a56', planeta: '#6a1a18', arena: '#d9cfb8', templo: '#f4f8ff', espaco: '#1a1448', floresta: '#2f7a4c', x_divino: '#4a2a8c', x_torneio: '#e8dcc0'};
   // ---------- calça (só a cintura aparece na foto) ----------
   var PANTS = {
     bermuda: function(c){ var a = cl(c.corCalca, 'cinza'); return cel('M208,744 C260,756 340,756 392,744 L396,800 L204,800 Z', a, dk(a, .22), -6, -4, 6, L('M208,760 C260,772 340,772 392,760', dk(a, .3), 4)); },
@@ -337,6 +449,8 @@
     turbante: function(c){ var a = cl(c.corAcessorio, 'branco'); return cel('M136,236 C126,120 210,60 300,60 C390,60 474,120 464,236 C410,206 190,206 136,236 Z', a, dk(a, .22), -12, -8, 7, L('M150,200 C220,150 380,150 450,200 M160,170 C230,110 380,110 440,170', dk(a, .25), 5, .7)) + '<path d="M300,150 L322,178 L300,206 L278,178 Z" fill="#d8312f" stroke="' + INK + '" stroke-width="5"/><path d="M300,160 L312,178 L300,192" fill="#ff9aa4"/>'; },
     capacete: function(c){ var a = cl(c.corAcessorio, 'cinza'); return cel('M136,250 C126,130 206,70 300,70 C394,70 474,130 464,250 L438,250 C430,190 390,152 300,150 C210,152 170,190 162,250 Z', a, dk(a, .25), -12, -8, 7, L('M300,72 L300,150', dk(a, .3), 5) + L('M200,110 C230,96 260,92 290,92', lt(a, .6), 8, .6)) + cel('M160,240 L178,240 L182,300 L156,300 Z', '#e8c048', '#b8902a', -2, -2, 4) + cel(mirror('M160,240 L178,240 L182,300 L156,300 Z'), '#e8c048', '#b8902a', -2, -2, 4); },
     orelhas_gato: function(c){ var a = HAIRC[c.corCabelo] || '#2a2533'; return cel('M170,160 L150,50 L250,110 Z', a, dk(a, .3), -4, -4, 6, F('M178,140 L166,76 L230,114 Z', '#f6a6c0')) + cel(mirror('M170,160 L150,50 L250,110 Z'), a, dk(a, .3), -4, -4, 6, F(mirror('M178,140 L166,76 L230,114 Z'), '#f6a6c0')); },
+    antenas: function(c){ var sk = skin(c.pele); return [0, 1].map(function(m){ var f = m ? mirror : function(x){ return x; }; return L(f('M266,168 C254,120 236,84 226,46'), INK, 15) + L(f('M266,168 C254,120 236,84 226,46'), sk.base, 8) + '<circle cx="' + (m ? 374 : 226) + '" cy="44" r="10" fill="' + sk.base + '" stroke="' + INK + '" stroke-width="5"/>'; }).join(''); },
+    x_coroa_admin: function(){ return cel('M188,140 L180,50 L232,94 L266,28 L300,80 L334,28 L368,94 L420,50 L412,140 C340,126 260,126 188,140 Z', '#7b4fd6', '#5a34a8', -6, -6, 7, L('M196,124 C260,112 340,112 404,124', '#ffd23f', 8) + '<path d="M300,92 L316,112 L300,132 L284,112 Z" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/>') + '<circle cx="180" cy="48" r="10" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/><circle cx="420" cy="48" r="10" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/><circle cx="266" cy="26" r="9" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/><circle cx="334" cy="26" r="9" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/>'; },
     x_aureola: function(){ return '<ellipse cx="300" cy="36" rx="96" ry="22" fill="none" stroke="' + INK + '" stroke-width="16"/><ellipse cx="300" cy="36" rx="96" ry="22" fill="none" stroke="#ffe27a" stroke-width="9"/><ellipse cx="300" cy="32" rx="90" ry="18" fill="none" stroke="#fff6c8" stroke-width="3"/>'; },
     x_coroa: function(){ return cel('M196,136 L190,56 L238,96 L270,36 L300,86 L330,36 L362,96 L410,56 L404,136 C340,124 260,124 196,136 Z', '#ffd23f', '#d8a420', -6, -6, 7, '<circle cx="300" cy="112" r="12" fill="#e8283a" stroke="' + INK + '" stroke-width="4"/><circle cx="240" cy="118" r="8" fill="#3ccfff" stroke="' + INK + '" stroke-width="3"/><circle cx="360" cy="118" r="8" fill="#3ccfff" stroke="' + INK + '" stroke-width="3"/>'); },
     x_tiara: function(){ return cel('M150,214 C200,170 400,170 450,214 L440,232 C390,196 210,196 160,232 Z', '#e8eefc', '#b8c2dc', -3, -3, 5) + '<path d="M300,140 L324,190 L300,214 L276,190 Z" fill="#7a4cff" stroke="' + INK + '" stroke-width="5"/><path d="M300,154 L312,190 L300,204" fill="#c8b6ff"/>'; }
@@ -352,6 +466,7 @@
   var EARR = {
     argola: function(){ return '<circle cx="124" cy="382" r="18" fill="none" stroke="' + INK + '" stroke-width="9"/><circle cx="124" cy="382" r="18" fill="none" stroke="#ffd23f" stroke-width="4.5"/><circle cx="476" cy="382" r="18" fill="none" stroke="' + INK + '" stroke-width="9"/><circle cx="476" cy="382" r="18" fill="none" stroke="#ffd23f" stroke-width="4.5"/>'; },
     cristal: function(){ return [124, 476].map(function(x){ return '<path d="M' + x + ',364 L' + (x + 12) + ',388 L' + x + ',416 L' + (x - 12) + ',388 Z" fill="#6fe0ff" stroke="' + INK + '" stroke-width="4"/>'; }).join(''); },
+    x_fusao: function(){ return [124, 476].map(function(x){ return '<circle cx="' + x + '" cy="378" r="9" fill="#ffd23f" stroke="' + INK + '" stroke-width="4"/><path d="M' + x + ',386 L' + x + ',394" stroke="#ffd23f" stroke-width="5"/><circle cx="' + x + '" cy="410" r="16" fill="#3fbf6a" stroke="' + INK + '" stroke-width="5"/><circle cx="' + (x - 5) + '" cy="404" r="4.5" fill="#fff" opacity=".8"/>'; }).join(''); },
     x_esfera: function(){ return [124, 476].map(function(x){ return '<path d="M' + x + ',366 L' + x + ',384" stroke="#e8b22a" stroke-width="5"/><circle cx="' + x + '" cy="402" r="18" fill="#ffd23f" stroke="' + INK + '" stroke-width="5"/><circle cx="' + (x - 5) + '" cy="396" r="5" fill="#fff" opacity=".8"/>'; }).join(''); }
   };
   var NECKW = {
@@ -367,14 +482,15 @@
   };
   // ---------- costas ----------
   var BACK = {
-    capa: function(c){ var a = cl(c.corCapa || c.corRoupa2, 'vermelho'); return cel('M170,504 C110,560 80,680 70,800 L530,800 C520,680 490,560 430,504 Z', a, dk(a, .3), -14, -6, 7); },
+    capa: function(c, full){ var a = cl(c.corCapa || c.corRoupa2, 'vermelho'), y = full ? 1100 : 800; return cel('M170,504 C110,560 80,680 70,' + y + ' L530,' + y + ' C520,680 490,560 430,504 Z', a, dk(a, .3), -14, -6, 7); },
     espada: function(){ return '<g transform="rotate(38 300 560)">' + cel('M288,420 L312,420 L316,800 L284,800 Z', '#dfe6f2', '#9aa6bc', -3, -3, 5) + cel('M258,400 L342,400 L342,422 L258,422 Z', '#e8c048', '#b8902a', -2, -2, 5) + cel('M290,320 L310,320 L310,400 L290,400 Z', '#6a3a24', '#4a2414', -2, -2, 5, L('M290,340 L310,348 M290,360 L310,368 M290,380 L310,388', '#c9a06a', 3)) + '<circle cx="300" cy="314" r="12" fill="#e8c048" stroke="' + INK + '" stroke-width="5"/></g>'; },
     rabo: function(c){ var a = HAIRC[c.corCabelo] || '#6b3f26'; return cel('M420,760 C500,760 560,700 540,620 C530,580 490,580 494,620 C500,680 470,720 420,724 Z', '#7a4a2a', '#4a2a18', -4, -4, 6); },
     mochila: function(){ return cel('M120,560 C120,520 160,500 200,504 L200,780 L130,780 C120,720 120,620 120,560 Z', '#2f9a5e', '#1f6a40', -6, -4, 6) + cel(mirror('M120,560 C120,520 160,500 200,504 L200,780 L130,780 C120,720 120,620 120,560 Z'), '#2f9a5e', '#1f6a40', -6, -4, 6); },
+    x_capa_real: function(c, full){ var y = full ? 1120 : 800; return cel('M170,504 C100,570 60,700 50,' + y + ' L550,' + y + ' C540,700 500,570 430,504 Z', '#c8202e', '#8a1420', -14, -6, 7, L('M62,' + (y - 20) + ' L538,' + (y - 20), '#ffd23f', 12)) + '<circle cx="186" cy="512" r="16" fill="#ffd23f" stroke="' + INK + '" stroke-width="5"/><circle cx="414" cy="512" r="16" fill="#ffd23f" stroke="' + INK + '" stroke-width="5"/>'; },
     x_asas: function(){ var id = 'pf' + (++UID); return '<defs><filter id="' + id + '"><feGaussianBlur stdDeviation="6"/></filter></defs>' + [0, 1].map(function(m){ var d = 'M240,520 C160,420 60,400 10,440 C60,460 70,480 40,520 C100,520 110,540 70,580 C140,580 160,590 140,640 C200,620 230,580 250,560 Z'; d = m ? mirror(d) : d; return '<path d="' + d + '" fill="#bfefff" opacity=".7" filter="url(#' + id + ')"/>' + cel(d, '#e8fbff', '#9fe0ff', -6, -6, 6); }).join(''); }
   };
   // ---------- aura ----------
-  var AURAC = {dourada: '#ffd23a', azul: '#3ccfff', vermelha: '#ff4b3a', roxa: '#b46cff', verde: '#5ff07a', x_prata: '#eef4ff', x_rosa: '#ff6fb0', x_arcoiris: 'rainbow', x_raios: '#ffd23a'};
+  var AURAC = {x_admin: '#9b4dff', dourada: '#ffd23a', azul: '#3ccfff', vermelha: '#ff4b3a', roxa: '#b46cff', verde: '#5ff07a', x_prata: '#eef4ff', x_rosa: '#ff6fb0', x_arcoiris: 'rainbow', x_raios: '#ffd23a'};
   function aura(c){
     var k = c.aura; if(!k || !AURAC[k]) return '';
     var col = AURAC[k], id = 'pf' + (++UID), gid = 'pg' + (++UID), o = '';
@@ -384,6 +500,7 @@
     o += '<path d="' + d + '" fill="' + col + '" opacity=".55" filter="url(#' + id + ')"/>';
     o += '<path d="' + d + '" fill="' + col + '" opacity=".35" transform="translate(300 420) scale(.82) translate(-300 -420)"/>';
     o += '<path d="M300,40 C320,100 350,80 360,130 C390,110 400,170 420,180 C460,230 440,290 470,340 C500,420 460,520 480,600 L120,600 C140,520 100,420 130,340 C160,290 140,230 180,180 C200,170 210,110 240,130 C250,80 280,100 300,40 Z" fill="#fff" opacity=".22"/>';
+    if(k === 'x_admin') o += [[110, 240], [500, 260], [90, 520], [520, 540], [300, 30]].map(function(p){ return '<path transform="translate(' + p[0] + ' ' + p[1] + ')" d="M0,-18 L5,-5 L18,0 L5,5 L0,18 L-5,5 L-18,0 L-5,-5 Z" fill="#ffd23f"/>'; }).join('');
     if(k === 'x_raios') o += L('M90,200 L130,260 L110,270 L150,340 M510,220 L470,280 L492,290 L450,360 M70,520 L110,560 L92,572 L126,630 M530,500 L490,550 L510,560 L470,620', '#ffffff', 6) + L('M90,200 L130,260 L110,270 L150,340 M510,220 L470,280 L492,290 L450,360 M70,520 L110,560 L92,572 L126,630 M530,500 L490,550 L510,560 L470,620', '#6fe0ff', 3);
     return o;
   }
@@ -406,6 +523,7 @@
     dragao: function(){ return '<g transform="translate(486 160)">' + cel('M-50,40 C-70,0 -40,-40 0,-40 C40,-40 66,-10 58,30 C52,60 20,74 -10,70 C-30,66 -44,56 -50,40 Z', '#5fd08a', '#2f9a5e', -4, -4, 6, '<ellipse cx="0" cy="40" rx="30" ry="22" fill="#d8f5c8"/>') + cel('M-40,-30 L-56,-70 L-20,-44 Z M30,-36 L44,-76 L54,-30 Z', '#ffd23f', '#d8a420', -2, -2, 4) + '<circle cx="-18" cy="0" r="9" fill="#fff" stroke="' + INK + '" stroke-width="3"/><circle cx="20" cy="0" r="9" fill="#fff" stroke="' + INK + '" stroke-width="3"/><circle cx="-16" cy="2" r="4.5" fill="' + INK + '"/><circle cx="22" cy="2" r="4.5" fill="' + INK + '"/></g>'; },
     robo: function(){ return '<g transform="translate(486 170)">' + cel('M-46,-40 C-46,-64 46,-64 46,-40 L46,30 C46,54 -46,54 -46,30 Z', '#e8eef8', '#a8b4c8', -4, -4, 6, '<rect x="-30" y="-30" width="60" height="34" rx="12" fill="#1b2a44"/>') + '<circle cx="-12" cy="-13" r="6" fill="#3ccfff"/><circle cx="12" cy="-13" r="6" fill="#3ccfff"/><path d="M0,-64 L0,-84" stroke="' + INK + '" stroke-width="5"/><circle cx="0" cy="-88" r="8" fill="#e8283a" stroke="' + INK + '" stroke-width="3"/></g>'; },
     gato: function(){ return '<g transform="translate(490 640)">' + cel('M-50,40 C-60,0 -40,-30 0,-30 C40,-30 60,0 50,40 C40,60 -40,60 -50,40 Z', '#8fb8ff', '#5a84d8', -4, -4, 6) + cel('M-40,-16 L-44,-56 L-12,-28 Z M40,-16 L44,-56 L12,-28 Z', '#8fb8ff', '#5a84d8', -2, -2, 5) + '<circle cx="-16" cy="6" r="6" fill="' + INK + '"/><circle cx="16" cy="6" r="6" fill="' + INK + '"/><path d="M-8,20 C-4,26 4,26 8,20" stroke="' + INK + '" stroke-width="4" fill="none" stroke-linecap="round"/></g>'; },
+    x_dragao_dourado: function(){ return PET.dragao().replace(/#5fd08a/g, '#ffd23f').replace(/#2f9a5e/g, '#d8a420').replace(/#d8f5c8/g, '#fff3b0'); },
     esfera: function(){ return '<g transform="translate(500 170)"><circle r="40" fill="#ffa21a" stroke="' + INK + '" stroke-width="6"/><circle r="40" fill="#fff" opacity=".1"/><ellipse cx="-12" cy="-16" rx="12" ry="8" fill="#fff" opacity=".7"/>' + [[-12, 0], [12, 0], [0, 16]].map(function(p){ return '<path transform="translate(' + p[0] + ' ' + p[1] + ') scale(.6)" d="M0,-14 L4,-4 L15,-3 L6,4 L9,15 L0,9 L-9,15 L-6,4 L-15,-3 L-4,-4 Z" fill="#e8283a"/>'; }).join('') + '</g>'; }
   };
   // ---------- moldura (foto de perfil) ----------
@@ -415,6 +533,7 @@
     x_top1: function(){ return FRAME.x_ouro() + '<g transform="translate(300 772)"><path d="M-120,-30 L120,-30 L140,0 L120,30 L-120,30 L-140,0 Z" fill="#ffd23f" stroke="' + INK + '" stroke-width="6"/><text y="12" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="32" fill="' + INK + '">TOP 1</text></g>'; },
     x_top2: function(){ return '<rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="' + INK + '" stroke-width="22"/><rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="#dfe6f2" stroke-width="14"/><g transform="translate(300 772)"><path d="M-120,-30 L120,-30 L140,0 L120,30 L-120,30 L-140,0 Z" fill="#dfe6f2" stroke="' + INK + '" stroke-width="6"/><text y="12" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="32" fill="' + INK + '">TOP 2</text></g>'; },
     x_top3: function(){ return '<rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="' + INK + '" stroke-width="22"/><rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="#e59a5c" stroke-width="14"/><g transform="translate(300 772)"><path d="M-120,-30 L120,-30 L140,0 L120,30 L-120,30 L-140,0 Z" fill="#e59a5c" stroke="' + INK + '" stroke-width="6"/><text y="12" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="32" fill="' + INK + '">TOP 3</text></g>'; },
+    x_admin: function(){ return '<rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="' + INK + '" stroke-width="22"/><rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="#7b4fd6" stroke-width="14"/><rect x="24" y="24" width="552" height="752" rx="30" fill="none" stroke="#ffd23f" stroke-width="4"/><g transform="translate(300 772)"><path d="M-120,-30 L120,-30 L140,0 L120,30 L-120,30 L-140,0 Z" fill="#7b4fd6" stroke="' + INK + '" stroke-width="6"/><text y="12" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="30" fill="#ffd23f">ADMIN</text></g>'; },
     x_apoiador: function(){ return '<rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="' + INK + '" stroke-width="22"/><rect x="10" y="10" width="580" height="780" rx="40" fill="none" stroke="#e0245e" stroke-width="14"/>' + [[40, 40], [560, 40], [40, 760], [560, 760]].map(function(p){ return '<path transform="translate(' + p[0] + ' ' + p[1] + ')" d="M0,-18 L5,-6 L18,-5 L8,4 L11,17 L0,10 L-11,17 L-8,4 L-18,-5 L-5,-6 Z" fill="#fff" stroke="' + INK + '" stroke-width="3"/>'; }).join(''); }
   };
 
@@ -423,41 +542,42 @@
   var CAT = {
     sexo: {n: T('Corpo', 'Body'), o: opts([['M', T('Masculino', 'Male')], ['F', T('Feminino', 'Female')]])},
     pele: {n: T('Tom de pele', 'Skin tone'), color: SKIN, o: opts([['t1', T('Tom 1', 'Tone 1')], ['t2', T('Tom 2', 'Tone 2')], ['t3', T('Tom 3', 'Tone 3')], ['t4', T('Tom 4', 'Tone 4')], ['t5', T('Tom 5', 'Tone 5')], ['t6', T('Tom 6', 'Tone 6')], ['x_verde', T('Verde', 'Green'), 'a'], ['x_lilas', T('Lilás', 'Lilac'), 'a'], ['x_azul', T('Azul', 'Blue'), 3], ['x_ouro', T('Dourada', 'Golden'), 't1']])},
-    cabelo: {n: T('Cabelo', 'Hair'), none: T('Careca', 'Bald'), o: opts([['espetado', T('Espetado', 'Spiky')], ['rebelde', T('Rebelde', 'Wild')], ['curto', T('Curto', 'Short')], ['franja', T('Franja', 'Bangs')], ['topete', T('Topete', 'Quiff')], ['moicano', T('Moicano', 'Mohawk')], ['rabo', T('Rabo de cavalo', 'Ponytail')], ['coque', T('Coque', 'Bun')], ['tranca', T('Trança', 'Braid')], ['longo', T('Longo', 'Long')], ['cacheado', T('Cacheado', 'Curly')], ['principe', T('Chama alta', 'Tall flame'), 1], ['longo_rebelde', T('Longo de guerreiro', 'Long warrior'), 2], ['chamas', T('Chamas de poder', 'Power flames'), 'a']])},
+    cabelo: {n: T('Cabelo', 'Hair'), none: T('Careca', 'Bald'), o: opts([['espetado', T('Espetado', 'Spiky')], ['rebelde', T('Rebelde', 'Wild')], ['curto', T('Curto', 'Short')], ['franja', T('Franja', 'Bangs')], ['topete', T('Topete', 'Quiff')], ['moicano', T('Moicano', 'Mohawk')], ['rabo', T('Rabo de cavalo', 'Ponytail')], ['coque', T('Coque', 'Bun')], ['tranca', T('Trança', 'Braid')], ['longo', T('Longo', 'Long')], ['cacheado', T('Cacheado', 'Curly')], ['principe', T('Chama alta', 'Tall flame'), 1], ['longo_rebelde', T('Longo de guerreiro', 'Long warrior'), 2], ['repartido', T('Repartido', 'Middle part')], ['afro', T('Black power', 'Afro')], ['mecha', T('Espetado com mecha', 'Spiky with bang')], ['chamas', T('Chamas de poder', 'Power flames'), 'a'], ['besta', T('Fera desperta', 'Awakened beast'), 3], ['juba', T('Juba lendária', 'Legendary mane'), 4]])},
     corCabelo: {n: T('Cor do cabelo', 'Hair color'), color: HAIRC, o: opts([['preto', T('Preto', 'Black')], ['castanho', T('Castanho', 'Brown')], ['ruivo', T('Ruivo', 'Ginger')], ['loiro', T('Loiro', 'Blonde')], ['vermelho', T('Vermelho', 'Red')], ['azul', T('Azul', 'Blue')], ['rosa', T('Rosa', 'Pink')], ['roxo', T('Roxo', 'Purple')], ['verde', T('Verde', 'Green')], ['prata', T('Prata', 'Silver')], ['branco', T('Branco', 'White')], ['x_ki_dourado', T('Dourado com ki', 'Golden ki'), 2], ['x_ki_azul', T('Azul com ki', 'Blue ki'), 4], ['x_ki_prata', T('Prata com ki', 'Silver ki'), 5], ['x_ki_rosa', T('Rosa com ki', 'Pink ki'), 't3'], ['x_arcoiris', T('Arco-íris', 'Rainbow'), 'a']])},
     olhos: {n: T('Olhos', 'Eyes'), o: opts([['normal', T('Atentos', 'Alert')], ['grande', T('Brilhantes', 'Bright')], ['determinado', T('Determinados', 'Determined')], ['serio', T('Sérios', 'Serious')], ['bravo', T('Bravos', 'Angry')], ['feliz', T('Felizes', 'Happy')], ['piscando', T('Piscando', 'Winking')]])},
     corOlhos: {n: T('Cor dos olhos', 'Eye color'), color: EYEC, o: opts([['castanho', T('Castanho', 'Brown')], ['preto', T('Preto', 'Black')], ['azul', T('Azul', 'Blue')], ['verde', T('Verde', 'Green')], ['cinza', T('Cinza', 'Gray')], ['ambar', T('Âmbar', 'Amber')], ['roxo', T('Roxo', 'Purple')], ['x_ki', T('Ki azul', 'Blue ki'), 3], ['x_dourado', T('Dourado', 'Golden'), 2], ['x_vermelho', T('Vermelho', 'Red'), 't2'], ['x_prata', T('Prata', 'Silver'), 5]])},
     boca: {n: T('Boca', 'Mouth'), o: opts([['sorriso', T('Sorriso', 'Smile')], ['confiante', T('Confiante', 'Smirk')], ['aberta', T('Risada', 'Laugh')], ['dentes', T('Sorrisão', 'Grin')], ['seria', T('Séria', 'Serious')], ['grito', T('Grito de poder', 'Battle cry')], ['lingua', T('Língua', 'Tongue')], ['surpresa', T('Surpresa', 'Surprised')]])},
-    rosto: {n: T('No rosto', 'Face marks'), none: T('Nada', 'None'), o: opts([['cicatriz', T('Cicatriz', 'Scar')], ['curativo', T('Curativo', 'Bandage')], ['marcas', T('Marcas de guerreiro', 'War paint')], ['sardas', T('Sardas', 'Freckles')], ['joia', T('Joia na testa', 'Forehead gem')], ['x_selo', T('Selo divino', 'Divine mark'), 4]])},
-    barba: {n: T('Barba', 'Beard'), none: T('Sem barba', 'None'), o: opts([['bigode', T('Bigode', 'Mustache')], ['cavanhaque', T('Cavanhaque', 'Goatee')], ['curta', T('Barba curta', 'Stubble')], ['cheia', T('Barba cheia', 'Full beard')], ['costeleta', T('Costeletas', 'Sideburns')], ['mestre', T('Barba de mestre', 'Master beard'), 3]])},
+    rosto: {n: T('No rosto', 'Face marks'), none: T('Nada', 'None'), o: opts([['cicatriz', T('Cicatriz', 'Scar')], ['curativo', T('Curativo', 'Bandage')], ['marcas', T('Marcas de guerreiro', 'War paint')], ['sardas', T('Sardas', 'Freckles')], ['joia', T('Joia na testa', 'Forehead gem')], ['pontos', T('Pontos de monge', 'Monk dots')], ['x_selo', T('Selo divino', 'Divine mark'), 4]])},
+    barba: {n: T('Barba', 'Beard'), none: T('Sem barba', 'None'), o: opts([['bigode', T('Bigode', 'Mustache')], ['cavanhaque', T('Cavanhaque', 'Goatee')], ['curta', T('Barba curta', 'Stubble')], ['cheia', T('Barba cheia', 'Full beard')], ['costeleta', T('Costeletas', 'Sideburns')], ['bigode_grosso', T('Bigodão de campeão', 'Champion mustache')], ['mestre', T('Barba de mestre', 'Master beard'), 3], ['barba_lorde', T('Barba de lorde', 'Lord beard'), 2]])},
     oculos: {n: T('Óculos e visor', 'Glasses'), none: T('Nada', 'None'), o: opts([['escuros', T('Óculos escuros', 'Sunglasses')], ['redondos', T('Óculos redondos', 'Round glasses')], ['visor', T('Visor de batalha', 'Battle visor'), 1], ['goggles', T('Óculos de piloto', 'Goggles')]])},
-    cabeca: {n: T('Na cabeça', 'Headwear'), none: T('Nada', 'None'), o: opts([['faixa', T('Faixa de treino', 'Headband')], ['bandana', T('Bandana', 'Bandana')], ['bone', T('Boné', 'Cap')], ['chapeu', T('Chapéu de palha', 'Straw hat')], ['turbante', T('Turbante', 'Turban')], ['capacete', T('Capacete', 'Helmet')], ['orelhas_gato', T('Orelhas de gato', 'Cat ears')], ['x_aureola', T('Auréola', 'Halo'), 3], ['x_tiara', T('Tiara divina', 'Divine tiara'), 'a'], ['x_coroa', T('Coroa do campeão', 'Champion crown'), 't1']])},
-    roupa: {n: T('Roupa', 'Outfit'), o: opts([['kimono', T('Kimono de treino', 'Training gi')], ['kimono_regata', T('Kimono sem manga', 'Sleeveless gi')], ['camiseta', T('Camiseta', 'T-shirt')], ['regata', T('Regata', 'Tank top')], ['jaqueta', T('Jaqueta', 'Jacket')], ['moletom', T('Moletom', 'Hoodie')], ['colete', T('Colete', 'Vest')], ['tunica', T('Túnica', 'Tunic')], ['uniforme', T('Uniforme de luta', 'Fight suit')], ['manto', T('Manto de mestre', 'Master robe'), 1], ['armadura', T('Armadura de batalha', 'Battle armor'), 2], ['x_armadura_real', T('Armadura real', 'Royal armor'), 'a'], ['x_manto_divino', T('Manto divino', 'Divine robe'), 't2']])},
+    cabeca: {n: T('Na cabeça', 'Headwear'), none: T('Nada', 'None'), o: opts([['faixa', T('Faixa de treino', 'Headband')], ['bandana', T('Bandana', 'Bandana')], ['bone', T('Boné', 'Cap')], ['chapeu', T('Chapéu de palha', 'Straw hat')], ['turbante', T('Turbante', 'Turban')], ['capacete', T('Capacete', 'Helmet')], ['orelhas_gato', T('Orelhas de gato', 'Cat ears')], ['antenas', T('Antenas', 'Antennae')], ['x_coroa_admin', T('Coroa de admin', 'Admin crown'), 'adm'], ['x_aureola', T('Auréola', 'Halo'), 3], ['x_tiara', T('Tiara divina', 'Divine tiara'), 'a'], ['x_coroa', T('Coroa do campeão', 'Champion crown'), 't1']])},
+    roupa: {n: T('Roupa', 'Outfit'), o: opts([['kimono', T('Kimono de treino', 'Training gi')], ['kimono_regata', T('Kimono sem manga', 'Sleeveless gi')], ['camiseta', T('Camiseta', 'T-shirt')], ['regata', T('Regata', 'Tank top')], ['jaqueta', T('Jaqueta', 'Jacket')], ['moletom', T('Moletom', 'Hoodie')], ['colete', T('Colete', 'Vest')], ['tunica', T('Túnica', 'Tunic')], ['uniforme', T('Uniforme de luta', 'Fight suit')], ['manto', T('Manto de mestre', 'Master robe'), 1], ['armadura', T('Armadura de batalha', 'Battle armor'), 2], ['gi_mestre', T('Gi de mestre', 'Master gi')], ['jaqueta_futuro', T('Jaqueta do futuro', 'Future jacket'), 1], ['patrulha', T('Uniforme da patrulha', 'Patrol uniform'), 2], ['armadura_classica', T('Armadura clássica', 'Classic armor'), 3], ['x_lendario', T('Traje do lendário', 'Legendary outfit'), 5], ['x_armadura_real', T('Armadura real', 'Royal armor'), 'a'], ['x_capa_mestre', T('Gi com capa pesada', 'Gi with weighted cape'), 'a'], ['x_tunica_celestial', T('Túnica celestial', 'Celestial tunic'), 'a'], ['x_manto_divino', T('Manto divino', 'Divine robe'), 't2'], ['x_traje_destruicao', T('Traje da destruição', 'Destroyer outfit'), 't1'], ['x_armadura_admin', T('Armadura do criador', 'Creator armor'), 'adm']])},
     corRoupa: {n: T('Cor principal', 'Main color'), color: CLOTH, o: opts([['laranja', T('Laranja', 'Orange')], ['azul', T('Azul', 'Blue')], ['vermelho', T('Vermelho', 'Red')], ['verde', T('Verde', 'Green')], ['roxo', T('Roxo', 'Purple')], ['preto', T('Preto', 'Black')], ['branco', T('Branco', 'White')], ['amarelo', T('Amarelo', 'Yellow')], ['ciano', T('Ciano', 'Cyan')], ['rosa', T('Rosa', 'Pink')], ['marrom', T('Marrom', 'Brown')], ['cinza', T('Cinza', 'Gray')], ['x_ouro', T('Ouro', 'Gold'), 'a'], ['x_prata', T('Prata', 'Silver'), 4]])},
     corRoupa2: {n: T('Cor de detalhe', 'Detail color'), color: CLOTH, o: null},
     calca: {n: T('Calça', 'Pants'), o: opts([['bermuda', T('Bermuda', 'Shorts')], ['treino', T('Calça de treino', 'Training pants')], ['jeans', T('Jeans', 'Jeans')], ['armadura', T('Calça de armadura', 'Armored pants'), 2]])},
     corCalca: {n: T('Cor da calça', 'Pants color'), color: CLOTH, o: null},
-    brinco: {n: T('Brincos', 'Earrings'), none: T('Nada', 'None'), o: opts([['argola', T('Argolas', 'Hoops')], ['cristal', T('Cristais', 'Crystals')], ['x_esfera', T('Esferas douradas', 'Golden orbs'), 'a']])},
+    calcado: {n: T('Calçado', 'Shoes'), o: opts([['botas', T('Botas de treino', 'Training boots')], ['tenis', T('Tênis', 'Sneakers')], ['sandalia', T('Sandálias', 'Sandals')], ['botas_armadura', T('Botas de armadura', 'Armored boots'), 2], ['x_botas_douradas', T('Botas douradas', 'Golden boots'), 'a'], ['x_botas_admin', T('Botas do criador', 'Creator boots'), 'adm']])},
+    brinco: {n: T('Brincos', 'Earrings'), none: T('Nada', 'None'), o: opts([['argola', T('Argolas', 'Hoops')], ['cristal', T('Cristais', 'Crystals')], ['x_esfera', T('Esferas douradas', 'Golden orbs'), 'a'], ['x_fusao', T('Brincos de fusão', 'Fusion earrings'), 'a']])},
     colar: {n: T('No pescoço', 'Neck'), none: T('Nada', 'None'), o: opts([['pingente', T('Pingente estrelado', 'Star pendant')], ['contas', T('Colar de contas', 'Prayer beads')], ['cachecol', T('Cachecol', 'Scarf')], ['x_colar_divino', T('Colar divino', 'Divine necklace'), 't3']])},
     pulso: {n: T('Nas mãos', 'Hands'), none: T('Nada', 'None'), o: opts([['munhequeira', T('Munhequeiras', 'Wristbands')], ['luvas', T('Luvas de luta', 'Fight gloves')], ['x_braceletes', T('Braceletes de ouro', 'Gold bracers'), 4]])},
     corAcessorio: {n: T('Cor dos acessórios', 'Accessory color'), color: CLOTH, o: null},
-    costas: {n: T('Nas costas', 'On the back'), none: T('Nada', 'None'), o: opts([['capa', T('Capa', 'Cape')], ['espada', T('Espada', 'Sword')], ['mochila', T('Mochila', 'Backpack')], ['rabo', T('Rabo', 'Tail'), 1], ['x_asas', T('Asas de energia', 'Energy wings'), 'a']])},
-    aura: {n: T('Aura', 'Aura'), none: T('Sem aura', 'None'), color: AURAC, o: opts([['dourada', T('Dourada', 'Golden'), 2], ['azul', T('Azul', 'Blue'), 1], ['vermelha', T('Vermelha', 'Red'), 1], ['roxa', T('Roxa', 'Purple'), 3], ['verde', T('Verde', 'Green'), 1], ['x_raios', T('Dourada com raios', 'Golden lightning'), 4], ['x_prata', T('Prateada', 'Silver'), 5], ['x_rosa', T('Rosa', 'Pink'), 't2'], ['x_arcoiris', T('Arco-íris', 'Rainbow'), 'a']])},
+    costas: {n: T('Nas costas', 'On the back'), none: T('Nada', 'None'), o: opts([['capa', T('Capa', 'Cape')], ['espada', T('Espada', 'Sword')], ['mochila', T('Mochila', 'Backpack')], ['rabo', T('Rabo', 'Tail'), 1], ['x_asas', T('Asas de energia', 'Energy wings'), 'a'], ['x_capa_real', T('Capa do campeão', 'Champion cape'), 't1']])},
+    aura: {n: T('Aura', 'Aura'), none: T('Sem aura', 'None'), color: AURAC, o: opts([['dourada', T('Dourada', 'Golden'), 2], ['azul', T('Azul', 'Blue'), 1], ['vermelha', T('Vermelha', 'Red'), 1], ['roxa', T('Roxa', 'Purple'), 3], ['verde', T('Verde', 'Green'), 1], ['x_raios', T('Dourada com raios', 'Golden lightning'), 4], ['x_prata', T('Prateada', 'Silver'), 5], ['x_rosa', T('Rosa', 'Pink'), 't2'], ['x_arcoiris', T('Arco-íris', 'Rainbow'), 'a'], ['x_admin', T('Aura do criador', 'Creator aura'), 'adm']])},
     fundo: {n: T('Fundo', 'Background'), none: T('Liso', 'Plain'), o: opts([['ceu', T('Campo', 'Fields')], ['deserto', T('Deserto', 'Desert')], ['arena', T('Arena', 'Arena')], ['floresta', T('Floresta', 'Forest')], ['templo', T('Templo nas nuvens', 'Sky temple'), 1], ['planeta', T('Planeta vermelho', 'Red planet'), 2], ['espaco', T('Espaço', 'Space'), 3], ['x_torneio', T('Final do torneio', 'Tournament final'), 't3'], ['x_divino', T('Reino divino', 'Divine realm'), 'a']])},
-    pet: {n: T('Companheiro', 'Companion'), none: T('Nenhum', 'None'), o: opts([['esfera', T('Esfera estrelada', 'Star orb'), 1], ['nuvem', T('Nuvem voadora', 'Flying cloud'), 'a'], ['dragao', T('Dragãozinho', 'Baby dragon'), 'a'], ['robo', T('Robozinho', 'Little robot'), 'a'], ['gato', T('Gato voador', 'Flying cat'), 'a']])},
-    moldura: {n: T('Moldura', 'Frame'), none: T('Sem moldura', 'None'), o: opts([['simples', T('Simples', 'Simple')], ['x_apoiador', T('Apoiador', 'Supporter'), 'a'], ['x_top3', T('Top 3', 'Top 3'), 't3'], ['x_top2', T('Top 2', 'Top 2'), 't2'], ['x_top1', T('Top 1', 'Top 1'), 't1'], ['x_ouro', T('Lenda dourada', 'Golden legend'), 5]])}
+    pet: {n: T('Companheiro', 'Companion'), none: T('Nenhum', 'None'), o: opts([['esfera', T('Esfera estrelada', 'Star orb'), 1], ['nuvem', T('Nuvem voadora', 'Flying cloud'), 'a'], ['dragao', T('Dragãozinho', 'Baby dragon'), 'a'], ['robo', T('Robozinho', 'Little robot'), 'a'], ['gato', T('Gato voador', 'Flying cat'), 'a'], ['x_dragao_dourado', T('Dragãozinho dourado', 'Golden baby dragon'), 't1']])},
+    moldura: {n: T('Moldura', 'Frame'), none: T('Sem moldura', 'None'), o: opts([['simples', T('Simples', 'Simple')], ['x_apoiador', T('Apoiador', 'Supporter'), 'a'], ['x_top3', T('Top 3', 'Top 3'), 't3'], ['x_top2', T('Top 2', 'Top 2'), 't2'], ['x_top1', T('Top 1', 'Top 1'), 't1'], ['x_ouro', T('Lenda dourada', 'Golden legend'), 5], ['x_admin', T('Admin', 'Admin'), 'adm']])}
   };
   CAT.corRoupa2.o = CAT.corRoupa.o; CAT.corCalca.o = CAT.corRoupa.o; CAT.corAcessorio.o = CAT.corRoupa.o;
   var TABS = [
     {n: T('Corpo', 'Body'), k: ['sexo', 'pele']},
     {n: T('Cabelo', 'Hair'), k: ['cabelo', 'corCabelo']},
     {n: T('Rosto', 'Face'), k: ['olhos', 'corOlhos', 'boca', 'rosto', 'barba']},
-    {n: T('Roupa', 'Outfit'), k: ['roupa', 'corRoupa', 'corRoupa2', 'calca', 'corCalca']},
+    {n: T('Roupa', 'Outfit'), k: ['roupa', 'corRoupa', 'corRoupa2', 'calca', 'corCalca', 'calcado']},
     {n: T('Acessórios', 'Accessories'), k: ['cabeca', 'oculos', 'brinco', 'colar', 'pulso', 'corAcessorio']},
     {n: T('Costas e companheiro', 'Back and companion'), k: ['costas', 'pet']},
     {n: T('Aura, fundo e moldura', 'Aura, background, frame'), k: ['aura', 'fundo', 'moldura']}
   ];
-  var DEF = {v: 3, sexo: 'M', pele: 't1', cabelo: 'rebelde', corCabelo: 'castanho', olhos: 'normal', corOlhos: 'castanho', boca: 'sorriso', roupa: 'kimono', corRoupa: 'azul', corRoupa2: 'branco', calca: 'treino', corCalca: 'azul', corAcessorio: 'vermelho', fundo: 'ceu'};
+  var DEF = {v: 3, sexo: 'M', pele: 't1', cabelo: 'rebelde', corCabelo: 'castanho', olhos: 'normal', corOlhos: 'castanho', boca: 'sorriso', roupa: 'kimono', corRoupa: 'azul', corRoupa2: 'branco', calca: 'treino', corCalca: 'azul', calcado: 'botas', corAcessorio: 'vermelho', fundo: 'ceu'};
   function find(cat, id){ var C = CAT[cat]; if(!C || !C.o) return null; for(var i = 0; i < C.o.length; i++) if(C.o[i].id === id) return C.o[i]; return null; }
   function clean(cfg){
     cfg = cfg && cfg.v === 3 ? cfg : DEF;
@@ -473,12 +593,16 @@
   function svg(cfg, opt){
     opt = opt || {};
     var c = clean(cfg), sk = skin(c.pele), o = '';
+    var full = !!opt.full;
     if(!opt.noBg) o += c.fundo && BG[c.fundo] ? BG[c.fundo]() : grad(['#232c5c', '#3a4a8c']);
+    if(full && !opt.noBg) o += '<rect x="-50" y="790" width="700" height="500" fill="' + (GROUND[c.fundo] || '#2a3570') + '"/><ellipse cx="300" cy="1150" rx="170" ry="22" fill="#000" opacity=".22"/>';
     o += aura(c);
-    if(c.costas && BACK[c.costas] && c.costas !== 'rabo') o += BACK[c.costas](c);
+    if(c.roupa && TOPBACK[c.roupa]) o += TOPBACK[c.roupa](c, full);
+    if(c.costas && BACK[c.costas] && c.costas !== 'rabo') o += BACK[c.costas](c, full);
     if(c.costas === 'rabo') o += BACK.rabo(c);
     o += hairGlow(c) + hairBack(c);
     o += bodyBack(c, sk);
+    if(full){ o += legs(c, sk); if(c.calcado && SHOES[c.calcado]) o += SHOES[c.calcado](c, sk); }
     o += baseWear(c);
     if(c.calca && PANTS[c.calca]) o += PANTS[c.calca](c);
     o += arms(c, sk);
@@ -495,9 +619,9 @@
     if(c.oculos && GLASSES[c.oculos]) o += GLASSES[c.oculos](c);
     if(c.cabeca && HEADW[c.cabeca]) o += HEADW[c.cabeca](c);
     if(c.pet && PET[c.pet]) o += PET[c.pet](c);
-    if(c.moldura && FRAME[c.moldura] && !opt.bust) o += FRAME[c.moldura](c);
-    var vb = opt.bust ? '60 0 480 480' : '0 0 600 800';
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '"' + (opt.w ? ' width="' + opt.w + '" height="' + (opt.bust ? opt.w : Math.round(opt.w * 4 / 3)) + '"' : '') + (opt.label ? ' role="img" aria-label="' + String(opt.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + ' preserveAspectRatio="xMidYMid slice"><g>' + o + '</g></svg>';
+    if(c.moldura && FRAME[c.moldura] && !opt.bust && !full) o += FRAME[c.moldura](c);
+    var vb = opt.bust ? '60 0 480 480' : opt.legs ? '120 700 360 480' : full ? '0 0 600 1200' : '0 0 600 800';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + vb + '"' + (opt.w ? ' width="' + opt.w + '" height="' + (opt.bust ? opt.w : Math.round(opt.w * (full ? 2 : 4 / 3))) + '"' : '') + (opt.label ? ' role="img" aria-label="' + String(opt.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + ' preserveAspectRatio="xMidYMid slice"><g>' + o + '</g></svg>';
   }
 
   // ---------- uso no navegador ----------
@@ -509,6 +633,7 @@
     var r = req(cat, id); if(r === null) return true;
     if(!prof) return false; if(prof.admin) return true;
     if(r === 'a') return !!prof.apoiador;
+    if(r === 'adm') return false;
     if(typeof r === 'string' && r.charAt(0) === 't') return !!prof.pos && prof.pos <= +r.slice(1);
     return (prof.pontos || 0) >= LEVELS[r];
   }
@@ -516,6 +641,7 @@
   function reqLabel(cat, id){
     var r = req(cat, id); if(r === null) return '';
     if(r === 'a') return T('Exclusivo para apoiadores do canal', 'Channel supporters only');
+    if(r === 'adm') return T('Exclusivo dos administradores', 'Admins only');
     if(typeof r === 'string') return T('Exclusivo do Top ', 'Exclusive to Top ') + r.slice(1) + T(' do ranking geral', ' of the all-time ranking');
     return T('Libera no nível ', 'Unlocks at level ') + LVNAME[r] + ' (' + LEVELS[r] + T(' pontos)', ' points)');
   }

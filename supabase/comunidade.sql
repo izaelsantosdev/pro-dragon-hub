@@ -267,10 +267,13 @@ grant execute on function public.ranking(text, text) to anon, authenticated;
 create table if not exists public.quiz_materia (
   usuario uuid not null default auth.uid() references public.profiles(id) on delete cascade,
   pagina text not null check (char_length(pagina) between 1 and 200),
-  acertos int not null check (acertos between 0 and 3),
+  acertos int not null check (acertos between 0 and 10),
   criado_em timestamptz not null default now(),
   primary key (usuario, pagina)
 );
+-- trilha do guerreiro: agora cada lição tem 10 perguntas
+alter table public.quiz_materia drop constraint if exists quiz_materia_acertos_check;
+alter table public.quiz_materia add constraint quiz_materia_acertos_check check (acertos between 0 and 10);
 alter table public.quiz_materia enable row level security;
 drop policy if exists "ver meus quizzes de materia" on public.quiz_materia;
 create policy "ver meus quizzes de materia" on public.quiz_materia for select using (usuario = auth.uid());
@@ -279,13 +282,13 @@ drop policy if exists "salvar meu quiz de materia" on public.quiz_materia;
 create or replace function public.pontos_quiz_materia() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  perform public.dar_pontos(new.usuario, 'quiz_materia', 5 * new.acertos + case when new.acertos = 3 then 10 else 0 end, 6);
+  perform public.dar_pontos(new.usuario, 'quiz_materia', 4 * new.acertos + case when new.acertos = 10 then 20 when new.acertos >= 7 then 10 else 0 end, 6);
   return new;
 end $$;
 drop trigger if exists ao_fazer_quiz_materia on public.quiz_materia;
 create trigger ao_fazer_quiz_materia after insert on public.quiz_materia for each row execute function public.pontos_quiz_materia();
 
--- 13. Gabarito do quiz relâmpago: fica só no banco, ninguém lê pelo site
+-- 13. Gabarito da Trilha do Guerreiro: fica só no banco, ninguém lê pelo site
 create table if not exists public.quiz_gabarito (
   pagina text not null,
   idx int not null,
@@ -305,7 +308,9 @@ begin
     if respostas[g.idx + 1] = g.correta then n := n + 1; end if;
   end loop;
   if auth.uid() is not null then
-    insert into public.quiz_materia (usuario, pagina, acertos) values (auth.uid(), pag, n) on conflict do nothing;
+    -- primeira tentativa dá os pontos; as seguintes só guardam o melhor resultado (para passar de fase)
+    insert into public.quiz_materia (usuario, pagina, acertos) values (auth.uid(), pag, n)
+      on conflict (usuario, pagina) do update set acertos = greatest(public.quiz_materia.acertos, excluded.acertos);
   end if;
   return n;
 end $$;
@@ -372,7 +377,7 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.niveis() to anon, authenticated;
 
--- itens exclusivos do avatar (os que começam com x_) só para apoiador ou admin; ninguém marca a si mesmo como admin ou apoiador
+-- peças exclusivas do avatar: apoiador, nível, Top 1/2/3 ou admin; ninguém marca a si mesmo como admin ou apoiador
 create or replace function public.conferir_avatar() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
@@ -384,7 +389,8 @@ begin
   select count(*) into falta
     from jsonb_each_text(new.avatar_cfg) x
     join public.avatar_itens i on i.id = x.key || ':' || x.value
-   where (i.req = 'a' and not coalesce(new.apoiador, false))
+   where i.req = 'adm'
+      or (i.req = 'a' and not coalesce(new.apoiador, false))
       or (i.req like 't%' and (coalesce(new.pontos, 0) <= 0 or pos > substr(i.req, 2)::int))
       or (i.req ~ '^[0-9]$' and coalesce(new.pontos, 0) < minimos[i.req::int + 1]);
   if falta > 0 then raise exception 'Peça do avatar ainda bloqueada para este perfil'; end if;
@@ -407,6 +413,8 @@ insert into public.avatar_itens (id, req) values
 ('cabelo:principe', '1'),
 ('cabelo:longo_rebelde', '2'),
 ('cabelo:chamas', 'a'),
+('cabelo:besta', '3'),
+('cabelo:juba', '4'),
 ('corCabelo:x_ki_dourado', '2'),
 ('corCabelo:x_ki_azul', '4'),
 ('corCabelo:x_ki_prata', '5'),
@@ -418,14 +426,24 @@ insert into public.avatar_itens (id, req) values
 ('corOlhos:x_prata', '5'),
 ('rosto:x_selo', '4'),
 ('barba:mestre', '3'),
+('barba:barba_lorde', '2'),
 ('oculos:visor', '1'),
+('cabeca:x_coroa_admin', 'adm'),
 ('cabeca:x_aureola', '3'),
 ('cabeca:x_tiara', 'a'),
 ('cabeca:x_coroa', 't1'),
 ('roupa:manto', '1'),
 ('roupa:armadura', '2'),
+('roupa:jaqueta_futuro', '1'),
+('roupa:patrulha', '2'),
+('roupa:armadura_classica', '3'),
+('roupa:x_lendario', '5'),
 ('roupa:x_armadura_real', 'a'),
+('roupa:x_capa_mestre', 'a'),
+('roupa:x_tunica_celestial', 'a'),
 ('roupa:x_manto_divino', 't2'),
+('roupa:x_traje_destruicao', 't1'),
+('roupa:x_armadura_admin', 'adm'),
 ('corRoupa:x_ouro', 'a'),
 ('corRoupa:x_prata', '4'),
 ('corRoupa2:x_ouro', 'a'),
@@ -433,13 +451,18 @@ insert into public.avatar_itens (id, req) values
 ('calca:armadura', '2'),
 ('corCalca:x_ouro', 'a'),
 ('corCalca:x_prata', '4'),
+('calcado:botas_armadura', '2'),
+('calcado:x_botas_douradas', 'a'),
+('calcado:x_botas_admin', 'adm'),
 ('brinco:x_esfera', 'a'),
+('brinco:x_fusao', 'a'),
 ('colar:x_colar_divino', 't3'),
 ('pulso:x_braceletes', '4'),
 ('corAcessorio:x_ouro', 'a'),
 ('corAcessorio:x_prata', '4'),
 ('costas:rabo', '1'),
 ('costas:x_asas', 'a'),
+('costas:x_capa_real', 't1'),
 ('aura:dourada', '2'),
 ('aura:azul', '1'),
 ('aura:vermelha', '1'),
@@ -449,6 +472,7 @@ insert into public.avatar_itens (id, req) values
 ('aura:x_prata', '5'),
 ('aura:x_rosa', 't2'),
 ('aura:x_arcoiris', 'a'),
+('aura:x_admin', 'adm'),
 ('fundo:templo', '1'),
 ('fundo:planeta', '2'),
 ('fundo:espaco', '3'),
@@ -459,31 +483,12 @@ insert into public.avatar_itens (id, req) values
 ('pet:dragao', 'a'),
 ('pet:robo', 'a'),
 ('pet:gato', 'a'),
+('pet:x_dragao_dourado', 't1'),
 ('moldura:x_apoiador', 'a'),
 ('moldura:x_top3', 't3'),
 ('moldura:x_top2', 't2'),
 ('moldura:x_top1', 't1'),
-('moldura:x_ouro', '5');
+('moldura:x_ouro', '5'),
+('moldura:x_admin', 'adm');
 
-create or replace function public.conferir_avatar() returns trigger
-language plpgsql security definer set search_path = public as $$
-declare
-  falta int; minimos int[] := array[0, 500, 2000, 6000, 12000, 25000]; pele text;
-begin
-  if new.avatar_cfg is null or coalesce(new.admin, false) then return new; end if;
-  if coalesce((new.avatar_cfg->>'v')::int, 1) <> 2 then
-    -- avatar antigo (desenho): itens x_ só para apoiador
-    if not coalesce(new.apoiador, false) and exists (select 1 from jsonb_each_text(new.avatar_cfg) x where x.value like 'x\_%') then
-      raise exception 'Itens exclusivos de apoiadores';
-    end if;
-    return new;
-  end if;
-  pele := 'corpo' || coalesce(new.avatar_cfg->>'sexo', 'M') || '_' || coalesce(new.avatar_cfg->>'pele', 't1');
-  select count(*) into falta
-    from (select x.value as id from jsonb_each_text(new.avatar_cfg) x union all select pele) u
-    join public.avatar_itens i on i.id = u.id
-   where (i.req = 'a' and not coalesce(new.apoiador, false))
-      or (i.req <> 'a' and coalesce(new.pontos, 0) < minimos[i.req::int + 1]);
-  if falta > 0 then raise exception 'Peça do avatar ainda bloqueada para este perfil'; end if;
-  return new;
-end $$;
+-- (a conferência das peças fica na função conferir_avatar mais acima)

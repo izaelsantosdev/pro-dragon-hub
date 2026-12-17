@@ -1010,8 +1010,8 @@
     }
     // números do quiz
     var qs = document.querySelectorAll('[data-qs]');
-    if(qs.length){ var best = ls('pdh-quiz-best', null), done = ls('pdh-qq-done', []); qs.forEach(function(el){ if(el.dataset.qs === 'best') el.textContent = best === null ? '–' : best + '/10'; if(el.dataset.qs === 'done') el.textContent = done.length; }); }
-    var dn = ls('pdh-qq-done', []);
+    if(qs.length){ var best = ls('pdh-quiz-best', null), done = ls('pdh-trilha-ok', []); qs.forEach(function(el){ if(el.dataset.qs === 'best') el.textContent = best === null ? '–' : best + '/10'; if(el.dataset.qs === 'done') el.textContent = done.length; }); }
+    var dn = ls('pdh-trilha-ok', []);
     document.querySelectorAll('[data-qq]').forEach(function(c){ if(dn.indexOf(c.dataset.qq) >= 0){ c.classList.add('done'); var m = c.querySelector('.qqdone'); if(m) m.hidden = false; } });
     // filtros por categoria e busca
     document.querySelectorAll('[data-filterbox]').forEach(function(fb){

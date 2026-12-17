@@ -169,3 +169,11 @@ Novidades da versão 24:
 * Comunidade estilo fórum (Comunidade no menu): salas (Bate-papo, Teorias, Anime, Mangá, Jogos, Dúvidas, Vídeos dos canais), posts com título, votos para cima e para baixo, respostas, spoiler, denúncia, ordem por Em alta, Novos e Mais votados. Cada vídeo novo do canal ganha uma conversa própria automaticamente.
 * Bolão do episódio na lateral da comunidade: a galera palpita até a hora do episódio, o admin lança a resposta certa e quem acertou ganha 50 pontos na hora. Já vêm duas rodadas do episódio 11. Admin cria rodada nova pelo próprio site.
 * Avatar: cabelo cobrindo o topo da cabeça (sem linha de pele), olhos redesenhados, vista de corpo inteiro no montador (calça e calçado aparecem), calçados novos, cabelos novos (repartido, black power, espetado com mecha, fera desperta, juba lendária), barbas novas, antenas, pontos de monge, roupas no clima de Dragon Ball (gi de mestre, jaqueta do futuro, uniforme da patrulha, armadura clássica, traje do lendário, gi com capa pesada, túnica celestial, traje da destruição) e itens só de admin (armadura, coroa, aura, botas e moldura do criador).
+
+Novidades da versão 25:
+* Avatar refeito sobre o modelo do Izael (o SVG do boneco em pé, braços para baixo, masculino e feminino). Todas as peças foram encaixadas nessa base: cabelos, rostos, roupas, calças, calçados, luvas, munhequeiras, capas, auras, companheiros e molduras.
+* Roupas femininas novas: top de treino, vestido de gola alta, macacão de inventora, traje de guerreira (nível) e vestido estelar (apoiador). Calças novas: saia e legging.
+* Perfil novo em formato de ficha do guerreiro: o boneco inteiro em destaque, a função da pessoa escrita no topo (Administrador, Apoiador, Top 1, 2 ou 3), selos com nome, nível de poder, posição no ranking e abas (Visão geral, Montar avatar, Missões, Configurações). As conquistas viraram as 7 esferas.
+* Ao lado do nome, em todo o site: ADMIN e MEMBRO aparecem escritos, e o avatar ganha um anel colorido (roxo e dourado para admin, rosa para apoiador, ouro, prata e bronze para o pódio).
+* Menu numa linha só, com Comunidade em destaque.
+* Rode o comunidade.sql de novo (peças novas na lista de exclusivas).

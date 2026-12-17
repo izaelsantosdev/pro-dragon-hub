@@ -434,6 +434,8 @@ insert into public.avatar_itens (id, req) values
 ('cabeca:x_coroa', 't1'),
 ('roupa:manto', '1'),
 ('roupa:armadura', '2'),
+('roupa:x_traje_guerreira', '3'),
+('roupa:x_vestido_estelar', 'a'),
 ('roupa:jaqueta_futuro', '1'),
 ('roupa:patrulha', '2'),
 ('roupa:armadura_classica', '3'),

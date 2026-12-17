@@ -72,7 +72,14 @@
   function ago(d){ var s = (Date.now() - new Date(d).getTime()) / 1000; if(s < 60) return TX.ago[0]; if(s < 3600) return TX.ago[1].replace('{n}', Math.floor(s / 60)); if(s < 86400) return TX.ago[2].replace('{n}', Math.floor(s / 3600)); if(s < 86400 * 30) return TX.ago[3].replace('{n}', Math.floor(s / 86400)); return new Date(d).toLocaleDateString(PT ? 'pt-BR' : 'en-US'); }
   function avById(k){ var A = window.AVATARES || []; for(var i = 0; i < A.length; i++) if(A[i].k === k) return A[i]; return A[0] || null; }
   function colorOf(id){ var h = 0; String(id).split('').forEach(function(c){ h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COLORS[h % COLORS.length]; }
+  function esfera(n){
+    var P = {1: [[0, 0]], 2: [[-5, 0], [5, 0]], 3: [[-5, -3], [5, -3], [0, 5]], 4: [[-5, -5], [5, -5], [-5, 5], [5, 5]], 5: [[-6, -5], [6, -5], [0, 0], [-6, 6], [6, 6]], 6: [[-6, -6], [6, -6], [-6, 1], [6, 1], [-2, 8], [5, 8]], 7: [[0, 0], [-7, -5], [7, -5], [-7, 4], [7, 4], [0, -9], [0, 9]]}[n];
+    var st = 'M0,-3.2 L.9,-1 3.1,-1 1.3,.4 2,2.6 0,1.3 -2,2.6 -1.3,.4 -3.1,-1 -.9,-1 Z';
+    return '<svg viewBox="-16 -16 32 32"><circle r="14.5" fill="#ffa21a" stroke="#10142a" stroke-width="2"/><circle r="14.5" fill="url(#)" opacity="0"/><ellipse cx="-5" cy="-7" rx="5" ry="3" fill="#fff" opacity=".55"/>' + P.map(function(q){ return '<path transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + (n > 4 ? .85 : 1.1) + ')" d="' + st + '" fill="#e8283a"/>'; }).join('') + '</svg>';
+  }
+  function ring(p){ if(!p) return ''; var pos = TOP[p.id]; return p.admin ? ' r-adm' : p.apoiador ? ' r-apo' : pos && pos <= 3 ? ' r-t' + pos : ''; }
   function avatar(p, cls){
+    cls = (cls || '') + ring(p);
     var nm = (p && p.apelido) || '?', alt = esc(TX2.abAlt.replace('{n}', nm));
     if(p && p.avatar_cfg && p.avatar_cfg.v === 3) return '<span class="cav pavw ' + (cls || '') + '" data-avcfg="' + esc(JSON.stringify(p.avatar_cfg)) + '" data-alt="' + alt + '" role="img" aria-label="' + alt + '"></span>';
     if(window.PDHAV && window.PDHAV.seed && p && p.id) return '<span class="cav pavw ' + (cls || '') + '" data-avcfg="' + esc(JSON.stringify(window.PDHAV.seed(p.id))) + '" data-alt="' + alt + '" role="img" aria-label="' + alt + '"></span>';
@@ -95,15 +102,16 @@
   function lvIndex(pts){ var k = 0; for(var i = 0; i < LEVELS.length; i++) if((pts || 0) >= LEVELS[i][0]) k = i; return k; }
   var TOP = {}, topReady = null;
   function loadTop(){ if(!topReady) topReady = sb.rpc('top_geral').then(function(r){ (r.data || []).forEach(function(x){ TOP[x.id] = x.pos; }); }, function(){}); return topReady; }
-  function selo(cls, icon, label){ return '<span class="selo ' + cls + '" title="' + esc(label) + '">' + icon + '<span class="vh">' + esc(label) + '</span></span>'; }
+  function selo(cls, icon, label, chip){ return chip ? '<span class="schip ' + cls + '" title="' + esc(label) + '"><span class="selo">' + icon + '</span><b>' + esc(chip) + '</b><span class="vh">' + esc(label) + '</span></span>' : '<span class="selo ' + cls + '" title="' + esc(label) + '">' + icon + '<span class="vh">' + esc(label) + '</span></span>'; }
   function selos(p, big){
     if(!p) return '';
     var h = '', li = lvIndex(p.total != null ? p.total : p.pontos), pos = TOP[p.id];
-    if(p.admin) h += selo('s-adm', ICON.adm, TX2.admin);
-    if(p.apoiador) h += selo('s-apo', ICON.apo, TX2.supporter);
-    if(pos && pos <= 3) h += selo('s-top', ICON.med(pos), TX2.top.replace('{n}', pos));
-    else if(pos && pos <= 10) h += selo('s-top', ICON.t10, TX2.top10);
-    h += selo('s-lv', lvIcon(li), TX2.lvl + ' ' + (PT ? LEVELS[li][1] : LEVELS[li][2]));
+    var lvn = PT ? LEVELS[li][1] : LEVELS[li][2];
+    if(p.admin) h += selo('s-adm', ICON.adm, TX2.admin, 'ADMIN');
+    if(p.apoiador) h += selo('s-apo', ICON.apo, TX2.supporter, big ? (PT ? 'APOIADOR' : 'SUPPORTER') : (PT ? 'MEMBRO' : 'MEMBER'));
+    if(pos && pos <= 3) h += selo('s-top s-t' + pos, ICON.med(pos), TX2.top.replace('{n}', pos), big ? 'TOP ' + pos : '');
+    else if(pos && pos <= 10) h += selo('s-top', ICON.t10, TX2.top10, big ? 'TOP 10' : '');
+    h += selo('s-lv', lvIcon(li), TX2.lvl + ' ' + lvn, big ? lvn.toUpperCase() : '');
     return '<span class="selos' + (big ? ' big' : '') + '">' + h + '</span>';
   }
   function apo(p){ return selos(p); }
@@ -299,13 +307,42 @@
         var prog = lv.next ? Math.round((p.pontos - lv.min) / (lv.next - lv.min) * 100) : 100;
         var fav = avById(p.favorito);
         var bd = [[1, PT ? 'Primeiro comentário' : 'First comment', st.comentarios >= 1], [2, PT ? 'Primeira teoria' : 'First theory', st.teorias >= 1], [3, PT ? '10 de 10 no teste' : '10 out of 10 on the quiz', st.melhor_quiz === 10], [4, PT ? 'Nível Super Saiyajin' : 'Super Saiyan level', p.pontos >= 2000], [5, PT ? '25 comentários' : '25 comments', st.comentarios >= 25], [6, PT ? '100 curtidas recebidas' : '100 likes received', st.curtidas >= 100], [7, PT ? 'Instinto Superior' : 'Ultra Instinct', p.pontos >= 25000]];
-        pf.innerHTML = '<section class="cpanelx"><div class="cmprof">' + avatar(p, 'big') + '<div><h2>' + esc(p.apelido) + ' ' + selos(p, true) + '</h2><p class="clvl">' + TX.level + ' ' + esc(lv.name) + ' · ' + num(p.pontos) + ' ' + TX.points + '</p>' +
+        var keep = document.getElementById('meuavatar'); if(keep && pf.contains(keep)) pf.parentNode.insertBefore(keep, pf.nextSibling);
+        var pos = TOP[p.id], li = lvIndex(p.pontos || 0), A = window.PDHAV;
+        var role = p.admin ? 'adm' : p.apoiador ? 'apo' : pos && pos <= 3 ? 't' + pos : 'fan';
+        var roleTxt = {adm: PT ? 'Administrador do PRO Dragon Hub' : 'PRO Dragon Hub administrator', apo: PT ? 'Apoiador do canal' : 'Channel supporter', t1: PT ? 'Campeão do ranking geral' : 'All-time ranking champion', t2: PT ? '2º lugar no ranking geral' : '#2 in the all-time ranking', t3: PT ? '3º lugar no ranking geral' : '#3 in the all-time ranking', fan: PT ? 'Guerreiro da comunidade' : 'Community fighter'}[role];
+        var card = A && A.svg ? A.svg(p.avatar_cfg && p.avatar_cfg.v === 3 ? p.avatar_cfg : A.seed(p.id), {label: TX2.abAlt.replace('{n}', p.apelido)}) : avatar(p, 'big');
+        var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
+        var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['ava', PT ? 'Montar avatar' : 'Build avatar'], ['mis', PT ? 'Missões' : 'Missions'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
+        pf.innerHTML = '<section class="phero ph-' + role + '"><div class="pcard">' + card + '</div><div class="pinfo">' +
+          '<p class="prole">' + (role === 'adm' ? ICON.adm : role === 'apo' ? ICON.apo : role.charAt(0) === 't' ? ICON.med(pos) : lvIcon(li)) + '<span>' + esc(roleTxt) + '</span></p>' +
+          '<h2>' + esc(p.apelido) + '</h2>' + selos(p, true) +
+          '<div class="ppower"><div><span>' + (PT ? 'Nível de poder' : 'Power level') + '</span><b>' + num(p.pontos) + '</b></div><div class="plv"><span>' + TX.level + '</span><b>' + esc(lv.name) + '</b></div></div>' +
           '<div class="kimeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + prog + '" aria-label="' + TX.level + '"><span style="width:' + prog + '%"></span></div><p class="count">' + (lv.next ? num(lv.next - p.pontos) + ' ' + TX.points + ' ' + TX.go : TX.max) + '</p>' +
-          (p.bio ? '<p class="cbio">' + esc(p.bio) + '</p>' : '') + (fav ? '<p class="count">' + TX.fav + ': <b>' + esc(fav.n) + '</b></p>' : '') + '<p class="count">' + TX.joined + ' ' + new Date(p.criado_em).toLocaleDateString(PT ? 'pt-BR' : 'en-US') + '</p></div></div>' +
-          '<dl class="cmstats">' + [st.comentarios, st.teorias, st.curtidas, st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10'].map(function(v, i){ return '<div><dt>' + TX.stats[i] + '</dt><dd>' + (typeof v === 'string' ? v : num(v)) + '</dd></div>'; }).join('') + '</dl>' +
-          '<h3 class="cmsub">' + TX.badges + '</h3><ul class="cmbadges">' + bd.map(function(b){ return '<li class="' + (b[2] ? 'got' : '') + '"><span class="bdot" aria-hidden="true">' + b[0] + '★</span><span>' + esc(b[1]) + (b[2] ? '' : ' <span class="vh">(' + (PT ? 'ainda não' : 'not yet') + ')</span>') + '</span></li>'; }).join('') + '</ul></section>' +
-          '<section class="cmrecent"><h3 class="cmsub">' + TX.recentp + '</h3>' + (rec.length ? '<ul>' + rec.map(function(x){ return '<li><a href="' + ROOT + esc(x.pagina) + '.html">' + (x.tipo === 'teoria' ? '<b>' + TX.th + ':</b> ' + esc(x.titulo || '') + ' ' : '') + esc(x.texto.slice(0, 120)) + (x.texto.length > 120 ? '…' : '') + '</a> <time>' + ago(x.criado_em) + '</time></li>'; }).join('') + '</ul>' : '<p class="count">' + TX.nonep + '</p>') + '</section>' +
-          '<section class="cmmission" data-lmap></section>' + (own ? '<p><a class="cta" href="#meuavatar">' + TX2.abEditMine + '</a></p><section class="cmmission" data-mission></section><section class="cmmission ytcard" data-ytcard></section>' + editForm(p) : '');
+          (p.bio ? '<p class="cbio">' + esc(p.bio) + '</p>' : '') +
+          '<p class="pmeta">' + (fav ? '<span>' + TX.fav + ': <b>' + esc(fav.n) + '</b></span>' : '') + '<span>' + TX.joined + ' ' + new Date(p.criado_em).toLocaleDateString(PT ? 'pt-BR' : 'en-US') + '</span></p>' +
+          '<dl class="pstats">' + stats.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
+          (own ? '<p class="crow"><button type="button" class="cta" data-ptab="ava">' + TX2.abEditMine + '</button><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button></p>' : '<p class="crow"><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button></p>') +
+          '</div></section>' +
+          (tabs ? '<div class="ctabs ptabs" role="tablist">' + tabs.map(function(t, i){ return '<button type="button" role="tab" id="pt-' + t[0] + '" aria-controls="pp-' + t[0] + '" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + ' data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') +
+          '<div class="ppanel" id="pp-vis" role="tabpanel" aria-labelledby="pt-vis">' +
+          '<section class="cpanelx"><h3 class="cmsub">' + TX.badges + '</h3><ul class="pbadges">' + bd.map(function(b, i){ return '<li class="' + (b[2] ? 'got' : '') + '"><span class="pbi" aria-hidden="true">' + esfera(i + 1) + '</span><span>' + esc(b[1]) + (b[2] ? '' : ' <span class="vh">(' + (PT ? 'ainda não' : 'not yet') + ')</span>') + '</span></li>'; }).join('') + '</ul></section>' +
+          '<section class="cmrecent"><h3 class="cmsub">' + TX.recentp + '</h3>' + (rec.length ? '<ul>' + rec.map(function(x){ return '<li><a href="' + ROOT + esc(x.pagina) + '.html">' + (x.tipo === 'teoria' || x.tipo === 'topico' ? '<b>' + esc(x.titulo || TX.th) + ':</b> ' : '') + esc(x.texto.slice(0, 120)) + (x.texto.length > 120 ? '…' : '') + '</a> <time>' + ago(x.criado_em) + '</time></li>'; }).join('') + '</ul>' : '<p class="count">' + TX.nonep + '</p>') + '</section>' +
+          '<section class="cmmission" data-lmap></section></div>' +
+          (own ? '<div class="ppanel" id="pp-ava" role="tabpanel" aria-labelledby="pt-ava" hidden></div><div class="ppanel" id="pp-mis" role="tabpanel" aria-labelledby="pt-mis" hidden><section class="cmmission" data-mission></section><section class="cmmission ytcard" data-ytcard></section></div><div class="ppanel" id="pp-cfg" role="tabpanel" aria-labelledby="pt-cfg" hidden>' + editForm(p) + '</div>' : '');
+        var mav0 = document.getElementById('meuavatar'), slot = pf.querySelector('#pp-ava');
+        if(mav0 && slot){ slot.appendChild(mav0); }
+        function ptab(k){
+          pf.querySelectorAll('[role=tab][data-ptab]').forEach(function(t){ var on = t.dataset.ptab === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
+          pf.querySelectorAll('.ppanel').forEach(function(x){ x.hidden = x.id !== 'pp-' + k; });
+          if(history.replaceState) history.replaceState(null, '', k === 'vis' ? location.pathname + location.search : '#' + k);
+        }
+        pf.querySelectorAll('[data-ptab]').forEach(function(t){ t.addEventListener('click', function(){ ptab(t.dataset.ptab); if(!t.matches('[role=tab]')) pf.querySelector('.ptabs').scrollIntoView({behavior: 'smooth', block: 'start'}); }); });
+        var tl = pf.querySelectorAll('.ptabs [role=tab]');
+        tl.forEach(function(t, i){ t.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if(!d) return; e.preventDefault(); var n = tl[(i + d + tl.length) % tl.length]; n.focus(); n.click(); }); });
+        var sh = pf.querySelector('[data-share]');
+        if(sh) sh.addEventListener('click', function(){ var u = location.origin + location.pathname + '?u=' + encodeURIComponent(p.id); if(navigator.share) navigator.share({title: p.apelido + ' · PRO Dragon Hub', url: u}).catch(function(){}); else { try{ navigator.clipboard.writeText(u); }catch(_){} sh.textContent = PT ? 'Link copiado!' : 'Link copied!'; } });
+        if(own && /^#(ava|mis|cfg|meuavatar)$/.test(location.hash)) ptab(location.hash === '#meuavatar' ? 'ava' : location.hash.slice(1));
         levelMap(pf.querySelector('[data-lmap]'), p.pontos || 0); var mav = document.getElementById('meuavatar'); if(mav) mav.hidden = !own; if(own){ bindEdit(p); mission(); pf.querySelectorAll('[data-ytcard]').forEach(channelCard); }
       });
     }

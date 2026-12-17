@@ -434,6 +434,8 @@ insert into public.avatar_itens (id, req) values
 ('cabeca:x_coroa', 't1'),
 ('roupa:manto', '1'),
 ('roupa:armadura', '2'),
+('roupa:x_traje_guerreira', '3'),
+('roupa:x_vestido_estelar', 'a'),
 ('roupa:jaqueta_futuro', '1'),
 ('roupa:patrulha', '2'),
 ('roupa:armadura_classica', '3'),
@@ -492,3 +494,112 @@ insert into public.avatar_itens (id, req) values
 ('moldura:x_admin', 'adm');
 
 -- (a conferência das peças fica na função conferir_avatar mais acima)
+
+-- 18. Comunidade estilo fórum: tópicos por sala, votos para cima e para baixo, respostas
+alter table public.posts drop constraint if exists posts_tipo_check;
+alter table public.posts add constraint posts_tipo_check check (tipo in ('comentario', 'teoria', 'topico'));
+
+create or replace function public.pontos_post() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.tipo = 'teoria' then perform public.dar_pontos(new.autor, 'teoria', 30, 2);
+  elsif new.tipo = 'topico' then perform public.dar_pontos(new.autor, 'topico', 20, 3);
+  else perform public.dar_pontos(new.autor, 'comentario', 10, 10); end if;
+  return new;
+end $$;
+
+-- feed das salas: em alta, novos ou mais votados
+create or replace function public.feed_comunidade(idioma text, sala text default null, ordem text default 'alta', lim int default 60)
+returns table(id bigint, pagina text, titulo text, texto text, spoiler boolean, criado_em timestamptz, autor uuid, apelido text, avatar_cfg jsonb, pontos int, apoiador boolean, admin boolean, score int, respostas int)
+language sql stable security definer set search_path = public as $$
+  select * from (
+    select p.id, p.pagina, p.titulo, left(p.texto, 600), p.spoiler, p.criado_em, p.autor, pr.apelido, pr.avatar_cfg, pr.pontos, pr.apoiador, pr.admin,
+      coalesce((select sum(v.valor) from public.votos v where v.post = p.id), 0)::int as score,
+      (select count(*) from public.posts r where r.resposta_a = p.id and not r.oculto)::int as respostas
+    from public.posts p join public.profiles pr on pr.id = p.autor
+    where p.tipo = 'topico' and not p.oculto and p.lang = idioma and (sala is null or p.pagina = 'comunidade/' || sala)
+  ) t
+  order by case when ordem = 'novos' then extract(epoch from t.criado_em)
+                when ordem = 'top' then t.score * 1e12 + extract(epoch from t.criado_em)
+                else (t.score + t.respostas * 0.5 + 1) / power(extract(epoch from (now() - t.criado_em)) / 3600 + 2, 1.5) end desc
+  limit least(lim, 100);
+$$;
+grant execute on function public.feed_comunidade(text, text, text, int) to anon, authenticated;
+
+-- quantos comentários tem cada vídeo dos canais na comunidade
+create or replace function public.contar_conversas(paginas text[])
+returns table(pagina text, n int)
+language sql stable security definer set search_path = public as $$
+  select p.pagina, count(*)::int from public.posts p where p.pagina = any(paginas) and not p.oculto group by p.pagina;
+$$;
+grant execute on function public.contar_conversas(text[]) to anon, authenticated;
+
+-- 19. Bolão de palpites do episódio: o admin cria a pergunta, a galera palpita até fechar, quem acerta ganha 50 pontos
+create table if not exists public.bolao (
+  id bigint generated always as identity primary key,
+  pergunta_pt text not null check (char_length(pergunta_pt) between 5 and 200),
+  pergunta_en text not null check (char_length(pergunta_en) between 5 and 200),
+  opcoes_pt text[] not null check (array_length(opcoes_pt, 1) between 2 and 4),
+  opcoes_en text[] not null check (array_length(opcoes_en, 1) between 2 and 4),
+  fecha_em timestamptz not null,
+  resposta int check (resposta between 0 and 3),
+  criado_em timestamptz not null default now()
+);
+alter table public.bolao enable row level security;
+drop policy if exists "ver bolao" on public.bolao;
+create policy "ver bolao" on public.bolao for select using (true);
+drop policy if exists "admin cria bolao" on public.bolao;
+create policy "admin cria bolao" on public.bolao for insert to authenticated with check (exists (select 1 from public.profiles where id = auth.uid() and admin));
+drop policy if exists "admin edita bolao" on public.bolao;
+create policy "admin edita bolao" on public.bolao for update to authenticated using (exists (select 1 from public.profiles where id = auth.uid() and admin));
+drop policy if exists "admin apaga bolao" on public.bolao;
+create policy "admin apaga bolao" on public.bolao for delete to authenticated using (exists (select 1 from public.profiles where id = auth.uid() and admin));
+
+create table if not exists public.palpites (
+  rodada bigint not null references public.bolao(id) on delete cascade,
+  usuario uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  opcao int not null check (opcao between 0 and 3),
+  criado_em timestamptz not null default now(),
+  primary key (rodada, usuario)
+);
+alter table public.palpites enable row level security;
+drop policy if exists "ver meus palpites" on public.palpites;
+create policy "ver meus palpites" on public.palpites for select using (usuario = auth.uid());
+drop policy if exists "palpitar ate fechar" on public.palpites;
+create policy "palpitar ate fechar" on public.palpites for insert to authenticated
+  with check (usuario = auth.uid() and exists (select 1 from public.bolao b where b.id = rodada and b.resposta is null and now() < b.fecha_em and opcao < array_length(b.opcoes_pt, 1)));
+
+-- contagem dos palpites de cada opção (sem mostrar quem votou em quê)
+create or replace function public.bolao_contagem(rodadas bigint[])
+returns table(rodada bigint, opcao int, n int)
+language sql stable security definer set search_path = public as $$
+  select p.rodada, p.opcao, count(*)::int from public.palpites p where p.rodada = any(rodadas) group by p.rodada, p.opcao;
+$$;
+grant execute on function public.bolao_contagem(bigint[]) to anon, authenticated;
+
+-- quando o admin lança o resultado, quem acertou ganha 50 pontos (uma vez por rodada)
+create or replace function public.pontos_bolao() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare u record;
+begin
+  if new.resposta is not null and old.resposta is null then
+    for u in select usuario from public.palpites where rodada = new.id and opcao = new.resposta loop
+      perform public.dar_pontos(u.usuario, 'bolao', 50, 20);
+    end loop;
+  end if;
+  return new;
+end $$;
+drop trigger if exists ao_fechar_bolao on public.bolao;
+create trigger ao_fechar_bolao after update of resposta on public.bolao for each row execute function public.pontos_bolao();
+
+-- primeiras rodadas: episódio 11 de Dragon Ball Super: Beerus (20 de dezembro, 13h de Brasília)
+insert into public.bolao (pergunta_pt, pergunta_en, opcoes_pt, opcoes_en, fecha_em)
+select 'Episódio 11: como termina a luta entre Goku Blue e Golden Freeza?', 'Episode 11: how does the Goku Blue vs Golden Frieza fight end?',
+  array['Goku vence', 'Freeza leva vantagem até o fim do episódio', 'Vegeta entra na luta', 'A luta continua no episódio 12'],
+  array['Goku wins', 'Frieza stays ahead until the end of the episode', 'Vegeta joins the fight', 'The fight carries on into episode 12'],
+  timestamptz '2026-12-20 16:00:00+00'
+where not exists (select 1 from public.bolao where pergunta_pt like 'Episódio 11:%');
+insert into public.bolao (pergunta_pt, pergunta_en, opcoes_pt, opcoes_en, fecha_em)
+select 'Episódio 11: Vegeta vai aparecer em Super Saiyajin Blue?', 'Episode 11: will Vegeta show up in Super Saiyan Blue?',
+  array['Sim', 'Não'], array['Yes', 'No'], timestamptz '2026-12-20 16:00:00+00'
+where not exists (select 1 from public.bolao where pergunta_pt like 'Episódio 11: Vegeta%');

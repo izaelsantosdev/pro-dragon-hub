@@ -142,7 +142,7 @@ def iso(dt): return dt.strftime('%Y-%m-%dT%H:%M:00Z') if dt else ''
 
 # ---------------------------------------------------------------- textos
 S = {
- 'pt': dict(nav=dict(news='Notícias', anime='Anime', manga='Mangá', games='Jogos', shop='Colecionáveis', theories='Teorias', guides='Guias', chars='Personagens', sagas='Sagas', wiki='Enciclopédia', quiz='Quiz'), home='Início', news='Notícias', videos='Vídeos', chars='Personagens', beerus='DBS: Beerus', theories='Teorias', about='Sobre',
+ 'pt': dict(nav=dict(news='Notícias', anime='Anime', manga='Mangá', games='Jogos', shop='Colecionáveis', theories='Teorias', guides='Guias', chars='Personagens', sagas='Sagas', wiki='Enciclopédia', quiz='Quiz', community='Comunidade'), home='Início', news='Notícias', videos='Vídeos', chars='Personagens', beerus='DBS: Beerus', theories='Teorias', about='Sobre',
    latest='Últimas', featured='Destaque do dia', latestnews='Últimas notícias', more_news='Todas as notícias', newvideos='Novo no canal', fanvids='Histórias de fãs',
    allvideos='Todos os vídeos', read='Ler matéria', watch='Assistir', nextep='Próximo episódio', epguide='Guia de episódios', channels='Os canais', subscribe='Inscrever',
    by='Por', fan='História criada por fãs. Não é conteúdo oficial de Dragon Ball.', theory='Teoria de fã: não é informação oficial. É a leitura do canal para os fãs debaterem.',
@@ -156,7 +156,7 @@ S = {
    shorts='Shorts do canal', shorts_note='Cortes curtos com histórias criadas por fãs. Não é conteúdo oficial de Dragon Ball.', tab_videos='Vídeos', tab_shorts='Shorts',
    prev='Destaque anterior', next='Próximo destaque', searchbtn='Buscar no site', searchtitle='Buscar', searchph='Goku, Ultra Ego, esferas...', comments='Comentários',
    wiki_intro='Sete verbetes, um para cada esfera: transformações, esferas do dragão, deuses, técnicas e a história por trás da série.', wiki_videos='Vídeos do canal sobre o tema', wiki_more='Outros verbetes'),
- 'en': dict(nav=dict(news='News', anime='Anime', manga='Manga', games='Games', shop='Collectibles', theories='Theories', guides='Guides', chars='Characters', sagas='Sagas', wiki='Encyclopedia', quiz='Quiz'), home='Home', news='News', videos='Videos', chars='Characters', beerus='DBS: Beerus', theories='Theories', about='About',
+ 'en': dict(nav=dict(news='News', anime='Anime', manga='Manga', games='Games', shop='Collectibles', theories='Theories', guides='Guides', chars='Characters', sagas='Sagas', wiki='Encyclopedia', quiz='Quiz', community='Community'), home='Home', news='News', videos='Videos', chars='Characters', beerus='DBS: Beerus', theories='Theories', about='About',
    latest='Latest', featured='Top story', latestnews='Latest news', more_news='All news', newvideos='New on the channel', fanvids='Fan stories',
    allvideos='All videos', read='Read story', watch='Watch', nextep='Next episode', epguide='Episode guide', channels='The channels', subscribe='Subscribe',
    by='By', fan='Fan-made story. Not official Dragon Ball content.', theory='Fan theory: not official information. It is the channel\'s take for fans to debate.',
@@ -172,9 +172,9 @@ S = {
    wiki_intro='Seven entries, one for each Dragon Ball: transformations, the balls themselves, the gods, the techniques and the story behind the series.', wiki_videos='Channel videos on this topic', wiki_more='More entries'),
 }
 P = {  # caminhos por idioma
- 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', cal='pt/calendario.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
+ 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', cal='pt/calendario.html', community='pt/comunidade.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
             beerus='pt/dragon-ball-super-beerus.html', about='pt/sobre.html', privacy='pt/privacidade.html', contact='pt/contato.html', ads='pt/anuncie.html', terms='pt/termos.html', copyright='pt/direitos-autorais.html'),
- 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', cal='en/calendar.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
+ 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', cal='en/calendar.html', community='en/fan-community.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
             beerus='en/dragon-ball-super-beerus.html', about='en/about.html', privacy='en/privacy.html', contact='en/contact.html', ads='en/advertise.html', terms='en/terms.html', copyright='en/copyright.html'),
 }
 MONTHS = {'pt': 'jan fev mar abr mai jun jul ago set out nov dez'.split(), 'en': 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()}
@@ -226,7 +226,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
     depth = path.count('/'); r = '../' * depth
     s = S[L]; p = P[L]
     full_title = f'{title} | PRO Dragon Hub' if title else 'PRO Dragon Hub | ' + ('Notícias de Dragon Ball' if L == 'pt' else 'Dragon Ball News')
-    nav = [(k, s['nav'][k], p[k]) for k in ('news', 'anime', 'manga', 'games', 'shop', 'theories', 'guides', 'chars', 'sagas', 'wiki', 'quiz')]
+    nav = [(k, s['nav'][k], p[k]) for k in ('news', 'anime', 'manga', 'games', 'shop', 'theories', 'guides', 'chars', 'sagas', 'wiki', 'quiz', 'community')]
     navh = ''.join(f'<a href="{r}{u}"{" aria-current=\"page\"" if k == key else ""}>{e(t)}</a>' for k, t, u in nav)
     tick = [(a[L]['titulo'], r + p['art'].format(a['slug'])) for a in ART_L[L][:8]]
     tickhtml = ''.join(f'<a href="{u}"><i aria-hidden="true"></i>{e(t)}</a>' for t, u in tick)
@@ -412,6 +412,39 @@ def char_nav(L, has_bio, has_arts, has_vids):
     if has_vids: it.append(('videos', 'Vídeos' if L == 'pt' else 'Videos'))
     it.append(('colecionaveis', 'Colecionáveis' if L == 'pt' else 'Collectibles'))
     return '<nav class="charnav" aria-label="' + ('Nesta página' if L == 'pt' else 'On this page') + '">' + ''.join(f'<a href="#{a}">{e(b)}</a>' for a, b in it) + '</nav>'
+
+def avatar(name, color):
+    ini = ''.join(w[0] for w in re.findall(r'[A-Za-zÀ-ú]+', name)[:2]).upper()
+    return f'<span class="cav" style="--c:{color}" aria-hidden="true">{e(ini)}</span>'
+
+def ex_comment(L, name, color, lvl, when, text, likes, reply=None):
+    ex = 'Exemplo' if L == 'pt' else 'Example'
+    rep = f'<div class="creplies">{reply}</div>' if reply else ''
+    return f'<article class="cmt">{avatar(name, color)}<div><p class="cmeta"><b>{e(name)}</b><span class="clvl">{e(lvl)}</span><span>{e(when)}</span><span class="exflag">{ex}</span></p><p>{e(text)}</p><p class="cacts"><span>▲ {likes}</span><span>{"Responder" if L == "pt" else "Reply"}</span></p>{rep}</div></article>'
+
+def community_box(L, r, kind):
+    pt = L == 'pt'
+    t = dict(title='Comunidade' if pt else 'Community', c='Comentários' if pt else 'Comments', th='Teorias dos fãs' if pt else 'Fan theories',
+             ph=('Os comentários abrem junto com a comunidade do PRO Dragon Hub.' if pt else 'Comments open together with the PRO Dragon Hub community.'),
+             php=('Aqui você vai poder publicar a sua teoria sobre esta matéria.' if pt else 'This is where you will post your own theory about this story.'),
+             send='Publicar' if pt else 'Post', see='Ver como vai ficar' if pt else 'See how it will look', join='Conhecer a comunidade' if pt else 'Meet the community')
+    if pt:
+        c1 = ex_comment(L, 'Guerreiro do Sul', '#ff6b00', 'Nível Super Saiyajin', 'há 2 horas', 'Muito boa a análise! Eu não tinha reparado nesse detalhe do episódio. Agora quero rever a cena.', 48,
+                        ex_comment(L, 'Princesa Saiyajin', '#5fb8ff', 'Nível Guerreiro Z', 'há 1 hora', 'Eu também não! Faz sentido demais com o que aconteceu no mangá.', 12))
+        c2 = ex_comment(L, 'Mestre Pudim', '#b46cff', 'Nível Instinto Superior', 'há 5 horas', 'Alguém mais acha que isso prepara terreno para o próximo arco? Fiquei com essa impressão.', 31)
+        th = f'<article class="ctheory"><p class="cmeta">{avatar("Mestre Pudim", "#b46cff")}<b>Mestre Pudim</b><span class="clvl">Nível Instinto Superior</span><span class="exflag">Exemplo</span></p><h4>E se o Ultra Ego e o Instinto Superior se juntarem?</h4><p>Goku e Vegeta seguem caminhos opostos de deuses. Minha aposta é que uma fusão misture os dois de um jeito que nem Whis espera.</p><div class="cvote"><span class="vy">Faz sentido: 72%</span><span class="vn">Viajou: 28%</span></div></article>'
+    else:
+        c1 = ex_comment(L, 'Southern Warrior', '#ff6b00', 'Super Saiyan level', '2 hours ago', 'Great breakdown! I never noticed that detail in the episode. Now I want to rewatch the scene.', 48,
+                        ex_comment(L, 'Saiyan Princess', '#5fb8ff', 'Z Fighter level', '1 hour ago', 'Me neither! It fits so well with what happened in the manga.', 12))
+        c2 = ex_comment(L, 'Pudding Master', '#b46cff', 'Ultra Instinct level', '5 hours ago', 'Does anyone else think this sets up the next arc? That was my feeling.', 31)
+        th = f'<article class="ctheory"><p class="cmeta">{avatar("Pudding Master", "#b46cff")}<b>Pudding Master</b><span class="clvl">Ultra Instinct level</span><span class="exflag">Example</span></p><h4>What if Ultra Ego and Ultra Instinct combine?</h4><p>Goku and Vegeta follow opposite godly paths. My bet is a fusion mixes both in a way not even Whis expects.</p><div class="cvote"><span class="vy">Makes sense: 72%</span><span class="vn">Too far: 28%</span></div></article>'
+    def composer(ph):
+        return f'<div class="ccomp"><textarea disabled rows="3" placeholder="{e(ph)}" aria-label="{e(ph)}"></textarea><div><a class="cta ghost" href="{r}{P[L]["community"]}">{e(t["join"])}</a><button type="button" class="cta" disabled>{e(t["send"])}</button></div></div>'
+    return f"""<section class="cbox" aria-label="{e(t['title'])}">{sectitle(t['title'], ballz=False)}
+<div class="ctabs" role="tablist"><button type="button" role="tab" id="ct-c" aria-controls="cp-c" aria-selected="true">{e(t['c'])}</button><button type="button" role="tab" id="ct-t" aria-controls="cp-t" aria-selected="false" tabindex="-1">{e(t['th'])}</button></div>
+<div class="cpanel" id="cp-c" role="tabpanel" aria-labelledby="ct-c">{composer(t['ph'])}<details class="cexample"><summary>{e(t['see'])}</summary>{c1}{c2}</details></div>
+<div class="cpanel" id="cp-t" role="tabpanel" aria-labelledby="ct-t" hidden>{composer(t['php'])}<details class="cexample"><summary>{e(t['see'])}</summary>{th}</details></div>
+</section>"""
 
 def vid_card(v, L):
     s = S[L]
@@ -645,6 +678,7 @@ def build_lang(L):
 <div class="share"><a href="https://wa.me/?text={e(a[L]['titulo'])}" target="_blank" rel="noopener">WhatsApp</a><a href="https://twitter.com/intent/tweet?text={e(a[L]['titulo'])}" target="_blank" rel="noopener">X</a><button type="button" data-copy>{e(s['copy'])}</button></div>
 <div class="sources"><b>{e(s['sources'])}</b><ul>{src}</ul></div>
 <section class="comments" data-comments>{sectitle(s['comments'], ballz=False)}</section>
+{community_box(L, r, a['tipo'])}
 </article>
 <section class="explore">{sectitle("Continue explorando" if L == "pt" else "Keep exploring", ballz=False)}<div class="explinks">{explore}</div></section>
 {ad(L, 'wide')}
@@ -908,7 +942,7 @@ def build_lang(L):
     idx += [dict(y='c', n=n, d=(dp if L == 'pt' else de), u=r + p['char'].format(k), i=vid) for k, n, vid, dp, de, _ in CHARS]
     idx += [dict(y='c', n=n, d=(dp if L == 'pt' else de), u=r + p['char'].format(k), x=' '.join(sec[2] if L == 'pt' else sec[3] for sec in secs)) for k, n, dp, de, facts, rx, col, secs in EXTRA]
     idx += [dict(y='s', n=('Calendário de lançamentos' if L == 'pt' else 'Release calendar'), d=('Próximas datas de Dragon Ball' if L == 'pt' else 'Upcoming Dragon Ball dates'), u=r + p['cal'])]
-    idx += [dict(y='s', n=s['nav'][k], d='', u=r + p[k]) for k in ('news', 'anime', 'manga', 'games', 'shop', 'theories', 'guides', 'chars', 'sagas', 'wiki', 'videos', 'beerus') if k in s['nav']]
+    idx += [dict(y='s', n=s['nav'][k], d='', u=r + p[k]) for k in ('news', 'anime', 'manga', 'games', 'shop', 'theories', 'guides', 'chars', 'sagas', 'wiki', 'videos', 'beerus', 'community') if k in s['nav']]
     idx += [dict(y='s', n='Dragon Ball Super: Beerus', d=s['epguide'], u=r + p['beerus'])]
     idx += [dict(y='s', n=('Quiz: qual guerreiro você seria?' if L == 'pt' else 'Quiz: which fighter are you?'), d='Quiz', u=r + p['quizp']), dict(y='s', n=('Teste: quanto você sabe de Dragon Ball?' if L == 'pt' else 'Dragon Ball trivia quiz'), d='Quiz', u=r + p['quizt']), dict(y='s', n=('Mural do canal' if L == 'pt' else 'Channel community'), d='', u=r + p['posts']), dict(y='s', n='Tier list', d=('Monte e compartilhe' if L == 'pt' else 'Make and share'), u=r + p['tier'])]
     idx += [dict(y='s', n=s['videos'], d=('Vídeos e Shorts do canal' if L == 'pt' else 'Channel videos and Shorts'), u=r + p['videos'])]
@@ -926,6 +960,53 @@ def build_lang(L):
         intro = ('Memes, artes e recados que o Rafa PRO publicou no mural do canal no YouTube.' if L == 'pt' else 'Memes, art and messages PRO English shared on the channel\'s YouTube community tab.')
         body = f'<div class="pagehead">{sectitle("Mural do canal" if L == "pt" else "Channel community")}<p>{e(intro)}</p></div><div class="posts big">{"".join(post_card(x, L) for x in POSTS[L])}</div>{ad(L, "wide")}'
         write(path, page(L, '', path, ('Mural do canal' if L == 'pt' else 'Channel community'), intro, body, po['posts'], aside_html(L, r)))
+
+    # comunidade: como vai funcionar, com exemplos marcados e o que já dá para usar hoje
+    path = p['community']; r = r_of(path); pt = L == 'pt'
+    ex = 'Exemplo' if pt else 'Example'
+    badges = [('Primeira teoria', 'First theory', 1), ('7 esferas', 'All 7 balls', 7), ('Mestre do quiz', 'Quiz master', 4), ('Comentarista', 'Commenter', 3)]
+    bh = ''.join(f'<li>{ball_svg(n, "cbadge")}<span>{e(a_ if pt else b_)}</span></li>' for a_, b_, n in badges)
+    panel = f"""<section class="cpanelx" aria-labelledby="cm-panel"><div class="cmhead"><h2 id="cm-panel">{"Seu painel de guerreiro" if pt else "Your fighter dashboard"}</h2><span class="exflag">{ex}</span></div>
+<div class="cmprof">{avatar("Guerreiro do Sul", "#ff6b00").replace('class="cav"', 'class="cav big"')}<div><h3>{"Guerreiro do Sul" if pt else "Southern Warrior"}</h3><p class="clvl">{"Nível Super Saiyajin" if pt else "Super Saiyan level"}</p>
+<div class="kimeter" role="img" aria-label="{"Nível de poder: 7.250 de 10.000 pontos" if pt else "Power level: 7,250 of 10,000 points"}"><span style="width:72.5%"></span></div><p class="count">{"7.250 pontos de poder. Faltam 2.750 para o nível Deus." if pt else "7,250 power points. 2,750 to God level."}</p></div></div>
+<dl class="cmstats"><div><dt>{"Teorias" if pt else "Theories"}</dt><dd>12</dd></div><div><dt>{"Comentários" if pt else "Comments"}</dt><dd>148</dd></div><div><dt>{"Curtidas recebidas" if pt else "Likes received"}</dt><dd>1.903</dd></div><div><dt>{"Guerreiro do quiz" if pt else "Quiz fighter"}</dt><dd>Vegeta</dd></div></dl>
+<h3 class="cmsub">{"Conquistas" if pt else "Achievements"}</h3><ul class="cmbadges">{bh}</ul></section>"""
+    if pt:
+        theories = [('Mestre Pudim', '#b46cff', 'Nível Instinto Superior', 'E se o Ultra Ego e o Instinto Superior se juntarem?', 'Goku e Vegeta seguem caminhos opostos de deuses. Uma fusão poderia misturar os dois.', 72, 214),
+                    ('Princesa Saiyajin', '#5fb8ff', 'Nível Guerreiro Z', 'O Gohan Besta ainda não chegou no limite', 'No mangá ele ainda não usou a forma contra um inimigo à altura. Acho que o próximo arco é dele.', 64, 158),
+                    ('Guerreiro do Sul', '#ff6b00', 'Nível Super Saiyajin', 'Zeno sabe mais do que mostra', 'Toda vez que algo grande acontece, Zeno já parece saber. E se ele estiver testando os universos?', 51, 97)]
+        rank = [('Mestre Pudim', '#b46cff', '10/10'), ('Princesa Saiyajin', '#5fb8ff', '10/10'), ('Guerreiro do Sul', '#ff6b00', '9/10'), ('Rei dos Saibamans', '#7ee07a', '9/10'), ('Fã do Bills', '#ffb81c', '8/10')]
+    else:
+        theories = [('Pudding Master', '#b46cff', 'Ultra Instinct level', 'What if Ultra Ego and Ultra Instinct combine?', 'Goku and Vegeta follow opposite godly paths. A fusion could mix the two.', 72, 214),
+                    ('Saiyan Princess', '#5fb8ff', 'Z Fighter level', 'Beast Gohan has not hit his limit yet', 'In the manga he has not used the form on a worthy foe. I think the next arc is his.', 64, 158),
+                    ('Southern Warrior', '#ff6b00', 'Super Saiyan level', 'Zeno knows more than he shows', 'Whenever something big happens, Zeno already seems to know. What if he is testing the universes?', 51, 97)]
+        rank = [('Pudding Master', '#b46cff', '10/10'), ('Saiyan Princess', '#5fb8ff', '10/10'), ('Southern Warrior', '#ff6b00', '9/10'), ('Saibaman King', '#7ee07a', '9/10'), ('Beerus Fan', '#ffb81c', '8/10')]
+    thh = ''.join(f'<article class="ctheory"><p class="cmeta">{avatar(n, c)}<b>{e(n)}</b><span class="clvl">{e(lv)}</span></p><h4>{e(tt)}</h4><p>{e(tx)}</p><div class="cvote"><span class="vy">{"Faz sentido" if pt else "Makes sense"}: {y}%</span><span class="vn">{"Viajou" if pt else "Too far"}: {100 - y}%</span><span>{v} {"votos" if pt else "votes"}</span></div></article>' for n, c, lv, tt, tx, y, v in theories)
+    rkh = ''.join(f'<li><span class="rpos">{i + 1}</span>{avatar(n, c)}<b>{e(n)}</b><span class="rsc">{sc}</span></li>' for i, (n, c, sc) in enumerate(rank))
+    now = [(p['quizt'], 'Teste de Dragon Ball' if pt else 'Dragon Ball quiz', 'Perguntas novas a cada partida' if pt else 'New questions every round', 1),
+           (p['quizp'], 'Qual guerreiro você seria?' if pt else 'Which fighter are you?', 'Baixe a imagem do resultado' if pt else 'Download your result image', 2),
+           (p['tier'], 'Tier list' if pt else 'Tier list', 'Monte e poste nas redes' if pt else 'Build it and post it', 3),
+           (p['posts'], 'Mural do canal' if pt else 'Channel community', 'Memes e recados do canal' if pt else 'Memes and posts from the channel', 4),
+           (p['cal'], 'Calendário' if pt else 'Calendar', 'Próximos episódios e jogos' if pt else 'Upcoming episodes and games', 5),
+           (p['theories'], 'Teorias do canal' if pt else 'Channel theories', 'Para debater com os amigos' if pt else 'To debate with friends', 6)]
+    nowh = ''.join(f'<a class="wikitile" href="{r}{u}">{ball_svg(n, "wball")}<b>{e(a_)}</b><small>{e(b_)}</small></a>' for u, a_, b_, n in now)
+    rules = (['Respeito acima de tudo: nada de ofensa, preconceito ou ataque a outros fãs.', 'Spoiler só com aviso no título, para quem ainda não viu.', 'Nada de links piratas. Aqui a gente indica onde assistir de forma oficial.', 'Teoria é teoria: pode viajar, mas deixe claro que é a sua ideia.', 'Comunidade para todas as idades: linguagem tranquila e sem conteúdo adulto.']
+             if pt else ['Respect first: no insults, prejudice or attacks on other fans.', 'Spoilers only with a warning in the title.', 'No pirate links. We point to official ways to watch.', 'A theory is a theory: go wild, but make it clear it is your idea.', 'A community for all ages: friendly language and no adult content.'])
+    acc = (['Funciona com leitor de tela e só com o teclado.', 'Dá para ouvir comentários e teorias com o player de narração.', 'Nas páginas em português, o VLibras traduz os textos para Libras.', 'Os perfis vão permitir avatar com descrição para quem não enxerga.']
+           if pt else ['Works with screen readers and the keyboard alone.', 'Comments and theories can be listened to with the narration player.', 'Profiles will support avatars with text descriptions for blind users.'])
+    intro = ('Em breve você vai poder criar o seu perfil, comentar nas matérias, publicar teorias, ganhar conquistas e subir no ranking. Veja como vai ficar e aproveite o que já funciona hoje.' if pt else
+             'Soon you will be able to create a profile, comment on stories, post theories, earn achievements and climb the rankings. See how it will look and enjoy what already works today.')
+    body = f"""<div class="cmhero"><div><p class="qkicker">{"Comunidade PRO Dragon Hub" if pt else "PRO Dragon Hub community"}</p><h1>{"O lugar dos fãs de Dragon Ball" if pt else "The home of Dragon Ball fans"}</h1><p>{e(intro)}</p>
+<p class="cmcta"><a class="cta" href="{('https://www.youtube.com/@rafapro1?sub_confirmation=1' if pt else 'https://www.youtube.com/@proenglish1?sub_confirmation=1')}" target="_blank" rel="noopener">{"Seja avisado no canal" if pt else "Get notified on the channel"}</a><a class="cta ghost" href="{r}{p['quizt']}">{"Jogar o teste enquanto isso" if pt else "Play the quiz meanwhile"}</a></p></div>{BALLS}</div>
+<p class="notice">{"Os perfis, comentários e números desta página são exemplos de como a comunidade vai funcionar. Ela ainda não está aberta." if pt else "The profiles, comments and numbers on this page are examples of how the community will work. It is not open yet."}</p>
+<div class="cmgrid">{panel}
+<section class="cmrank" aria-labelledby="cm-rank"><div class="cmhead"><h2 id="cm-rank">{"Ranking do teste da semana" if pt else "Weekly quiz ranking"}</h2><span class="exflag">{ex}</span></div><ol>{rkh}</ol></section></div>
+<section style="margin-top:38px" aria-labelledby="cm-th"><div class="cmhead"><h2 id="cm-th">{"Teorias dos fãs mais votadas" if pt else "Top voted fan theories"}</h2><span class="exflag">{ex}</span></div><div class="cmtheories">{thh}</div></section>
+{ad(L, 'wide')}
+<section style="margin-top:38px">{sectitle("O que já dá para fazer" if pt else "What you can do right now")}<div class="wikigrid small">{nowh}</div></section>
+<div class="cmcols"><section aria-labelledby="cm-rules"><h2 id="cm-rules">{"Regras da comunidade" if pt else "Community rules"}</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in rules)}</ul></section>
+<section aria-labelledby="cm-acc"><h2 id="cm-acc">{"Para todos os fãs" if pt else "For every fan"}</h2><ul>{''.join(f'<li>{e(x)}</li>' for x in acc)}</ul><p><a href="{r}{p['about']}#acessibilidade">{"Como o site é acessível" if pt else "How this site is accessible"}</a></p></section></div>"""
+    write(path, page(L, 'community', path, ('Comunidade' if pt else 'Community'), intro, body, po['community'], None))
 
     # quiz
     QZ = dict(

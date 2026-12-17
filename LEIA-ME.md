@@ -96,3 +96,12 @@ Legendas: os vídeos abrem como no YouTube, sem legenda forçada. Quem precisa l
 O teste de conhecimento sorteia 10 perguntas de um banco grande a cada partida e embaralha as respostas. O site lembra quais perguntas a pessoa já viu e mostra primeiro as que faltam. O "Qual guerreiro você seria?" sorteia 8 perguntas de um banco de 24. Para adicionar perguntas, edite build/quiz_data.py (tem um modelo no fim do arquivo).
 
 No fim dos dois quizzes dá para baixar uma imagem do resultado, com a logo e o endereço do site, pronta para postar nas redes.
+
+
+## Vídeos
+
+Os vídeos tocam com controles do próprio site embaixo do vídeo (assistir, tempo, barra, legendas, velocidade, som e tela cheia). Assim a barra do YouTube não fica por cima da legenda. Se o YouTube demorar para responder, o site volta sozinho para o player normal.
+
+## Comunidade
+
+A aba Comunidade mostra como vai ficar o painel do fã, o ranking e as teorias, com tudo marcado como exemplo. Nas matérias tem a área de comentários e teorias, com um exemplo de como vão aparecer. Para funcionar de verdade falta ligar o login (Supabase).

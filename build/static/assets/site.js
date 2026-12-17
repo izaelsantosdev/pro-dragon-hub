@@ -88,10 +88,93 @@
   }
 
   // player com capa (só carrega o YouTube no clique)
-  function embed(box, id, start){
-    var cc = false; try{ cc = !!JSON.parse(localStorage.getItem('pdh-a11y') || '{}').cc; }catch(_){}
+  // player de vídeo com controles próprios embaixo do vídeo, assim a barra do YouTube nunca cobre a legenda
+  var VT = L === 'pt' ? {play:'Assistir', pause:'Pausar', cc:'Legendas', speed:'Velocidade', mute:'Tirar o som', unmute:'Ligar o som', fs:'Tela cheia', exitfs:'Sair da tela cheia', pos:'Posição do vídeo'}
+                      : {play:'Play', pause:'Pause', cc:'Captions', speed:'Speed', mute:'Mute', unmute:'Unmute', fs:'Full screen', exitfs:'Exit full screen', pos:'Video position'};
+  var YTQ = [];
+  function ytApi(cb){
+    if(window.YT && window.YT.Player){ cb(); return; }
+    YTQ.push(cb); if(ytApi.loading) return; ytApi.loading = 1;
+    var prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function(){ try{ if(prev) prev(); }catch(_){} YTQ.splice(0).forEach(function(f){ f(); }); };
+    var sc2 = document.createElement('script'); sc2.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc2);
+  }
+  function ccPref(){ try{ return !!JSON.parse(localStorage.getItem('pdh-a11y') || '{}').cc; }catch(_){ return false; } }
+  function ccSave(v){ try{ var o = JSON.parse(localStorage.getItem('pdh-a11y') || '{}'); o.cc = v; localStorage.setItem('pdh-a11y', JSON.stringify(o)); }catch(_){} if(typeof A === 'object' && A){ A.cc = v; } document.querySelectorAll('.a11y-sw[data-a11y=cc]').forEach(function(b){ b.setAttribute('aria-checked', v); }); }
+  var ICO = {
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>',
+    vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',
+    mute:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+    fs:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'
+  };
+  function vfmt(s){ s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  function destroyEmbed(box){
+    if(!box) return;
+    clearInterval(box._ytTick);
+    if(box._yt){ try{ box._yt.destroy(); }catch(_){} box._yt = null; }
+    var w = box.closest('.vwrap'), b = w && w.querySelector('.vbar'); if(b) b.remove();
+    box._ytid = null;
+  }
+  function plainEmbed(box, id, start){
+    var cc = ccPref();
     var src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&iv_load_policy=3&hl=' + L + (cc ? '&cc_load_policy=1&cc_lang_pref=' + L : '') + (start ? '&start=' + start : '');
     box.innerHTML = '<iframe src="' + src + '" title="YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+  }
+  function embed(box, id, start){
+    if(box._yt && box._ytid === id){ try{ box._yt.seekTo(start || 0, true); box._yt.playVideo(); return; }catch(_){} }
+    destroyEmbed(box);
+    var wrap = box.closest('.vwrap');
+    if(!wrap){ wrap = document.createElement('div'); wrap.className = 'vwrap'; box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); }
+    box.innerHTML = '<div class="ytslot"></div>'; box._ytid = id;
+    var bar = document.createElement('div'); bar.className = 'vbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Player');
+    var cc = ccPref();
+    bar.innerHTML = '<button type="button" class="vb-play" data-v="play" aria-label="' + VT.pause + '">' + ICO.pause + '</button>' +
+      '<span class="vb-time"><b>0:00</b> / <span>0:00</span></span>' +
+      '<input type="range" class="vb-seek" min="0" max="1000" step="1" value="0" aria-label="' + VT.pos + '">' +
+      '<button type="button" class="vb-cc" data-v="cc" aria-pressed="' + cc + '" aria-label="' + VT.cc + '">CC</button>' +
+      '<button type="button" class="vb-speed" data-v="speed" aria-label="' + VT.speed + '">1×</button>' +
+      '<button type="button" class="vb-vol" data-v="mute" aria-label="' + VT.mute + '">' + ICO.vol + '</button>' +
+      (document.fullscreenEnabled ? '<button type="button" class="vb-fs" data-v="fs" aria-label="' + VT.fs + '">' + ICO.fs + '</button>' : '');
+    wrap.appendChild(bar);
+    var ok = false, fb = setTimeout(function(){ if(!ok && box._ytid === id){ bar.remove(); plainEmbed(box, id, start); } }, 9000);
+    ytApi(function(){
+      if(box._ytid !== id) return;
+      var P = new YT.Player(box.querySelector('.ytslot'), {videoId:id, host:'https://www.youtube-nocookie.com', width:'100%', height:'100%',
+        playerVars:{autoplay:1, controls:0, rel:0, iv_load_policy:3, playsinline:1, fs:0, disablekb:1, hl:L, cc_lang_pref:L, cc_load_policy:cc ? 1 : 0, start:start || 0},
+        events:{
+          onReady:function(){ ok = true; clearTimeout(fb); try{ P.playVideo(); }catch(_){} sync(); },
+          onStateChange:function(){ sync(); }
+        }});
+      box._yt = P;
+      var seek = bar.querySelector('.vb-seek'), dragging = false;
+      function sync(){
+        try{
+          var d = P.getDuration() || 0, t = P.getCurrentTime() || 0, st = P.getPlayerState(), on = st === 1 || st === 3;
+          bar.querySelector('.vb-time b').textContent = vfmt(t); bar.querySelector('.vb-time span').textContent = vfmt(d);
+          if(!dragging && d) seek.value = Math.round(t / d * 1000);
+          seek.style.setProperty('--p', (d ? t / d * 100 : 0) + '%');
+          seek.setAttribute('aria-valuetext', vfmt(t) + ' / ' + vfmt(d));
+          var pb = bar.querySelector('.vb-play'); pb.innerHTML = on ? ICO.pause : ICO.play; pb.setAttribute('aria-label', on ? VT.pause : VT.play);
+          var mb = bar.querySelector('.vb-vol'), mu = P.isMuted(); mb.innerHTML = mu ? ICO.mute : ICO.vol; mb.setAttribute('aria-label', mu ? VT.unmute : VT.mute);
+        }catch(_){}
+      }
+      box._ytTick = setInterval(sync, 250);
+      seek.addEventListener('input', function(){ dragging = true; try{ var d = P.getDuration(); bar.querySelector('.vb-time b').textContent = vfmt(seek.value / 1000 * d); seek.style.setProperty('--p', seek.value / 10 + '%'); }catch(_){} });
+      seek.addEventListener('change', function(){ try{ P.seekTo(seek.value / 1000 * P.getDuration(), true); }catch(_){} dragging = false; });
+      bar.addEventListener('click', function(e){
+        var b = e.target.closest('[data-v]'); if(!b) return; var k = b.dataset.v;
+        try{
+          if(k === 'play'){ var st = P.getPlayerState(); if(st === 1 || st === 3) P.pauseVideo(); else P.playVideo(); }
+          if(k === 'mute'){ if(P.isMuted()) P.unMute(); else P.mute(); }
+          if(k === 'speed'){ var rs = [1, 1.25, 1.5, 2, 0.75], cur2 = P.getPlaybackRate(), nx = rs[(rs.indexOf(cur2) + 1) % rs.length]; P.setPlaybackRate(nx); b.textContent = String(nx).replace('.', L === 'pt' ? ',' : '.') + '×'; }
+          if(k === 'cc'){ var on2 = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on2); ccSave(on2); if(on2){ P.loadModule('captions'); try{ P.setOption('captions', 'track', {languageCode:L}); }catch(_){} } else P.unloadModule('captions'); }
+          if(k === 'fs'){ if(document.fullscreenElement) document.exitFullscreen(); else wrap.requestFullscreen(); }
+        }catch(_){}
+        setTimeout(sync, 60);
+      });
+      document.addEventListener('fullscreenchange', function(){ var f = bar.querySelector('.vb-fs'); if(f) f.setAttribute('aria-label', document.fullscreenElement === wrap ? VT.exitfs : VT.fs); });
+    });
   }
   document.querySelectorAll('.player[data-id]').forEach(function(box){
     var f = box.querySelector('.facade');
@@ -102,6 +185,16 @@
       var box = document.querySelector('.player[data-id]');
       embed(box, box.dataset.id, +b.dataset.t);
       box.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+
+  // abas acessíveis (comentários e teorias)
+  document.querySelectorAll('[role=tablist]').forEach(function(tl){
+    var tabs = Array.prototype.slice.call(tl.querySelectorAll('[role=tab]'));
+    function sel(t){ tabs.forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; var pn = document.getElementById(x.getAttribute('aria-controls')); if(pn) pn.hidden = !on; }); }
+    tabs.forEach(function(t, i){
+      t.addEventListener('click', function(){ sel(t); });
+      t.addEventListener('keydown', function(e){ var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if(j === null) return; e.preventDefault(); var n = tabs[(j + tabs.length) % tabs.length]; sel(n); n.focus(); });
     });
   });
 
@@ -130,7 +223,7 @@
   }
   if(dlg){
     dlg.querySelector('.close').addEventListener('click', function(){ dlg.close(); });
-    dlg.addEventListener('close', function(){ dlg.querySelector('.player').innerHTML = ''; });
+    dlg.addEventListener('close', function(){ var pl = dlg.querySelector('.player'); if(document.fullscreenElement) try{ document.exitFullscreen(); }catch(_){} destroyEmbed(pl); pl.innerHTML = ''; });
     dlg.addEventListener('click', function(e){ if(e.target === dlg) dlg.close(); });
   }
   document.addEventListener('click', function(e){

@@ -918,3 +918,47 @@ dialog .vbar{border:0;border-top:1px solid var(--thin)}
 .ldpw form{display:grid;gap:8px;margin-top:8px}
 .ldpw input{width:100%;padding:11px 12px;background:#0b1331;border:1px solid #3b4d80;color:#fff;font:400 15.5px var(--head)}
 .cmpw form{max-width:420px}
+/* acessibilidade do lado direito, junto do VLibras */
+.a11y-btn{left:auto;right:16px;flex-direction:row-reverse;padding:0 12px 0 14px}
+.a11y{left:auto;right:16px}
+/* volume */
+.vb-volr,.rd-vol input{width:90px;height:22px;-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer;--p:100%}
+.vb-volr::-webkit-slider-runnable-track,.rd-vol input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),#2a3762 var(--p))}
+.vb-volr::-moz-range-track,.rd-vol input::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),#2a3762 var(--p))}
+.vb-volr::-webkit-slider-thumb,.rd-vol input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;border:3px solid var(--gold)}
+.vb-volr::-moz-range-thumb,.rd-vol input::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid var(--gold)}
+.vb-volr:focus-visible,.rd-vol input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rd-vol{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--sub)}
+.rd-vol svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:560px){.vb-volr{width:64px}.rd-vol input{width:70px}}
+/* página de entrar */
+.authwrap{max-width:560px;margin:10px auto 0}
+.authcard{padding:22px;background:var(--tile);border:2px solid var(--ink);border-top:4px solid var(--orange);box-shadow:var(--hard);display:grid;gap:14px}
+.authcard h1{margin:0;font:400 38px var(--disp);letter-spacing:.02em}
+.authform{display:grid;gap:8px}
+.authform label{font-weight:700;margin-top:4px}
+.authform input[type=email],.authform input[type=password],.authform input[type=text],.authcard form input{width:100%;padding:12px;background:#0b1331;border:1px solid #3b4d80;color:#fff;font:400 16px var(--head)}
+.authform input:focus-visible,.authcard form input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.authform .cta{margin:8px 0 0;justify-self:start}
+.authform .count{margin:0}
+.authlinks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:4px}
+.authcard form{display:grid;gap:8px}
+/* quiz relâmpago */
+.qrel{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.qrel .cta{margin:0}
+.qqwrap{max-width:760px;margin:0 auto}
+.qqwrap h1{font-size:clamp(30px,4vw,46px);margin:4px 0 10px}
+.qopts button.chosen{border-color:var(--gold);background:#2a2a10}
+.qopts button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gold)}
+/* apoio ao canal */
+.ytacts{margin:12px 0 0;padding:12px 14px;background:#0b1331;border:1px solid #34477a;display:grid;gap:6px}
+dialog .ytacts{margin:0 18px 12px}
+.yt-t{margin:0;font-weight:800;font-size:14.5px}
+.ytacts .count{margin:0;font-size:12.5px}
+.ytb{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #3b4d80;color:#fff;font-weight:700;font-size:14px}
+.ytb b{color:var(--gold)}
+.ytb:hover,.ytb:focus-visible{border-color:var(--gold)}
+.ytb.done{opacity:.7}
+.ytcard .crow{justify-content:flex-start}
+.cta.done{opacity:.75}
+.ytacts .crow{justify-content:flex-start}

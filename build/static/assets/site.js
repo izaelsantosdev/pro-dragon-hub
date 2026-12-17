@@ -89,8 +89,8 @@
 
   // player com capa (só carrega o YouTube no clique)
   // player de vídeo com controles próprios embaixo do vídeo, assim a barra do YouTube nunca cobre a legenda
-  var VT = L === 'pt' ? {play:'Assistir', pause:'Pausar', cc:'Legendas', speed:'Velocidade', mute:'Tirar o som', unmute:'Ligar o som', fs:'Tela cheia', exitfs:'Sair da tela cheia', pos:'Posição do vídeo'}
-                      : {play:'Play', pause:'Pause', cc:'Captions', speed:'Speed', mute:'Mute', unmute:'Unmute', fs:'Full screen', exitfs:'Exit full screen', pos:'Video position'};
+  var VT = L === 'pt' ? {vol:'Volume do vídeo', play:'Assistir', pause:'Pausar', cc:'Legendas', speed:'Velocidade', mute:'Tirar o som', unmute:'Ligar o som', fs:'Tela cheia', exitfs:'Sair da tela cheia', pos:'Posição do vídeo'}
+                      : {vol:'Video volume', play:'Play', pause:'Pause', cc:'Captions', speed:'Speed', mute:'Mute', unmute:'Unmute', fs:'Full screen', exitfs:'Exit full screen', pos:'Video position'};
   var YTQ = [];
   function ytApi(cb){
     if(window.YT && window.YT.Player){ cb(); return; }
@@ -135,6 +135,7 @@
       '<button type="button" class="vb-cc" data-v="cc" aria-pressed="' + cc + '" aria-label="' + VT.cc + '">CC</button>' +
       '<button type="button" class="vb-speed" data-v="speed" aria-label="' + VT.speed + '">1×</button>' +
       '<button type="button" class="vb-vol" data-v="mute" aria-label="' + VT.mute + '">' + ICO.vol + '</button>' +
+      '<input type="range" class="vb-volr" min="0" max="100" step="5" value="100" aria-label="' + VT.vol + '">' +
       (document.fullscreenEnabled ? '<button type="button" class="vb-fs" data-v="fs" aria-label="' + VT.fs + '">' + ICO.fs + '</button>' : '');
     wrap.appendChild(bar);
     var ok = false, fb = setTimeout(function(){ if(!ok && box._ytid === id){ bar.remove(); plainEmbed(box, id, start); } }, 9000);
@@ -160,6 +161,9 @@
         }catch(_){}
       }
       box._ytTick = setInterval(sync, 250);
+      var volr = bar.querySelector('.vb-volr');
+      volr.addEventListener('input', function(){ try{ var v = +volr.value; P.setVolume(v); if(v > 0 && P.isMuted()) P.unMute(); if(v === 0) P.mute(); volr.style.setProperty('--p', v + '%'); }catch(_){} setTimeout(sync, 60); });
+      volr.style.setProperty('--p', '100%');
       seek.addEventListener('input', function(){ dragging = true; try{ var d = P.getDuration(); bar.querySelector('.vb-time b').textContent = vfmt(seek.value / 1000 * d); seek.style.setProperty('--p', seek.value / 10 + '%'); }catch(_){} });
       seek.addEventListener('change', function(){ try{ P.seekTo(seek.value / 1000 * P.getDuration(), true); }catch(_){} dragging = false; });
       bar.addEventListener('click', function(e){
@@ -210,6 +214,7 @@
     embed(dlg.querySelector('.player'), v.id, 0);
     if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
     fillAd(dlg.querySelector('[data-lazy-ad]'));
+    try{ document.dispatchEvent(new CustomEvent('pdh:video', {detail:{id:v.id, box:dlg.querySelector('.dfoot')}})); }catch(_){}
   }
   if(dlg){
     dlg.querySelector('.close').addEventListener('click', function(){ dlg.close(); });
@@ -556,41 +561,6 @@
     }
   }
 
-  // quiz relâmpago no fim das matérias
-  document.querySelectorAll('[data-qrel]').forEach(function(sec){
-    var Q = []; try{ Q = JSON.parse(sec.dataset.qrel); }catch(_){ return; }
-    var bx = sec.querySelector('.qrelbox'), page = sec.dataset.page, key = 'pdh-qrel-' + page, ok = 0;
-    var W = L === 'pt' ? {start:'Começar o quiz', next:'Próxima', right:'Certo!', wrong:'Errou!', res:'Você acertou {n} de 3', again:'Responder de novo', done:'Você já fez este quiz: {n} de 3.', of:'de'}
-                       : {start:'Start the quiz', next:'Next', right:'Correct!', wrong:'Wrong!', res:'You got {n} out of 3', again:'Try again', done:'You already took this quiz: {n} out of 3.', of:'of'};
-    function esc6(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-    function intro(){
-      var prev = null; try{ prev = localStorage.getItem(key); }catch(_){}
-      bx.innerHTML = (prev !== null ? '<p class="cmsg ok">' + W.done.replace('{n}', prev) + '</p>' : '') + '<button type="button" class="cta" data-go>' + (prev !== null ? W.again : W.start) + '</button>';
-      bx.querySelector('[data-go]').addEventListener('click', function(){ ok = 0; ask(0); });
-    }
-    function ask(i){
-      if(i >= Q.length){
-        var first = false; try{ first = localStorage.getItem(key) === null; localStorage.setItem(key, ok); }catch(_){}
-        bx.innerHTML = '<p class="qrelres"><b>' + W.res.replace('{n}', ok) + '</b></p><button type="button" class="cta ghost" data-go>' + W.again + '</button>';
-        bx.querySelector('[data-go]').addEventListener('click', function(){ ok = 0; ask(0); });
-        try{ document.dispatchEvent(new CustomEvent('pdh:qrel', {detail:{page:page, ok:ok, box:bx}})); }catch(_){}
-        return;
-      }
-      var q = Q[i], idx = [0, 1, 2, 3].sort(function(){ return Math.random() - .5; });
-      bx.innerHTML = '<p class="qcount">' + (i + 1) + ' ' + W.of + ' ' + Q.length + '</p><h3 class="qq">' + esc6(q.q) + '</h3><div class="qopts">' + idx.map(function(k){ return '<button type="button" data-k="' + k + '">' + esc6(q.o[k]) + '</button>'; }).join('') + '</div><div class="qfeed" hidden></div>';
-      bx.querySelector('.qq').setAttribute('tabindex', '-1'); if(i) bx.querySelector('.qq').focus();
-      bx.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){
-        var k = +b.dataset.k, right = k === q.a; if(right) ok++;
-        bx.querySelectorAll('[data-k]').forEach(function(x){ x.disabled = true; if(+x.dataset.k === q.a) x.classList.add('right'); });
-        if(!right) b.classList.add('wrong');
-        var f = bx.querySelector('.qfeed'); f.hidden = false;
-        f.innerHTML = '<p><b>' + (right ? W.right : W.wrong) + '</b> ' + esc6(q.x) + '</p><button type="button" class="cta">' + W.next + '</button>';
-        f.querySelector('button').addEventListener('click', function(){ ask(i + 1); }); f.querySelector('button').focus();
-      }); });
-    }
-    intro();
-  });
-
   // tier list
   var ta = document.getElementById('tierapp');
   if(ta && window.TIER){
@@ -706,8 +676,8 @@
   applyA11y();
 
   var PT = L === 'pt';
-  var TX = PT ? {art:'Ouvir matéria', stopart:'Parar', play:'Ouvir', pause:'Pausar', resume:'Continuar', prev:'Voltar um trecho', next:'Avançar um trecho', speed:'Velocidade', close:'Fechar o player', pos:'Posição na leitura', part:'Trecho', of:'de', listening:'Ouvindo esta página', tip:'Toque em qualquer parágrafo para ouvir a partir dele.', novoice:'Seu navegador não tem voz para leitura.', libras:'Ver em Libras', lload:'Abrindo o intérprete de Libras…', lnow:'Libras: trecho', lstop:'Parar Libras', lpause:'Pausar Libras', lfail:'Não foi possível abrir o VLibras agora. Tente de novo em instantes.'}
-                : {art:'Listen', stopart:'Stop', play:'Play', pause:'Pause', resume:'Resume', prev:'Back one passage', next:'Forward one passage', speed:'Speed', close:'Close the player', pos:'Reading position', part:'Passage', of:'of', listening:'Listening to this page', tip:'Tap any paragraph to listen from there.', novoice:'Your browser has no reading voice.'};
+  var TX = PT ? {vol:'Volume da narração', art:'Ouvir matéria', stopart:'Parar', play:'Ouvir', pause:'Pausar', resume:'Continuar', prev:'Voltar um trecho', next:'Avançar um trecho', speed:'Velocidade', close:'Fechar o player', pos:'Posição na leitura', part:'Trecho', of:'de', listening:'Ouvindo esta página', tip:'Toque em qualquer parágrafo para ouvir a partir dele.', novoice:'Seu navegador não tem voz para leitura.', libras:'Ver em Libras', lload:'Abrindo o intérprete de Libras…', lnow:'Libras: trecho', lstop:'Parar Libras', lpause:'Pausar Libras', lfail:'Não foi possível abrir o VLibras agora. Tente de novo em instantes.'}
+                : {vol:'Narration volume', art:'Listen', stopart:'Stop', play:'Play', pause:'Pause', resume:'Resume', prev:'Back one passage', next:'Forward one passage', speed:'Speed', close:'Close the player', pos:'Reading position', part:'Passage', of:'of', listening:'Listening to this page', tip:'Tap any paragraph to listen from there.', novoice:'Your browser has no reading voice.'};
 
   // monta a lista de trechos a partir do texto da página, guardando onde cada um está para destacar
   var SKIP = '.ad,.credit,.qrel,.cbox,.share,.crumbs,.byline,.sources,.comments,.tagrow,.explore,.cards,.charchips,.charnav,.filters,.slidenav,.tactions,.quizbox,.tierapp,.toc,.shopgrid,.posts,.shorts,.gallery,.hits,.searchbox,.chips,.a11y,.reader,nav,footer,aside';
@@ -792,7 +762,7 @@
   function makeBar(){
     if(rbar) return rbar;
     rbar = document.createElement('div'); rbar.className = 'reader'; rbar.setAttribute('role', 'region'); rbar.setAttribute('aria-label', TX.listening);
-    rbar.innerHTML = '<div class="rd-top"><span class="rd-title"></span><button type="button" class="rd-x" data-r="close" aria-label="' + TX.close + '">×</button></div>' +
+    rbar.innerHTML = '<div class="rd-top"><span class="rd-title"></span><label class="rd-vol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg><span class="vh">' + TX.vol + '</span><input type="range" min="0" max="100" step="10" value="100"></label><button type="button" class="rd-x" data-r="close" aria-label="' + TX.close + '">×</button></div>' +
       '<div class="rd-track" role="slider" tabindex="0" aria-label="' + TX.pos + '" aria-valuemin="0"><div class="rd-fill"></div><div class="rd-knob"></div></div>' +
       '<div class="rd-row"><span class="rd-time"><b class="rd-now">0:00</b> / <span class="rd-total">0:00</span></span>' +
       '<div class="rd-ctrl"><button type="button" data-r="prev" aria-label="' + TX.prev + '" title="' + TX.prev + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>' +
@@ -810,6 +780,10 @@
       if(k === 'next') return goTo(Math.min(R.list.length - 1, R.i + 1));
       if(k === 'speed'){ R.rate = SPEEDS[(SPEEDS.indexOf(R.rate) + 1) % SPEEDS.length]; A.rate = R.rate; applyA11y(); b.textContent = String(R.rate).replace('.', PT ? ',' : '.') + '×'; if(R.playing) speakFrom(R.i); else draw(); }
     });
+    var vr = rbar.querySelector('.rd-vol input');
+    vr.value = Math.round((R.vol == null ? 1 : R.vol) * 100); vr.style.setProperty('--p', vr.value + '%');
+    vr.addEventListener('input', function(){ vr.style.setProperty('--p', vr.value + '%'); });
+    vr.addEventListener('change', function(){ R.vol = vr.value / 100; A.vol = R.vol; applyA11y(); if(R.playing) speakFrom(R.i); });
     var tr = rbar.querySelector('.rd-track');
     function seekX(x){ var b = tr.getBoundingClientRect(), f = Math.min(1, Math.max(0, (x - b.left) / b.width)); goTo(idxAt(f)); }
     var drag = false;
@@ -852,7 +826,7 @@
     var c = R.list[i]; if(!c){ stopRead(true); return; }
     mark(c);
     var u = new SpeechSynthesisUtterance(c.text);
-    u.lang = PT ? 'pt-BR' : 'en-US'; if(R.voice) u.voice = R.voice; u.rate = R.rate;
+    u.lang = PT ? 'pt-BR' : 'en-US'; if(R.voice) u.voice = R.voice; u.rate = R.rate; u.volume = R.vol == null ? 1 : R.vol;
     u.onstart = function(){ if(tok !== R.tok) return; R.t0 = Date.now(); };
     u.onboundary = function(ev){ if(tok !== R.tok) return; if(typeof ev.charIndex === 'number') R.bnd = ev.charIndex; };
     u.onend = function(){
@@ -879,7 +853,7 @@
     var list = buildChunks(); if(!list.length) return;
     stopLibras();
     var total = 0; list.forEach(function(c){ total += c.text.length; });
-    R = {list:list, total:total, i:0, rate:A.rate || 1, cps:PT ? 14.5 : 15.5, voice:pickVoice(), tok:0, playing:false, t0:Date.now(), bnd:-1};
+    R = {list:list, total:total, i:0, rate:A.rate || 1, vol:A.vol == null ? 1 : A.vol, cps:PT ? 14.5 : 15.5, voice:pickVoice(), tok:0, playing:false, t0:Date.now(), bnd:-1};
     makeBar(); HTML.classList.add('reader-on');
     rbar.querySelector('.rd-title').textContent = (document.querySelector('h1') || {}).textContent || TX.listening;
     rbar.querySelector('.rd-speed').textContent = String(R.rate).replace('.', PT ? ',' : '.') + '×';

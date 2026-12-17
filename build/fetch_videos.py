@@ -49,6 +49,13 @@ def by_rss(cid):
     return [(e.find('yt:videoId', ns).text, e.find('a:title', ns).text) for e in ET.fromstring(xml).findall('a:entry', ns)]
 
 def main():
+    try:
+        pub = json.load(open(os.path.join(ROOT, 'data', 'publicacao.json'), encoding='utf-8'))
+    except Exception:
+        pub = {}
+    if not pub.get('novos_videos', True):
+        print('Publicação de vídeos novos pausada (data/publicacao.json). Catálogo mantido como está.')
+        return
     data = json.load(open(CAT, encoding='utf-8'))
     old = {v['youtube_id']: v for v in data['videos']}
     merged, added = [], 0

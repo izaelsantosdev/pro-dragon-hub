@@ -1,4 +1,4 @@
-import collections, json, os, re, shutil, html, datetime
+import collections, json, os, re, shutil, html, datetime, sys
 from extra_content import EN, PT_FIX, NEWS
 from scenes import SCENES
 from sections import SAGAS, SHOP
@@ -7,6 +7,11 @@ from chars_bio import BIO
 from series import SERIES
 import quiz_data, hashlib
 from quiz_materias import QM
+try:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'privado'))
+    from quiz_fonte import QM as QM_GABARITO   # só existe no computador de quem monta o site
+except Exception:
+    QM_GABARITO = {}
 from calendario import EVENTOS, CATS
 from chars_extra import EXTRA, FANDOM, FANDOM_SLUG
 
@@ -173,9 +178,9 @@ S = {
    wiki_intro='Seven entries, one for each Dragon Ball: transformations, the balls themselves, the gods, the techniques and the story behind the series.', wiki_videos='Channel videos on this topic', wiki_more='More entries'),
 }
 P = {  # caminhos por idioma
- 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', cal='pt/calendario.html', profile='pt/perfil.html', ranking='pt/ranking.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
+ 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', cal='pt/calendario.html', profile='pt/perfil.html', ranking='pt/ranking.html', login='pt/entrar.html', qquiz='pt/quiz-relampago/{}.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
             beerus='pt/dragon-ball-super-beerus.html', about='pt/sobre.html', privacy='pt/privacidade.html', contact='pt/contato.html', ads='pt/anuncie.html', terms='pt/termos.html', copyright='pt/direitos-autorais.html'),
- 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', cal='en/calendar.html', profile='en/profile.html', ranking='en/ranking.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
+ 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', cal='en/calendar.html', profile='en/profile.html', ranking='en/ranking.html', login='en/sign-in.html', qquiz='en/quick-quiz/{}.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
             beerus='en/dragon-ball-super-beerus.html', about='en/about.html', privacy='en/privacy.html', contact='en/contact.html', ads='en/advertise.html', terms='en/terms.html', copyright='en/copyright.html'),
 }
 MONTHS = {'pt': 'jan fev mar abr mai jun jul ago set out nov dez'.split(), 'en': 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()}
@@ -294,7 +299,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 {scripts}
 <script src="{r}assets/config.js"></script>
 <script src="{r}assets/site.js" defer></script>
-<script>window.PDH={{root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",terms:"{p['terms']}",privacy:"{p['privacy']}"}};</script>
+<script>window.PDH={{root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",login:"{p['login']}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
 <script src="{r}assets/avatares.js" defer></script>
 <script src="{r}assets/comunidade.js" defer></script>
 </body>
@@ -418,12 +423,10 @@ def char_nav(L, has_bio, has_arts, has_vids):
     return '<nav class="charnav" aria-label="' + ('Nesta página' if L == 'pt' else 'On this page') + '">' + ''.join(f'<a href="#{a}">{e(b)}</a>' for a, b in it) + '</nav>'
 
 def qrel_html(a, L, path):
-    qs = QM.get(a['slug'])
-    if not qs: return ''
-    i = 0 if L == 'pt' else 1
-    data = [dict(q=x[i], o=[o[i] for o in x[2]], a=x[3], x=x[4 + i]) for x in qs]
-    t = ('Quiz relâmpago', 'Leu a matéria? Responda 3 perguntas rápidas sobre ela. Na comunidade, cada acerto vale pontos no ranking.') if L == 'pt' else ('Quick quiz', 'Read the story? Answer 3 quick questions about it. In the community, every right answer earns ranking points.')
-    return f'<section class="qrel" data-qrel="{e(json.dumps(data, ensure_ascii=False))}" data-page="{e(path[:-5])}" aria-labelledby="qrel-t"><h2 id="qrel-t">{t[0]}</h2><p class="count">{t[1]}</p><div class="qrelbox" aria-live="polite"></div></section>'
+    if a['slug'] not in QM: return ''
+    r = '../' * path.count('/'); u = r + P[L]['qquiz'].format(a['slug'])
+    t = ('Quiz relâmpago', 'Teste o que você guardou da matéria: 3 perguntas, sem consultar o texto e sem ver as respostas. Na comunidade, cada acerto vale pontos.', 'Fazer o quiz') if L == 'pt' else ('Quick quiz', 'Test what you remember from the story: 3 questions, no peeking at the text and no answers shown. In the community, every right answer earns points.', 'Take the quiz')
+    return f'<section class="qrel" aria-labelledby="qrel-t"><div><h2 id="qrel-t">{t[0]}</h2><p class="count">{e(t[1])}</p></div><a class="cta" href="{u}" target="_blank" rel="noopener">{t[2]} <span class="vh">{"(abre em nova aba)" if L == "pt" else "(opens in a new tab)"}</span></a></section>'
 
 def vid_card(v, L):
     s = S[L]
@@ -496,6 +499,7 @@ def dedupe_cards(html_):
     mid = re.sub(r'<section[^>]*>(?:(?!</?section).)*?<div class="cards[^"]*">\s*</div>\s*</section>', '', mid, flags=re.S)
     return html_[:a] + mid + html_[b:]
 
+GABARITO = []
 def write(path, content):
     fp = os.path.join(OUT, path); os.makedirs(os.path.dirname(fp), exist_ok=True)
     if path.endswith('.html'): content = dedupe_cards(content)
@@ -953,16 +957,35 @@ def build_lang(L):
     path = p['ranking']; r = r_of(path)
     lv = [("Saibaman", "Saibaman", 0), ("Guerreiro Z", "Z Fighter", 500), ("Super Saiyajin", "Super Saiyan", 2000), ("Super Saiyajin Deus", "Super Saiyan God", 6000), ("Super Saiyajin Blue", "Super Saiyan Blue", 12000), ("Instinto Superior", "Ultra Instinct", 25000)]
     lvh = ''.join(f'<li><b>{e(a_ if pt else b_)}</b><span>{n:,} {"pontos" if pt else "points"}</span></li>'.replace(',', '.' if pt else ',') for a_, b_, n in lv)
-    how = ([("Comentar numa matéria", "10 pontos, até 10 por dia"), ("Publicar uma teoria", "30 pontos, até 2 por dia"), ("Receber uma curtida", "2 pontos"), ("Fazer o teste de Dragon Ball", "10 pontos + 5 por acerto, até 3 por dia")] if pt else
-           [("Comment on a story", "10 points, up to 10 a day"), ("Post a theory", "30 points, up to 2 a day"), ("Get a like", "2 points"), ("Take the Dragon Ball quiz", "10 points + 5 per right answer, up to 3 a day")])
+    how = ([("Comentar numa matéria", "10 pontos, até 10 por dia"), ("Publicar uma teoria", "30 pontos, até 2 por dia"), ("Receber uma curtida", "2 pontos"), ("Quiz relâmpago das matérias", "5 por acerto e 10 de bônus se acertar tudo, até 6 por dia"), ("Fazer o teste de Dragon Ball", "10 pontos + 5 por acerto, até 3 por dia"), ("Curtir ou comentar um vídeo no YouTube", "5 pontos por vídeo"), ("Se inscrever no canal", "50 pontos, uma vez"), ("Ser membro do canal", "200 pontos por mês e selo de apoiador"), ("Entrar no site", "5 pontos por dia"), ("Missão da semana", "150 pontos")] if pt else
+           [("Comment on a story", "10 points, up to 10 a day"), ("Post a theory", "30 points, up to 2 a day"), ("Get a like", "2 points"), ("Story quick quiz", "5 per right answer plus a 10 bonus for a perfect score, up to 6 a day"), ("Take the Dragon Ball quiz", "10 points + 5 per right answer, up to 3 a day"), ("Like or comment on a YouTube video", "5 points per video"), ("Subscribe to the channel", "50 points, once"), ("Be a channel member", "200 points a month and the supporter badge"), ("Visit the site", "5 points a day"), ("Weekly mission", "150 points")])
     howh = ''.join(f'<li><b>{e(a_)}</b><span>{e(b_)}</span></li>' for a_, b_ in how)
     body = f"""<div class="pagehead">{sectitle("Ranking dos fãs" if pt else "Fan ranking")}<p>{"Quem mais participa da comunidade sobe no ranking. O ranking da semana zera toda segunda-feira." if pt else "The fans who take part the most climb the ranking. The weekly ranking resets every Monday."}</p></div>
 <div class="rkwrap"><div><div class="ctabs" role="tablist"><button type="button" role="tab" id="rk-s" aria-controls="rk-list" aria-selected="true" data-period="semana">{"Esta semana" if pt else "This week"}</button><button type="button" role="tab" id="rk-g" aria-controls="rk-list" aria-selected="false" tabindex="-1" data-period="geral">{"Geral" if pt else "All time"}</button></div>
 <div id="rk-list" role="tabpanel" aria-live="polite"><p class="count">{"Carregando o ranking..." if pt else "Loading the ranking..."}</p></div></div>
-<aside class="rkside"><section><h2>{"Como ganhar pontos" if pt else "How to earn points"}</h2><ul class="rkhow">{howh}</ul></section><section><h2>{"Níveis" if pt else "Levels"}</h2><ol class="rkhow">{lvh}</ol></section></aside></div>{ad(L, "wide")}"""
+<aside class="rkside"><section class="ytcard" data-ytcard></section><section><h2>{"Como ganhar pontos" if pt else "How to earn points"}</h2><ul class="rkhow">{howh}</ul></section><section><h2>{"Níveis" if pt else "Levels"}</h2><ol class="rkhow">{lvh}</ol></section></aside></div>{ad(L, "wide")}"""
     write(path, page(L, '', path, ("Ranking dos fãs" if pt else "Fan ranking"), ("Os fãs que mais participam da comunidade do PRO Dragon Hub." if pt else "The most active fans in the PRO Dragon Hub community."), body, po['ranking'], None))
 
     write('assets/avatares.js', 'window.AVATARES=' + json.dumps([dict(k=k, n=n, img=thumb(vid, 'mqdefault'), pos=POS.get(k, '50% 50%')) for k, n, vid, *_ in CHARS], ensure_ascii=False) + ';')
+    # quiz relâmpago: uma página por matéria, sem o gabarito (ele fica no Supabase)
+    pt = L == 'pt'; i = 0 if pt else 1
+    for a in AL:
+        qs = QM.get(a['slug'])
+        if not qs: continue
+        path = p['qquiz'].format(a['slug']); r = r_of(path); art = p['art'].format(a['slug'])
+        GABARITO.extend((art[:-5], k, x[3]) for k, x in enumerate(QM_GABARITO.get(a['slug'], [])))
+        data = [dict(q=x[i], o=[o[i] for o in x[2]]) for x in qs]
+        body = f"""<div class="qqwrap"><p class="qkicker">{"Quiz relâmpago" if pt else "Quick quiz"}</p><h1>{e(a[L]['titulo'])}</h1>
+<p>{"Responda de memória, sem voltar à matéria. As respostas certas não aparecem: no fim você vê só quantas acertou." if pt else "Answer from memory, without going back to the story. The right answers are not shown: at the end you only see how many you got."}</p>
+<div class="quizbox" id="qquiz" data-qq="{e(json.dumps(data, ensure_ascii=False))}" data-page="{e(art[:-5])}" aria-live="polite"></div>
+<p class="count"><a href="{r}{art}">{"Voltar para a matéria" if pt else "Back to the story"}</a></p></div>"""
+        write(path, page(L, 'quiz', path, ("Quiz relâmpago: " if pt else "Quick quiz: ") + a[L]['titulo'], ("Responda 3 perguntas sobre a matéria." if pt else "Answer 3 questions about the story."), body, (po['qquiz'].format(a['slug']) if a['slug'] in {x['slug'] for x in ART_L[O]} else po['quiz']), None, extra_head='<meta name="robots" content="noindex">', alt_ok=False))
+    # entrar e criar conta
+    path = p['login']; r = r_of(path)
+    body = f"""<div class="authwrap" id="entrar" aria-live="polite"><p class="count">{"Carregando..." if pt else "Loading..."}</p></div>
+<noscript><p>{"Ative o JavaScript para entrar na comunidade." if pt else "Turn on JavaScript to join the community."}</p></noscript>"""
+    write(path, page(L, '', path, ("Entrar ou criar conta" if pt else "Sign in or create an account"), ("Entre na comunidade do PRO Dragon Hub." if pt else "Join the PRO Dragon Hub community."), body, po['login'], None, extra_head='<meta name="robots" content="noindex">'))
+
     # quiz
     QZ = dict(
         pers=dict(qs=[dict(id=i, q=q[0 if L == 'pt' else 1], o=[dict(t=o[0][0 if L == 'pt' else 1], c=o[1]) for o in opts]) for i, (q, opts) in enumerate(quiz_data.PERS)],
@@ -1080,9 +1103,14 @@ if __name__ == '__main__':
     write('404.html', page('pt', '', '404.html', 'Página não encontrada', 'Página não encontrada', f'<div class="pagehead">{sectitle("Essa página foi apagada pelo Zeno", ballz=False)}<p>O endereço não existe mais ou foi digitado errado. / This page doesn\'t exist.</p></div><p><a class="cta" href="pt/index.html">Voltar ao início{ARROW}</a> <a class="cta ghost" href="en/index.html">English</a></p><section style="margin-top:38px">{sectitle(S["pt"]["latestnews"])}<div class="cards">{"".join(art_card(a, "pt", "") for a in ART_L['pt'][:3])}</div></section>', 'en/index.html').replace('href="../','href="' + BASE_PATH).replace('src="../','src="' + BASE_PATH).replace('href="pt/','href="' + BASE_PATH + 'pt/').replace('href="en/','href="' + BASE_PATH + 'en/'))
     write('ads.txt', '# Cole aqui a linha do AdSense: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0\n')
     urls = sorted(os.path.relpath(os.path.join(dp, f), OUT).replace(os.sep, '/') for dp, _, fs in os.walk(OUT) for f in fs
-                  if f.endswith('.html') and f not in ('404.html', 'busca.html', 'search.html', 'perfil.html', 'profile.html') and dp != OUT)
+                  if f.endswith('.html') and f not in ('404.html', 'busca.html', 'search.html', 'perfil.html', 'profile.html', 'entrar.html', 'sign-in.html') and dp != OUT and 'quiz-relampago' not in dp and 'quick-quiz' not in dp)
     base = DOMAIN or 'https://SEU-DOMINIO.com'
     write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}/{u}</loc><lastmod>{TODAY.isoformat()}</lastmod></url>' for u in urls) + '</urlset>')
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
+    # gabarito do quiz relâmpago para colar no SQL Editor do Supabase
+    if GABARITO:
+      with open(os.path.join(ROOT, '..', 'privado', 'quiz-gabarito.sql'), 'w', encoding='utf-8') as fh:
+        fh.write('-- Gabarito do quiz relâmpago. Gerado pelo build: rode no SQL Editor do Supabase sempre que entrar matéria nova.\n')
+        fh.write('insert into public.quiz_gabarito (pagina, idx, correta) values\n' + ',\n'.join(f"  ('{pg}', {k}, {c})" for pg, k, c in GABARITO) + '\non conflict (pagina, idx) do update set correta = excluded.correta;\n')
     n = sum(len(f) for _, _, f in os.walk(OUT))
     print('ok', n, 'arquivos;', len(ART), 'matérias;', len(VIDEOS['pt']), 'vídeos PT;', len(VIDEOS['en']), 'vídeos EN;', len(SHORTS['pt']), 'shorts PT;', len(SHORTS['en']), 'shorts EN;', len(urls), 'no sitemap;', DOMAIN or 'sem domínio')

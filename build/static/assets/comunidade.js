@@ -22,7 +22,10 @@
     stats:['Comentários', 'Teorias', 'Curtidas recebidas', 'Melhor nota no teste'], badges:'Conquistas', recentp:'Últimas participações', nonep:'Ainda sem participações.',
     notfound:'Perfil não encontrado.', loginprof:'Entre para criar o seu perfil, comentar nas matérias, publicar teorias e subir no ranking.', delacc:'Para apagar sua conta e seus dados, fale com a gente pela página de contato.',
     rkempty:'O ranking ainda está vazio. Comente, publique teorias e faça o teste para aparecer aqui!', quizsaved:'Nota salva no seu perfil e no ranking.', quizlogin:'Entre na comunidade para salvar sua nota no ranking.',
-    seeprof:'Ver perfil', pwtitle:'Entrar com senha', pw:'Senha', pwlogin:'Entrar', pwbad:'E-mail ou senha incorretos. Se você ainda não criou uma senha, entre pelo link no e-mail e crie a senha no seu perfil.', pwset:'Senha de acesso', pwhint:'Opcional. Com uma senha você entra em qualquer aparelho sem esperar o e-mail. Mínimo de 8 caracteres.', pwnew:'Nova senha', pwconf:'Repita a senha', pwsave:'Salvar senha', pwshort:'A senha precisa ter pelo menos 8 caracteres.', pwdiff:'As duas senhas não são iguais.', pwok:'Senha salva! Agora você também pode entrar com e-mail e senha.', qrelsaved:'Acertos salvos: {p} pontos para o seu ranking.', qrellogin:'Entre na comunidade para os seus acertos valerem pontos no ranking.', google:'Entrar com Google', or:'ou', supporter:'Apoiador', mission:'Missão da semana', mhint:'Complete tudo até domingo e ganhe 150 pontos.', mitems:['Fazer 3 comentários', 'Publicar 1 teoria', 'Fazer o teste 2 vezes', 'Votar ou curtir 5 vezes'], mclaim:'Resgatar 150 pontos', mdone:'Missão desta semana concluída!', mgot:'150 pontos resgatados!', fanweek:'Fãs da semana', toptheory:'Teoria mais votada do mês', likes:'curtidas', readit:'Ler a teoria', go:'para o próximo nível', max:'Nível máximo alcançado!', ago:['agora', 'há {n} min', 'há {n} h', 'há {n} dias'], th:'Teoria', of:'de'
+    seeprof:'Ver perfil', tlogin:'Entrar', tsignup:'Criar conta', forgot:'Esqueci minha senha', forgotsent:'Se esse e-mail tiver conta, mandamos um link para criar uma senha nova.', forgotneed:'Digite seu e-mail no campo acima.', magic:'Entrar sem senha (link no e-mail)', magicsent:'Se esse e-mail tiver conta, mandamos um link de acesso.', newpwt:'Crie sua nova senha', newpwok:'Senha nova salva! Você já está dentro.', signupok:'Conta criada! Bem-vindo à comunidade.', signupmail:'Quase lá: mandamos um e-mail de confirmação para {e}. Clique no link para ativar a conta.', exists:'Esse e-mail já tem conta. Use a aba Entrar.', already:'Você entrou como', goprof:'Ir para o meu perfil', goback:'Voltar para onde eu estava', nosb:'A comunidade está fora do ar agora. Tente de novo mais tarde.',
+  qqnext:'Próxima', qqsend:'Ver resultado', qqres:'Você acertou {n} de {t}', qqpts:'+{p} pontos no seu ranking.', qqagain:'Você já tinha feito este quiz. Só a primeira tentativa vale pontos.', qqlogin:'Entre na comunidade para os seus acertos valerem pontos.', qqback:'Voltar para a matéria', qqerr:'Não deu para corrigir agora. Tente de novo em instantes.',
+  ytt:'Apoie o canal e ganhe pontos', ytlike:'Curtir no YouTube', ytcom:'Comentar no YouTube', ytdone:'Feito', ytpts:'+5 pontos! Obrigado por apoiar o canal.', ytsub:'Inscrever-se no canal', ytsubp:'+50 pontos uma vez', ytsubdone:'Inscrito', ytjoin:'Seja membro do canal', ytjoinp:'Membros ganham o selo de apoiador e 200 pontos por mês. Depois de assinar, mande seu apelido pela página de contato para liberarmos o selo.', ytlogin:'Entre para ganhar pontos apoiando o canal.', ythint:'Abre o YouTube em outra aba. Conta pontos uma vez por vídeo.',
+  pwtitle:'Entrar com senha', pw:'Senha', pwlogin:'Entrar', pwbad:'E-mail ou senha incorretos. Se você ainda não criou uma senha, entre pelo link no e-mail e crie a senha no seu perfil.', pwset:'Senha de acesso', pwhint:'Opcional. Com uma senha você entra em qualquer aparelho sem esperar o e-mail. Mínimo de 8 caracteres.', pwnew:'Nova senha', pwconf:'Repita a senha', pwsave:'Salvar senha', pwshort:'A senha precisa ter pelo menos 8 caracteres.', pwdiff:'As duas senhas não são iguais.', pwok:'Senha salva! Agora você também pode entrar com e-mail e senha.', qrelsaved:'Acertos salvos: {p} pontos para o seu ranking.', qrellogin:'Entre na comunidade para os seus acertos valerem pontos no ranking.', google:'Entrar com Google', or:'ou', supporter:'Apoiador', mission:'Missão da semana', mhint:'Complete tudo até domingo e ganhe 150 pontos.', mitems:['Fazer 3 comentários', 'Publicar 1 teoria', 'Fazer o teste 2 vezes', 'Votar ou curtir 5 vezes'], mclaim:'Resgatar 150 pontos', mdone:'Missão desta semana concluída!', mgot:'150 pontos resgatados!', fanweek:'Fãs da semana', toptheory:'Teoria mais votada do mês', likes:'curtidas', readit:'Ler a teoria', go:'para o próximo nível', max:'Nível máximo alcançado!', ago:['agora', 'há {n} min', 'há {n} h', 'há {n} dias'], th:'Teoria', of:'de'
   } : {
     signin:'Sign in', myprofile:'My profile', ranking:'Fan ranking', signout:'Sign out',
     ltitle:'Join the community', lintro:'Type your email. We will send you a sign-in link, no password to remember.', email:'Your email',
@@ -40,7 +43,10 @@
     stats:['Comments', 'Theories', 'Likes received', 'Best quiz score'], badges:'Achievements', recentp:'Latest activity', nonep:'No activity yet.',
     notfound:'Profile not found.', loginprof:'Sign in to create your profile, comment on stories, post theories and climb the ranking.', delacc:'To delete your account and your data, reach us through the contact page.',
     rkempty:'The ranking is still empty. Comment, post theories and take the quiz to show up here!', quizsaved:'Score saved to your profile and the ranking.', quizlogin:'Join the community to save your score to the ranking.',
-    seeprof:'See profile', pwtitle:'Sign in with a password', pw:'Password', pwlogin:'Sign in', pwbad:'Wrong email or password. If you have not created a password yet, sign in with the email link and set one on your profile.', pwset:'Password', pwhint:'Optional. With a password you can sign in on any device without waiting for the email. At least 8 characters.', pwnew:'New password', pwconf:'Repeat the password', pwsave:'Save password', pwshort:'The password needs at least 8 characters.', pwdiff:'The two passwords do not match.', pwok:'Password saved! You can now also sign in with email and password.', qrelsaved:'Score saved: {p} points for your ranking.', qrellogin:'Join the community so your right answers earn ranking points.', google:'Sign in with Google', or:'or', supporter:'Supporter', mission:'Weekly mission', mhint:'Finish everything by Sunday and earn 150 points.', mitems:['Post 3 comments', 'Post 1 theory', 'Take the quiz twice', 'Vote or like 5 times'], mclaim:'Claim 150 points', mdone:'This week\'s mission is complete!', mgot:'150 points claimed!', fanweek:'Fans of the week', toptheory:'Top theory of the month', likes:'likes', readit:'Read the theory', go:'to the next level', max:'Top level reached!', ago:['now', '{n} min ago', '{n} h ago', '{n} days ago'], th:'Theory', of:'of'
+    seeprof:'See profile', tlogin:'Sign in', tsignup:'Create account', forgot:'I forgot my password', forgotsent:'If that email has an account, we sent a link to set a new password.', forgotneed:'Type your email in the field above.', magic:'Sign in without a password (email link)', magicsent:'If that email has an account, we sent a sign-in link.', newpwt:'Create your new password', newpwok:'New password saved! You are signed in.', signupok:'Account created! Welcome to the community.', signupmail:'Almost there: we sent a confirmation email to {e}. Click the link to activate your account.', exists:'That email already has an account. Use the Sign in tab.', already:'You are signed in as', goprof:'Go to my profile', goback:'Go back to where I was', nosb:'The community is offline right now. Try again later.',
+  qqnext:'Next', qqsend:'See result', qqres:'You got {n} out of {t}', qqpts:'+{p} points for your ranking.', qqagain:'You had already taken this quiz. Only the first try earns points.', qqlogin:'Join the community so your right answers earn points.', qqback:'Back to the story', qqerr:'Could not check your answers right now. Try again in a moment.',
+  ytt:'Support the channel and earn points', ytlike:'Like on YouTube', ytcom:'Comment on YouTube', ytdone:'Done', ytpts:'+5 points! Thanks for supporting the channel.', ytsub:'Subscribe to the channel', ytsubp:'+50 points, once', ytsubdone:'Subscribed', ytjoin:'Become a channel member', ytjoinp:'Members get the supporter badge and 200 points a month. After joining, send your nickname through the contact page so we can unlock the badge.', ytlogin:'Sign in to earn points for supporting the channel.', ythint:'Opens YouTube in another tab. Counts once per video.',
+  pwtitle:'Sign in with a password', pw:'Password', pwlogin:'Sign in', pwbad:'Wrong email or password. If you have not created a password yet, sign in with the email link and set one on your profile.', pwset:'Password', pwhint:'Optional. With a password you can sign in on any device without waiting for the email. At least 8 characters.', pwnew:'New password', pwconf:'Repeat the password', pwsave:'Save password', pwshort:'The password needs at least 8 characters.', pwdiff:'The two passwords do not match.', pwok:'Password saved! You can now also sign in with email and password.', qrelsaved:'Score saved: {p} points for your ranking.', qrellogin:'Join the community so your right answers earn ranking points.', google:'Sign in with Google', or:'or', supporter:'Supporter', mission:'Weekly mission', mhint:'Finish everything by Sunday and earn 150 points.', mitems:['Post 3 comments', 'Post 1 theory', 'Take the quiz twice', 'Vote or like 5 times'], mclaim:'Claim 150 points', mdone:'This week\'s mission is complete!', mgot:'150 points claimed!', fanweek:'Fans of the week', toptheory:'Top theory of the month', likes:'likes', readit:'Read the theory', go:'to the next level', max:'Top level reached!', ago:['now', '{n} min ago', '{n} h ago', '{n} days ago'], th:'Theory', of:'of'
   };
   var LEVELS = [[0, 'Saibaman', 'Saibaman'], [500, 'Guerreiro Z', 'Z Fighter'], [2000, 'Super Saiyajin', 'Super Saiyan'], [6000, 'Super Saiyajin Deus', 'Super Saiyan God'], [12000, 'Super Saiyajin Blue', 'Super Saiyan Blue'], [25000, 'Instinto Superior', 'Ultra Instinct']];
   var COLORS = ['#ff6b00', '#5fb8ff', '#b46cff', '#7ee07a', '#ffb81c', '#ff5d8f', '#4dd6c4'];
@@ -63,15 +69,17 @@
   function status(el, msg, kind){ if(!el) return; el.textContent = msg; el.className = 'cmsg' + (kind ? ' ' + kind : ''); }
 
   // carrega a biblioteca do Supabase só quando precisa
-  var sb = null, me = null, myProf = null, ready = [];
+  var sb = null, me = null, myProf = null, ready = [], RECOVERY = location.hash.indexOf('type=recovery') >= 0;
+  function loginUrl(){ return ROOT + CFG.login + '?volta=' + encodeURIComponent(location.pathname + location.search); }
+  function goLogin(){ location.href = loginUrl(); }
   function onReady(f){ if(sb) f(); else ready.push(f); }
   var sc = document.createElement('script');
   sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
   sc.onload = function(){
     try{ sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}}); }catch(_){ return; }
-    sb.auth.onAuthStateChange(function(ev, sess){ var was = me && me.id; me = sess ? sess.user : null; if((me && me.id) !== was){ loadMe().then(refreshAll); } });
+    sb.auth.onAuthStateChange(function(ev, sess){ if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; } var was = me && me.id; me = sess ? sess.user : null; if((me && me.id) !== was){ loadMe().then(refreshAll); } });
     sb.auth.getSession().then(function(r){ me = r.data && r.data.session ? r.data.session.user : null; return loadMe(); }).then(function(){
-      if(location.hash.indexOf('access_token') >= 0) history.replaceState(null, '', location.pathname + location.search);
+      if(location.hash.indexOf('access_token') >= 0 || location.hash.indexOf('error') >= 0) history.replaceState(null, '', location.pathname + location.search);
       ready.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
     });
   };
@@ -106,7 +114,7 @@
     hb.addEventListener('click', function(e){
       e.stopPropagation();
       if(!sb) return;
-      if(!myProf){ openLogin(); return; }
+      if(!myProf){ goLogin(); return; }
       if(menu){ closeMenu(); return; }
       menu = document.createElement('div'); menu.className = 'hmenu'; menu.setAttribute('role', 'menu');
       menu.innerHTML = '<a role="menuitem" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a><a role="menuitem" href="' + ROOT + CFG.ranking + '">' + TX.ranking + '</a><button type="button" role="menuitem" data-out>' + TX.signout + '</button>';
@@ -119,52 +127,9 @@
   }
   onReady(header);
 
-  // janela de login por link no e-mail
-  var ld = null;
-  function openLogin(){
-    if(!ld){
-      ld = document.createElement('dialog'); ld.className = 'ldlg'; ld.setAttribute('aria-labelledby', 'ld-t');
-      ld.innerHTML = '<div class="dhead"><span id="ld-t">' + TX.ltitle + '</span><button class="close" type="button" aria-label="' + TX.close + '">×</button></div>' +
-        '<form class="ldform" novalidate>' + (window.SUPABASE_GOOGLE ? '<button type="button" class="cta ghost ldg" data-google>' + TX.google + '</button><p class="ldor">' + TX.or + '</p>' : '') + '<p>' + TX.lintro + '</p><label for="ld-mail">' + TX.email + '</label><input id="ld-mail" type="email" autocomplete="email" required>' +
-        '<label class="ldchk"><input type="checkbox" id="ld-ok"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>' +
-        '<button type="submit" class="cta">' + TX.send + '</button><p class="cmsg" role="status"></p></form>' +
-        '<details class="ldpw"><summary>' + TX.pwtitle + '</summary><form novalidate><label for="ld-pm">' + TX.email + '</label><input id="ld-pm" type="email" autocomplete="email"><label for="ld-pp">' + TX.pw + '</label><input id="ld-pp" type="password" autocomplete="current-password"><button type="submit" class="cta">' + TX.pwlogin + '</button><p class="cmsg" role="status"></p></form></details>';
-      document.body.appendChild(ld);
-      ld.querySelector('.close').addEventListener('click', function(){ ld.close(); });
-      ld.addEventListener('click', function(e){ if(e.target === ld) ld.close(); });
-      var gb = ld.querySelector('[data-google]');
-      if(gb) gb.addEventListener('click', function(){
-        var msg = ld.querySelector('.cmsg');
-        if(!ld.querySelector('#ld-ok').checked){ status(msg, TX.needconsent, 'err'); ld.querySelector('#ld-ok').focus(); return; }
-        sb.auth.signInWithOAuth({provider:'google', options:{redirectTo: location.href.split('#')[0]}});
-      });
-      ld.querySelector('.ldpw form').addEventListener('submit', function(e){
-        e.preventDefault();
-        var f = e.target, msg = f.querySelector('.cmsg'), b = f.querySelector('[type=submit]');
-        b.disabled = true;
-        sb.auth.signInWithPassword({email: f.querySelector('#ld-pm').value.trim(), password: f.querySelector('#ld-pp').value}).then(function(r){
-          b.disabled = false;
-          if(r.error){ status(msg, TX.pwbad, 'err'); return; }
-          ld.close();
-        });
-      });
-      ld.querySelector('form').addEventListener('submit', function(e){
-        e.preventDefault();
-        var mail = ld.querySelector('#ld-mail').value.trim(), ok = ld.querySelector('#ld-ok').checked, msg = ld.querySelector('.cmsg'), b = ld.querySelector('[type=submit]');
-        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ status(msg, TX.bademail, 'err'); ld.querySelector('#ld-mail').focus(); return; }
-        if(!ok){ status(msg, TX.needconsent, 'err'); ld.querySelector('#ld-ok').focus(); return; }
-        b.disabled = true; b.textContent = TX.sending; status(msg, '');
-        sb.auth.signInWithOtp({email: mail, options: {emailRedirectTo: location.href.split('#')[0]}}).then(function(r){
-          b.disabled = false; b.textContent = TX.send;
-          if(r.error){ status(msg, TX.error + ' (' + r.error.message + ')', 'err'); return; }
-          status(msg, TX.sent, 'ok');
-        });
-      });
-    }
-    if(ld.showModal) ld.showModal(); else ld.setAttribute('open', '');
-    ld.querySelector('#ld-mail').focus();
-  }
-  document.addEventListener('click', function(e){ var b = e.target.closest('[data-login]'); if(b){ e.preventDefault(); onReady(openLogin); } });
+  // botões "Entrar" espalhados pelo site levam à página de login
+  document.addEventListener('click', function(e){ var b = e.target.closest('[data-login]'); if(b){ e.preventDefault(); goLogin(); } });
+  function openLogin(){ goLogin(); }
 
   // comentários e teorias nas matérias
   var box = document.querySelector('[data-community]');
@@ -182,7 +147,7 @@
     });
     box.querySelector('[data-order]').addEventListener('change', function(e){ order = e.target.value; render(); });
     function composer(){
-      if(!myProf){ comp.innerHTML = '<p>' + TX.loginto + '</p><button type="button" class="cta" data-login>' + TX.signin + '</button>'; return; }
+      if(!myProf){ comp.innerHTML = '<p>' + TX.loginto + '</p><a class="cta" href="' + loginUrl() + '">' + TX.signin + ' / ' + TX.tsignup + '</a>'; return; }
       var th = tab === 'teoria';
       comp.innerHTML = '<form class="cform" novalidate><div class="cwho">' + avatar(myProf, 'sm') + '<b>' + esc(myProf.apelido) + '</b></div>' +
         (th ? '<label class="vh" for="cf-t">' + TX.thtitle + '</label><input id="cf-t" maxlength="120" placeholder="' + TX.thtitle + '">' : '') +
@@ -202,7 +167,7 @@
       });
     }
     function load(){
-      sb.from('posts').select('id,autor,tipo,titulo,texto,spoiler,resposta_a,criado_em,profiles(id,apelido,avatar,avatar_desc,pontos,apoiador)').eq('pagina', PAGE).eq('lang', L).order('criado_em', {ascending:false}).limit(300).then(function(r){
+      sb.from('posts').select('id,autor,tipo,titulo,texto,spoiler,resposta_a,criado_em,profiles!posts_autor_fkey(id,apelido,avatar,avatar_desc,pontos,apoiador)').eq('pagina', PAGE).eq('lang', L).order('criado_em', {ascending:false}).limit(300).then(function(r){
         posts = r.data || [];
         var ids = posts.map(function(p){ return p.id; });
         if(!ids.length){ votes = {}; render(); return; }
@@ -223,7 +188,7 @@
       var reps = isReply ? '' : posts.filter(function(x){ return x.resposta_a === p.id; }).sort(function(a, b){ return new Date(a.criado_em) - new Date(b.criado_em); }).map(function(x){ return item(x, true); }).join('');
       return '<article class="cmt" data-id="' + p.id + '"><a href="' + profUrl(pr.id) + '" class="cavlink" aria-label="' + TX.seeprof + ': ' + esc(pr.apelido) + '">' + avatar(pr) + '</a><div>' +
         '<p class="cmeta"><a href="' + profUrl(pr.id) + '"><b>' + esc(pr.apelido) + '</b></a>' + apo(pr) + '<span class="clvl">' + esc(lv.name) + '</span><time datetime="' + esc(p.criado_em) + '">' + ago(p.criado_em) + '</time></p>' + body +
-        '<p class="cacts">' + acts + (isReply || !myProf ? '' : '<button type="button" data-reply>' + TX.reply + '</button>') + (myProf && !own ? '<button type="button" data-report>' + TX.report + '</button>' : '') + (own ? '<button type="button" data-del>' + TX.del + '</button>' : '') + '</p>' +
+        '<p class="cacts">' + acts + (isReply ? '' : '<button type="button" data-reply>' + TX.reply + '</button>') + (myProf && !own ? '<button type="button" data-report>' + TX.report + '</button>' : '') + (own ? '<button type="button" data-del>' + TX.del + '</button>' : '') + '</p>' +
         '<div class="creply"></div>' + (reps ? '<div class="creplies">' + reps + '</div>' : '') + '</div></article>';
     }
     function render(){
@@ -242,6 +207,7 @@
       if(vt){ var val = +vt.dataset.vote; (mine[id] === val ? sb.from('votos').delete().eq('post', id).eq('usuario', me.id) : sb.from('votos').upsert({post:id, usuario:me.id, valor:val})).then(load); return; }
       if(e.target.closest('[data-del]')){ if(confirm(TX.confirmdel)) sb.from('posts').delete().eq('id', id).then(load); return; }
       if(e.target.closest('[data-report]')){ if(confirm(TX.confirmrep)) sb.from('denuncias').insert({post:id}).then(function(){ alert(TX.reported); }); return; }
+      if(e.target.closest('[data-reply]') && !myProf){ goLogin(); return; }
       if(e.target.closest('[data-reply]')){
         var slot = art.querySelector('.creply');
         if(slot.innerHTML){ slot.innerHTML = ''; return; }
@@ -265,16 +231,6 @@
     });
   });
 
-  // quiz relâmpago das matérias
-  document.addEventListener('pdh:qrel', function(e){
-    var d = e.detail || {}, slot = d.box;
-    onReady(function(){
-      var p = document.createElement('p'); p.className = 'cmsg'; if(slot) slot.appendChild(p);
-      if(!myProf){ p.innerHTML = esc(TX.qrellogin) + ' <button type="button" class="linkbtn" data-login>' + TX.signin + '</button>'; return; }
-      sb.from('quiz_materia').insert({pagina: d.page, acertos: d.ok}).then(function(r){ if(r.error){ p.remove(); return; } if(!r.error){ status(p, TX.qrelsaved.replace('{p}', 5 * d.ok + (d.ok === 3 ? 10 : 0)), 'ok'); loadMe().then(header); } });
-    });
-  });
-
   // página de perfil
   var pf = document.getElementById('perfil');
   if(pf){
@@ -293,8 +249,8 @@
           '<dl class="cmstats">' + [st.comentarios, st.teorias, st.curtidas, st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10'].map(function(v, i){ return '<div><dt>' + TX.stats[i] + '</dt><dd>' + (typeof v === 'string' ? v : num(v)) + '</dd></div>'; }).join('') + '</dl>' +
           '<h3 class="cmsub">' + TX.badges + '</h3><ul class="cmbadges">' + bd.map(function(b){ return '<li class="' + (b[2] ? 'got' : '') + '"><span class="bdot" aria-hidden="true">' + b[0] + '★</span><span>' + esc(b[1]) + (b[2] ? '' : ' <span class="vh">(' + (PT ? 'ainda não' : 'not yet') + ')</span>') + '</span></li>'; }).join('') + '</ul></section>' +
           '<section class="cmrecent"><h3 class="cmsub">' + TX.recentp + '</h3>' + (rec.length ? '<ul>' + rec.map(function(x){ return '<li><a href="' + ROOT + esc(x.pagina) + '.html">' + (x.tipo === 'teoria' ? '<b>' + TX.th + ':</b> ' + esc(x.titulo || '') + ' ' : '') + esc(x.texto.slice(0, 120)) + (x.texto.length > 120 ? '…' : '') + '</a> <time>' + ago(x.criado_em) + '</time></li>'; }).join('') + '</ul>' : '<p class="count">' + TX.nonep + '</p>') + '</section>' +
-          (own ? '<section class="cmmission" data-mission></section>' + editForm(p) : '');
-        if(own){ bindEdit(p); mission(); }
+          (own ? '<section class="cmmission" data-mission></section><section class="cmmission ytcard" data-ytcard></section>' + editForm(p) : '');
+        if(own){ bindEdit(p); mission(); pf.querySelectorAll('[data-ytcard]').forEach(channelCard); }
       });
     }
     function mission(){
@@ -379,4 +335,154 @@
     onReady(showRank);
     refreshers.push(showRank);
   }
+
+  // página de entrar e criar conta
+  var au = document.getElementById('entrar');
+  if(au){
+    var volta = new URLSearchParams(location.search).get('volta');
+    if(!volta || volta.charAt(0) !== '/' || volta.indexOf('//') === 0) volta = null;
+    function after(){ location.href = volta || (ROOT + CFG.profile); }
+    function back(){ return new URL(ROOT + CFG.login, location.href).href + (volta ? '?volta=' + encodeURIComponent(volta) : ''); }
+    function field(id, label, type, ac, extra){ return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (extra || '') + '>'; }
+    function consent(id){ return '<label class="ldchk"><input type="checkbox" id="' + id + '"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>'; }
+    function google(){ return window.SUPABASE_GOOGLE ? '<button type="button" class="cta ghost ldg" data-google>' + TX.google + '</button><p class="ldor">' + TX.or + '</p>' : ''; }
+    function showAuth(){
+      if(RECOVERY && me){
+        au.innerHTML = '<section class="authcard"><h1>' + TX.newpwt + '</h1><form novalidate>' + field('np-1', TX.pwnew, 'password', 'new-password') + field('np-2', TX.pwconf, 'password', 'new-password') + '<button type="submit" class="cta">' + TX.pwsave + '</button><p class="cmsg" role="status"></p></form></section>';
+        var f = au.querySelector('form');
+        f.addEventListener('submit', function(e){
+          e.preventDefault(); var a1 = f.querySelector('#np-1').value, a2 = f.querySelector('#np-2').value, m = f.querySelector('.cmsg');
+          if(a1.length < 8){ status(m, TX.pwshort, 'err'); return; } if(a1 !== a2){ status(m, TX.pwdiff, 'err'); return; }
+          sb.auth.updateUser({password: a1}).then(function(r){ if(r.error){ status(m, TX.error + ' (' + r.error.message + ')', 'err'); return; } RECOVERY = false; status(m, TX.newpwok, 'ok'); setTimeout(after, 1200); });
+        });
+        return;
+      }
+      if(myProf){
+        au.innerHTML = '<section class="authcard"><div class="cmprof">' + avatar(myProf, 'big') + '<div><p class="count">' + TX.already + '</p><h1>' + esc(myProf.apelido) + '</h1></div></div><div class="crow"><a class="cta" href="' + ROOT + CFG.profile + '">' + TX.goprof + '</a>' + (volta ? '<a class="cta ghost" href="' + esc(volta) + '">' + TX.goback + '</a>' : '') + '<button type="button" class="cta ghost" data-out>' + TX.signout + '</button></div></section>';
+        au.querySelector('[data-out]').addEventListener('click', function(){ sb.auth.signOut(); });
+        return;
+      }
+      au.innerHTML = '<section class="authcard"><div class="ctabs" role="tablist"><button type="button" role="tab" id="at-in" aria-controls="ap-in" aria-selected="true">' + TX.tlogin + '</button><button type="button" role="tab" id="at-up" aria-controls="ap-up" aria-selected="false" tabindex="-1">' + TX.tsignup + '</button></div>' +
+        '<div id="ap-in" role="tabpanel" aria-labelledby="at-in"><form class="authform" novalidate data-in>' + google() + field('in-mail', TX.email, 'email', 'email') + field('in-pw', TX.pw, 'password', 'current-password') +
+          '<button type="submit" class="cta">' + TX.tlogin + '</button><p class="cmsg" role="status"></p><div class="authlinks"><button type="button" class="linkbtn" data-forgot>' + TX.forgot + '</button><button type="button" class="linkbtn" data-magic>' + TX.magic + '</button></div></form></div>' +
+        '<div id="ap-up" role="tabpanel" aria-labelledby="at-up" hidden><form class="authform" novalidate data-up>' + google() + field('up-nick', TX.nick, 'text', 'nickname', ' maxlength="24"') + '<p class="count">' + TX.nickhint + '</p>' + field('up-mail', TX.email, 'email', 'email') + field('up-pw', TX.pw, 'password', 'new-password') + '<p class="count">' + TX.pwshort + '</p>' + field('up-pw2', TX.pwconf, 'password', 'new-password') + consent('up-ok') +
+          '<button type="submit" class="cta">' + TX.tsignup + '</button><p class="cmsg" role="status"></p></form></div></section>';
+      var tabs = au.querySelectorAll('[role=tab]');
+      tabs.forEach(function(t, i){
+        t.addEventListener('click', function(){ tabs.forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); });
+        t.addEventListener('keydown', function(e){ if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return; e.preventDefault(); var n = tabs[(i + 1) % 2]; n.click(); n.focus(); });
+      });
+      if(location.hash === '#criar') tabs[1].click();
+      au.querySelectorAll('[data-google]').forEach(function(g){ g.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider:'google', options:{redirectTo: volta ? new URL(volta, location.href).href : new URL(ROOT + CFG.profile, location.href).href}}); }); });
+      var fi = au.querySelector('[data-in]'), mi = fi.querySelector('.cmsg');
+      fi.addEventListener('submit', function(e){
+        e.preventDefault(); var b = fi.querySelector('[type=submit]'); b.disabled = true;
+        sb.auth.signInWithPassword({email: fi.querySelector('#in-mail').value.trim(), password: fi.querySelector('#in-pw').value}).then(function(r){ b.disabled = false; if(r.error){ status(mi, TX.pwbad, 'err'); return; } after(); });
+      });
+      fi.querySelector('[data-forgot]').addEventListener('click', function(){
+        var m = fi.querySelector('#in-mail').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ status(mi, TX.forgotneed, 'err'); fi.querySelector('#in-mail').focus(); return; }
+        sb.auth.resetPasswordForEmail(m, {redirectTo: back()}).then(function(r){ status(mi, r.error ? TX.error + ' (' + r.error.message + ')' : TX.forgotsent, r.error ? 'err' : 'ok'); });
+      });
+      fi.querySelector('[data-magic]').addEventListener('click', function(){
+        var m = fi.querySelector('#in-mail').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ status(mi, TX.forgotneed, 'err'); fi.querySelector('#in-mail').focus(); return; }
+        sb.auth.signInWithOtp({email: m, options: {shouldCreateUser: false, emailRedirectTo: volta ? new URL(volta, location.href).href : new URL(ROOT + CFG.profile, location.href).href}}).then(function(r){ status(mi, r.error && !/not found|signups/i.test(r.error.message) ? TX.error + ' (' + r.error.message + ')' : TX.magicsent, r.error && !/not found|signups/i.test(r.error.message) ? 'err' : 'ok'); });
+      });
+      var fu = au.querySelector('[data-up]'), mu = fu.querySelector('.cmsg');
+      fu.addEventListener('submit', function(e){
+        e.preventDefault();
+        var nick = fu.querySelector('#up-nick').value.trim(), mail = fu.querySelector('#up-mail').value.trim(), p1 = fu.querySelector('#up-pw').value, p2 = fu.querySelector('#up-pw2').value;
+        if(nick.length < 3){ status(mu, TX.nickhint, 'err'); fu.querySelector('#up-nick').focus(); return; }
+        if(BAD.test(nick)){ status(mu, TX.badword, 'err'); return; }
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ status(mu, TX.bademail, 'err'); fu.querySelector('#up-mail').focus(); return; }
+        if(p1.length < 8){ status(mu, TX.pwshort, 'err'); fu.querySelector('#up-pw').focus(); return; }
+        if(p1 !== p2){ status(mu, TX.pwdiff, 'err'); return; }
+        if(!fu.querySelector('#up-ok').checked){ status(mu, TX.needconsent, 'err'); fu.querySelector('#up-ok').focus(); return; }
+        var b = fu.querySelector('[type=submit]'); b.disabled = true;
+        sb.auth.signUp({email: mail, password: p1, options: {data: {apelido: nick}, emailRedirectTo: new URL(ROOT + CFG.profile, location.href).href}}).then(function(r){
+          b.disabled = false;
+          if(r.error){ status(mu, /registered|exists/i.test(r.error.message) ? TX.exists : TX.error + ' (' + r.error.message + ')', 'err'); return; }
+          if(r.data && r.data.user && r.data.user.identities && r.data.user.identities.length === 0){ status(mu, TX.exists, 'err'); return; }
+          if(r.data && r.data.session){ status(mu, TX.signupok, 'ok'); setTimeout(after, 900); }
+          else { fu.innerHTML = '<p class="cmsg ok">' + esc(TX.signupmail.replace('{e}', mail)) + '</p>'; }
+        });
+      });
+    }
+    onReady(showAuth);
+    refreshers.push(showAuth);
+    setTimeout(function(){ if(!sb) au.innerHTML = '<p class="cmsg err">' + TX.nosb + '</p>'; }, 12000);
+  }
+
+  // quiz relâmpago em página própria: o gabarito fica no banco
+  var qq = document.getElementById('qquiz');
+  if(qq){
+    var QQ = []; try{ QQ = JSON.parse(qq.dataset.qq); }catch(_){}
+    var QPAGE = qq.dataset.page, ans = [];
+    function qstart(){ ans = []; qask(0); }
+    function qask(i){
+      if(i >= QQ.length){ return qfinish(); }
+      var q = QQ[i], idx = shuffle([0, 1, 2, 3]);
+      qq.innerHTML = '<div class="qprog"><span style="width:' + Math.round(i / QQ.length * 100) + '%"></span></div><p class="qcount">' + (i + 1) + ' ' + TX.of + ' ' + QQ.length + '</p><h2 class="qq" tabindex="-1">' + esc(q.q) + '</h2><div class="qopts">' + idx.map(function(k){ return '<button type="button" data-k="' + k + '" aria-pressed="false">' + esc(q.o[k]) + '</button>'; }).join('') + '</div><p><button type="button" class="cta" data-next disabled>' + (i + 1 < QQ.length ? TX.qqnext : TX.qqsend) + '</button></p>';
+      if(i) qq.querySelector('.qq').focus();
+      var pick = null;
+      qq.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){ pick = +b.dataset.k; qq.querySelectorAll('[data-k]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); x.classList.toggle('chosen', x === b); }); qq.querySelector('[data-next]').disabled = false; }); });
+      qq.querySelector('[data-next]').addEventListener('click', function(){ if(pick === null) return; ans[i] = pick; qask(i + 1); });
+    }
+    function qfinish(){
+      qq.innerHTML = '<p class="count">…</p>';
+      onReady(function(){
+        var before = myProf ? sb.from('quiz_materia').select('pagina').eq('pagina', QPAGE).eq('usuario', me.id).maybeSingle() : Promise.resolve({data:null});
+        before.then(function(b){
+          var had = !!(b && b.data);
+          sb.rpc('corrigir_quiz_materia', {pag: QPAGE, respostas: ans}).then(function(r){
+            if(r.error || r.data === null || r.data === undefined){ qq.innerHTML = '<p class="cmsg err">' + TX.qqerr + '</p>'; return; }
+            var n = r.data, pts = 5 * n + (n === QQ.length ? 10 : 0);
+            var extra = myProf ? (had ? TX.qqagain : TX.qqpts.replace('{p}', pts)) : TX.qqlogin;
+            qq.innerHTML = '<div class="qresult score"><span class="qball">' + n + '<small>/' + QQ.length + '</small></span><div><h2>' + TX.qqres.replace('{n}', n).replace('{t}', QQ.length) + '</h2><p class="cmsg ' + (myProf && !had ? 'ok' : '') + '">' + esc(extra) + '</p>' + (myProf ? '' : '<p><a class="cta" href="' + loginUrl() + '">' + TX.signin + ' / ' + TX.tsignup + '</a></p>') + '</div></div>';
+            if(myProf && !had) loadMe().then(header);
+          });
+        });
+      });
+    }
+    function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    qstart();
+  }
+
+  // apoio ao canal no YouTube: curtir, comentar e se inscrever valem pontos
+  var DONE = null;
+  function myActs(){
+    if(DONE) return DONE;
+    DONE = myProf ? sb.from('acoes_yt').select('tipo,alvo').eq('usuario', me.id).then(function(r){ var o = {}; (r.data || []).forEach(function(x){ o[x.tipo + ':' + x.alvo] = 1; }); return o; }) : Promise.resolve({});
+    return DONE;
+  }
+  function mark(tipo, alvo, btn, msgEl){
+    if(!myProf){ goLogin(); return; }
+    sb.from('acoes_yt').insert({tipo: tipo, alvo: alvo}).then(function(r){
+      btn.classList.add('done'); btn.setAttribute('aria-pressed', 'true');
+      if(!r.error){ if(msgEl) status(msgEl, tipo === 'inscricao' ? '+50 ' + TX.points + '!' : TX.ytpts, 'ok'); DONE = null; loadMe().then(header); }
+    });
+  }
+  function ytRow(target, vid){
+    if(!target || !vid) return;
+    var old = target.parentNode.querySelector('.ytacts[data-for="' + vid + '"]'); if(old) return;
+    var row = document.createElement('div'); row.className = 'ytacts'; row.dataset.for = vid;
+    row.innerHTML = '<p class="yt-t">' + TX.ytt + '</p><div class="crow"><a class="ytb" href="https://www.youtube.com/watch?v=' + encodeURIComponent(vid) + '" target="_blank" rel="noopener" data-act="like">▲ ' + TX.ytlike + ' <b>+5</b></a><a class="ytb" href="https://www.youtube.com/watch?v=' + encodeURIComponent(vid) + '#comments" target="_blank" rel="noopener" data-act="comentario">✎ ' + TX.ytcom + ' <b>+5</b></a></div><p class="count">' + (myProf ? TX.ythint : TX.ytlogin) + '</p><p class="cmsg" role="status"></p>';
+    target.insertAdjacentElement('afterend', row);
+    myActs().then(function(o){ row.querySelectorAll('[data-act]').forEach(function(a){ if(o[a.dataset.act + ':' + vid]){ a.classList.add('done'); a.querySelector('b').textContent = '✓ ' + TX.ytdone; } }); });
+    row.addEventListener('click', function(e){
+      var a = e.target.closest('[data-act]'); if(!a || a.classList.contains('done')) return;
+      if(!myProf){ e.preventDefault(); goLogin(); return; }
+      mark(a.dataset.act, vid, a, row.querySelector('.cmsg')); a.querySelector('b').textContent = '✓ ' + TX.ytdone;
+    });
+  }
+  document.addEventListener('pdh:video', function(e){ var d = e.detail || {}; onReady(function(){ var dlg = d.box && d.box.closest('dialog'); if(dlg) dlg.querySelectorAll('.ytacts').forEach(function(x){ x.remove(); }); ytRow(d.box, d.id); }); });
+  onReady(function(){ document.querySelectorAll('.article .player[data-id]').forEach(function(pl){ ytRow(pl.closest('.vwrap') || pl, pl.dataset.id); }); });
+  function channelCard(el){
+    if(!el) return;
+    var ch = CFG.yt || '@rafapro1';
+    el.innerHTML = '<h3 class="cmsub">' + TX.ytt + '</h3><div class="crow"><a class="cta" href="https://www.youtube.com/' + ch + '?sub_confirmation=1" target="_blank" rel="noopener" data-sub>' + TX.ytsub + '</a><span class="count">' + TX.ytsubp + '</span></div><p class="cmsg" role="status"></p><div class="crow"><a class="cta ghost" href="https://www.youtube.com/' + ch + '/join" target="_blank" rel="noopener">' + TX.ytjoin + '</a></div><p class="count">' + TX.ytjoinp + '</p>';
+    var sbt = el.querySelector('[data-sub]');
+    myActs().then(function(o){ if(o['inscricao:' + ch]){ sbt.classList.add('done'); sbt.textContent = '✓ ' + TX.ytsubdone; } });
+    sbt.addEventListener('click', function(e){ if(sbt.classList.contains('done')) return; if(!myProf){ e.preventDefault(); goLogin(); return; } mark('inscricao', ch, sbt, el.querySelector('.cmsg')); sbt.textContent = '✓ ' + TX.ytsubdone; });
+  }
+  onReady(function(){ document.querySelectorAll('[data-ytcard]').forEach(channelCard); });
 })();

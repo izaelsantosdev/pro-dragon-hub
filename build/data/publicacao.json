@@ -1,0 +1,4 @@
+{
+  "novos_videos": false,
+  "aviso": "Enquanto for false, o site NÃO puxa vídeos novos dos canais. Troque para true quando o site estiver no ar com o domínio."
+}

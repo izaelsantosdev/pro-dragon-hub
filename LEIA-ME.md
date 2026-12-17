@@ -120,3 +120,12 @@ Novidades da versão 18:
 * Login com Google: o botão já está pronto. Depois de ligar o Google no Supabase (Authentication > Sign In / Providers > Google), troque SUPABASE_GOOGLE para true no config.js.
 * Rode o comunidade.sql de novo no SQL Editor (ele cria a tabela do quiz relâmpago e pode ser rodado quantas vezes precisar).
 
+Novidades da versão 19:
+* Página própria para entrar e criar conta (pt/entrar.html e en/sign-in.html): criar conta com apelido, e-mail e senha, entrar com senha, esqueci minha senha, entrar pelo link no e-mail e Google (quando ligado).
+* Comentários e teorias agora aparecem para todo mundo e qualquer um pode clicar em Responder (quem não entrou vai para a página de login).
+* Quiz relâmpago abre em uma aba nova, sem a matéria do lado e sem mostrar as respostas certas. O gabarito NÃO fica no site nem no GitHub: ele fica só no banco do Supabase (arquivo quiz-gabarito.sql, entregue à parte).
+* Pontos por apoiar o canal: curtir ou comentar um vídeo no YouTube (5 pontos por vídeo), se inscrever (50 pontos, uma vez) e ser membro do canal (200 pontos por mês, com o selo de apoiador marcado no Supabase). Curtida, comentário e inscrição são marcados pelo próprio fã: o site não tem como conferir no YouTube.
+* Volume no player dos vídeos e na narração do "Ouvir matéria".
+* Botão de acessibilidade agora fica do lado direito, junto do VLibras.
+* Vídeos novos dos canais estão PAUSADOS: build/data/publicacao.json com "novos_videos": false. Troque para true quando o site estiver no ar com o domínio.
+

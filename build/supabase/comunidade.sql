@@ -25,9 +25,12 @@ grant update (apelido, avatar, avatar_desc, bio, favorito, lang) on public.profi
 -- perfil criado sozinho quando alguém cria a conta
 create or replace function public.novo_usuario() returns trigger
 language plpgsql security definer set search_path = public as $$
+declare ap text := nullif(trim(coalesce(new.raw_user_meta_data->>'apelido', '')), '');
 begin
-  insert into public.profiles (id, apelido) values (new.id, 'fa_' || substr(replace(new.id::text, '-', ''), 1, 8))
-  on conflict (id) do nothing;
+  if ap is null or char_length(ap) not between 3 and 24 or exists (select 1 from public.profiles where apelido = ap) then
+    ap := 'fa_' || substr(replace(new.id::text, '-', ''), 1, 8);
+  end if;
+  insert into public.profiles (id, apelido) values (new.id, ap) on conflict (id) do nothing;
   return new;
 end $$;
 drop trigger if exists ao_criar_usuario on auth.users;
@@ -266,7 +269,6 @@ alter table public.quiz_materia enable row level security;
 drop policy if exists "ver meus quizzes de materia" on public.quiz_materia;
 create policy "ver meus quizzes de materia" on public.quiz_materia for select using (usuario = auth.uid());
 drop policy if exists "salvar meu quiz de materia" on public.quiz_materia;
-create policy "salvar meu quiz de materia" on public.quiz_materia for insert to authenticated with check (usuario = auth.uid());
 
 create or replace function public.pontos_quiz_materia() returns trigger
 language plpgsql security definer set search_path = public as $$
@@ -276,3 +278,69 @@ begin
 end $$;
 drop trigger if exists ao_fazer_quiz_materia on public.quiz_materia;
 create trigger ao_fazer_quiz_materia after insert on public.quiz_materia for each row execute function public.pontos_quiz_materia();
+
+-- 13. Gabarito do quiz relâmpago: fica só no banco, ninguém lê pelo site
+create table if not exists public.quiz_gabarito (
+  pagina text not null,
+  idx int not null,
+  correta int not null,
+  primary key (pagina, idx)
+);
+alter table public.quiz_gabarito enable row level security;
+
+-- corrige as respostas no banco; para quem está logado, salva a primeira tentativa e dá os pontos
+create or replace function public.corrigir_quiz_materia(pag text, respostas int[]) returns int
+language plpgsql security definer set search_path = public as $$
+declare n int := 0; g record; total int;
+begin
+  select count(*) into total from public.quiz_gabarito where pagina = pag;
+  if total = 0 then return null; end if;
+  for g in select idx, correta from public.quiz_gabarito where pagina = pag loop
+    if respostas[g.idx + 1] = g.correta then n := n + 1; end if;
+  end loop;
+  if auth.uid() is not null then
+    insert into public.quiz_materia (usuario, pagina, acertos) values (auth.uid(), pag, n) on conflict do nothing;
+  end if;
+  return n;
+end $$;
+grant execute on function public.corrigir_quiz_materia(text, int[]) to anon, authenticated;
+
+-- 14. Apoio ao canal no YouTube: inscrição, like e comentário (marcados pelo próprio fã)
+create table if not exists public.acoes_yt (
+  usuario uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  tipo text not null check (tipo in ('inscricao', 'like', 'comentario')),
+  alvo text not null check (char_length(alvo) between 3 and 40),
+  criado_em timestamptz not null default now(),
+  primary key (usuario, tipo, alvo)
+);
+alter table public.acoes_yt enable row level security;
+drop policy if exists "ver minhas acoes" on public.acoes_yt;
+create policy "ver minhas acoes" on public.acoes_yt for select using (usuario = auth.uid());
+drop policy if exists "marcar minha acao" on public.acoes_yt;
+create policy "marcar minha acao" on public.acoes_yt for insert to authenticated with check (usuario = auth.uid());
+
+create or replace function public.pontos_acao_yt() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.tipo = 'inscricao' then perform public.dar_pontos(new.usuario, 'inscricao', 50, 2);
+  elsif new.tipo = 'like' then perform public.dar_pontos(new.usuario, 'like_yt', 5, 10);
+  else perform public.dar_pontos(new.usuario, 'comentario_yt', 5, 5); end if;
+  return new;
+end $$;
+drop trigger if exists ao_apoiar_canal on public.acoes_yt;
+create trigger ao_apoiar_canal after insert on public.acoes_yt for each row execute function public.pontos_acao_yt();
+
+-- visita do dia + bônus mensal de 200 pontos para os membros do canal (selo apoiador)
+create or replace function public.marcar_visita() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return; end if;
+  perform public.dar_pontos(auth.uid(), 'visita', 5, 1);
+  if (select apoiador from public.profiles where id = auth.uid())
+     and not exists (select 1 from public.pontos_log where usuario = auth.uid() and motivo = 'apoiador'
+                      and criado_em >= date_trunc('month', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo') then
+    insert into public.pontos_log (usuario, motivo, valor) values (auth.uid(), 'apoiador', 200);
+    update public.profiles set pontos = pontos + 200 where id = auth.uid();
+  end if;
+end $$;
+grant execute on function public.marcar_visita() to authenticated;

@@ -102,6 +102,15 @@ No fim dos dois quizzes dá para baixar uma imagem do resultado, com a logo e o 
 
 Os vídeos tocam com controles do próprio site embaixo do vídeo (assistir, tempo, barra, legendas, velocidade, som e tela cheia). Assim a barra do YouTube não fica por cima da legenda. Se o YouTube demorar para responder, o site volta sozinho para o player normal.
 
-## Comunidade
+## Comunidade (Supabase)
 
-A aba Comunidade mostra como vai ficar o painel do fã, o ranking e as teorias, com tudo marcado como exemplo. Nas matérias tem a área de comentários e teorias, com um exemplo de como vão aparecer. Para funcionar de verdade falta ligar o login (Supabase).
+O site usa o projeto Supabase zenly-rafa-pro-dragon-hub. Os dados públicos (URL e chave publishable) já estão em build/static/assets/config.js. A chave secreta nunca vai para o site.
+
+1. Rode o arquivo supabase/comunidade.sql no SQL Editor do Supabase (pode rodar de novo quando ele mudar).
+2. Em Authentication > URL Configuration: Site URL https://izaelsantosdev.github.io/pro-dragon-hub/ e Redirect URL https://izaelsantosdev.github.io/pro-dragon-hub/**
+3. E-mails de login: o servidor de e-mail grátis do Supabase é só para teste. Para o público, ligue um SMTP próprio em Authentication > Emails > SMTP Settings (por exemplo Brevo, plano grátis) ou ligue o login com Google e troque SUPABASE_GOOGLE para true no config.js.
+4. Selo de apoiador: no Table Editor, tabela profiles, marque a coluna apoiador como true para a pessoa.
+5. Esconder um comentário: tabela posts, coluna oculto = true. Com 3 denúncias ele some sozinho.
+
+O que tem: botão de perfil no topo (Entrar), perfil com avatar, nível, conquistas e missão da semana, comentários e teorias com votos em todas as matérias e na Enciclopédia, ranking da semana e geral, destaques da comunidade na página inicial, nota do teste salva no ranking e 5 pontos por dia de visita.
+

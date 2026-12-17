@@ -14,3 +14,10 @@ window.DISQUS_SHORTNAME = '';
 
 // Opção 2: giscus (usa as Discussions do GitHub; quem comenta precisa de conta no GitHub).
 window.GISCUS = { repo: '', repoId: '', category: '', categoryId: '' };   // exemplo: repo: 'izaelsantosdev/pro-dragon-hub'
+
+// COMUNIDADE (Supabase): login, perfis, comentários, teorias e ranking.
+// Só os dados públicos do projeto. A chave secreta (service_role / secret) NUNCA vai aqui.
+window.SUPABASE_URL = 'https://vjtgrtnifmpqxedkkfsk.supabase.co';
+window.SUPABASE_KEY = 'sb_publishable_2es80JQ4-o56IzmUOXghwA_CEiVBi93';
+// Login com Google: troque para true depois de ligar o Google em Authentication > Sign In / Providers no Supabase.
+window.SUPABASE_GOOGLE = false;

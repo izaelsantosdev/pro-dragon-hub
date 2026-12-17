@@ -188,16 +188,6 @@
     });
   });
 
-  // abas acessíveis (comentários e teorias)
-  document.querySelectorAll('[role=tablist]').forEach(function(tl){
-    var tabs = Array.prototype.slice.call(tl.querySelectorAll('[role=tab]'));
-    function sel(t){ tabs.forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; var pn = document.getElementById(x.getAttribute('aria-controls')); if(pn) pn.hidden = !on; }); }
-    tabs.forEach(function(t, i){
-      t.addEventListener('click', function(){ sel(t); });
-      t.addEventListener('keydown', function(e){ var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null; if(j === null) return; e.preventDefault(); var n = tabs[(j + tabs.length) % tabs.length]; sel(n); n.focus(); });
-    });
-  });
-
   // compartilhar
   document.querySelectorAll('[data-copy]').forEach(function(b){
     b.addEventListener('click', function(){
@@ -547,6 +537,7 @@
         };
         qb.innerHTML = '<div class="qresult score"><span class="qball">' + ok + '<small>/' + TV.length + '</small></span><div><p class="qkicker">' + X.score + '</p><h2>' + ok + ' ' + X.of + ' ' + TV.length + '</h2><p>' + esc5(lv) + '</p><p><button type="button" class="cta" data-again>' + X.again + '</button></p>' + imgBtns() + share(shareText, base) + '</div></div>';
         qb.querySelector('[data-again]').addEventListener('click', function(){ newRoundT(); ask(0); });
+        try{ document.dispatchEvent(new CustomEvent('pdh:quiz', {detail:{ok:score, total:total}})); }catch(_){}
       }
       function ask(i){
         if(i >= TV.length) return end();

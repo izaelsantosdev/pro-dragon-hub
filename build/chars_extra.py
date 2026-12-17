@@ -63,3 +63,14 @@ EXTRA = [
     'O Número 17 é um humano transformado em androide pelo Dr. Gero, irmão gêmeo da Número 18. Em Z, aparece como vilão na saga dos Androides; em Super, vive como guarda-florestal numa ilha.\n\nNo Torneio do Poder ele é o último de pé, e com as Super Esferas pede a volta de todos os universos apagados.',
     'Android 17 is a human turned into an android by Dr. Gero, twin brother of Android 18. In Z he shows up as a villain in the Android saga; in Super he works as a park ranger on an island.\n\nIn the Tournament of Power he is the last one standing, and he uses the Super Dragon Balls to bring back every erased universe.')]),
 ]
+
+# Fotos revisadas (capas dos canais sem texto). Quem não está aqui aparece com o símbolo de cor.
+EXTRA_FOTO = {'bardock': ('OExslYY7RXo', '50% 35%'), 'jiren': ('VqrT51FV-r8', '32% 45%'), 'zalama': ('YyAEGDHBPdA', '22% 45%')}
+
+# Categorias da página de personagens
+CATEGORIAS = [
+ ('saiyajins', 'Saiyajins', 'Saiyans', ['goku', 'vegeta', 'gohan', 'gogeta', 'vegetto', 'broly', 'caulifla', 'bardock']),
+ ('deuses', 'Deuses, anjos e o Rei de Tudo', 'Gods, angels and the King of All', ['beerus', 'whis', 'zeno', 'daishinkan', 'champa', 'vados', 'merus', 'zalama']),
+ ('viloes', 'Vilões', 'Villains', ['freeza', 'majin-boo', 'gomah', 'zamasu']),
+ ('aliados', 'Aliados, rivais e o dragão', 'Allies, rivals and the dragon', ['piccolo', 'numero-17', 'jiren', 'shenlong']),
+]

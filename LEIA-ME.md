@@ -129,3 +129,13 @@ Novidades da versão 19:
 * Botão de acessibilidade agora fica do lado direito, junto do VLibras.
 * Vídeos novos dos canais estão PAUSADOS: build/data/publicacao.json com "novos_videos": false. Troque para true quando o site estiver no ar com o domínio.
 
+
+Novidades da versão 20:
+* Selos ao lado do nome: admin, apoiador, medalha de 1º, 2º e 3º do ranking geral, Top 10 e o ícone do nível. Para virar admin: Table Editor, tabela profiles, coluna admin = true no seu perfil.
+* "Ranking dos fãs" virou "Ranking dos usuários", com pódio dos 3 primeiros e o Mapa da jornada (as 6 paradas de nível, quantos usuários chegaram em cada uma e onde você está). O mapa aparece também no perfil.
+* Montador de avatar (pt/avatar.html e en/avatar.html, também no menu do perfil): pele, cabelo, cor do cabelo, olhos, boca, roupa, cor da roupa, calçado, acessórios, aura e fundo. Desenho próprio do site, sem personagem oficial. Itens com cadeado (começam com x_) são só para apoiador ou admin, e o banco recusa se outra pessoa tentar salvar.
+* No perfil saiu o campo "descrição do avatar": o texto para leitor de tela agora é automático ("Avatar de fulano").
+* Quiz, Enciclopédia e Colecionáveis mais completos: pergunta do dia com sequência, recorde e lista de todos os quiz relâmpago com filtro; busca na enciclopédia, "Você sabia?", linha do tempo das séries; buscador de produtos por personagem, filtro de categorias e guia rápido de compra.
+* Personagens separados por grupo (Saiyajins, Deuses e anjos, Vilões, Aliados), agora com foto também para Bardock, Jiren e Zalama.
+* Nenhuma foto repetida na mesma página: o build confere sozinho e avisa se aparecer repetição. Capas sem versão HD carregam direto na versão menor (mais rápido).
+* Rode o comunidade.sql de novo no SQL Editor (cria as colunas admin e avatar_cfg e as funções top_geral e niveis).

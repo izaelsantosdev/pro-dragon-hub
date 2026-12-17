@@ -13,7 +13,7 @@ try:
 except Exception:
     QM_GABARITO = {}
 from calendario import EVENTOS, CATS
-from chars_extra import EXTRA, FANDOM, FANDOM_SLUG
+from chars_extra import EXTRA, FANDOM, FANDOM_SLUG, EXTRA_FOTO, CATEGORIAS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, '..', 'dist')
@@ -94,7 +94,7 @@ for n in NEWS:
         pt=n['pt'], en=n['en']))
 # imagens sem legenda escrita, que servem para os dois idiomas
 IMG_OVERRIDE = {'dbs-beerus-calendario-dezembro': 'GpDP-ft_72U', 'dragon-ball-fora-jump-festa-2027': 'VSkC9M76FQY', 'xenoverse-3-tudo-que-se-sabe': 'rbeGMeGhWEA',
-    'legends-festival-2026-gohan-beast-piccolo': 'wWDojX2YKTs', 'xenoverse-2-ps-plus-dezembro': 'mMyECH2_0-U', 'calendario-beerus-patrulha-galactica': 'iay4AGcv5WI', 'guia-ordem-para-assistir-dragon-ball': 'ruEeizVtMt8'}
+    'legends-festival-2026-gohan-beast-piccolo': 'wWDojX2YKTs', 'xenoverse-2-ps-plus-dezembro': 'mMyECH2_0-U', 'calendario-beerus-patrulha-galactica': 'iay4AGcv5WI', 'guia-ordem-para-assistir-dragon-ball': '2BJ_rGBrWXs', 'trailer-beerus-anime-x-manga': 'p9TLWvE33Fs', 'goku-mais-maduro-beerus-patrulha': '9ZC-SbDR6Z8'}
 for a in ART:
     if a['slug'] in IMG_OVERRIDE: a['img'] = IMG_OVERRIDE[a['slug']]
 import guia_ordem
@@ -115,13 +115,13 @@ ART_L = {L: [a for a in ART if has_lang(a, L)] for L in ('pt', 'en')}
 
 CHARS = [
  ('goku', 'Goku', 'CzcP3L9acWE', 'Saiyajin criado na Terra, protagonista de Dragon Ball.', 'Saiyan raised on Earth and the hero of Dragon Ball.', [('Raça', 'Race', 'Saiyajin', 'Saiyan'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'Dragon Ball, capítulo 1 (1984)', 'Dragon Ball, chapter 1 (1984)')]),
- ('vegeta', 'Vegeta', 'vWiH5MEYIZs', 'Príncipe dos Saiyajins e o maior rival de Goku.', 'Prince of the Saiyans and Goku\'s greatest rival.', [('Raça', 'Race', 'Saiyajin', 'Saiyan'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'Saga dos Saiyajins', 'Saiyan Saga')]),
- ('beerus', 'Beerus', 'GpDP-ft_72U', 'Deus da Destruição do Universo 7.', 'God of Destruction of Universe 7.', [('Cargo', 'Role', 'Deus da Destruição', 'God of Destruction'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'A Batalha dos Deuses (2013)', 'Battle of Gods (2013)')]),
+ ('vegeta', 'Vegeta', 'BRt9s9DHZu4', 'Príncipe dos Saiyajins e o maior rival de Goku.', 'Prince of the Saiyans and Goku\'s greatest rival.', [('Raça', 'Race', 'Saiyajin', 'Saiyan'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'Saga dos Saiyajins', 'Saiyan Saga')]),
+ ('beerus', 'Beerus', 'B_RRW81Bja4', 'Deus da Destruição do Universo 7.', 'God of Destruction of Universe 7.', [('Cargo', 'Role', 'Deus da Destruição', 'God of Destruction'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'A Batalha dos Deuses (2013)', 'Battle of Gods (2013)')]),
  ('whis', 'Whis', 'KNP1akZoEBQ', 'Anjo do Universo 7, mestre e assistente de Beerus.', 'Angel of Universe 7, Beerus\'s attendant and teacher.', [('Cargo', 'Role', 'Anjo', 'Angel'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'A Batalha dos Deuses (2013)', 'Battle of Gods (2013)')]),
  ('freeza', 'Freeza', 'YuUjJ-GzWRM', 'Imperador do universo e inimigo clássico de Goku. No mangá de Super, chegou à forma Black.', 'Galactic emperor and Goku\'s classic enemy. In the Super manga he reached his Black form.', [('Raça', 'Race', 'Raça de Freeza', 'Frieza Race'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'Saga de Freeza', 'Frieza Saga')]),
  ('zeno', 'Zeno', 'Xc9MdwObwDY', 'O Rei de Tudo, acima de deuses e anjos dos 12 universos.', 'The King of All, above the gods and angels of all 12 universes.', [('Cargo', 'Role', 'Rei de Tudo', 'Omni-King'), ('Universo', 'Universe', 'Todos', 'All'), ('Estreia', 'Debut', 'Dragon Ball Super', 'Dragon Ball Super')]),
  ('daishinkan', 'Daishinkan', 'xFymEKnKtPE', 'O Grande Sacerdote, pai dos anjos e braço direito de Zeno.', 'The Grand Priest, father of the angels and Zeno\'s right hand.', [('Cargo', 'Role', 'Grande Sacerdote', 'Grand Priest'), ('Universo', 'Universe', 'Todos', 'All'), ('Estreia', 'Debut', 'Dragon Ball Super', 'Dragon Ball Super')]),
- ('gohan', 'Gohan', 'wWDojX2YKTs', 'Filho mais velho de Goku e um dos guerreiros mais fortes da Terra.', 'Goku\'s eldest son and one of Earth\'s strongest fighters.', [('Raça', 'Race', 'Meio Saiyajin', 'Half Saiyan'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'Saga dos Saiyajins', 'Saiyan Saga')]),
+ ('gohan', 'Gohan', 'cZIgIVmL5ik', 'Filho mais velho de Goku e um dos guerreiros mais fortes da Terra.', 'Goku\'s eldest son and one of Earth\'s strongest fighters.', [('Raça', 'Race', 'Meio Saiyajin', 'Half Saiyan'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'Saga dos Saiyajins', 'Saiyan Saga')]),
  ('gogeta', 'Gogeta', 'Ld8twYy9HnY', 'A fusão de Goku e Vegeta pela Dança da Fusão.', 'The fusion of Goku and Vegeta through the Fusion Dance.', [('Tipo', 'Type', 'Fusão', 'Fusion'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'O Renascimento da Fusão (1995)', 'Fusion Reborn (1995)')]),
  ('caulifla', 'Caulifla', 'kfUm3h_lcxM', 'Saiyajin do Universo 6 que aprendeu o Super Saiyajin com Cabba.', 'Universe 6 Saiyan who learned Super Saiyan from Cabba.', [('Raça', 'Race', 'Saiyajin', 'Saiyan'), ('Universo', 'Universe', '6', '6'), ('Estreia', 'Debut', 'Dragon Ball Super', 'Dragon Ball Super')]),
  ('vegetto', 'Vegetto', 'eXoKRe2l3L0', 'A fusão de Goku e Vegeta com os brincos Potara.', 'The fusion of Goku and Vegeta through the Potara earrings.', [('Tipo', 'Type', 'Fusão Potara', 'Potara fusion'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'Saga Majin Boo', 'Buu saga')]),
@@ -178,9 +178,9 @@ S = {
    wiki_intro='Seven entries, one for each Dragon Ball: transformations, the balls themselves, the gods, the techniques and the story behind the series.', wiki_videos='Channel videos on this topic', wiki_more='More entries'),
 }
 P = {  # caminhos por idioma
- 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', cal='pt/calendario.html', profile='pt/perfil.html', ranking='pt/ranking.html', login='pt/entrar.html', qquiz='pt/quiz-relampago/{}.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
+ 'pt': dict(anime='pt/anime.html', manga='pt/manga.html', games='pt/jogos.html', shop='pt/colecionaveis.html', theories='pt/teorias.html', guides='pt/guias.html', sagas='pt/sagas.html', wiki='pt/enciclopedia.html', wikient='pt/enciclopedia/{}.html', search='pt/busca.html', serie='pt/anime/{}.html', editorial='pt/politica-editorial.html', posts='pt/mural.html', quiz='pt/quiz.html', tier='pt/tier-list.html', cal='pt/calendario.html', profile='pt/perfil.html', ranking='pt/ranking.html', avatar='pt/avatar.html', login='pt/entrar.html', qquiz='pt/quiz-relampago/{}.html', quizp='pt/quiz/qual-guerreiro-voce-seria.html', quizt='pt/quiz/teste-dragon-ball.html', author='pt/autor/rafa-pro.html', home='pt/index.html', news='pt/noticias.html', art='pt/noticias/{}.html', videos='pt/videos.html', chars='pt/personagens.html', char='pt/personagens/{}.html',
             beerus='pt/dragon-ball-super-beerus.html', about='pt/sobre.html', privacy='pt/privacidade.html', contact='pt/contato.html', ads='pt/anuncie.html', terms='pt/termos.html', copyright='pt/direitos-autorais.html'),
- 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', cal='en/calendar.html', profile='en/profile.html', ranking='en/ranking.html', login='en/sign-in.html', qquiz='en/quick-quiz/{}.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
+ 'en': dict(anime='en/anime.html', manga='en/manga.html', games='en/games.html', shop='en/collectibles.html', theories='en/theories.html', guides='en/guides.html', sagas='en/sagas.html', wiki='en/encyclopedia.html', wikient='en/encyclopedia/{}.html', search='en/search.html', serie='en/anime/{}.html', editorial='en/editorial-policy.html', posts='en/community.html', quiz='en/quiz.html', tier='en/tier-list.html', cal='en/calendar.html', profile='en/profile.html', ranking='en/ranking.html', avatar='en/avatar.html', login='en/sign-in.html', qquiz='en/quick-quiz/{}.html', quizp='en/quiz/which-fighter-are-you.html', quizt='en/quiz/dragon-ball-trivia.html', author='en/author/pro-english.html', home='en/index.html', news='en/news.html', art='en/news/{}.html', videos='en/videos.html', chars='en/characters.html', char='en/characters/{}.html',
             beerus='en/dragon-ball-super-beerus.html', about='en/about.html', privacy='en/privacy.html', contact='en/contact.html', ads='en/advertise.html', terms='en/terms.html', copyright='en/copyright.html'),
 }
 MONTHS = {'pt': 'jan fev mar abr mai jun jul ago set out nov dez'.split(), 'en': 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()}
@@ -190,9 +190,15 @@ def fdate(iso, L):
 TKC = {'análise': 'analise', 'teoria': 'teoria', 'notícia': 'noticia', 'guia': 'guia'}
 def ytid(a, L): return (a['yt_en'] or a['yt']) if L == 'en' else a['yt']
 def imgid(a, L): return a.get('img') or ytid(a, L)
-def thumb(i, q='hqdefault'): return f'https://i.ytimg.com/vi/{i}/{q}.jpg'
-def img_max(i, cls='', alt=''): return f'<img class="{cls}" src="{thumb(i, "maxresdefault")}" data-hq="{thumb(i, "sddefault")}" data-hq2="{thumb(i, "hqdefault")}" alt="{e(alt)}">'
-def img_sd(i, alt=''): return f'<img loading="lazy" src="{thumb(i, "sddefault")}" data-hq="{thumb(i, "hqdefault")}" alt="{e(alt)}">'
+QUAL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'qualidade.json'), encoding='utf-8'))
+def best(i): return {'s': 'sddefault', 'h': 'hqdefault'}.get(QUAL.get(i), 'maxresdefault')
+def hqcls(i): return ' hq43' if QUAL.get(i) == 'h' else ''
+def thumb(i, q='hqdefault'):
+    if q in ('maxresdefault', 'sddefault') and QUAL.get(i) == 'h': q = 'hqdefault'
+    if q == 'maxresdefault' and QUAL.get(i) == 's': q = 'sddefault'
+    return f'https://i.ytimg.com/vi/{i}/{q}.jpg'
+def img_max(i, cls='', alt=''): return f'<img class="{cls}{hqcls(i)}" src="{thumb(i, "maxresdefault")}" data-hq="{thumb(i, "hqdefault")}" alt="{e(alt)}">'
+def img_sd(i, alt=''): return f'<img loading="lazy" class="{hqcls(i).strip()}" src="{thumb(i, "sddefault")}" data-hq="{thumb(i, "hqdefault")}" alt="{e(alt)}">'
 def readmin(a, L): return max(2, round(len(a[L]['corpo'].split()) / 200))
 def vdata(v): return e(json.dumps(v, ensure_ascii=False))
 
@@ -288,7 +294,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 {layout}
 <footer><div class="wrap foot">
 <div><b>{e(s['footer_who'])}</b><p>{s['footer_txt']}</p><p class="legal">{e(s['legal'])}</p></div>
-<nav aria-label="{e(s['news'])}"><b>{'Seções' if L=='pt' else 'Sections'}</b><a href="{r}{p['news']}">{e(s['news'])}</a><a href="{r}{p['videos']}">{e(s['videos'])}</a><a href="{r}{p['chars']}">{e(s['chars'])}</a><a href="{r}{p['wiki']}">{e(s['nav']['wiki'])}</a><a href="{r}{p['posts']}">{'Mural do canal' if L=='pt' else 'Community'}</a><a href="{r}{p['cal']}">{'Calendário' if L=='pt' else 'Calendar'}</a><a href="{r}{p['ranking']}">{'Ranking dos fãs' if L=='pt' else 'Fan ranking'}</a><a href="{r}{p['beerus']}">Dragon Ball Super: Beerus</a></nav>
+<nav aria-label="{e(s['news'])}"><b>{'Seções' if L=='pt' else 'Sections'}</b><a href="{r}{p['news']}">{e(s['news'])}</a><a href="{r}{p['videos']}">{e(s['videos'])}</a><a href="{r}{p['chars']}">{e(s['chars'])}</a><a href="{r}{p['wiki']}">{e(s['nav']['wiki'])}</a><a href="{r}{p['posts']}">{'Mural do canal' if L=='pt' else 'Community'}</a><a href="{r}{p['cal']}">{'Calendário' if L=='pt' else 'Calendar'}</a><a href="{r}{p['ranking']}">{'Ranking dos usuários' if L=='pt' else 'User ranking'}</a><a href="{r}{p['avatar']}">{'Monte seu avatar' if L=='pt' else 'Build your avatar'}</a><a href="{r}{p['beerus']}">Dragon Ball Super: Beerus</a></nav>
 <nav aria-label="YouTube"><b>{'Canal' if L=='pt' else 'Channel'}</b>{'<a href="https://www.youtube.com/@rafapro1" target="_blank" rel="noopener">Rafa PRO no YouTube</a><a href="https://www.youtube.com/@rafapro1/shorts" target="_blank" rel="noopener">Shorts</a><a href="https://www.youtube.com/@rafapro1/posts" target="_blank" rel="noopener">Posts</a>' if L=='pt' else '<a href="https://www.youtube.com/@proenglish1" target="_blank" rel="noopener">PRO English on YouTube</a><a href="https://www.youtube.com/@proenglish1/shorts" target="_blank" rel="noopener">Shorts</a><a href="https://www.youtube.com/@proenglish1/posts" target="_blank" rel="noopener">Posts</a>'}</nav>
 <nav aria-label="{e(s['about'])}"><b>{'Institucional' if L=='pt' else 'Company'}</b><a href="{r}{p['about']}">{e(s['about'])}</a><a href="{r}{p['contact']}">{'Contato' if L=='pt' else 'Contact'}</a><a href="{r}{p['ads']}">{'Anuncie' if L=='pt' else 'Advertise'}</a><a href="{r}{p['editorial']}">{'Política editorial' if L=='pt' else 'Editorial policy'}</a><a href="{r}{p['privacy']}">{'Privacidade' if L=='pt' else 'Privacy'}</a><a href="{r}{p['terms']}">{'Termos' if L=='pt' else 'Terms'}</a><a href="{r}{p['copyright']}">{'Direitos autorais' if L=='pt' else 'Copyright'}</a></nav>
 </div></footer>
@@ -299,8 +305,9 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 {scripts}
 <script src="{r}assets/config.js"></script>
 <script src="{r}assets/site.js" defer></script>
-<script>window.PDH={{root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",login:"{p['login']}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
+<script>window.PDH={{root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",avatar:"{p['avatar']}",login:"{p['login']}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
 <script src="{r}assets/avatares.js" defer></script>
+<script src="{r}assets/avatar.js" defer></script>
 <script src="{r}assets/comunidade.js" defer></script>
 </body>
 </html>'''
@@ -475,21 +482,27 @@ def md(text, L):
     return ''.join(out)
 
 CARD_RX = re.compile(r'<article class="(?:post|row)[^"]*"[^>]*>.*?</article>', re.S)
+GRUPO = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'grupos_visuais.json'), encoding='utf-8'))
+def gid(i): return GRUPO.get(i, i)
+IMG_RX = re.compile(r'vi/([A-Za-z0-9_-]{11})/')
 def dedupe_cards(html_):
-    """Na mesma página, o card de vídeo some quando a matéria feita daquele vídeo já aparece, para não repetir a mesma foto."""
+    """Na mesma página nenhuma foto se repete: o card de vídeo some quando a mesma imagem (ou uma quase igual) já apareceu."""
     if '<main' not in html_: return html_
     a = html_.index('<main'); b = html_.index('</main>')
     mid = html_[a:b]
     seen = set()
+    # fotos fixas (topo, matérias, fichas) contam primeiro
     for m in CARD_RX.finditer(mid):
-        i = re.search(r'vi/([A-Za-z0-9_-]{11})/', m.group(0))
-        if i and 'data-video' not in m.group(0): seen.add(i.group(1))
+        if 'data-video' not in m.group(0):
+            for i in IMG_RX.findall(m.group(0)): seen.add(gid(i))
+    rest = CARD_RX.sub('', mid)
+    for i in IMG_RX.findall(rest): seen.add(gid(i))
     def fix(m):
-        c = m.group(0); i = re.search(r'vi/([A-Za-z0-9_-]{11})/', c)
+        c = m.group(0); i = IMG_RX.search(c)
         if not i or 'data-video' not in c: return c
-        i = i.group(1)
-        if i in seen: return ''
-        seen.add(i); return c
+        g = gid(i.group(1))
+        if g in seen: return ''
+        seen.add(g); return c
     mid = CARD_RX.sub(fix, mid)
     def trim(m):
         cards = CARD_RX.findall(m.group(2)); n = len(cards)
@@ -553,7 +566,7 @@ def build_lang(L):
     slides = ''
     for k, t in enumerate(tops):
         slides += f'''<div class="slide{' on' if k == 0 else ''}" data-i="{k}">{img_max(imgid(t, L), 'art')}<div class="lead"><div class="tagrow"><span class="tag t-{TKC[t['tipo']]}">{e(s['tipo'][t['tipo']])}</span><span>{fdate(t['date'], L)}</span></div><h2 class="big">{e(t[L]['titulo'])}</h2><p>{e(t[L]['resumo'])}</p><a class="cta" href="{r}{p['art'].format(t['slug'])}">{e(s['read'])}{ARROW}</a></div></div>'''
-    dots = ''.join(f'<button type="button" class="{"on" if k == 0 else ""}" data-go="{k}" aria-label="{k + 1}"><img src="{thumb(imgid(t, L), "mqdefault")}" alt=""><span>{e(t[L]["titulo"])}</span></button>' for k, t in enumerate(tops))
+    dots = ''.join(f'<button type="button" class="{"on" if k == 0 else ""}" data-go="{k}" aria-label="{k + 1}">{ball_svg(k + 1)}<span>{e(t[L]["titulo"])}</span></button>' for k, t in enumerate(tops))
     arrows = f'<div class="sarrows"><button type="button" class="sprev" data-step="-1" aria-label="{e(s["prev"])}">{CHEV}</button><button type="button" class="snext" data-step="1" aria-label="{e(s["next"])}">{CHEV}</button></div>'
     hero = f'''<section class="feature slider" aria-roledescription="carrossel"><span class="aura" aria-hidden="true"></span>{slides}{arrows}<span class="bar" aria-hidden="true"></span></section><div class="slidenav">{dots}</div>'''
     rest = [a for a in AL if a not in tops][:6]
@@ -566,7 +579,7 @@ def build_lang(L):
                 (p['tier'], ('Monte sua tier list' if L == 'pt' else 'Make your tier list'), ('Ranqueie os personagens e salve a imagem' if L == 'pt' else 'Rank the characters and save the image'))]
     explore_home = ''.join(f'<a class="wikitile" href="{r}{u}">{ball_svg(n + 1)}<b>{e(t)}</b><small>{e(d)}</small></a>' for n, (u, t, d) in enumerate(ex_items))
     cards = ''.join(art_card(a, L, r) for a in rest)
-    theories = [a for a in AL if a['tipo'] == 'teoria' and a not in rest][:2]
+    theories = [a for a in AL if a['tipo'] == 'teoria' and a not in rest and a not in tops][:2]
     body = f'''<h1 class="vh">PRO Dragon Hub: {e(s['site_desc'])}</h1>
 <section>{sectitle(s['featured'])}{hero}</section>
 {ad(L, 'wide')}
@@ -629,7 +642,7 @@ def build_lang(L):
             player_html = f'{moments}<p class="notice fan" style="margin-top:22px">This story is based on an analysis from Rafa PRO, our Portuguese-language channel. For videos in English, follow <a href="https://www.youtube.com/@proenglish1?sub_confirmation=1" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">PRO English on YouTube</a>.</p>'
         if i:
             note = '<p class="credit" style="margin:10px 0 0">Video in Portuguese, from the Rafa PRO channel. YouTube auto-translated captions are available.</p>' if (L == 'en' and not a['yt_en'] and not a.get('oficial')) else ''
-            player_html = f'<section><h2 class="vh">{e(s["watch"])}</h2><div class="player" data-id="{i}"><button class="facade" type="button" aria-label="{e(s["watch"])}"><img loading="lazy" src="{thumb(i)}" alt=""><span><i></i></span></button></div>{moments}{note}<a class="cta watchyt" href="https://www.youtube.com/watch?v={i}" target="_blank" rel="noopener">{e(s["fullyt"])}{ARROW}</a></section>'
+            player_html = f'<section><h2 class="vh">{e(s["watch"])}</h2><div class="player" data-id="{i}"><button class="facade" type="button" aria-label="{e(s["watch"])}"><img loading="lazy" src="{thumb(i, "hq2")}" alt=""><span><i></i></span></button></div>{moments}{note}<a class="cta watchyt" href="https://www.youtube.com/watch?v={i}" target="_blank" rel="noopener">{e(s["fullyt"])}{ARROW}</a></section>'
         ex = [(n, r + p['char'].format(c)) for c, n, *_ in CHARS if c in a['chars']][:3]
         txt = (a[L]['titulo'] + ' ' + a[L]['corpo']).lower()
         ex += [(x['nome'], r + p['serie'].format(x['slug'])) for x in SERIES if x['slug'] != 'dragon-ball' and x['nome'].lower() in txt][:2]
@@ -697,10 +710,20 @@ def build_lang(L):
 
     # personagens
     path = p['chars']; r = r_of(path)
-    grid = ''.join(f'<a class="charcard" href="{r}{p["char"].format(k)}"><img loading="lazy" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "sddefault")}" data-hq2="{thumb(vid, "mqdefault")}" alt="" style="object-position:{POS.get(k, "50% 50%")}"><div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>' for k, n, vid, dp, de, _ in CHARS)
-    body = f'<div class="pagehead">{sectitle(s["chars"])}<p>{"Os personagens que mais aparecem nos vídeos do canal. Clique para ver a ficha e todos os vídeos de cada um." if L=="pt" else "The characters who show up most in the channel videos. Click one to see their profile and every video about them."}</p></div><div class="chargrid">{grid}</div>'
-    grid2 = ''.join(f'<a class="charcard nophoto" href="{r}{p["char"].format(k)}">{mono(n, col)}<div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>' for k, n, dp, de, facts, rx, col, secs in EXTRA)
-    body += f'<section style="margin-top:38px">{sectitle("Mais personagens" if L == "pt" else "More characters")}<div class="chargrid">{grid2}</div></section>' + shop_strip(L, 'chars', r)
+    card = {}
+    for k, n, vid, dp, de, _ in CHARS:
+        card[k] = f'<a class="charcard" href="{r}{p["char"].format(k)}"><img loading="lazy" class="{hqcls(vid).strip()}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="" style="object-position:{POS.get(k, "50% 50%")}"><div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>'
+    for k, n, dp, de, facts, rx, col, secs in EXTRA:
+        if k in EXTRA_FOTO:
+            vid, pos = EXTRA_FOTO[k]
+            card[k] = f'<a class="charcard" href="{r}{p["char"].format(k)}"><img loading="lazy" class="{hqcls(vid).strip()}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="" style="object-position:{pos}"><div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>'
+        else:
+            card[k] = f'<a class="charcard nophoto" href="{r}{p["char"].format(k)}">{mono(n, col)}<div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>'
+    chips = ''.join(f'<a href="#{c}">{e(cp if L == "pt" else ce)} <span>{len([k for k in ks if k in card])}</span></a>' for c, cp, ce, ks in CATEGORIAS)
+    body = f'<div class="pagehead">{sectitle(s["chars"])}<p>{"Todos os personagens que aparecem nos vídeos dos canais, separados como na série. Clique para ver a ficha, as transformações e todos os vídeos de cada um." if L=="pt" else "Every character who shows up in the channel videos, grouped the way the series does. Click one to see their profile, transformations and every video about them."}</p></div><nav class="charcats" aria-label="{"Categorias" if L == "pt" else "Categories"}">{chips}</nav>'
+    for c, cp, ce, ks in CATEGORIAS:
+        body += f'<section class="charcat" id="{c}">{sectitle(cp if L == "pt" else ce)}<div class="chargrid">{"".join(card[k] for k in ks if k in card)}</div></section>'
+    body += shop_strip(L, 'chars', r)
     write(path, page(L, 'chars', path, s['chars'], s['site_desc'], body, po['chars']))
     for k, n, dp, de, facts, rx, col, secs in EXTRA:
         path = p['char'].format(k); r = r_of(path)
@@ -715,7 +738,7 @@ def build_lang(L):
         if m_fa: blk += f'<section style="margin-top:38px"{"" if m_an else " id=videos"}>{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n)}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in m_fa[:12])}</div></section>'
         if len(m_sh) >= 2: blk += f'<section style="margin-top:38px">{sectitle(s["shorts"])}<div class="shorts">{"".join(short_card(v, L) for v in m_sh[:6])}</div></section>'
         body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
-<div class="charhead">{mono(n, col, 'mono big')}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl></div></div>
+<div class="charhead">{(f'<img class="{hqcls(EXTRA_FOTO[k][0]).strip()}" src="{thumb(EXTRA_FOTO[k][0], "maxresdefault")}" data-hq="{thumb(EXTRA_FOTO[k][0], "hqdefault")}" alt="{e(n)}" style="object-position:{EXTRA_FOTO[k][1]}">' if k in EXTRA_FOTO else mono(n, col, 'mono big'))}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl></div></div>
 {char_nav(L, True, False, bool(m_an or m_fa))}
 <div class="prose charbio" id="bio">{bioh}</div>{ad(L, 'wide')}
 {blk}
@@ -743,7 +766,7 @@ def build_lang(L):
         if mine_an: fanblk += f'<section style="margin-top:38px" id="videos">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in mine_an[:12])}</div></section>'
         if mine_fa: fanblk += f'<section style="margin-top:38px"{"" if mine_an else " id=videos"}>{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n, ((s["seeall"]), r + p["videos"] + "?personagem=" + k))}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in mine_fa[:12])}</div></section>'
         body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
-<div class="charhead"><img src="{thumb(vid, 'maxresdefault')}" data-hq="{thumb(vid, 'sddefault')}" data-hq2="{thumb(vid, 'mqdefault')}" alt="{e(n)}" style="object-position:{POS.get(k, '50% 50%')}"><div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl><a class="cta" href="{r}{p['videos']}?personagem={k}">{e(s['seeall'])}{ARROW}</a></div></div>
+<div class="charhead"><img class="{hqcls(vid).strip()}" src="{thumb(vid, 'maxresdefault')}" data-hq="{thumb(vid, 'hqdefault')}" alt="{e(n)}" style="object-position:{POS.get(k, '50% 50%')}"><div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl><a class="cta" href="{r}{p['videos']}?personagem={k}">{e(s['seeall'])}{ARROW}</a></div></div>
 {char_nav(L, has_bio, bool(arts), bool(mine))}
 {biohtml}
 {f'<section id="materias">{sectitle(s["news_of"] + " " + n)}<div class="cards">{"".join(art_card(a, L, r) for a in arts[:6])}</div></section>' if arts else ''}
@@ -801,7 +824,7 @@ def build_lang(L):
     # Anime
     r = r_of(p['anime'])
     nxt = next_ep()
-    banner = f"""<a class="promo" href="{r}{p['beerus']}"><img src="{thumb('wNY8aWgJMBw', 'maxresdefault')}" data-hq="{thumb('wNY8aWgJMBw', 'sddefault')}" data-hq2="{thumb('wNY8aWgJMBw', 'mqdefault')}" alt=""><span><small>{'Central do episódio' if L=='pt' else 'Episode hub'}</small><b>Dragon Ball Super: Beerus</b><em>{('Próximo: episódio ' if L=='pt' else 'Next: episode ') + str(nxt[0])}, {fdate(nxt[1].strftime('%Y-%m-%d'), L) if nxt[1] else ('data a confirmar' if L == 'pt' else 'date TBA')}</em></span></a>"""
+    banner = f"""<a class="promo" href="{r}{p['beerus']}"><img src="{thumb('YaXBiG0w6Yk', 'maxresdefault')}" data-hq="{thumb('YaXBiG0w6Yk', 'hqdefault')}" alt=""><span><small>{'Central do episódio' if L=='pt' else 'Episode hub'}</small><b>Dragon Ball Super: Beerus</b><em>{('Próximo: episódio ' if L=='pt' else 'Next: episode ') + str(nxt[0])}, {fdate(nxt[1].strftime('%Y-%m-%d'), L) if nxt[1] else ('data a confirmar' if L == 'pt' else 'date TBA')}</em></span></a>"""
     anime = [a for a in AL if a['cat'] in ('Anime', 'Notícias')]
     stiles = '<div class="wikigrid small seriesgrid">' + ''.join(f'<a class="wikitile" href="{r}{p["serie"].format(x["slug"])}">{ball_svg(k + 1)}<b>{e(x["nome"])}</b><small>{e(x[L]["dek"])}</small></a>' for k, x in enumerate(SERIES)) + f'<a class="wikitile" href="{r}{p["beerus"]}">{ball_svg(6)}<b>Dragon Ball Super: Beerus</b><small>{e("O remake de 2026: guia de episódios e contagem." if L == "pt" else "The 2026 remake: episode guide and countdown.")}</small></a></div>'
     banner += f'<section style="margin:6px 0 30px">{sectitle("Séries" if L == "pt" else "Series")}{stiles}</section>'
@@ -872,17 +895,49 @@ def build_lang(L):
     # Colecionáveis
     path = p['shop']; r = r_of(path)
     base = 'https://www.amazon.com.br/s?k=' if L == 'pt' else 'https://www.amazon.com/s?k='
-    tiles = ''.join(f'<a class="shoptile aff" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, q in SHOP)
+    SHOPCAT = ['fig', 'fig', 'ler', 'jogo', 'roupa', 'jogo', 'casa', 'casa']
+    tiles = ''.join(f'<a class="shoptile aff" data-cat="{SHOPCAT[i_]}" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for i_, (tp, te, dp, de, q) in enumerate(SHOP))
     intro = 'Figuras, mangás, jogos e presentes de Dragon Ball para a sua coleção.' if L == 'pt' else 'Dragon Ball figures, manga, games and gifts for your collection.'
     disc = 'Links de afiliado: o PRO Dragon Hub pode ganhar uma comissão quando você compra, sem custo extra para você.' if L == 'pt' else 'Affiliate links: PRO Dragon Hub may earn a commission when you buy, at no extra cost to you.'
-    body = f'<div class="pagehead">{sectitle(S[L]["nav"]["shop"])}<p>{e(intro)}</p></div><p class="notice fan">{e(disc)}</p><section id="picks" hidden>{sectitle("Escolhas da redação" if L == "pt" else "Editor picks")}<div class="cards four" id="pickGrid"></div></section><section style="margin-top:30px">{sectitle("Categorias" if L == "pt" else "Categories")}<div class="shopgrid">{tiles}</div></section>'
+    pt = L == 'pt'
+    scat = [('', 'Tudo', 'All'), ('fig', 'Figuras', 'Figures'), ('ler', 'Mangás', 'Manga'), ('jogo', 'Jogos e cards', 'Games and cards'), ('roupa', 'Roupas', 'Apparel'), ('casa', 'Decoração e presentes', 'Decor and gifts')]
+    schips = ''.join(f'<button type="button" class="fchip" data-f="{k_}" aria-pressed="{"true" if not k_ else "false"}">{e(a_ if pt else b_)}</button>' for k_, a_, b_ in scat)
+    allc = [(k, n) for k, n, *_ in CHARS] + [(x[0], x[1]) for x in EXTRA]
+    copts = ''.join(f'<option value="{e(n)}">{e(n)}</option>' for k, n in sorted(allc, key=lambda x: x[1]))
+    kinds = [('figura', 'Figura', 'figure'), ('camiseta', 'Camiseta', 't-shirt'), ('funko', 'Boneco colecionável', 'collectible vinyl figure'), ('caneca', 'Caneca', 'mug'), ('chaveiro', 'Chaveiro', 'keychain'), ('poster', 'Pôster', 'poster')]
+    kbtns = ''.join(f'<a class="cpick" data-kind="{e(kp if pt else ke)}" target="_blank" rel="sponsored nofollow noopener" href="#">{e(a_ if pt else ke.capitalize())}</a>' for k_, a_, ke in kinds for kp in [k_])
+    guide = ([("Confira se é original", "Figuras oficiais vêm com selo do fabricante e caixa com o logo de licença. Preço muito abaixo do normal costuma ser réplica."), ("Escolha pelo tipo", "Figuras articuladas mexem braços e pernas e vêm com mãos e efeitos extras. Estátuas e figuras de prêmio ficam paradas, mas costumam ser mais baratas."), ("Veja a altura", "A maioria das figuras de prateleira tem entre 12 e 25 cm. Meça o espaço da estante antes de comprar."), ("Compre de vendedor confiável", "Prefira lojas oficiais ou vendidas e entregues pela própria loja. Leia as avaliações e veja as fotos dos compradores.")] if pt else
+             [("Check it is genuine", "Official figures come with the maker's seal and a box with the license logo. A price far below normal usually means a knock-off."), ("Pick the type", "Poseable figures move their arms and legs and come with extra hands and effects. Statues and prize figures stay still but are usually cheaper."), ("Check the height", "Most shelf figures are between 12 and 25 cm tall. Measure your shelf before buying."), ("Buy from a trusted seller", "Prefer official stores or items sold and shipped by the store itself. Read reviews and look at buyers' photos.")])
+    gh = ''.join(f'<li><b>{e(a_)}</b><p>{e(b_)}</p></li>' for a_, b_ in guide)
+    body = f'<div class="pagehead">{sectitle(S[L]["nav"]["shop"])}<p>{e(intro)}</p></div><p class="notice fan">{e(disc)}</p>' + \
+      f'<section class="cfind" data-cfind="{e(base)}"><h2>{"Ache produtos do seu personagem" if pt else "Find gear for your character"}</h2><div class="cfrow"><label><span>{"Personagem" if pt else "Character"}</span><select data-cfchar>{copts}</select></label><div class="cpicks" role="group" aria-label="{"Tipo de produto" if pt else "Product type"}">{kbtns}</div></div><p class="count">{"Abre a busca da Amazon em outra aba." if pt else "Opens an Amazon search in another tab."}</p></section>' + \
+      f'<section id="picks" hidden>{sectitle("Escolhas da redação" if pt else "Editor picks")}<div class="cards four" id="pickGrid"></div></section>' + \
+      f'<section style="margin-top:30px" data-filterbox>{sectitle("Categorias" if pt else "Categories")}<div class="fchips" role="group" aria-label="{"Filtrar" if pt else "Filter"}">{schips}</div><div class="shopgrid" data-items>{tiles}</div></section>' + \
+      f'<section style="margin-top:34px">{sectitle("Guia rápido de compra" if pt else "Quick buying guide")}<ol class="bguide">{gh}</ol></section>'
     write(path, page(L, 'shop', path, S[L]['nav']['shop'], intro, body, po['shop'], aside_html(L, r), scripts=f'<script src="{r}assets/loja.js"></script>'))
 
     # enciclopédia
     def wiki_tile(w, r):
         return f'<a class="wikitile" href="{r}{p["wikient"].format(w[L + "_slug"])}">{ball_svg(w["stars"])}<b>{e(w[L]["titulo"])}</b><small>{e(w[L]["dek"])}</small></a>'
     path = p['wiki']; r = r_of(path)
-    body = f'<div class="pagehead">{sectitle(s["nav"]["wiki"])}<p>{e(s["wiki_intro"])}</p></div><div class="wikigrid">{"".join(wiki_tile(w, r) for w in WIKI)}</div>'
+    pt = L == 'pt'
+    facts = []
+    for w in WIKI:
+        for sec in w['secoes']:
+            par = (sec[2] if pt else sec[3]).split('\n\n')[0].strip()
+            first = re.split(r'(?<=[.!?])\s', par)[0]
+            if 50 <= len(first) <= 230: facts.append(dict(t=first, w=w[L]['titulo'], u=p['wikient'].format(w[L + '_slug'])))
+    def wiki_tile2(w):
+        n_sec = len(w['secoes']); mins = max(2, round(sum(len((x[2] if pt else x[3]).split()) for x in w['secoes']) / 200))
+        return f'<a class="wikitile" data-cat="wiki" href="{r}{p["wikient"].format(w[L + "_slug"])}">{ball_svg(w["stars"])}<b>{e(w[L]["titulo"])}</b><small>{e(w[L]["dek"])}</small><span class="wmeta">{n_sec} {"seções" if pt else "sections"} · {mins} min</span></a>'
+    ser_tl = ''.join(f'<li><a href="{r}{p["serie"].format(x["slug"])}"><b>{e(x["nome"])}</b><span>{e(dict(x[L]["fatos"]).get("Exibição" if pt else "Aired", ""))}</span><small>{e(dict(x[L]["fatos"]).get("Episódios" if pt else "Episodes", ""))} {"episódios" if pt else "episodes"}</small></a></li>' for x in SERIES)
+    cat_links = ''.join(f'<a class="fchip" href="{r}{p["chars"]}#{c}">{e(cp if pt else ce)}</a>' for c, cp, ce, ks in CATEGORIAS)
+    body = f'''<div class="pagehead">{sectitle(s["nav"]["wiki"])}<p>{e(s["wiki_intro"])}</p></div>
+<div class="wikitools" data-filterbox><label class="wsearch"><span class="vh">{"Buscar na enciclopédia" if pt else "Search the encyclopedia"}</span><input type="search" data-search placeholder="{"Buscar: Ultra Instinto, esferas, Zeno..." if pt else "Search: Ultra Instinct, Dragon Balls, Zeno..."}"></label>
+<div class="wikigrid" data-items>{"".join(wiki_tile2(w) for w in WIKI)}</div><p class="count" data-empty hidden>{"Nada encontrado. Tente outra palavra." if pt else "Nothing found. Try another word."}</p></div>
+<section class="dyk" data-facts="{e(json.dumps(facts, ensure_ascii=False, separators=(',', ':')))}" aria-live="polite"><h2>{"Você sabia?" if pt else "Did you know?"}</h2><p data-fact-t></p><p class="count"><a data-fact-u href="#"></a></p><button type="button" class="cta ghost" data-fact-next>{"Outra curiosidade" if pt else "Another fact"}</button></section>
+<section style="margin-top:34px">{sectitle("Linha do tempo das séries" if pt else "Series timeline")}<ol class="stl">{ser_tl}</ol></section>
+<section style="margin-top:34px">{sectitle("Personagens por grupo" if pt else "Characters by group")}<div class="fchips">{cat_links}</div></section>'''
     write(path, page(L, 'wiki', path, s['nav']['wiki'], s['wiki_intro'], body, po['wiki'], aside_html(L, r)))
     for w in WIKI:
         path = p['wikient'].format(w[L + '_slug']); r = r_of(path)
@@ -953,18 +1008,24 @@ def build_lang(L):
     body = f"""<div class="pagehead">{sectitle("Perfil" if pt else "Profile")}</div>
 <div id="perfil" class="cmroot" aria-live="polite"><p class="count">{"Carregando o perfil..." if pt else "Loading profile..."}</p></div>
 <noscript><p>{"Ative o JavaScript para ver os perfis da comunidade." if pt else "Turn on JavaScript to see community profiles."}</p></noscript>"""
-    write(path, page(L, '', path, ("Perfil do fã" if pt else "Fan profile"), ("Seu perfil na comunidade do PRO Dragon Hub." if pt else "Your profile in the PRO Dragon Hub community."), body, po['profile'], None, extra_head='<meta name="robots" content="noindex">'))
+    write(path, page(L, '', path, ("Perfil do usuário" if pt else "User profile"), ("Seu perfil na comunidade do PRO Dragon Hub." if pt else "Your profile in the PRO Dragon Hub community."), body, po['profile'], None, extra_head='<meta name="robots" content="noindex">'))
     path = p['ranking']; r = r_of(path)
     lv = [("Saibaman", "Saibaman", 0), ("Guerreiro Z", "Z Fighter", 500), ("Super Saiyajin", "Super Saiyan", 2000), ("Super Saiyajin Deus", "Super Saiyan God", 6000), ("Super Saiyajin Blue", "Super Saiyan Blue", 12000), ("Instinto Superior", "Ultra Instinct", 25000)]
     lvh = ''.join(f'<li><b>{e(a_ if pt else b_)}</b><span>{n:,} {"pontos" if pt else "points"}</span></li>'.replace(',', '.' if pt else ',') for a_, b_, n in lv)
     how = ([("Comentar numa matéria", "10 pontos, até 10 por dia"), ("Publicar uma teoria", "30 pontos, até 2 por dia"), ("Receber uma curtida", "2 pontos"), ("Quiz relâmpago das matérias", "5 por acerto e 10 de bônus se acertar tudo, até 6 por dia"), ("Fazer o teste de Dragon Ball", "10 pontos + 5 por acerto, até 3 por dia"), ("Curtir ou comentar um vídeo no YouTube", "5 pontos por vídeo"), ("Se inscrever no canal", "50 pontos, uma vez"), ("Ser membro do canal", "200 pontos por mês e selo de apoiador"), ("Entrar no site", "5 pontos por dia"), ("Missão da semana", "150 pontos")] if pt else
            [("Comment on a story", "10 points, up to 10 a day"), ("Post a theory", "30 points, up to 2 a day"), ("Get a like", "2 points"), ("Story quick quiz", "5 per right answer plus a 10 bonus for a perfect score, up to 6 a day"), ("Take the Dragon Ball quiz", "10 points + 5 per right answer, up to 3 a day"), ("Like or comment on a YouTube video", "5 points per video"), ("Subscribe to the channel", "50 points, once"), ("Be a channel member", "200 points a month and the supporter badge"), ("Visit the site", "5 points a day"), ("Weekly mission", "150 points")])
     howh = ''.join(f'<li><b>{e(a_)}</b><span>{e(b_)}</span></li>' for a_, b_ in how)
-    body = f"""<div class="pagehead">{sectitle("Ranking dos fãs" if pt else "Fan ranking")}<p>{"Quem mais participa da comunidade sobe no ranking. O ranking da semana zera toda segunda-feira." if pt else "The fans who take part the most climb the ranking. The weekly ranking resets every Monday."}</p></div>
+    body = f"""<div class="pagehead">{sectitle("Ranking dos usuários" if pt else "User ranking")}<p>{"Quem mais participa da comunidade sobe no ranking. O ranking da semana zera toda segunda-feira." if pt else "The fans who take part the most climb the ranking. The weekly ranking resets every Monday."}</p></div>
 <div class="rkwrap"><div><div class="ctabs" role="tablist"><button type="button" role="tab" id="rk-s" aria-controls="rk-list" aria-selected="true" data-period="semana">{"Esta semana" if pt else "This week"}</button><button type="button" role="tab" id="rk-g" aria-controls="rk-list" aria-selected="false" tabindex="-1" data-period="geral">{"Geral" if pt else "All time"}</button></div>
-<div id="rk-list" role="tabpanel" aria-live="polite"><p class="count">{"Carregando o ranking..." if pt else "Loading the ranking..."}</p></div></div>
-<aside class="rkside"><section class="ytcard" data-ytcard></section><section><h2>{"Como ganhar pontos" if pt else "How to earn points"}</h2><ul class="rkhow">{howh}</ul></section><section><h2>{"Níveis" if pt else "Levels"}</h2><ol class="rkhow">{lvh}</ol></section></aside></div>{ad(L, "wide")}"""
-    write(path, page(L, '', path, ("Ranking dos fãs" if pt else "Fan ranking"), ("Os fãs que mais participam da comunidade do PRO Dragon Hub." if pt else "The most active fans in the PRO Dragon Hub community."), body, po['ranking'], None))
+<div id="rk-list" role="tabpanel" aria-live="polite"><p class="count">{"Carregando o ranking..." if pt else "Loading the ranking..."}</p></div><section class="cmmission" data-rkmap></section></div>
+<aside class="rkside"><section class="ytcard" data-ytcard></section><section><h2>{"Como ganhar pontos" if pt else "How to earn points"}</h2><ul class="rkhow">{howh}</ul></section><section><h2>{"Selos ao lado do nome" if pt else "Badges next to names"}</h2><ul class="rkhow selohow"><li><b>{"Admin" if pt else "Admin"}</b><span>{"Quem cuida do site" if pt else "The people who run the site"}</span></li><li><b>{"Apoiador" if pt else "Supporter"}</b><span>{"Membro do canal no YouTube" if pt else "YouTube channel member"}</span></li><li><b>{"Medalha" if pt else "Medal"}</b><span>{"1º, 2º e 3º do ranking geral" if pt else "#1, #2 and #3 all time"}</span></li><li><b>Top 10</b><span>{"Do 4º ao 10º do ranking geral" if pt else "#4 to #10 all time"}</span></li><li><b>{"Nível" if pt else "Level"}</b><span>{"Muda conforme seus pontos, do Saibaman ao Instinto Superior" if pt else "Changes with your points, from Saibaman to Ultra Instinct"}</span></li></ul></section></aside></div>{ad(L, "wide")}"""
+    write(path, page(L, '', path, ("Ranking dos usuários" if pt else "User ranking"), ("Os usuários que mais participam da comunidade do PRO Dragon Hub, com pódio e mapa de níveis." if pt else "The most active users in the PRO Dragon Hub community, with a podium and level map."), body, po['ranking'], None))
+
+    path = p['avatar']; r = r_of(path)
+    body = f"""<div class="pagehead">{sectitle("Monte seu avatar" if pt else "Build your avatar")}<p>{"Crie o seu guerreiro: pele, cabelo, roupa, calçado, acessórios, aura e fundo. Ele aparece ao lado do seu nome nos comentários, no perfil e no ranking. Quem é membro do canal libera itens exclusivos." if pt else "Create your own fighter: skin, hair, outfit, shoes, accessories, aura and background. It shows next to your name on comments, your profile and the ranking. Channel members unlock exclusive items."}</p></div>
+<div id="avbuilder" class="cmroot"><p class="count">{"Carregando o montador..." if pt else "Loading the builder..."}</p></div>
+<noscript><p>{"Ative o JavaScript para montar seu avatar." if pt else "Turn on JavaScript to build your avatar."}</p></noscript>{ad(L, "wide")}"""
+    write(path, page(L, '', path, ("Monte seu avatar" if pt else "Build your avatar"), ("Monte seu avatar de guerreiro com roupas, cabelos, calçados e auras no PRO Dragon Hub." if pt else "Build your fighter avatar with outfits, hairstyles, shoes and auras on PRO Dragon Hub."), body, po['avatar'], None))
 
     write('assets/avatares.js', 'window.AVATARES=' + json.dumps([dict(k=k, n=n, img=thumb(vid, 'mqdefault'), pos=POS.get(k, '50% 50%')) for k, n, vid, *_ in CHARS], ensure_ascii=False) + ';')
     # quiz relâmpago: uma página por matéria, sem o gabarito (ele fica no Supabase)
@@ -1004,8 +1065,24 @@ def build_lang(L):
     path = p['quiz']; r = r_of(path)
     tiles = ''.join(f'<a class="wikitile" href="{r}{p[k_]}">{ball_svg(n_)}<b>{e(t_)}</b><small>{e(i_)}</small></a>' for (k_, _, t_, i_), n_ in zip(pages_q, (1, 2)))
     tiles += f'<a class="wikitile" href="{r}{p["tier"]}">{ball_svg(3)}<b>{"Monte sua tier list" if L == "pt" else "Make your tier list"}</b><small>{"Arraste os personagens, salve a imagem e compartilhe" if L == "pt" else "Drag the characters, save the image and share it"}</small></a>'
-    write(path, page(L, 'quiz', path, 'Quiz', ('Quizzes de Dragon Ball para jogar e compartilhar com os amigos.' if L == 'pt' else 'Dragon Ball quizzes to play and share with friends.'),
-          f'<div class="pagehead">{sectitle("Quiz")}<p>{e("Quizzes de Dragon Ball para jogar e compartilhar com os amigos." if L == "pt" else "Dragon Ball quizzes to play and share with friends.")}</p></div><div class="wikigrid small">{tiles}</div>{ad(L, "wide")}', po['quiz'], aside_html(L, r)))
+    pt = L == 'pt'
+    dq = [dict(q=q[0 if pt else 1], o=[o[0 if pt else 1] for o in opts], a=ans, x=ex[0 if pt else 1]) for (q, opts, ans, ex) in quiz_data.TRIVIA]
+    tipos = {'noticia': ('Notícias', 'News'), 'teoria': ('Teorias', 'Theories'), 'analise': ('Análises', 'Analysis'), 'guia': ('Guias', 'Guides')}
+    qcards = ''
+    for a in AL:
+        if a['slug'] not in QM: continue
+        tk_ = a['tipo'] if a['tipo'] in tipos else 'noticia'
+        qcards += f'<a class="qqcard" data-cat="{tk_}" data-qq="{a["slug"]}" href="{r}{p["qquiz"].format(a["slug"])}" target="_blank" rel="noopener"><img loading="lazy" class="{hqcls(imgid(a, L)).strip()}" src="{thumb(imgid(a, L), "mqdefault")}" alt=""><span><small>{e(tipos[tk_][0 if pt else 1])} · 3 {"perguntas" if pt else "questions"}</small><b>{e(a[L]["titulo"])}</b></span><em class="qqdone" hidden>{"Feito" if pt else "Done"}</em></a>'
+    chips = f'<button type="button" class="fchip" data-f="" aria-pressed="true">{"Todos" if pt else "All"}</button>' + ''.join(f'<button type="button" class="fchip" data-f="{k_}" aria-pressed="false">{e(v_[0 if pt else 1])}</button>' for k_, v_ in tipos.items() if f'data-cat="{k_}"' in qcards)
+    body_q = f"""<div class="pagehead">{sectitle("Quiz")}<p>{e("Teste o quanto você sabe de Dragon Ball, descubra seu guerreiro, monte sua tier list e ganhe pontos no ranking." if pt else "Test how much you know about Dragon Ball, find your fighter, build your tier list and earn ranking points.")}</p></div>
+<div class="quizhub">
+<section class="dq" data-dq="{e(json.dumps(dq, ensure_ascii=False, separators=(',', ':')))}" aria-labelledby="dq-t"><div class="dqhead"><span class="dqball" aria-hidden="true">{ball_svg(4)}</span><div><h2 id="dq-t">{"Pergunta do dia" if pt else "Question of the day"}</h2><p class="count" data-dq-date></p></div><p class="dqstreak" data-dq-streak></p></div><p class="dqq" data-dq-q></p><div class="dqopts" data-dq-o></div><p class="dqx" data-dq-x role="status" aria-live="polite"></p><p class="count">{"Uma pergunta nova todo dia. Volte amanhã para manter a sequência." if pt else "A new question every day. Come back tomorrow to keep your streak."}</p></section>
+<aside class="qstats"><div><b data-qs="best">–</b><span>{"Seu recorde no teste" if pt else "Your best quiz score"}</span></div><div><b data-qs="done">0</b><span>{"Quizzes relâmpago feitos" if pt else "Quick quizzes done"}</span></div><div><b>{len(quiz_data.TRIVIA)}</b><span>{"Perguntas no banco do teste" if pt else "Questions in the quiz bank"}</span></div><a class="cta" href="{r}{p['ranking']}">{"Ver o ranking" if pt else "See the ranking"}</a></aside>
+</div>
+<section style="margin-top:34px">{sectitle("Jogos" if pt else "Games")}<div class="wikigrid small">{tiles}<a class="wikitile" href="{r}{p['avatar']}">{ball_svg(5)}<b>{"Monte seu avatar" if pt else "Build your avatar"}</b><small>{"Crie seu guerreiro e use no perfil" if pt else "Create your fighter and use it on your profile"}</small></a></div></section>
+{ad(L, "wide")}
+<section style="margin-top:34px" data-filterbox>{sectitle("Quiz relâmpago das matérias" if pt else "Story quick quizzes")}<p class="count">{"Três perguntas sobre cada matéria. Abre em outra aba, a resposta não aparece na tela e cada acerto vale pontos no ranking." if pt else "Three questions about each story. Opens in another tab, the answers are never shown, and every right answer earns ranking points."}</p><div class="fchips" role="group" aria-label="{"Filtrar" if pt else "Filter"}">{chips}</div><div class="qqgrid">{qcards}</div></section>"""
+    write(path, page(L, 'quiz', path, 'Quiz', ('Quizzes de Dragon Ball: pergunta do dia, teste, qual guerreiro você seria, tier list e quiz relâmpago das matérias.' if pt else 'Dragon Ball quizzes: question of the day, trivia, which fighter are you, tier list and story quick quizzes.'), body_q, po['quiz'], aside_html(L, r)))
 
     # tier list
     path = p['tier']; r = r_of(path)
@@ -1072,7 +1149,7 @@ def build_lang(L):
                       if L == 'pt' else '<section class="prose" id="acessibilidade"><h2>Accessibility</h2><p>We want every fan to be able to use this site, including people who are blind, deaf, have low vision or find reading hard. That is why:</p><ul><li>Every page can be <b>listened to</b>. The player shows the time, lets you pause and pick up where you stopped, go back or forward one passage and change the speed. You can also tap any paragraph to listen from there. The passage being read is highlighted in the text.</li><li>In the accessibility panel you can turn on <b>captions</b> for every video, when YouTube has them.</li><li>You can also <b>enlarge text</b>, use an <b>easy-read font</b>, add <b>wider spacing</b>, <b>highlight links</b>, switch on <b>high contrast</b> and <b>pause animations</b>. The site remembers your choice on this device.</li><li>The site works with screen readers and the keyboard alone, and respects your device\'s reduced motion setting.</li></ul><p>Found a barrier? Tell us through the contact page.</p></section>')
         write(path, page(L, 'about' if key == 'about' else '', path, title, title, f'<div class="pagehead">{sectitle(title, ballz=False)}</div><div class="prose">{content}</div>{extra}', po[key]))
 
-POS = {'goku': '74% 40%', 'vegeta': '55% 40%', 'beerus': '26% 40%', 'whis': '52% 40%', 'freeza': '55% 40%', 'zeno': '68% 40%', 'daishinkan': '30% 40%', 'gohan': '35% 40%', 'gogeta': '22% 40%', 'caulifla': '35% 40%', 'vegetto': '22% 45%', 'broly': '18% 40%', 'majin-boo': '42% 30%', 'gomah': '62% 30%', 'shenlong': '82% 40%'}
+POS = {'goku': '74% 40%', 'vegeta': '80% 40%', 'beerus': '88% 45%', 'whis': '52% 40%', 'freeza': '55% 40%', 'zeno': '68% 40%', 'daishinkan': '30% 40%', 'gohan': '40% 30%', 'gogeta': '22% 40%', 'caulifla': '35% 40%', 'vegetto': '22% 45%', 'broly': '18% 40%', 'majin-boo': '42% 30%', 'gomah': '62% 30%', 'shenlong': '82% 40%'}
 
 INFO = {
  'pt': [
@@ -1113,4 +1190,16 @@ if __name__ == '__main__':
         fh.write('-- Gabarito do quiz relâmpago. Gerado pelo build: rode no SQL Editor do Supabase sempre que entrar matéria nova.\n')
         fh.write('insert into public.quiz_gabarito (pagina, idx, correta) values\n' + ',\n'.join(f"  ('{pg}', {k}, {c})" for pg, k, c in GABARITO) + '\non conflict (pagina, idx) do update set correta = excluded.correta;\n')
     n = sum(len(f) for _, _, f in os.walk(OUT))
+    # conferência: nenhuma foto repetida na mesma página
+    rep = []
+    for root_, _, fs in os.walk(OUT):
+        for fn in fs:
+            if not fn.endswith('.html'): continue
+            h = open(os.path.join(root_, fn), encoding='utf-8').read()
+            if '<main' not in h: continue
+            m = h[h.index('<main'):h.index('</main>')]
+            m = re.sub(r'data-(?:video|hq2?)="[^"]*"', '', m)
+            ids = [gid(i) for i in re.findall(r'vi/([A-Za-z0-9_-]{11})/(?!hq[123])', m)]
+            if len(ids) != len(set(ids)): rep.append(fn)
+    if rep: print('AVISO: foto repetida em', rep)
     print('ok', n, 'arquivos;', len(ART), 'matérias;', len(VIDEOS['pt']), 'vídeos PT;', len(VIDEOS['en']), 'vídeos EN;', len(SHORTS['pt']), 'shorts PT;', len(SHORTS['en']), 'shorts EN;', len(urls), 'no sitemap;', DOMAIN or 'sem domínio')

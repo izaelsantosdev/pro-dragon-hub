@@ -24,7 +24,7 @@ SERIES = [
    texto='Dragon Ball Z starts five years after Dragon Ball ends, when Raditz lands on Earth and reveals that Goku is a Saiyan. From there the fights get bigger, the villains come from space and Super Saiyan is born.\n\nThere are four big sagas: Saiyans, Frieza, Androids and Cell, and Majin Buu. Dragon Ball Kai retells the same story without filler and closer to the manga.',
    faq=[('Dragon Ball Z or Kai?', 'Kai is shorter and closer to the manga. Z is the full version, with filler episodes.'), ('How many episodes does Dragon Ball Z have?', '291 episodes, aired in Japan from 1989 to 1996.')])),
 
- dict(slug='dragon-ball-gt', nome='Dragon Ball GT', saga_idx=None, foto=None, vids=dict(serie='GT'),
+ dict(slug='dragon-ball-gt', nome='Dragon Ball GT', saga_idx=None, foto=('bAQnsnYfzCU', '50% 40%'), vids=dict(serie='GT'),
   chars=['goku', 'vegeta', 'gogeta'],
   sagas_extra=[('Saga das Esferas Negras', 'Black Star Dragon Ball saga', 'Goku vira criança por um pedido e viaja pelo espaço com Trunks e Pan atrás das esferas.', 'Goku is turned back into a kid by a wish and travels through space with Trunks and Pan to find the balls.'),
                ('Saga de Baby', 'Baby saga', 'O parasita Baby, último dos Tsufurujins, domina Vegeta e quase toda a Terra.', 'The parasite Baby, last of the Tuffles, takes over Vegeta and almost all of Earth.'),
@@ -39,7 +39,7 @@ SERIES = [
    texto='Dragon Ball GT was made by Toei without an Akira Toriyama manga; he only designed the main characters\' new looks. The story starts with Goku turned back into a kid and ends with one of the franchise\'s most remembered farewells.\n\nSince Dragon Ball Super went another way after Z, GT now works as an alternate story. It gave us Super Saiyan 4, which returned to the anime in Dragon Ball Daima.',
    faq=[('Is Dragon Ball GT canon?', 'GT does not follow the Super timeline. It is an anime-only alternate sequel.'), ('How many episodes does Dragon Ball GT have?', '64 episodes, aired in Japan from 1996 to 1997.')])),
 
- dict(slug='dragon-ball-super', nome='Dragon Ball Super', saga_idx=3, foto=('KNP1akZoEBQ', '52% 40%'), vids=dict(serie='Super'),
+ dict(slug='dragon-ball-super', nome='Dragon Ball Super', saga_idx=3, foto=('Rw7F9pBPlck', '50% 40%'), vids=dict(serie='Super'),
   chars=['goku', 'vegeta', 'beerus', 'whis', 'zeno', 'daishinkan', 'caulifla', 'freeza'],
   pt=dict(dek='Deuses, anjos, multiverso e o Torneio do Poder: a fase de Dragon Ball depois de Majin Boo.',
    fatos=[('Exibição', '2015 a 2018'), ('Episódios', '131'), ('Mangá', 'Toyotarou, a partir da história de Toriyama'), ('Onde entra', 'Depois de Daima, antes do final de Z')],
@@ -50,7 +50,7 @@ SERIES = [
    texto='Dragon Ball Super starts with Beerus, the God of Destruction, waking up to find the Super Saiyan God. The series introduces the angels, the 12 universes, Zeno and the Tournament of Power, and takes Goku and Vegeta to forms like Blue and Ultra Instinct.\n\nToyotarou\'s manga goes past the anime with the Moro and Granola arcs. The movies Broly (2018) and Super Hero (2022) continue the story, and in 2026 the start of the series got a new version in Dragon Ball Super: Beerus.',
    faq=[('How many episodes does Dragon Ball Super have?', '131 episodes, aired in Japan from 2015 to 2018.'), ('Is Dragon Ball Super continuing in anime?', 'The Moro arc is set to become anime in the announced Dragon Ball Super: The Galactic Patrol. Meanwhile, Dragon Ball Super: Beerus remakes the start of the series.')])),
 
- dict(slug='dragon-ball-daima', nome='Dragon Ball Daima', saga_idx=2, foto=None, vids=dict(serie='Daima'),
+ dict(slug='dragon-ball-daima', nome='Dragon Ball Daima', saga_idx=2, foto=('GaxaTdLWkJ8', '50% 35%'), vids=dict(serie='Daima'),
   chars=['goku', 'vegeta'],
   pt=dict(dek='A última história criada por Akira Toriyama: Goku criança de novo, no Reino Demoníaco.',
    fatos=[('Exibição', '2024 a 2025'), ('Episódios', '20'), ('História', 'Akira Toriyama'), ('Onde entra', 'Depois da saga Majin Boo, antes de Super')],

@@ -543,6 +543,7 @@
         qb.innerHTML = '<div class="qresult score"><span class="qball">' + ok + '<small>/' + TV.length + '</small></span><div><p class="qkicker">' + X.score + '</p><h2>' + ok + ' ' + X.of + ' ' + TV.length + '</h2><p>' + esc5(lv) + '</p><p><button type="button" class="cta" data-again>' + X.again + '</button></p>' + imgBtns() + share(shareText, base) + '</div></div>';
         qb.querySelector('[data-again]').addEventListener('click', function(){ newRoundT(); ask(0); });
         try{ document.dispatchEvent(new CustomEvent('pdh:quiz', {detail:{ok:score, total:total}})); }catch(_){}
+        try{ var bst = +localStorage.getItem('pdh-quiz-best') || 0; if(score > bst) localStorage.setItem('pdh-quiz-best', score); }catch(_){}
       }
       function ask(i){
         if(i >= TV.length) return end();
@@ -983,4 +984,60 @@
     document.head.appendChild(sc);
     document.querySelectorAll('.ad:not([data-lazy-ad])').forEach(fillAd);
   }
+
+  // ---- páginas de hub: pergunta do dia, filtros, curiosidades, buscador de produtos ----
+  (function(){
+    var PTL = (document.documentElement.lang || 'pt').indexOf('pt') === 0;
+    function ls(k, d){ try{ var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(_){ return d; } }
+    function lset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
+    function esc2(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    // pergunta do dia
+    var dq = document.querySelector('[data-dq]');
+    if(dq){
+      var Qs = JSON.parse(dq.dataset.dq), now = new Date(), day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5), today = String(day);
+      var q = Qs[(day * 37) % Qs.length], st = ls('pdh-dq', {}), mine = st[today];
+      dq.querySelector('[data-dq-date]').textContent = now.toLocaleDateString(PTL ? 'pt-BR' : 'en-US', {weekday: 'long', day: 'numeric', month: 'long'});
+      dq.querySelector('[data-dq-q]').textContent = q.q;
+      function streak(){ var n = 0, d = day; while(st[String(d)] && st[String(d)].ok){ n++; d--; } return n; }
+      function paint(){
+        var box = dq.querySelector('[data-dq-o]');
+        box.innerHTML = q.o.map(function(o, i){ var cls = ''; if(mine){ if(i === q.a) cls = 'ok'; else if(i === mine.pick) cls = 'bad'; } return '<button type="button" class="' + cls + '" data-i="' + i + '"' + (mine ? ' disabled' : '') + '>' + esc2(o) + '</button>'; }).join('');
+        dq.querySelector('[data-dq-x]').textContent = mine ? ((mine.ok ? (PTL ? 'Acertou! ' : 'Correct! ') : (PTL ? 'Não foi dessa vez. ' : 'Not this time. ')) + q.x) : '';
+        var sk = streak(); dq.querySelector('[data-dq-streak]').textContent = sk ? (PTL ? 'Sequência: ' : 'Streak: ') + sk + (PTL ? (sk === 1 ? ' dia' : ' dias') : (sk === 1 ? ' day' : ' days')) : '';
+      }
+      dq.querySelector('[data-dq-o]').addEventListener('click', function(e){ var b = e.target.closest('button[data-i]'); if(!b || mine) return; var i = +b.dataset.i; mine = {pick: i, ok: i === q.a}; st[today] = mine; lset('pdh-dq', st); paint(); });
+      paint();
+    }
+    // números do quiz
+    var qs = document.querySelectorAll('[data-qs]');
+    if(qs.length){ var best = ls('pdh-quiz-best', null), done = ls('pdh-qq-done', []); qs.forEach(function(el){ if(el.dataset.qs === 'best') el.textContent = best === null ? '–' : best + '/10'; if(el.dataset.qs === 'done') el.textContent = done.length; }); }
+    var dn = ls('pdh-qq-done', []);
+    document.querySelectorAll('[data-qq]').forEach(function(c){ if(dn.indexOf(c.dataset.qq) >= 0){ c.classList.add('done'); var m = c.querySelector('.qqdone'); if(m) m.hidden = false; } });
+    // filtros por categoria e busca
+    document.querySelectorAll('[data-filterbox]').forEach(function(fb){
+      var items = fb.querySelectorAll('[data-cat]'), chips = fb.querySelectorAll('.fchip[data-f]'), search = fb.querySelector('[data-search]'), empty = fb.querySelector('[data-empty]'), cat = '';
+      function apply(){
+        var t = search ? search.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '') : '', shown = 0;
+        items.forEach(function(it){ var okc = !cat || it.dataset.cat === cat, okt = !t || it.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(t) >= 0; it.hidden = !(okc && okt); if(!it.hidden) shown++; });
+        if(empty) empty.hidden = shown > 0;
+      }
+      chips.forEach(function(c){ c.addEventListener('click', function(){ cat = c.dataset.f; chips.forEach(function(x){ x.setAttribute('aria-pressed', x === c); }); apply(); }); });
+      if(search) search.addEventListener('input', apply);
+    });
+    // curiosidades
+    var fx = document.querySelector('[data-facts]');
+    if(fx){
+      var F = JSON.parse(fx.dataset.facts), k = Math.floor(Math.random() * F.length), root = (window.PDH && window.PDH.root) || '';
+      function show(){ var f = F[k % F.length]; fx.querySelector('[data-fact-t]').textContent = f.t; var a = fx.querySelector('[data-fact-u]'); a.textContent = (PTL ? 'Leia mais em: ' : 'Read more in: ') + f.w; a.href = root + f.u; }
+      fx.querySelector('[data-fact-next]').addEventListener('click', function(){ k += 1 + Math.floor(Math.random() * 3); show(); });
+      show();
+    }
+    // buscador de produtos por personagem
+    var cf = document.querySelector('[data-cfind]');
+    if(cf){
+      var base = cf.dataset.cfind, sel = cf.querySelector('[data-cfchar]');
+      function links(){ cf.querySelectorAll('.cpick').forEach(function(a){ a.href = base + encodeURIComponent('dragon ball ' + sel.value + ' ' + a.dataset.kind).replace(/%20/g, '+'); if(window.AMAZON_TAG) a.href += '&tag=' + encodeURIComponent(window.AMAZON_TAG); a.setAttribute('aria-label', a.textContent + ': ' + sel.value); }); }
+      sel.addEventListener('change', links); links();
+    }
+  })();
 })();

@@ -20,7 +20,12 @@ drop policy if exists "cada um edita o seu" on public.profiles;
 create policy "cada um edita o seu" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
 -- ninguém mexe nos próprios pontos: só nestas colunas
 revoke update on public.profiles from anon, authenticated;
-grant update (apelido, avatar, avatar_desc, bio, favorito, lang) on public.profiles to authenticated;
+-- v20: selo de admin e avatar montado
+alter table public.profiles add column if not exists admin boolean not null default false;
+alter table public.profiles add column if not exists avatar_cfg jsonb;
+alter table public.profiles drop constraint if exists avatar_cfg_tamanho;
+alter table public.profiles add constraint avatar_cfg_tamanho check (avatar_cfg is null or (jsonb_typeof(avatar_cfg) = 'object' and pg_column_size(avatar_cfg) < 1500));
+grant update (apelido, avatar, avatar_cfg, bio, favorito, lang) on public.profiles to authenticated;
 
 -- perfil criado sozinho quando alguém cria a conta
 create or replace function public.novo_usuario() returns trigger
@@ -227,32 +232,33 @@ end $$;
 grant execute on function public.completar_missao() to authenticated;
 
 -- 11. Destaques da comunidade na página inicial: fã da semana e teoria mais votada do mês
+drop function if exists public.destaques(text);
 create or replace function public.destaques(idioma text)
-returns table (tipo text, usuario uuid, apelido text, avatar text, pontos bigint, post bigint, titulo text, texto text, pagina text, votos bigint)
+returns table (tipo text, usuario uuid, apelido text, avatar text, avatar_cfg jsonb, pontos bigint, post bigint, titulo text, texto text, pagina text, votos bigint)
 language sql stable security definer set search_path = public as $$
-  (select 'fa'::text, p.id, p.apelido, p.avatar, sum(l.valor)::bigint, null::bigint, null::text, null::text, null::text, null::bigint
+  (select 'fa'::text, p.id, p.apelido, p.avatar, p.avatar_cfg, sum(l.valor)::bigint, null::bigint, null::text, null::text, null::text, null::bigint
      from public.pontos_log l join public.profiles p on p.id = l.usuario
     where p.lang = idioma and l.criado_em >= date_trunc('week', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'
-    group by p.id order by 5 desc limit 3)
+    group by p.id order by 6 desc limit 3)
   union all
-  (select 'teoria', p.id, p.apelido, p.avatar, null, t.id, t.titulo, t.texto, t.pagina, count(v.*) filter (where v.valor = 1)
+  (select 'teoria', p.id, p.apelido, p.avatar, p.avatar_cfg, null, t.id, t.titulo, t.texto, t.pagina, count(v.*) filter (where v.valor = 1)
      from public.posts t join public.profiles p on p.id = t.autor left join public.votos v on v.post = t.id
     where t.tipo = 'teoria' and t.lang = idioma and not t.oculto and t.criado_em >= now() - interval '30 days'
-    group by t.id, p.id order by 10 desc, t.criado_em desc limit 1);
+    group by t.id, p.id order by 11 desc, t.criado_em desc limit 1);
 $$;
 grant execute on function public.destaques(text) to anon, authenticated;
 
 -- ranking com o selo de apoiador
 drop function if exists public.ranking(text, text);
 create or replace function public.ranking(periodo text default 'geral', idioma text default null)
-returns table (id uuid, apelido text, avatar text, pontos bigint, apoiador boolean)
+returns table (id uuid, apelido text, avatar text, avatar_cfg jsonb, pontos bigint, total bigint, apoiador boolean, admin boolean)
 language sql stable security definer set search_path = public as $$
-  select p.id, p.apelido, p.avatar,
+  select p.id, p.apelido, p.avatar, p.avatar_cfg,
          case when periodo = 'semana' then coalesce((select sum(l.valor) from public.pontos_log l where l.usuario = p.id and l.criado_em >= date_trunc('week', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'), 0)
-              else p.pontos end::bigint as pontos, p.apoiador
+              else p.pontos end::bigint as pontos, p.pontos::bigint as total, p.apoiador, p.admin
     from public.profiles p
    where idioma is null or p.lang = idioma
-   order by 4 desc, p.criado_em
+   order by 5 desc, p.criado_em
    limit 50;
 $$;
 grant execute on function public.ranking(text, text) to anon, authenticated;
@@ -344,3 +350,37 @@ begin
   end if;
 end $$;
 grant execute on function public.marcar_visita() to authenticated;
+
+-- 15. v20: selos, mapa de níveis e avatar montado
+-- top 10 do ranking geral (medalhas e selo Top 10 ao lado do nome)
+create or replace function public.top_geral()
+returns table (id uuid, pos int)
+language sql stable security definer set search_path = public as $$
+  select p.id, (row_number() over (order by p.pontos desc, p.criado_em))::int
+    from public.profiles p where p.pontos > 0 order by p.pontos desc, p.criado_em limit 10;
+$$;
+grant execute on function public.top_geral() to anon, authenticated;
+
+-- quantos usuários chegaram em cada nível (mapa da jornada)
+create or replace function public.niveis()
+returns table (nivel int, total bigint)
+language sql stable security definer set search_path = public as $$
+  select n.nivel, count(p.id)
+    from (values (0, 0), (1, 500), (2, 2000), (3, 6000), (4, 12000), (5, 25000)) as n(nivel, minimo)
+    left join public.profiles p on p.pontos >= n.minimo
+   group by n.nivel order by n.nivel;
+$$;
+grant execute on function public.niveis() to anon, authenticated;
+
+-- itens exclusivos do avatar (os que começam com x_) só para apoiador ou admin; ninguém marca a si mesmo como admin ou apoiador
+create or replace function public.conferir_avatar() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.avatar_cfg is not null and not (coalesce(new.apoiador, false) or coalesce(new.admin, false))
+     and exists (select 1 from jsonb_each_text(new.avatar_cfg) x where x.value like 'x\_%') then
+    raise exception 'Itens exclusivos de apoiadores';
+  end if;
+  return new;
+end $$;
+drop trigger if exists ao_salvar_avatar on public.profiles;
+create trigger ao_salvar_avatar before insert or update of avatar_cfg on public.profiles for each row execute function public.conferir_avatar();

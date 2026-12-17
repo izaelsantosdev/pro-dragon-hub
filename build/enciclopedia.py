@@ -3,7 +3,7 @@
 # 'kw' acha vídeos dos canais sobre o tema; 'foto' só usa capas já revisadas (sem texto na imagem).
 
 WIKI = [
- dict(key='transformacoes', stars=1, pt_slug='transformacoes', en_slug='transformations', foto=('CzcP3L9acWE', '74% 40%'),
+ dict(key='transformacoes', stars=1, pt_slug='transformacoes', en_slug='transformations', foto=('xyBc_5-HmpM', '50% 40%'),
   chars=['goku', 'vegeta', 'gohan', 'freeza', 'gogeta'],
   kw=r'ssj|super saiyajin|super sayajin|super saiyan|instinto|ultra instinct|ultra ego|\bblue\b|transforma|oozaru|macaco|monkey|beast|black fr|forma final|final form|true form|verdadeira forma',
   pt=dict(titulo='Transformações', dek='Do Oozaru ao Instinto Superior: como cada forma surgiu, quem usa e o que ela muda na luta.'),
@@ -35,7 +35,7 @@ WIKI = [
     'The Fusion Dance joins two fighters of similar size for 30 minutes: that is how Gotenks and Gogeta are born.\n\nThe Potara earrings, worn by the Supreme Kais, create Vegito. For gods the fusion is permanent; for mortals it wears off after a while.'),
   ]),
 
- dict(key='esferas', stars=2, pt_slug='esferas-do-dragao', en_slug='dragon-balls', foto=None,
+ dict(key='esferas', stars=2, pt_slug='esferas-do-dragao', en_slug='dragon-balls', foto=('KODTBOdzTHs', '50% 40%'),
   chars=['zeno'],
   kw=r'esfera|shenlong|shenron|porunga|zarama|zalama|desejo|\bwish',
   pt=dict(titulo='Esferas do Dragão', dek='As esferas da Terra, de Namekusei, as Super Esferas, as Esferas Negras e as do Reino Demoníaco.'),
@@ -121,7 +121,7 @@ WIKI = [
     'In Brazil, Super: Beerus got its Portuguese dub on Crunchyroll on November 12, 2026, with Wendel Bezerra, Alfredo Rollo, Marcelo Pissardini (Beerus) and Felipe Grinnan (Whis) back in their roles.'),
   ]),
 
- dict(key='deuses', stars=6, pt_slug='deuses-e-universos', en_slug='gods-and-universes', foto=('Xc9MdwObwDY', '68% 40%'),
+ dict(key='deuses', stars=6, pt_slug='deuses-e-universos', en_slug='gods-and-universes', foto=('TMNOZJ_z3vs', '50% 40%'),
   chars=['zeno', 'daishinkan', 'beerus', 'whis', 'caulifla'],
   kw=r'zeno|daishinkan|grand priest|\banjo|\bangel|hakaishin|deus da destrui|god of destruction|universo|universe|multiverso|multiverse|makai',
   pt=dict(titulo='Deuses e universos', dek='Zeno, o Grande Sacerdote, os Deuses da Destruição, os anjos e como funcionam os 12 universos.'),
@@ -144,7 +144,7 @@ WIKI = [
     'Dragon Ball Daima explores the Demon Realm, a separate world with its own kings and rules, and the place Dabura comes from.'),
   ]),
 
- dict(key='tecnicas', stars=7, pt_slug='tecnicas', en_slug='techniques', foto=None,
+ dict(key='tecnicas', stars=7, pt_slug='tecnicas', en_slug='techniques', foto=('HM7h4DpxE6Y', '40% 40%'),
   chars=['goku', 'vegeta', 'beerus'],
   kw=r'kamehameha|genki|spirit bomb|teleport|transmiss|\bhakai\b|t[ée]cnica|technique|sala do tempo|time chamber|fus[aã]o|fusion|potara|senzu',
   pt=dict(titulo='Técnicas e golpes', dek='Kamehameha, Genki Dama, Teletransporte, Sala do Tempo: o glossário dos golpes e truques da série.'),

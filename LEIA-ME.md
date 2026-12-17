@@ -89,3 +89,10 @@ O botão azul no canto da tela abre o painel de acessibilidade:
 * Tamanho do texto, texto espaçado, fonte de leitura fácil, destacar links, alto contraste, pausar animações e legendas nos vídeos.
 
 Legendas: os vídeos abrem como no YouTube, sem legenda forçada. Quem precisa liga "Legendas nos vídeos" no painel e todos os vídeos abrem com legenda.
+
+
+## Quizzes
+
+O teste de conhecimento sorteia 10 perguntas de um banco grande a cada partida e embaralha as respostas. O site lembra quais perguntas a pessoa já viu e mostra primeiro as que faltam. O "Qual guerreiro você seria?" sorteia 8 perguntas de um banco de 24. Para adicionar perguntas, edite build/quiz_data.py (tem um modelo no fim do arquivo).
+
+No fim dos dois quizzes dá para baixar uma imagem do resultado, com a logo e o endereço do site, pronta para postar nas redes.

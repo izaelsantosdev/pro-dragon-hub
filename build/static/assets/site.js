@@ -293,44 +293,167 @@
     var q0 = new URLSearchParams(location.search).get('q'); if(q0){ qi.value = q0; } run(); qi.focus();
   }
 
+  // desenho em canvas (tier list e quizzes)
+  function loadImg(src, cors){ return new Promise(function(ok){ var i = new Image(); if(cors) i.crossOrigin = 'anonymous'; i.onload = function(){ ok(i.naturalWidth > 120 ? i : null); }; i.onerror = function(){ ok(null); }; i.src = src; }); }
+  function siteUrl(){ var h = location.href.split('?')[0], m = h.match(/^https?:\/\/(.*?)\/(pt|en)\//); return m ? m[1] : location.host; }
+  function cover(ctx, img, x, y, w, h, pos){
+    var px = parseFloat(pos) / 100 || .5, py = parseFloat((pos || '').split(' ')[1]) / 100 || .5;
+    var s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
+    ctx.drawImage(img, (img.width - sw) * px, (img.height - sh) * py, sw, sh, x, y, w, h);
+  }
+  function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function star(ctx, cx, cy, R){ ctx.beginPath(); for(var k = 0; k < 10; k++){ var a = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? R * .45 : R; ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } ctx.closePath(); ctx.fill(); }
+  function dball(ctx, cx, cy, R, n){
+    var g = ctx.createRadialGradient(cx - R * .35, cy - R * .45, R * .1, cx, cy, R); g.addColorStop(0, '#fff3b0'); g.addColorStop(.45, '#ffb81c'); g.addColorStop(1, '#e06a00');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = Math.max(1.5, R * .08); ctx.strokeStyle = '#030717'; ctx.stroke();
+    var pos = {1:[[0,0]],2:[[-.3,0],[.3,0]],3:[[0,-.32],[-.32,.22],[.32,.22]],4:[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]],5:[[0,0],[-.42,-.42],[.42,-.42],[-.42,.42],[.42,.42]],6:[[-.3,-.42],[.3,-.42],[-.3,0],[.3,0],[-.3,.42],[.3,.42]],7:[[0,0],[0,-.5],[0,.5],[-.45,-.27],[.45,-.27],[-.45,.27],[.45,.27]]}[n];
+    ctx.fillStyle = '#d62828'; pos.forEach(function(p){ star(ctx, cx + p[0] * R, cy + p[1] * R, R * .2); });
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(cx - R * .32, cy - R * .5, R * .32, R * .13, -.45, 0, Math.PI * 2); ctx.fill();
+  }
+  function outlined(ctx, txt, x, y, fill, stroke, lw){ ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(txt, x, y); ctx.fillStyle = fill; ctx.fillText(txt, x, y); }
+  function wrapText(ctx, txt, maxW){ var words = String(txt).split(' '), lines = [], cur = ''; words.forEach(function(w){ var t = cur ? cur + ' ' + w : w; if(ctx.measureText(t).width > maxW && cur){ lines.push(cur); cur = w; } else cur = t; }); if(cur) lines.push(cur); return lines; }
+  function shuffle(a){ a = a.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function cardBase(W, H){
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H; var ctx = cv.getContext('2d');
+    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#1c2c6b'); bg.addColorStop(.4, '#0f1a44'); bg.addColorStop(1, '#070c22'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    var glow = ctx.createRadialGradient(W / 2, H * .42, 10, W / 2, H * .42, W * .62); glow.addColorStop(0, 'rgba(255,184,28,.40)'); glow.addColorStop(.5, 'rgba(255,107,0,.10)'); glow.addColorStop(1, 'rgba(255,107,0,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = .07; ctx.strokeStyle = '#ffd76a'; for(var k = 0; k < 46; k++){ var an = k / 46 * Math.PI * 2; ctx.lineWidth = k % 3 ? 2 : 5; ctx.beginPath(); ctx.moveTo(W / 2, H * .42); ctx.lineTo(W / 2 + Math.cos(an) * 2000, H * .42 + Math.sin(an) * 2000); ctx.stroke(); } ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; for(var k2 = 0; k2 < 80; k2++){ ctx.fillRect((k2 * 157) % W, (k2 * 97) % H, k2 % 5 ? 1.5 : 2.5, k2 % 5 ? 1.5 : 2.5); }
+    ctx.lineWidth = 6; ctx.strokeStyle = '#030717'; rr(ctx, 10, 10, W - 20, H - 20, 26); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,184,28,.65)'; rr(ctx, 18, 18, W - 36, H - 36, 22); ctx.stroke();
+    return {cv:cv, ctx:ctx};
+  }
+  async function cardHead(ctx, W, kicker){
+    var logo = await loadImg(ROOT + 'assets/logo.png', false);
+    if(logo){ var lw = 300, lh = lw * logo.height / logo.width; ctx.drawImage(logo, (W - lw) / 2, 34, lw, lh); }
+    ctx.textAlign = 'center'; ctx.font = '700 30px Archivo, Arial, sans-serif'; ctx.fillStyle = '#c3cee5'; ctx.fillText(kicker, W / 2, 200);
+  }
+  function cardFoot(ctx, W, H, cta){
+    var fy = H - 170;
+    for(var b2 = 1; b2 <= 7; b2++) dball(ctx, W / 2 + (b2 - 4) * 50, fy + 20, 19, b2);
+    ctx.textAlign = 'center'; ctx.font = '700 26px Archivo, Arial, sans-serif'; ctx.fillStyle = '#c3cee5'; ctx.fillText(cta, W / 2, fy + 84);
+    ctx.font = '42px Bangers, Impact, sans-serif'; outlined(ctx, siteUrl().toUpperCase(), W / 2, fy + 130, '#ffb81c', '#030717', 7);
+  }
+  function toBlob(cv){ return new Promise(function(ok){ cv.toBlob(function(b){ ok(b); }, 'image/png'); }); }
+  function saveBlob(b, name){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+  function canShareFiles(){ try{ return !!(navigator.canShare && navigator.canShare({files:[new File([''], 'x.png', {type:'image/png'})]})); }catch(_){ return false; } }
+
   // quiz
   var qb = document.getElementById('quiz');
   if(qb && window.QUIZ){
-    var Q = window.QUIZ, X = window.QTXT, kind = qb.dataset.kind, rr = qb.dataset.r;
+    var Q = window.QUIZ, X = window.QTXT, kind = qb.dataset.kind, rr2 = qb.dataset.r;
     var esc5 = function(x){ return String(x).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     var base = location.href.split('?')[0].split('#')[0];
     function share(text, url){
       return '<div class="share qshare"><a href="https://wa.me/?text=' + encodeURIComponent(text + ' ' + url) + '" target="_blank" rel="noopener">WhatsApp</a><a href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">X</a><button type="button" data-qcopy="' + esc5(url) + '">' + (L === 'pt' ? 'Copiar link' : 'Copy link') + '</button></div>';
     }
-    qb.addEventListener('click', function(e){ var b = e.target.closest('[data-qcopy]'); if(b){ try{ navigator.clipboard.writeText(b.dataset.qcopy); b.textContent = T.copied; }catch(_){} } });
+    function imgBtns(){
+      return '<div class="qimg"><button type="button" class="cta" data-qsave>' + X.saveimg + '</button>' + (canShareFiles() ? '<button type="button" class="cta ghost" data-qshareimg>' + X.shareimg + '</button>' : '') + '<p class="count">' + X.imghint + '</p></div>';
+    }
+    var makeImg = null, imgName = 'pro-dragon-hub.png', shareText = '';
+    qb.addEventListener('click', async function(e){
+      var b = e.target.closest('[data-qcopy]'); if(b){ try{ navigator.clipboard.writeText(b.dataset.qcopy); b.textContent = T.copied; }catch(_){} return; }
+      var sv = e.target.closest('[data-qsave],[data-qshareimg]'); if(!sv || !makeImg) return;
+      var old = sv.textContent; sv.textContent = X.making; sv.disabled = true;
+      try{
+        var blob = await makeImg();
+        if(sv.hasAttribute('data-qsave')) saveBlob(blob, imgName);
+        else await navigator.share({files:[new File([blob], imgName, {type:'image/png'})], title:'PRO Dragon Hub', text: shareText + ' ' + base});
+      }catch(_){}
+      sv.textContent = old; sv.disabled = false;
+    });
     function progress(i, n){ return '<div class="qprog"><span style="width:' + Math.round(i / n * 100) + '%"></span></div><p class="qcount">' + (i + 1) + ' ' + X.of + ' ' + n + '</p>'; }
+    // não repetir perguntas: guarda as últimas vistas neste aparelho e sorteia primeiro as que faltam
+    function drawQs(pool, n, key){
+      var seen = []; try{ seen = JSON.parse(localStorage.getItem(key) || '[]'); }catch(_){}
+      var fresh = shuffle(pool.filter(function(q){ return seen.indexOf(q.id) < 0; })), old = shuffle(pool.filter(function(q){ return seen.indexOf(q.id) >= 0; }));
+      var pick = fresh.concat(old).slice(0, n);
+      seen = seen.concat(pick.map(function(q){ return q.id; })); if(seen.length > pool.length - n) seen = seen.slice(-(pool.length - n));
+      try{ localStorage.setItem(key, JSON.stringify(seen)); }catch(_){}
+      return pick;
+    }
+    async function fonts(){ try{ await document.fonts.load('60px Bangers'); await document.fonts.load('700 20px Archivo'); }catch(_){} }
     if(kind === 'pers'){
-      var P = Q.pers, pts = {}, max = {};
-      P.qs.forEach(function(q){ var seen = {}; q.o.forEach(function(o){ o.c.forEach(function(c){ if(!seen[c]){ max[c] = (max[c] || 0) + 1; seen[c] = 1; } }); }); });
+      var P = Q.pers, pts = {}, max = {}, QS = [];
+      function newRoundP(){
+        QS = drawQs(P.qs, 8, 'pdh-qp-' + L).map(function(q){ return {q:q.q, o:shuffle(q.o)}; });
+        pts = {}; max = {};
+        QS.forEach(function(q){ var seen = {}; q.o.forEach(function(o){ o.c.forEach(function(c){ if(!seen[c]){ max[c] = (max[c] || 0) + 1; seen[c] = 1; } }); }); });
+      }
       function result(k){
         var R = P.res[k]; var url = base + '?r=' + k;
-        qb.innerHTML = '<div class="qresult"><img src="' + R.img + '" alt="" style="object-position:' + R.pos + '"><div><p class="qkicker">' + X.you + '</p><h2>' + esc5(R.n) + '</h2><p>' + esc5(R.d) + '</p><p><a class="cta ghost" href="' + rr + R.u + '">' + X.seeprof + '</a> <button type="button" class="cta" data-again>' + X.again + '</button></p>' + share((L === 'pt' ? 'Deu ' : 'I got ') + R.n + (L === 'pt' ? ' no quiz do PRO Dragon Hub! E você?' : ' on the PRO Dragon Hub quiz! What about you?'), url) + '</div></div>';
-        qb.querySelector('[data-again]').addEventListener('click', function(){ pts = {}; ask(0); history.replaceState(null, '', base); });
+        shareText = (L === 'pt' ? 'Deu ' : 'I got ') + R.n + (L === 'pt' ? ' no quiz do PRO Dragon Hub! E você?' : ' on the PRO Dragon Hub quiz! What about you?');
+        imgName = (L === 'pt' ? 'meu-guerreiro-' : 'my-fighter-') + k + '.png';
+        makeImg = async function(){
+          await fonts();
+          var W = 1080, H = 1350, c = cardBase(W, H), ctx = c.ctx;
+          await cardHead(ctx, W, X.kpers);
+          var img = await loadImg(R.big, true) || await loadImg(R.img, true);
+          var px = 140, py = 236, pw = W - 280, ph = 560;
+          ctx.save(); ctx.shadowColor = 'rgba(255,184,28,.55)'; ctx.shadowBlur = 40; ctx.fillStyle = '#0b1331'; rr(ctx, px, py, pw, ph, 24); ctx.fill(); ctx.restore();
+          ctx.save(); rr(ctx, px, py, pw, ph, 24); ctx.clip();
+          if(img) cover(ctx, img, px, py, pw, ph, R.pos); else { ctx.fillStyle = '#26345f'; ctx.fillRect(px, py, pw, ph); }
+          var sh = ctx.createLinearGradient(0, py + ph - 200, 0, py + ph); sh.addColorStop(0, 'rgba(3,7,23,0)'); sh.addColorStop(1, 'rgba(3,7,23,.95)'); ctx.fillStyle = sh; ctx.fillRect(px, py + ph - 200, pw, 200);
+          ctx.restore();
+          ctx.lineWidth = 5; ctx.strokeStyle = '#ffb81c'; rr(ctx, px, py, pw, ph, 24); ctx.stroke();
+          ctx.textAlign = 'center'; ctx.font = '700 30px Archivo, Arial, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(X.you, W / 2, py + ph - 96);
+          ctx.font = '120px Bangers, Impact, sans-serif';
+          var tg = ctx.createLinearGradient(0, py + ph - 80, 0, py + ph + 30); tg.addColorStop(0, '#fff6c9'); tg.addColorStop(.5, '#ffd24a'); tg.addColorStop(1, '#ff8a00');
+          outlined(ctx, R.n.toUpperCase(), W / 2, py + ph + 34, tg, '#030717', 12);
+          ctx.font = '400 32px Archivo, Arial, sans-serif'; ctx.fillStyle = '#e3e9f7';
+          var lines = wrapText(ctx, R.d, W - 200).slice(0, 5);
+          lines.forEach(function(t, i){ ctx.fillText(t, W / 2, py + ph + 110 + i * 44); });
+          cardFoot(ctx, W, H, X.ctapers);
+          return toBlob(c.cv);
+        };
+        qb.innerHTML = '<div class="qresult"><img src="' + R.img + '" alt="" style="object-position:' + R.pos + '"><div><p class="qkicker">' + X.you + '</p><h2>' + esc5(R.n) + '</h2><p>' + esc5(R.d) + '</p><p><a class="cta ghost" href="' + rr2 + R.u + '">' + X.seeprof + '</a> <button type="button" class="cta" data-again>' + X.again + '</button></p>' + imgBtns() + share(shareText, url) + '</div></div>';
+        qb.querySelector('[data-again]').addEventListener('click', function(){ newRoundP(); ask(0); history.replaceState(null, '', base); });
         qb.scrollIntoView({behavior:'smooth', block:'start'});
       }
       function ask(i){
-        if(i >= P.qs.length){
+        if(i >= QS.length){
           var best = null, bv = -1;
-          Object.keys(P.res).forEach(function(k){ var v = (pts[k] || 0) / (max[k] || 1); if(v > bv){ bv = v; best = k; } });
+          shuffle(Object.keys(P.res)).forEach(function(k){ var v = (pts[k] || 0) / (max[k] || 1); if(max[k] && v > bv){ bv = v; best = k; } });
           history.replaceState(null, '', base + '?r=' + best); return result(best);
         }
-        var q = P.qs[i];
-        qb.innerHTML = progress(i, P.qs.length) + '<h2 class="qq">' + esc5(q.q) + '</h2><div class="qopts">' + q.o.map(function(o, k){ return '<button type="button" data-k="' + k + '">' + esc5(o.t) + '</button>'; }).join('') + '</div>';
+        var q = QS[i];
+        qb.innerHTML = progress(i, QS.length) + '<h2 class="qq">' + esc5(q.q) + '</h2><div class="qopts">' + q.o.map(function(o, k){ return '<button type="button" data-k="' + k + '">' + esc5(o.t) + '</button>'; }).join('') + '</div>';
         qb.querySelectorAll('[data-k]').forEach(function(b){ b.addEventListener('click', function(){ q.o[+b.dataset.k].c.forEach(function(c){ pts[c] = (pts[c] || 0) + 1; }); ask(i + 1); }); });
       }
+      newRoundP();
       var pre = new URLSearchParams(location.search).get('r');
       if(pre && P.res[pre]) result(pre); else ask(0);
     } else {
-      var TV = Q.triv, ok = 0;
+      var TV = [], ok = 0;
+      function newRoundT(){
+        TV = drawQs(Q.triv, 10, 'pdh-qt-' + L).map(function(q){ var idx = shuffle([0, 1, 2, 3]); return {q:q.q, o:idx.map(function(k){ return q.o[k]; }), a:idx.indexOf(q.a), x:q.x}; });
+        ok = 0;
+      }
       function end(){
-        var lv = X.lvl[ok >= 10 ? 3 : ok >= 7 ? 2 : ok >= 4 ? 1 : 0];
-        qb.innerHTML = '<div class="qresult score"><span class="qball">' + ok + '<small>/' + TV.length + '</small></span><div><p class="qkicker">' + X.score + '</p><h2>' + ok + ' ' + X.of + ' ' + TV.length + '</h2><p>' + esc5(lv) + '</p><p><button type="button" class="cta" data-again>' + X.again + '</button></p>' + share((L === 'pt' ? 'Acertei ' : 'I got ') + ok + '/' + TV.length + (L === 'pt' ? ' no teste de Dragon Ball do PRO Dragon Hub. Duvido você bater!' : ' on the PRO Dragon Hub Dragon Ball quiz. Bet you can\'t beat it!'), base) + '</div></div>';
-        qb.querySelector('[data-again]').addEventListener('click', function(){ ok = 0; ask(0); });
+        var lvi = ok >= 10 ? 3 : ok >= 7 ? 2 : ok >= 4 ? 1 : 0, lv = X.lvl[lvi];
+        shareText = (L === 'pt' ? 'Acertei ' : 'I got ') + ok + '/' + TV.length + (L === 'pt' ? ' no teste de Dragon Ball do PRO Dragon Hub. Duvido você bater!' : ' on the PRO Dragon Hub Dragon Ball quiz. Bet you can\'t beat it!');
+        imgName = (L === 'pt' ? 'teste-dragon-ball-' : 'dragon-ball-quiz-') + ok + '-de-10.png';
+        var score = ok, total = TV.length;
+        makeImg = async function(){
+          await fonts();
+          var W = 1080, H = 1350, c = cardBase(W, H), ctx = c.ctx;
+          await cardHead(ctx, W, X.ktriv);
+          // esfera gigante com a nota
+          var cx = W / 2, cy = 520, R0 = 230;
+          ctx.save(); ctx.shadowColor = 'rgba(255,184,28,.7)'; ctx.shadowBlur = 70; dball(ctx, cx, cy, R0, Math.max(1, Math.min(7, Math.round(score / total * 7)))); ctx.restore();
+          ctx.fillStyle = 'rgba(255,243,176,.97)'; ctx.beginPath(); ctx.arc(cx, cy + 6, R0 * .66, 0, Math.PI * 2); ctx.fill();
+          ctx.textAlign = 'center'; ctx.font = '210px Bangers, Impact, sans-serif'; outlined(ctx, String(score), cx - 34, cy + 70, '#7a2a00', '#fff3b0', 6);
+          ctx.font = '84px Bangers, Impact, sans-serif'; outlined(ctx, '/' + total, cx + 98, cy + 70, '#7a2a00', '#fff3b0', 5);
+          ctx.font = '86px Bangers, Impact, sans-serif';
+          var tg = ctx.createLinearGradient(0, 810, 0, 880); tg.addColorStop(0, '#fff6c9'); tg.addColorStop(.5, '#ffd24a'); tg.addColorStop(1, '#ff8a00');
+          outlined(ctx, X.lvlname[lvi].toUpperCase(), W / 2, 880, tg, '#030717', 10);
+          ctx.font = '400 32px Archivo, Arial, sans-serif'; ctx.fillStyle = '#e3e9f7';
+          wrapText(ctx, (L === 'pt' ? 'Acertei ' : 'I got ') + score + ' ' + X.of + ' ' + total + '. ' + lv, W - 200).slice(0, 4).forEach(function(t, i){ ctx.fillText(t, W / 2, 950 + i * 44); });
+          cardFoot(ctx, W, H, X.ctatriv);
+          return toBlob(c.cv);
+        };
+        qb.innerHTML = '<div class="qresult score"><span class="qball">' + ok + '<small>/' + TV.length + '</small></span><div><p class="qkicker">' + X.score + '</p><h2>' + ok + ' ' + X.of + ' ' + TV.length + '</h2><p>' + esc5(lv) + '</p><p><button type="button" class="cta" data-again>' + X.again + '</button></p>' + imgBtns() + share(shareText, base) + '</div></div>';
+        qb.querySelector('[data-again]').addEventListener('click', function(){ newRoundT(); ask(0); });
       }
       function ask(i){
         if(i >= TV.length) return end();
@@ -345,7 +468,7 @@
           f.querySelector('button').addEventListener('click', function(){ ask(i + 1); }); f.querySelector('button').focus();
         }); });
       }
-      ask(0);
+      newRoundT(); ask(0);
     }
   }
 
@@ -377,23 +500,6 @@
       if(z && sel){ var zone = z.querySelector('.tzone').dataset.zone; ta.classList.remove('picking'); move(sel, zone); }
     });
     ta.querySelector('[data-treset]').addEventListener('click', function(){ state = {}; render(); });
-    function loadImg(src, cors){ return new Promise(function(ok){ var i = new Image(); if(cors) i.crossOrigin = 'anonymous'; i.onload = function(){ ok(i.naturalWidth > 120 ? i : null); }; i.onerror = function(){ ok(null); }; i.src = src; }); }
-    function siteUrl(){ var h = location.href.split('?')[0], m = h.match(/^https?:\/\/(.*?)\/(pt|en)\//); return m ? m[1] : location.host; }
-    function cover(ctx, img, x, y, w, h, pos){
-      var px = parseFloat(pos) / 100 || .5, py = parseFloat((pos || '').split(' ')[1]) / 100 || .5;
-      var s = Math.max(w / img.width, h / img.height), sw = w / s, sh = h / s;
-      ctx.drawImage(img, (img.width - sw) * px, (img.height - sh) * py, sw, sh, x, y, w, h);
-    }
-    function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-    function star(ctx, cx, cy, R){ ctx.beginPath(); for(var k = 0; k < 10; k++){ var a = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? R * .45 : R; ctx.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } ctx.closePath(); ctx.fill(); }
-    function dball(ctx, cx, cy, R, n){
-      var g = ctx.createRadialGradient(cx - R * .35, cy - R * .45, R * .1, cx, cy, R); g.addColorStop(0, '#fff3b0'); g.addColorStop(.45, '#ffb81c'); g.addColorStop(1, '#e06a00');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = Math.max(1.5, R * .08); ctx.strokeStyle = '#030717'; ctx.stroke();
-      var pos = {1:[[0,0]],2:[[-.3,0],[.3,0]],3:[[0,-.32],[-.32,.22],[.32,.22]],4:[[-.3,-.3],[.3,-.3],[-.3,.3],[.3,.3]],5:[[0,0],[-.42,-.42],[.42,-.42],[-.42,.42],[.42,.42]],6:[[-.3,-.42],[.3,-.42],[-.3,0],[.3,0],[-.3,.42],[.3,.42]],7:[[0,0],[0,-.5],[0,.5],[-.45,-.27],[.45,-.27],[-.45,.27],[.45,.27]]}[n];
-      ctx.fillStyle = '#d62828'; pos.forEach(function(p){ star(ctx, cx + p[0] * R, cy + p[1] * R, R * .2); });
-      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(cx - R * .32, cy - R * .5, R * .32, R * .13, -.45, 0, Math.PI * 2); ctx.fill();
-    }
-    function outlined(ctx, txt, x, y, fill, stroke, lw){ ctx.lineJoin = 'round'; ctx.lineWidth = lw; ctx.strokeStyle = stroke; ctx.strokeText(txt, x, y); ctx.fillStyle = fill; ctx.fillText(txt, x, y); }
     async function makePng(){
       try{ await document.fonts.load('60px Bangers'); await document.fonts.load('700 20px Archivo'); }catch(_){}
       var tiers = [['S', '#ff4d4d', '#b3122a'], ['A', '#ffa12e', '#c65a00'], ['B', '#ffd84a', '#c99500'], ['C', '#7ee07a', '#2f9b3b'], ['D', '#5fb8ff', '#1f63c4']];

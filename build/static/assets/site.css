@@ -758,3 +758,6 @@ dialog .dbtns{display:flex;gap:10px;flex-wrap:wrap}
 dialog .dbtns .cta{margin:0}
 dialog .dad{margin:6px 18px 18px;min-height:90px}
 dialog.vertical .dad{min-height:60px}
+.qimg{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 4px;padding-top:14px;border-top:1px solid var(--thin)}
+.qimg .cta{margin:0}
+.qimg .count{flex-basis:100%;margin:2px 0 0}

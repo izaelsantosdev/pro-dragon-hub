@@ -1419,3 +1419,5 @@ img.hq43{object-view-box:inset(12.5% 0 12.5% 0)}
 .fnew label.froomc{display:grid;margin:0;font-size:inherit}
 .fnew .froomc>.fri{grid-column:1}
 @media (max-width:600px){.fnew .froomc>small{display:none}}
+.abnote{margin:0 0 10px;font-size:14px;color:#b8c2e6}
+.abprev.v4.head{max-width:340px}

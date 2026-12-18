@@ -875,7 +875,7 @@
     var A = window.PDHAV, DKEY = 'pdh-avatar-rascunho4', cfg = null, dirty = false, tabI = 0, fromDraft = false, view = 'full';
     try{ var dr = JSON.parse(localStorage.getItem(DKEY) || 'null'); if(dr && dr.v === 4){ cfg = A.clean(dr); fromDraft = true; } }catch(_){}
     if(!cfg) cfg = A.clean(A.DEF);
-    var TABS4 = [PT ? 'Corpo e pele' : 'Body and skin', PT ? 'Cabelo' : 'Hair', PT ? 'Roupa' : 'Outfit', PT ? 'Rosto' : 'Face'];
+    var TABS4 = [PT ? 'Corpo e pele' : 'Body and skin', PT ? 'Cabelo' : 'Hair', PT ? 'Rosto' : 'Face', PT ? 'Barba' : 'Beard', PT ? 'Acessórios' : 'Headwear', PT ? 'Roupa' : 'Outfit'], TABK = [null, 'cabelo', 'rosto', 'barba', 'acessorio'];
     ab.innerHTML = '<div class="abwrap v4"><div class="abstage"><div class="abview" role="group" aria-label="' + (PT ? 'Visualização' : 'View') + '"><button type="button" data-view="full" aria-pressed="true">' + (PT ? 'Corpo inteiro' : 'Full body') + '</button><button type="button" data-view="head" aria-pressed="false">' + (PT ? 'Foto de perfil' : 'Profile picture') + '</button></div><div class="abprev v4"></div><div class="abmini"><span class="cav big pavw" data-mini></span><span class="cav pavw" data-mini2></span><span class="cav sm pavw" data-mini3></span></div>' +
       '<div class="abacts"><button type="button" class="cta" data-save>' + TX2.abSave + '</button><button type="button" class="cta ghost" data-rand>' + TX2.abRandom + '</button><button type="button" class="cta ghost" data-reset>' + TX2.abReset + '</button><button type="button" class="cta ghost" data-dl>' + TX2.abDownload + '</button></div><p class="cmsg" role="status"></p></div>' +
       '<div class="abpanel"><div class="ctabs abtabs" role="tablist">' + TABS4.map(function(t, i){ return '<button type="button" role="tab" id="abt' + i + '" aria-controls="abp" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div><div id="abp" role="tabpanel" aria-labelledby="abt0"></div></div></div>';
@@ -896,16 +896,21 @@
       if(tabI === 0){
         html += '<fieldset class="abset"><legend>' + esc(A.CAT.sexo.n) + '</legend><div class="abopts">' + A.CAT.sexo.o.map(function(o){ var t = {v: 4, sexo: o.id, pele: cfg.pele, cabelo: 'h0'}; return opt('sexo', o.id, '<span class="abthumb tall">' + A.svg(t) + '</span>', o.n); }).join('') + '</div></fieldset>';
         html += '<fieldset class="abset colors"><legend>' + esc(A.CAT.pele.n) + '</legend><div class="abopts">' + A.CAT.pele.o.map(function(o){ return opt('pele', o.id, '<span class="abswatch" style="background:' + A.CAT.pele.color[o.id] + '"></span>', o.n); }).join('') + '</div></fieldset>';
-      } else if(tabI === 1){
-        html += '<fieldset class="abset"><legend>' + esc(A.CAT.cabelo.n) + '</legend><div class="abopts hairs">' + A.CAT.cabelo.byGender[cfg.sexo].map(function(o){ var t = {v: 4, sexo: cfg.sexo, pele: cfg.pele, cabelo: o.id}; return opt('cabelo', o.id, '<span class="abthumb">' + A.svg(t, {bust: true}) + '</span>', o.n); }).join('') + '</div></fieldset>';
+      } else if(tabI <= 4){
+        var k = TABK[tabI], C = A.CAT[k];
+        if(k === 'barba' && cfg.sexo === 'F') html += '<p class="abnote">' + (PT ? 'As barbas e bigodes são do corpo masculino. Troque em "Corpo e pele" para usar.' : 'Beards and mustaches are for the male body. Switch it under "Body and skin" to use them.') + '</p>';
+        else {
+          if(k === 'acessorio') html += '<p class="abnote">' + (PT ? 'Tiaras, auréolas, óculos, orelhas e antenas ficam junto com o cabelo. Capacetes e chapéus que cobrem a cabeça escondem o cabelo.' : 'Headbands, halos, glasses, ears and antennae go with your hair. Helmets and hats that cover the head hide the hair.') + '</p>';
+          html += '<fieldset class="abset"><legend>' + esc(C.n) + '</legend><div class="abopts hairs">' + C.byGender[cfg.sexo].map(function(o){ var t = {}; for(var q in cfg) t[q] = cfg[q]; t[k] = o.id; return opt(k, o.id, '<span class="abthumb">' + A.svg(t, {bust: true}) + '</span>', o.n); }).join('') + '</div></fieldset>';
+        }
       } else {
-        html += '<div class="absoon"><h3>' + (PT ? 'Chegando em breve' : 'Coming soon') + '</h3><p>' + (tabI === 2 ? (PT ? 'As roupas estão sendo desenhadas na mesma pose do manequim. Assim que ficarem prontas, aparecem aqui.' : 'Outfits are being drawn in the same pose as the mannequin. They will show up here as soon as they are ready.') : (PT ? 'Os rostos (olhos, boca e expressões) vão encaixar certinho nessa cabeça. Em breve aqui.' : 'Faces (eyes, mouth and expressions) will fit this head. Coming soon.')) + '</p></div>';
+        html += '<div class="absoon"><h3>' + (PT ? 'Chegando em breve' : 'Coming soon') + '</h3><p>' + (PT ? 'As roupas estão sendo desenhadas na mesma pose do manequim. Assim que ficarem prontas, aparecem aqui.' : 'Outfits are being drawn in the same pose as the mannequin. They will show up here as soon as they are ready.') + '</p></div>';
       }
       pnl.innerHTML = html;
     }
     pnl.addEventListener('change', function(e){
       var i = e.target; if(!i.name || i.name.indexOf('ab-') !== 0) return;
-      var cat = i.name.slice(3); cfg[cat] = i.value; cfg = A.clean(cfg); dirty = true;
+      var cat = i.name.slice(3); cfg[cat] = i.value; if(cat === 'cabelo' && cfg.acessorio && A.G[cfg.sexo].cover[+cfg.acessorio.slice(1)]) cfg.acessorio = ''; cfg = A.clean(cfg); dirty = true;
       draw(); var y = pnl.scrollTop; panel(); pnl.scrollTop = y;
       var el = pnl.querySelector('[name="ab-' + cat + '"][value="' + i.value + '"]'); if(el) el.focus({preventScroll: true});
     });

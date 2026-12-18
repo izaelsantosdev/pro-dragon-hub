@@ -198,3 +198,17 @@ Versão 28 (comunidade):
 * Criar post: a escolha da sala virou cartões com ícone, cor e uma frase explicando cada sala. O título tem um exemplo, o texto mostra quantas letras faltam e o spoiler virou uma chave de ligar e desligar.
 * Ordem dos posts: virou botões (Em alta, Novos, Mais votados) com ícone, no lugar da caixinha de seleção.
 * Já inclui o avatar novo da versão 27. Não precisa rodar SQL.
+
+Versão 29 (avatar):
+* Entraram os acessórios de cabeça da pasta "ACESSÓRIOS CABEÇA": 40 para o corpo masculino e 42 para o feminino, em todas as cores de pele. O acessório aparece no lugar do cabelo.
+* A foto de perfil ficou com o dobro da resolução, bem mais nítida.
+* Recorte refeito: o cabelo branco ou prateado (ex.: cabelo 6 na pele azul) não some mais e as bordas não ficam com fundo branco.
+* Uma imagem de acessório (a 38, bandana masculina) ficou de fora porque os bonecos estavam colados um no outro e não dava para recortar. Se quiser, gere de novo com mais espaço entre eles.
+* Não precisa rodar SQL.
+
+Versão 30 (avatar em camadas):
+* O avatar agora é montado em camadas: corpo com cabelo, rosto, barba e acessório por cima. Assim o acessório aparece junto com o cabelo.
+* Entraram 50 rostos (25 masculinos e 25 femininos) e 20 barbas e bigodes (só no corpo masculino), em todas as cores de pele.
+* Tiaras, auréolas, óculos, orelhas e antenas ficam junto com o cabelo. Capacetes e chapéus que cobrem a cabeça escondem o cabelo.
+* Quem já tinha salvo um avatar ganha o primeiro rosto automaticamente.
+* Não precisa rodar SQL.

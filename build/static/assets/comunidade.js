@@ -81,7 +81,7 @@
   function avatar(p, cls){
     cls = (cls || '') + ring(p);
     var nm = (p && p.apelido) || '?', alt = esc(TX2.abAlt.replace('{n}', nm));
-    if(p && p.avatar_cfg && p.avatar_cfg.v === 3) return '<span class="cav pavw ' + (cls || '') + '" data-avcfg="' + esc(JSON.stringify(p.avatar_cfg)) + '" data-alt="' + alt + '" role="img" aria-label="' + alt + '"></span>';
+    if(p && p.avatar_cfg && window.PDHAV) return '<span class="cav pavw ' + (cls || '') + '" data-avcfg="' + esc(JSON.stringify(p.avatar_cfg)) + '" data-alt="' + alt + '" role="img" aria-label="' + alt + '"></span>';
     if(window.PDHAV && window.PDHAV.seed && p && p.id) return '<span class="cav pavw ' + (cls || '') + '" data-avcfg="' + esc(JSON.stringify(window.PDHAV.seed(p.id))) + '" data-alt="' + alt + '" role="img" aria-label="' + alt + '"></span>';
     return '<span class="cav ' + (cls || '') + '" style="--c:' + colorOf(p && p.id) + '" aria-hidden="true">' + esc(nm.slice(0, 2).toUpperCase()) + '</span>';
   }
@@ -311,7 +311,7 @@
         var pos = TOP[p.id], li = lvIndex(p.pontos || 0), A = window.PDHAV;
         var role = p.admin ? 'adm' : p.apoiador ? 'apo' : pos && pos <= 3 ? 't' + pos : 'fan';
         var roleTxt = {adm: PT ? 'Administrador do PRO Dragon Hub' : 'PRO Dragon Hub administrator', apo: PT ? 'Apoiador do canal' : 'Channel supporter', t1: PT ? 'Campeão do ranking geral' : 'All-time ranking champion', t2: PT ? '2º lugar no ranking geral' : '#2 in the all-time ranking', t3: PT ? '3º lugar no ranking geral' : '#3 in the all-time ranking', fan: PT ? 'Guerreiro da comunidade' : 'Community fighter'}[role];
-        var card = A && A.svg ? A.svg(p.avatar_cfg && p.avatar_cfg.v === 3 ? p.avatar_cfg : A.seed(p.id), {label: TX2.abAlt.replace('{n}', p.apelido)}) : avatar(p, 'big');
+        var card = A && A.svg ? A.svg(p.avatar_cfg || A.seed(p.id), {label: TX2.abAlt.replace('{n}', p.apelido)}) : avatar(p, 'big');
         var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
         var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['ava', PT ? 'Montar avatar' : 'Build avatar'], ['mis', PT ? 'Missões' : 'Missions'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
         pf.innerHTML = '<section class="phero ph-' + role + '"><div class="pcard">' + card + '</div><div class="pinfo">' +
@@ -607,22 +607,31 @@
     var FT = PT ? {all:'Todas', hot:'Em alta', fresh:'Novos', top:'Mais votados', create:'Criar post', title:'Título do post', text:'Escreva aqui. Conte sua teoria, faça uma pergunta ou puxe assunto.', room:'Sala', publish:'Publicar', cancel:'Cancelar', replies:'respostas', reply1:'resposta', open:'Abrir conversa', back:'Voltar para a comunidade', empty:'Nenhum post nesta sala ainda. Que tal começar?', newvid:'Vídeo novo do canal', vidtext:'Assistiu? Conta aqui o que achou do vídeo.', watch:'Assistir aqui', comments:'comentários', comment1:'comentário', writereply:'Escreva uma resposta', up:'Voto positivo', down:'Voto negativo', score:'pontos', chat:'Conversa', nochat:'Ninguém comentou ainda. Comece a conversa!', short:'O título precisa de pelo menos 5 letras e o texto de 2.'}
                 : {all:'All', hot:'Hot', fresh:'New', top:'Top', create:'Create post', title:'Post title', text:'Write here. Share a theory, ask a question or start a chat.', room:'Room', publish:'Publish', cancel:'Cancel', replies:'replies', reply1:'reply', open:'Open thread', back:'Back to the community', empty:'No posts in this room yet. Why not start one?', newvid:'New channel video', vidtext:'Watched it? Tell us what you thought.', watch:'Watch here', comments:'comments', comment1:'comment', writereply:'Write a reply', up:'Upvote', down:'Downvote', score:'points', chat:'Chat', nochat:'No comments yet. Start the conversation!', short:'The title needs at least 5 letters and the text at least 2.'};
     var fs = {sala: '', ordem: 'alta'}, vidCount = {};
+    function ic(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+    var ROOMI = {
+      geral: ic('M4 5h16v10H9l-5 4z M8 9h8 M8 12h5'), teorias: ic('M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'),
+      anime: ic('M3 6h18v12H3z M10 9.5v5l4.5-2.5z'), manga: ic('M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z M12 6v13'),
+      jogos: ic('M6 8h12a3 3 0 0 1 3 3v3a3 3 0 0 1-5.2 2L14 14h-4l-1.8 2A3 3 0 0 1 3 14v-3a3 3 0 0 1 3-3z M7.5 11v3 M6 12.5h3 M15.5 12h.01 M17.5 13.5h.01'), duvidas: ic('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6 M12 17h.01'),
+      hot: ic('M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z'), fresh: ic('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2'), top: ic('M12 4l7 8h-4v8H9v-8H5z')
+    };
+    var ROOMD = PT ? {geral: 'Papo livre sobre tudo de Dragon Ball', teorias: 'Suas ideias sobre o que vem por aí', anime: 'Episódios, filmes e animação', manga: 'Capítulos e vazamentos (marque spoiler)', jogos: 'Sparking Zero, Dokkan, FighterZ e mais', duvidas: 'Pergunte e a comunidade responde'}
+                   : {geral: 'Open chat about all things Dragon Ball', teorias: 'Your ideas about what comes next', anime: 'Episodes, movies and animation', manga: 'Chapters and leaks (mark spoilers)', jogos: 'Sparking Zero, Dokkan, FighterZ and more', duvidas: 'Ask and the community answers'};
     function salaName(k){ for(var i = 0; i < SALAS.length; i++) if(SALAS[i].k === k) return SALAS[i].n; return k; }
     function vidUrl(id){ return 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); }
     function shell(){
       fmain.innerHTML = '<div class="fbar"><div class="fchips" role="group" aria-label="' + FT.room + '"><button type="button" class="fchip" data-sala="" aria-pressed="' + (!fs.sala) + '">' + FT.all + '</button>' + SALAS.map(function(x){ return '<button type="button" class="fchip" data-sala="' + x.k + '" aria-pressed="' + (fs.sala === x.k) + '">' + esc(x.n) + '</button>'; }).join('') + '</div>' +
-        '<div class="crow"><label>' + TX.order + ' <select data-ford><option value="alta">' + FT.hot + '</option><option value="novos">' + FT.fresh + '</option><option value="top">' + FT.top + '</option></select></label><button type="button" class="cta" data-fnew>' + FT.create + '</button></div></div>' +
+        '<div class="crow"><div class="fsort" role="group" aria-label="' + TX.order + '"><span class="fsortl">' + TX.order + '</span>' + [['alta', FT.hot, ROOMI.hot], ['novos', FT.fresh, ROOMI.fresh], ['top', FT.top, ROOMI.top]].map(function(o){ return '<button type="button" data-ford="' + o[0] + '" aria-pressed="' + (fs.ordem === o[0]) + '">' + o[2] + '<span>' + o[1] + '</span></button>'; }).join('') + '</div><button type="button" class="cta" data-fnew>' + FT.create + '</button></div></div>' +
         '<button type="button" class="fprompt" data-fnew>' + (myProf ? avatar(myProf, 'sm') + '<span>' + esc((PT ? 'No que você está pensando, ' : 'What is on your mind, ') + myProf.apelido + '?') + '</span>' : '<span>' + (PT ? 'Entre para criar posts, votar e responder' : 'Sign in to post, vote and reply') + '</span>') + '<b>' + FT.create + '</b></button><div class="fcomp"></div><div class="flist" aria-live="polite"></div>';
-      fmain.querySelector('[data-ford]').value = fs.ordem;
     }
     function composerF(){
       var c = fmain.querySelector('.fcomp');
       if(!myProf){ goLogin(); return; }
       if(c.innerHTML){ c.innerHTML = ''; return; }
-      c.innerHTML = '<form class="cform fnew" novalidate><div class="cwho">' + avatar(myProf, 'sm') + '<b>' + esc(myProf.apelido) + '</b></div><label for="fn-s">' + FT.room + '</label><select id="fn-s">' + SALAS.filter(function(x){ return x.k !== 'videos'; }).map(function(x){ return '<option value="' + x.k + '"' + (fs.sala === x.k ? ' selected' : '') + '>' + esc(x.n) + '</option>'; }).join('') + '</select>' +
-        '<label for="fn-t">' + FT.title + '</label><input id="fn-t" maxlength="120"><label for="fn-x" class="vh">' + FT.text + '</label><textarea id="fn-x" rows="5" maxlength="2000" placeholder="' + FT.text + '"></textarea>' +
-        '<div class="crow"><label class="ldchk"><input type="checkbox" data-sp> ' + TX.spoiler + '</label><button type="submit" class="cta">' + FT.publish + '</button><button type="button" class="cta ghost" data-fcancel>' + FT.cancel + '</button></div><p class="cmsg" role="status"></p></form>';
+      c.innerHTML = '<form class="cform fnew" novalidate><div class="fnhead"><div class="cwho">' + avatar(myProf, 'sm') + '<b>' + esc(myProf.apelido) + '</b></div><h3>' + FT.create + '</h3></div><fieldset class="frooms"><legend>' + (PT ? 'Em qual sala vai o seu post?' : 'Which room is your post for?') + '</legend><div class="froomgrid">' + SALAS.filter(function(x){ return x.k !== 'videos'; }).map(function(x, i){ var on = fs.sala && fs.sala !== 'videos' ? fs.sala === x.k : i === 0; return '<label class="froomc r-' + x.k + '"><input type="radio" name="fn-s" value="' + x.k + '"' + (on ? ' checked' : '') + '><span class="fri">' + (ROOMI[x.k] || '') + '</span><b>' + esc(x.n) + '</b><small>' + esc(ROOMD[x.k] || '') + '</small></label>'; }).join('') + '</div></fieldset>' +
+        '<label for="fn-t">' + FT.title + '</label><input id="fn-t" maxlength="120" placeholder="' + (PT ? 'Ex.: O Gohan Besta passa o Goku?' : 'E.g.: Is Beast Gohan stronger than Goku?') + '"><label for="fn-x" class="vh">' + FT.text + '</label><textarea id="fn-x" rows="5" maxlength="2000" placeholder="' + FT.text + '"></textarea>' +
+        '<div class="crow"><label class="fspsw"><input type="checkbox" data-sp><span class="fsw" aria-hidden="true"></span>' + TX.spoiler + '</label><span class="fcount" data-fcount>0/2000</span><button type="submit" class="cta">' + FT.publish + '</button><button type="button" class="cta ghost" data-fcancel>' + FT.cancel + '</button></div><p class="cmsg" role="status"></p></form>';
       var f = c.querySelector('form'); f.querySelector('#fn-t').focus();
+      f.querySelector('#fn-x').addEventListener('input', function(){ f.querySelector('[data-fcount]').textContent = this.value.length + '/2000'; });
       f.querySelector('[data-fcancel]').addEventListener('click', function(){ c.innerHTML = ''; });
       f.addEventListener('submit', function(e){
         e.preventDefault();
@@ -630,7 +639,7 @@
         if(t.length < 5 || x.length < 2){ status(m, FT.short, 'err'); return; }
         if(BAD.test(t) || BAD.test(x)){ status(m, TX.badword, 'err'); return; }
         b.disabled = true;
-        sb.from('posts').insert({pagina: 'comunidade/' + f.querySelector('#fn-s').value, lang: L, tipo: 'topico', titulo: t, texto: x, spoiler: !!f.querySelector('[data-sp]').checked}).select('id').then(function(r){
+        sb.from('posts').insert({pagina: 'comunidade/' + ((f.querySelector('[name=fn-s]:checked') || {}).value || 'geral'), lang: L, tipo: 'topico', titulo: t, texto: x, spoiler: !!f.querySelector('[data-sp]').checked}).select('id').then(function(r){
           b.disabled = false;
           if(r.error){ status(m, TX.error, 'err'); return; }
           c.innerHTML = ''; loadMe().then(header);
@@ -743,7 +752,7 @@
         (myVotes[pid] === val ? sb.from('votos').delete().eq('post', pid).eq('usuario', me.id) : sb.from('votos').upsert({post: pid, usuario: me.id, valor: val})).then(function(){ if(myVotes[pid] === val) delete myVotes[pid]; feed(); });
       }
     });
-    fmain.addEventListener('change', function(e){ if(e.target.matches('[data-ford]')){ fs.ordem = e.target.value; feed(); } });
+    fmain.addEventListener('click', function(e){ var b = e.target.closest('[data-ford]'); if(!b || b.getAttribute('aria-pressed') === 'true') return; fs.ordem = b.dataset.ford; fmain.querySelectorAll('[data-ford]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); feed(); });
     function route(){
       var h = location.hash.replace(/^#/, ''), m = h.match(/^(p|v)=([\w-]+)$/);
       if(m){ thread(m[1], m[2]); window.scrollTo(0, fw.offsetTop - 80); return; }
@@ -860,81 +869,59 @@
   }
   onReady(function(){ document.querySelectorAll('[data-ytcard]').forEach(channelCard); });
 
-  // montador de avatar (desenho próprio em camadas, pose de foto de perfil)
+  // montador de avatar v4: manequim desenhado + cabelo, tudo em imagem
   var ab = document.getElementById('avbuilder');
-  if(ab && window.PDHAV && window.PDHAV.V === 3){
-    var A = window.PDHAV, DKEY = 'pdh-avatar-rascunho3', cfg = null, dirty = false, tabI = 0, fromDraft = false;
-    try{ var dr = JSON.parse(localStorage.getItem(DKEY) || 'null'); if(dr && dr.v === 3){ cfg = A.clean(dr); fromDraft = true; } }catch(_){}
+  if(ab && window.PDHAV && window.PDHAV.V === 4){
+    var A = window.PDHAV, DKEY = 'pdh-avatar-rascunho4', cfg = null, dirty = false, tabI = 0, fromDraft = false, view = 'full';
+    try{ var dr = JSON.parse(localStorage.getItem(DKEY) || 'null'); if(dr && dr.v === 4){ cfg = A.clean(dr); fromDraft = true; } }catch(_){}
     if(!cfg) cfg = A.clean(A.DEF);
-    var LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="#ffd23f" stroke="#10142a" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#10142a" stroke-width="2"/></svg>';
-    function prof(){ return myProf ? {admin: myProf.admin, apoiador: myProf.apoiador, pontos: myProf.pontos || 0, pos: TOP[myProf.id]} : null; }
-    function badge(cat, id){
-      var k = A.reqKind(cat, id); if(!k) return '';
-      var ic = k === 'a' ? ICON.apo : k === 'adm' ? ICON.adm : k.charAt(0) === 't' ? ICON.med(+k.slice(1)) : lvIcon(+k.slice(1));
-      return '<span class="abbadge b-' + (k === 'a' ? 'apo' : k === 'adm' ? 'adm' : k.charAt(0) === 't' ? 'top' : 'lv') + '" title="' + esc(A.reqLabel(cat, id)) + '">' + ic + '<span class="vh">' + esc(A.reqLabel(cat, id)) + '</span></span>';
-    }
-    ab.innerHTML = '<div class="abwrap"><div class="abstage"><div class="abview" role="group" aria-label="' + (PT ? 'Visualização' : 'View') + '"><button type="button" data-view="card" aria-pressed="true">' + (PT ? 'Foto de perfil' : 'Profile picture') + '</button><button type="button" data-view="full" aria-pressed="false">' + (PT ? 'Corpo inteiro' : 'Full body') + '</button></div><div class="abprev"></div><div class="abmini"><span class="cav big pavw" data-mini></span><span class="cav pavw" data-mini2></span><span class="cav sm pavw" data-mini3></span></div>' +
-      '<div class="abacts"><button type="button" class="cta" data-save>' + TX2.abSave + '</button><button type="button" class="cta ghost" data-rand>' + TX2.abRandom + '</button><button type="button" class="cta ghost" data-reset>' + TX2.abReset + '</button><button type="button" class="cta ghost" data-dl>' + TX2.abDownload + '</button></div><p class="cmsg" role="status"></p>' +
-      '<div class="ablegend"><h3>' + (PT ? 'Peças exclusivas' : 'Exclusive items') + '</h3><ul><li><span class="abbadge b-apo">' + ICON.apo + '</span>' + (PT ? 'Apoiador: quem é membro do canal no YouTube' : 'Supporter: YouTube channel members') + '</li><li><span class="abbadge b-top">' + ICON.med(1) + '</span>' + (PT ? 'Top 1, 2 e 3 do ranking geral' : 'Top 1, 2 and 3 of the all-time ranking') + '</li><li><span class="abbadge b-lv">' + lvIcon(2) + '</span>' + (PT ? 'Nível: libera conforme seus pontos' : 'Level: unlocks with your points') + '</li><li><span class="abbadge b-adm">' + ICON.adm + '</span>' + (PT ? 'Admin: só para quem cuida do site e dos canais' : 'Admin: only for the people who run the site and channels') + '</li></ul><p>' + (PT ? 'Você pode experimentar tudo. Só salva o que já liberou.' : 'You can try everything. You can only save what you unlocked.') + '</p><a class="cta ghost" href="https://www.youtube.com/' + (PT ? '@rafapro1' : '@proenglish1') + '/join" target="_blank" rel="noopener">' + TX2.abBeMember + '</a></div></div>' +
-      '<div class="abpanel"><div class="ctabs abtabs" role="tablist">' + A.TABS.map(function(t, i){ return '<button type="button" role="tab" id="abt' + i + '" aria-controls="abp" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + '>' + esc(t.n) + '</button>'; }).join('') + '</div><div id="abp" role="tabpanel" aria-labelledby="abt0"></div></div></div>';
+    var TABS4 = [PT ? 'Corpo e pele' : 'Body and skin', PT ? 'Cabelo' : 'Hair', PT ? 'Roupa' : 'Outfit', PT ? 'Rosto' : 'Face'];
+    ab.innerHTML = '<div class="abwrap v4"><div class="abstage"><div class="abview" role="group" aria-label="' + (PT ? 'Visualização' : 'View') + '"><button type="button" data-view="full" aria-pressed="true">' + (PT ? 'Corpo inteiro' : 'Full body') + '</button><button type="button" data-view="head" aria-pressed="false">' + (PT ? 'Foto de perfil' : 'Profile picture') + '</button></div><div class="abprev v4"></div><div class="abmini"><span class="cav big pavw" data-mini></span><span class="cav pavw" data-mini2></span><span class="cav sm pavw" data-mini3></span></div>' +
+      '<div class="abacts"><button type="button" class="cta" data-save>' + TX2.abSave + '</button><button type="button" class="cta ghost" data-rand>' + TX2.abRandom + '</button><button type="button" class="cta ghost" data-reset>' + TX2.abReset + '</button><button type="button" class="cta ghost" data-dl>' + TX2.abDownload + '</button></div><p class="cmsg" role="status"></p></div>' +
+      '<div class="abpanel"><div class="ctabs abtabs" role="tablist">' + TABS4.map(function(t, i){ return '<button type="button" role="tab" id="abt' + i + '" aria-controls="abp" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div><div id="abp" role="tabpanel" aria-labelledby="abt0"></div></div></div>';
     var prev = ab.querySelector('.abprev'), pnl = ab.querySelector('#abp'), msg = ab.querySelector('.cmsg');
-    var view = 'card', LEGS = {calca: 1, corCalca: 1, calcado: 1};
-    function setView(v){ view = v; prev.classList.toggle('full', v === 'full'); ab.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view === v); }); prev.innerHTML = A.svg(cfg, {label: TX2.abPreview, full: v === 'full'}); }
+    function setView(v){ view = v; prev.classList.toggle('head', v === 'head'); ab.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view === v); }); prev.innerHTML = A.svg(cfg, {label: TX2.abPreview, bust: v === 'head'}); }
     ab.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
-    var BUST = {sexo: 1, cabelo: 1, corCabelo: 1, olhos: 1, corOlhos: 1, boca: 1, rosto: 1, barba: 1, oculos: 1, cabeca: 1, brinco: 1, pele: 1};
     function draw(){
-      prev.innerHTML = A.svg(cfg, {label: TX2.abPreview, full: view === 'full'});
-      ['[data-mini]', '[data-mini2]', '[data-mini3]'].forEach(function(q){ var el = ab.querySelector(q); el.innerHTML = A.svg(cfg, {bust: true}); });
-      var bad = A.locked(cfg, prof());
-      status(msg, bad.length ? (PT ? 'Você está experimentando ' + bad.length + ' peça(s) exclusiva(s) que ainda não liberou.' : 'You are trying ' + bad.length + ' exclusive item(s) you have not unlocked.') : '', bad.length ? 'err' : '');
+      setView(view);
+      ['[data-mini]', '[data-mini2]', '[data-mini3]'].forEach(function(q){ ab.querySelector(q).innerHTML = A.svg(cfg, {bust: true}); });
       try{ localStorage.setItem(DKEY, JSON.stringify(cfg)); }catch(_){}
     }
-    function optHtml(cat, id, label){
-      var C = A.CAT[cat], t = {}; for(var k in cfg) t[k] = cfg[k];
-      if(id) t[cat] = id; else delete t[cat];
-      var lk = id && !A.canUse(cat, id, prof()), look;
-      if(C.color && id && cat !== 'aura') look = '<span class="abswatch" style="background:' + (C.color[id] === 'rainbow' ? 'conic-gradient(#ff5a7a,#ffd23f,#4fe0a0,#6a8cff,#ff5a7a)' : C.color[id]) + '"></span>';
-      else look = '<span class="abthumb' + (BUST[cat] ? '' : ' full') + '">' + A.svg(t, LEGS[cat] ? {full: true, legs: true} : {bust: !!BUST[cat]}) + '</span>';
-      return '<label class="abopt' + (lk ? ' locked' : '') + '"><input type="radio" name="ab-' + cat + '" value="' + esc(id || '') + '"' + ((cfg[cat] || '') === (id || '') ? ' checked' : '') + '>' + look + '<span class="abn">' + esc(label) + '</span>' + (id ? badge(cat, id) : '') + (lk ? '<span class="ablock">' + LOCK + '</span>' : '') + '</label>';
+    function opt(cat, id, look, label){
+      return '<label class="abopt"><input type="radio" name="ab-' + cat + '" value="' + esc(id) + '"' + (cfg[cat] === id ? ' checked' : '') + '>' + look + '<span class="abn">' + esc(label) + '</span></label>';
     }
     function panel(){
       pnl.setAttribute('aria-labelledby', 'abt' + tabI);
       var html = '';
-      A.TABS[tabI].k.forEach(function(cat){
-        var C = A.CAT[cat];
-        if(cat === 'barba' && cfg.sexo === 'F') return;
-        html += '<fieldset class="abset' + (C.color && cat !== 'aura' ? ' colors' : '') + '"><legend>' + esc(C.n) + '</legend><div class="abopts">';
-        if(C.none) html += optHtml(cat, '', C.none);
-        C.o.forEach(function(o){ html += optHtml(cat, o.id, o.n); });
-        html += '</div></fieldset>';
-      });
+      if(tabI === 0){
+        html += '<fieldset class="abset"><legend>' + esc(A.CAT.sexo.n) + '</legend><div class="abopts">' + A.CAT.sexo.o.map(function(o){ var t = {v: 4, sexo: o.id, pele: cfg.pele, cabelo: 'h0'}; return opt('sexo', o.id, '<span class="abthumb tall">' + A.svg(t) + '</span>', o.n); }).join('') + '</div></fieldset>';
+        html += '<fieldset class="abset colors"><legend>' + esc(A.CAT.pele.n) + '</legend><div class="abopts">' + A.CAT.pele.o.map(function(o){ return opt('pele', o.id, '<span class="abswatch" style="background:' + A.CAT.pele.color[o.id] + '"></span>', o.n); }).join('') + '</div></fieldset>';
+      } else if(tabI === 1){
+        html += '<fieldset class="abset"><legend>' + esc(A.CAT.cabelo.n) + '</legend><div class="abopts hairs">' + A.CAT.cabelo.byGender[cfg.sexo].map(function(o){ var t = {v: 4, sexo: cfg.sexo, pele: cfg.pele, cabelo: o.id}; return opt('cabelo', o.id, '<span class="abthumb">' + A.svg(t, {bust: true}) + '</span>', o.n); }).join('') + '</div></fieldset>';
+      } else {
+        html += '<div class="absoon"><h3>' + (PT ? 'Chegando em breve' : 'Coming soon') + '</h3><p>' + (tabI === 2 ? (PT ? 'As roupas estão sendo desenhadas na mesma pose do manequim. Assim que ficarem prontas, aparecem aqui.' : 'Outfits are being drawn in the same pose as the mannequin. They will show up here as soon as they are ready.') : (PT ? 'Os rostos (olhos, boca e expressões) vão encaixar certinho nessa cabeça. Em breve aqui.' : 'Faces (eyes, mouth and expressions) will fit this head. Coming soon.')) + '</p></div>';
+      }
       pnl.innerHTML = html;
     }
     pnl.addEventListener('change', function(e){
       var i = e.target; if(!i.name || i.name.indexOf('ab-') !== 0) return;
-      var cat = i.name.slice(3);
-      if(i.value) cfg[cat] = i.value; else delete cfg[cat];
-      cfg = A.clean(cfg); dirty = true;
-      if(LEGS[cat]) view = 'full'; else if(cat === 'moldura') view = 'card';
-      setView(view); draw();
-      var y = pnl.scrollTop; panel(); pnl.scrollTop = y;
-      var el = pnl.querySelector('[name="ab-' + cat + '"][value="' + (i.value || '') + '"]'); if(el) el.focus({preventScroll: true});
+      var cat = i.name.slice(3); cfg[cat] = i.value; cfg = A.clean(cfg); dirty = true;
+      draw(); var y = pnl.scrollTop; panel(); pnl.scrollTop = y;
+      var el = pnl.querySelector('[name="ab-' + cat + '"][value="' + i.value + '"]'); if(el) el.focus({preventScroll: true});
     });
     var tabs = ab.querySelectorAll('[role=tab]');
     tabs.forEach(function(t, i){
       t.addEventListener('click', function(){ tabI = i; tabs.forEach(function(x, j){ x.setAttribute('aria-selected', j === i); x.tabIndex = j === i ? 0 : -1; }); panel(); pnl.scrollTop = 0; });
       t.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if(!d) return; e.preventDefault(); var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); });
     });
-    ab.querySelector('[data-rand]').addEventListener('click', function(){ cfg = A.random(prof()); dirty = true; draw(); panel(); });
-    ab.querySelector('[data-reset]').addEventListener('click', function(){ cfg = A.clean(myProf && myProf.avatar_cfg && myProf.avatar_cfg.v === 3 ? myProf.avatar_cfg : A.DEF); dirty = false; draw(); panel(); });
+    ab.querySelector('[data-rand]').addEventListener('click', function(){ cfg = A.random(); dirty = true; draw(); panel(); });
+    ab.querySelector('[data-reset]').addEventListener('click', function(){ cfg = A.clean(myProf && myProf.avatar_cfg && myProf.avatar_cfg.v === 4 ? myProf.avatar_cfg : A.DEF); dirty = false; draw(); panel(); });
     ab.querySelector('[data-dl]').addEventListener('click', function(){
-      A.render(cfg, {size: 1200}).then(function(cv){ cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'meu-avatar-pro-dragon-hub.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, 'image/png'); });
+      A.render(cfg, {size: 1200, bust: view === 'head'}).then(function(cv){ cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'meu-avatar-pro-dragon-hub.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, 'image/png'); });
     });
     ab.querySelector('[data-save]').addEventListener('click', function(){
       if(!sb) return;
       if(!myProf){ status(msg, TX2.abLogin, 'err'); setTimeout(goLogin, 1400); return; }
-      var bad = A.locked(cfg, prof());
-      if(bad.length){ status(msg, PT ? 'Algumas peças ainda são exclusivas para você. Troque as que têm cadeado para salvar.' : 'Some items are still exclusive for you. Swap the locked ones to save.', 'err'); return; }
       var b = this; b.disabled = true;
       sb.from('profiles').update({avatar_cfg: A.clean(cfg)}).eq('id', myProf.id).then(function(r){
         b.disabled = false;
@@ -945,6 +932,6 @@
     });
     window.addEventListener('beforeunload', function(e){ if(dirty && myProf){ e.preventDefault(); e.returnValue = TX2.abUnsaved; } });
     draw(); panel();
-    onReady(function(){ if(myProf && !fromDraft) cfg = A.clean(myProf.avatar_cfg && myProf.avatar_cfg.v === 3 ? myProf.avatar_cfg : A.seed(myProf.id)); draw(); panel(); });
+    onReady(function(){ if(myProf && !fromDraft) cfg = A.clean(myProf.avatar_cfg && myProf.avatar_cfg.v === 4 ? myProf.avatar_cfg : (myProf.avatar_cfg || A.seed(myProf.id))); draw(); panel(); });
   }
 })();

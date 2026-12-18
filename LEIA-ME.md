@@ -185,3 +185,16 @@ Novidades da versão 26 (revisão das abas da comunidade, o avatar continua o me
 * Quiz: botão "Começar" ou "Continuar na fase N" na Trilha do Guerreiro.
 * Perfil: últimas participações em lista com o tipo (post, teoria, comentário) e link direto para a conversa.
 * Rode o comunidade.sql de novo (função nova resumo_comunidade).
+
+Versão 27 (avatar novo em imagem, só para testar):
+* O avatar antigo desenhado em código saiu. Agora o avatar usa as imagens da pasta "Novos avatares": o manequim em 12 cores de pele e os cabelos masculinos e femininos já pintados em cada cor.
+* As imagens prontas ficam em build/static/assets/av (uma folha por sexo e cor de pele, mais uma folha só com as cabeças para os avatares redondos).
+* No montador dá para escolher corpo (masculino ou feminino), cor da pele e cabelo. As abas Roupa e Rosto mostram "chegando em breve".
+* Quem já tinha salvo um avatar antigo continua com o mesmo sexo e uma cor de pele parecida, e ganha um cabelo sorteado até montar de novo.
+* Não precisa rodar SQL nesta versão.
+* Agora a pasta build tem mais de 80 arquivos. Se o GitHub reclamar do limite de 100 por envio, suba primeiro a pasta build/static/assets/av e depois o resto.
+
+Versão 28 (comunidade):
+* Criar post: a escolha da sala virou cartões com ícone, cor e uma frase explicando cada sala. O título tem um exemplo, o texto mostra quantas letras faltam e o spoiler virou uma chave de ligar e desligar.
+* Ordem dos posts: virou botões (Em alta, Novos, Mais votados) com ícone, no lugar da caixinha de seleção.
+* Já inclui o avatar novo da versão 27. Não precisa rodar SQL.

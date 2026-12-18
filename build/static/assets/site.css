@@ -1357,3 +1357,65 @@ img.hq43{object-view-box:inset(12.5% 0 12.5% 0)}
 .fprompt .cav{width:34px;height:34px;flex:none}.fprompt .cav svg{width:100%;height:100%}
 .rkmepos small{font:700 13px/1 var(--body,Arial,sans-serif);vertical-align:top}
 @media (max-width:600px){.fstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fstats div{min-width:0;padding:8px 4px}.fstats dt{font-size:11px}.fstats dd{font-size:24px}}
+
+/* v27: avatar em imagem (manequim + cabelo) */
+.pav4{display:block;width:100%;height:100%}
+.pav4.full{aspect-ratio:2/3;height:auto}
+.cav .pav4{width:100%;height:100%}
+.abprev.v4{aspect-ratio:2/3;max-width:380px;width:100%;justify-self:center;margin:0 auto;background:radial-gradient(circle at 50% 42%,#2c4bb0,#0d1536 72%);display:grid;place-items:center}
+.abprev.v4 .pav4.full{width:100%}
+.abprev.v4.head{aspect-ratio:1}
+.abprev.v4.head .pav4{width:100%;height:100%}
+.abwrap.v4 .abopts.hairs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.abwrap.v4 .abthumb{width:84px;height:84px;background:radial-gradient(circle at 50% 40%,#2c4bb0,#0d1536)}
+.abwrap.v4 .abthumb.tall{width:84px;height:112px;display:grid;place-items:center}
+.abwrap.v4 .abthumb.tall .pav4{width:75px}
+.absoon{border:2px dashed #ffffff33;padding:22px;border-radius:12px;background:#0d1536}
+.absoon h3{font:400 24px var(--disp);color:var(--gold);margin:0 0 6px}
+.phero .pav4.full,.pcard .pav4.full{background:radial-gradient(circle at 50% 42%,#2c4bb0,#0d1536 72%)}
+.pcard .pav4.full{display:block;width:100%;aspect-ratio:2/3;border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--rc),0 0 40px color-mix(in srgb,var(--rc) 50%,transparent);transform:rotate(-2deg);transition:transform .25s}
+.pcard:hover .pav4.full{transform:rotate(0) scale(1.02)}
+@media (prefers-reduced-motion:reduce){.pcard .pav4.full{transition:none}}
+/* v27: ordem e escolha de sala com cara do site */
+.fsort{display:inline-flex;align-items:stretch;border:2px solid var(--ink);box-shadow:var(--hard);background:var(--tile)}
+.fsortl{display:grid;place-items:center;padding:0 12px;font:700 12px/1 var(--head);color:#9fb0e0;letter-spacing:.04em;border-right:2px solid var(--ink)}
+.fsort button{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;background:none;border:0;border-right:2px solid var(--ink);color:var(--white);font:700 14px/1 var(--head);cursor:pointer;transition:background .15s,color .15s}
+.fsort button:last-child{border-right:0}
+.fsort button svg{width:18px;height:18px}
+.fsort button:hover{background:#ffffff12}
+.fsort button[aria-pressed=true]{background:var(--gold);color:#1a1200}
+.fsort button[data-ford=alta][aria-pressed=true]{background:linear-gradient(180deg,#ffb81c,#ff7a1a)}
+.fsort button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.fnew{border:2px solid var(--ink);box-shadow:var(--hard);background:linear-gradient(180deg,#16204a,#0f1636);padding:18px}
+.fnhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.fnhead h3{margin:0;font:400 26px/1 var(--disp);color:var(--gold);letter-spacing:.02em}
+.frooms{border:0;padding:0;margin:6px 0 4px;min-width:0}
+.frooms legend{font-weight:700;font-size:14px;margin-bottom:8px;padding:0}
+.froomgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.froomc{--rc:#ffb81c;position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;padding:10px 12px;border:2px solid #2a3a7a;background:#0d1536;cursor:pointer;margin:0!important;transition:border-color .15s,transform .15s,background .15s}
+.froomc input{position:absolute;opacity:0;pointer-events:none}
+.froomc .fri{grid-row:1/3;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--rc) 22%,transparent);color:var(--rc);border:2px solid color-mix(in srgb,var(--rc) 55%,transparent)}
+.froomc .fri svg{width:22px;height:22px}
+.froomc b{font:700 15px/1.1 var(--head)}
+.froomc small{font-size:12px;line-height:1.3;color:#9fb0e0;font-weight:400}
+.froomc:hover{border-color:var(--rc);transform:translateY(-2px)}
+.froomc:has(input:checked){border-color:var(--rc);background:color-mix(in srgb,var(--rc) 16%,#0d1536);box-shadow:4px 4px 0 var(--rc)}
+.froomc:has(input:checked) .fri{background:var(--rc);color:#10142a}
+.froomc:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
+.froomc.r-teorias{--rc:#b46cff}.froomc.r-anime{--rc:#5fb8ff}.froomc.r-manga{--rc:#ff5d8f}.froomc.r-jogos{--rc:#7ee07a}.froomc.r-duvidas{--rc:#4dd6c4}.froomc.r-geral{--rc:#ffb81c}
+.fnew input#fn-t{font-size:17px;font-weight:700}
+.fspsw{display:inline-flex!important;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;margin:0!important;position:relative}
+.fspsw input{position:absolute;opacity:0}
+.fsw{width:40px;height:22px;border-radius:22px;background:#2a3a7a;position:relative;transition:background .15s;border:2px solid var(--ink)}
+.fsw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .15s}
+.fspsw input:checked+.fsw{background:#ff5d8f}.fspsw input:checked+.fsw::after{transform:translateX(18px)}
+.fspsw input:focus-visible+.fsw{outline:3px solid #fff;outline-offset:2px}
+.fcount{margin-left:auto;font-size:12px;color:#9fb0e0}
+@media (max-width:600px){.fbar .crow{flex-wrap:wrap}.fsort{width:100%}.fsort button{flex:1;justify-content:center;padding:9px 6px;font-size:13px}.fsortl{display:none}.froomgrid{grid-template-columns:1fr 1fr}.froomc small{display:none}}
+@media (prefers-reduced-motion:reduce){.froomc,.fsort button,.fsw,.fsw::after{transition:none}}
+.froomc>b{grid-column:2;grid-row:1;display:block;align-self:end}
+.froomc>small{grid-column:2;grid-row:2;display:block;align-self:start}
+@media (max-width:600px){.froomc>b{grid-row:1/3;align-self:center}.fsort button{gap:5px}.fsort button span{white-space:nowrap}.fbar .crow>[data-fnew]{display:none}}
+.fnew label.froomc{display:grid;margin:0;font-size:inherit}
+.fnew .froomc>.fri{grid-column:1}
+@media (max-width:600px){.fnew .froomc>small{display:none}}

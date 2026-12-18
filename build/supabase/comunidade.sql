@@ -603,3 +603,13 @@ insert into public.bolao (pergunta_pt, pergunta_en, opcoes_pt, opcoes_en, fecha_
 select 'Episódio 11: Vegeta vai aparecer em Super Saiyajin Blue?', 'Episode 11: will Vegeta show up in Super Saiyan Blue?',
   array['Sim', 'Não'], array['Yes', 'No'], timestamptz '2026-12-20 16:00:00+00'
 where not exists (select 1 from public.bolao where pergunta_pt like 'Episódio 11: Vegeta%');
+
+-- 20. Números da comunidade (topo da página Comunidade)
+create or replace function public.resumo_comunidade(idioma text default null)
+returns table(membros int, semana int, bolao int)
+language sql stable security definer set search_path = public as $$
+  select (select count(*) from public.profiles where idioma is null or lang = idioma)::int,
+         (select count(*) from public.posts where not oculto and (idioma is null or lang = idioma) and criado_em >= now() - interval '7 days')::int,
+         (select count(*) from public.bolao where resposta is null and fecha_em > now())::int;
+$$;
+grant execute on function public.resumo_comunidade(text) to anon, authenticated;

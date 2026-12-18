@@ -301,7 +301,7 @@
     function showProfile(){
       var uid = new URLSearchParams(location.search).get('u') || (me && me.id);
       if(!uid){ pf.innerHTML = '<div class="cmlogin"><p>' + TX.loginprof + '</p><button type="button" class="cta" data-login>' + TX.signin + '</button></div>'; return; }
-      Promise.all([sb.from('profiles').select('*').eq('id', uid).maybeSingle(), sb.rpc('resumo_perfil', {u: uid}), sb.from('posts').select('id,tipo,titulo,texto,pagina,criado_em').eq('autor', uid).order('criado_em', {ascending:false}).limit(8)]).then(function(R){
+      Promise.all([sb.from('profiles').select('*').eq('id', uid).maybeSingle(), sb.rpc('resumo_perfil', {u: uid}), sb.from('posts').select('id,tipo,titulo,texto,pagina,criado_em,resposta_a').eq('autor', uid).order('criado_em', {ascending:false}).limit(8)]).then(function(R){
         var p = R[0].data; if(!p){ pf.innerHTML = '<p>' + TX.notfound + '</p>'; return; }
         var st = (R[1].data && R[1].data[0]) || {}, rec = R[2].data || [], lv = level(p.pontos || 0), own = me && me.id === uid;
         var prog = lv.next ? Math.round((p.pontos - lv.min) / (lv.next - lv.min) * 100) : 100;
@@ -327,7 +327,7 @@
           (tabs ? '<div class="ctabs ptabs" role="tablist">' + tabs.map(function(t, i){ return '<button type="button" role="tab" id="pt-' + t[0] + '" aria-controls="pp-' + t[0] + '" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + ' data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') +
           '<div class="ppanel" id="pp-vis" role="tabpanel" aria-labelledby="pt-vis">' +
           '<section class="cpanelx"><h3 class="cmsub">' + TX.badges + '</h3><ul class="pbadges">' + bd.map(function(b, i){ return '<li class="' + (b[2] ? 'got' : '') + '"><span class="pbi" aria-hidden="true">' + esfera(i + 1) + '</span><span>' + esc(b[1]) + (b[2] ? '' : ' <span class="vh">(' + (PT ? 'ainda não' : 'not yet') + ')</span>') + '</span></li>'; }).join('') + '</ul></section>' +
-          '<section class="cmrecent"><h3 class="cmsub">' + TX.recentp + '</h3>' + (rec.length ? '<ul>' + rec.map(function(x){ return '<li><a href="' + ROOT + esc(x.pagina) + '.html">' + (x.tipo === 'teoria' || x.tipo === 'topico' ? '<b>' + esc(x.titulo || TX.th) + ':</b> ' : '') + esc(x.texto.slice(0, 120)) + (x.texto.length > 120 ? '…' : '') + '</a> <time>' + ago(x.criado_em) + '</time></li>'; }).join('') + '</ul>' : '<p class="count">' + TX.nonep + '</p>') + '</section>' +
+          '<section class="cmrecent"><h3 class="cmsub">' + TX.recentp + '</h3>' + (rec.length ? '<ul class="precent">' + rec.map(function(x){ var forum = x.pagina.indexOf('comunidade/') === 0, href = forum ? ROOT + CFG.community + '#' + (x.pagina.indexOf('comunidade/video/') === 0 ? 'v=' + x.pagina.split('/').pop() : 'p=' + (x.tipo === 'topico' ? x.id : x.resposta_a)) : ROOT + x.pagina + '.html'; return '<li><span class="ptype">' + (x.tipo === 'topico' ? (PT ? 'Post' : 'Post') : x.tipo === 'teoria' ? TX.th : (PT ? 'Comentário' : 'Comment')) + '</span><a href="' + esc(href) + '">' + (x.titulo ? '<b>' + esc(x.titulo) + '</b> ' : '') + esc(x.texto.slice(0, 140)) + (x.texto.length > 140 ? '…' : '') + '</a><time>' + ago(x.criado_em) + '</time></li>'; }).join('') + '</ul>' : '<p class="count">' + TX.nonep + '</p>') + '</section>' +
           '<section class="cmmission" data-lmap></section></div>' +
           (own ? '<div class="ppanel" id="pp-ava" role="tabpanel" aria-labelledby="pt-ava" hidden></div><div class="ppanel" id="pp-mis" role="tabpanel" aria-labelledby="pt-mis" hidden><section class="cmmission" data-mission></section><section class="cmmission ytcard" data-ytcard></section></div><div class="ppanel" id="pp-cfg" role="tabpanel" aria-labelledby="pt-cfg" hidden>' + editForm(p) + '</div>' : '');
         var mav0 = document.getElementById('meuavatar'), slot = pf.querySelector('#pp-ava');
@@ -422,6 +422,8 @@
         var podium = rows.slice(0, 3), others = rows.slice(3);
         var order = podium.length === 3 ? [1, 0, 2] : podium.map(function(_, i){ return i; });
         var ph = '<h2 class="cmsub">' + (period === 'geral' ? TX2.podiumg : TX2.podium) + '</h2><ol class="podium">' + order.map(function(i){ var x = podium[i]; return '<li class="p' + (i + 1) + (me && x.id === me.id ? ' me' : '') + '"><a href="' + profUrl(x.id) + '">' + avatar(x, 'big') + '<b>' + esc(x.apelido) + '</b></a>' + selos(x) + '<span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span><span class="pstep" aria-hidden="true">' + ICON.med(i + 1) + '</span><span class="vh">' + (i + 1) + 'º</span></li>'; }).join('') + '</ol>';
+        var mi = me ? rows.map(function(x){ return x.id; }).indexOf(me.id) : -1, mbox = document.querySelector('[data-rkme]');
+        if(mbox){ mbox.hidden = !myProf; if(myProf) mbox.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><b>' + esc(myProf.apelido) + '</b>' + selos(myProf) + '<p class="rkmepos">' + (mi >= 0 ? (mi + 1) + (PT ? '<small>º</small> lugar ' : ' place ') + (period === 'geral' ? (PT ? 'no geral' : 'all time') : (PT ? 'na semana' : 'this week')) : (PT ? 'Ainda fora do ranking ' + (period === 'geral' ? 'geral' : 'da semana') : 'Not ranked yet')) + '</p><p class="count">' + num(mi >= 0 ? rows[mi].pontos : 0) + ' ' + TX.points + '</p></div></div>'; }
         rk.innerHTML = ph + (others.length ? '<ol class="rklist" start="4">' + others.map(function(x, i){ return '<li' + (me && x.id === me.id ? ' class="me"' : '') + '><span class="rpos">' + (i + 4) + '</span>' + avatar(x, 'sm') + '<a href="' + profUrl(x.id) + '"><b>' + esc(x.apelido) + '</b>' + (me && x.id === me.id ? ' <small>(' + TX.you + ')</small>' : '') + '</a>' + selos(x) + '<span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span></li>'; }).join('') + '</ol>' : '');
       });
     }
@@ -533,6 +535,8 @@
         if(st === 'lock'){ a.setAttribute('aria-disabled', 'true'); a.tabIndex = -1; } else { a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); }
       });
       tr.querySelector('[data-tr=done]').textContent = n + '/' + nodes.length;
+      var go = tr.querySelector('[data-trgo]'), nowA = tr.querySelector('.tn.is-now .tnode');
+      if(go){ go.hidden = !nowA; if(nowA){ go.href = nowA.getAttribute('href'); go.textContent = (n ? (PT ? 'Continuar na fase ' : 'Continue at stage ') : (PT ? 'Começar pela fase ' : 'Start at stage ')) + (cur + 1); } }
       var b = tr.querySelector('.trbar'); b.setAttribute('aria-valuenow', n); b.querySelector('span').style.width = (nodes.length ? n / nodes.length * 100 : 0) + '%';
       var sk = 0; try{ var t = JSON.parse(localStorage.getItem('pdh-trail') || '{}'), y = new Date(Date.now() - 864e5); if(t.last === today() || t.last === y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate()) sk = t.streak || 0; }catch(_){}
       tr.querySelector('[data-tr=streak]').textContent = sk;
@@ -607,7 +611,8 @@
     function vidUrl(id){ return 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); }
     function shell(){
       fmain.innerHTML = '<div class="fbar"><div class="fchips" role="group" aria-label="' + FT.room + '"><button type="button" class="fchip" data-sala="" aria-pressed="' + (!fs.sala) + '">' + FT.all + '</button>' + SALAS.map(function(x){ return '<button type="button" class="fchip" data-sala="' + x.k + '" aria-pressed="' + (fs.sala === x.k) + '">' + esc(x.n) + '</button>'; }).join('') + '</div>' +
-        '<div class="crow"><label>' + TX.order + ' <select data-ford><option value="alta">' + FT.hot + '</option><option value="novos">' + FT.fresh + '</option><option value="top">' + FT.top + '</option></select></label><button type="button" class="cta" data-fnew>' + FT.create + '</button></div></div><div class="fcomp"></div><div class="flist" aria-live="polite"></div>';
+        '<div class="crow"><label>' + TX.order + ' <select data-ford><option value="alta">' + FT.hot + '</option><option value="novos">' + FT.fresh + '</option><option value="top">' + FT.top + '</option></select></label><button type="button" class="cta" data-fnew>' + FT.create + '</button></div></div>' +
+        '<button type="button" class="fprompt" data-fnew>' + (myProf ? avatar(myProf, 'sm') + '<span>' + esc((PT ? 'No que você está pensando, ' : 'What is on your mind, ') + myProf.apelido + '?') + '</span>' : '<span>' + (PT ? 'Entre para criar posts, votar e responder' : 'Sign in to post, vote and reply') + '</span>') + '<b>' + FT.create + '</b></button><div class="fcomp"></div><div class="flist" aria-live="polite"></div>';
       fmain.querySelector('[data-ford]').value = fs.ordem;
     }
     function composerF(){
@@ -654,8 +659,8 @@
           var html = rows.map(function(p){
             var pr = {id: p.autor, apelido: p.apelido, avatar_cfg: p.avatar_cfg, pontos: p.pontos, apoiador: p.apoiador, admin: p.admin};
             var sn = esc(p.texto).replace(/\n/g, ' '); if(sn.length > 220) sn = sn.slice(0, 220) + '…';
-            return '<article class="fpost" data-id="' + p.id + '">' + voteBox(p.id, p.score, myVotes[p.id]) + '<div class="fbody"><p class="fmeta"><span class="froom">' + esc(salaName(p.pagina.split('/')[1])) + '</span>' + avatar(pr, 'sm') + '<a href="' + profUrl(p.autor) + '"><b>' + esc(p.apelido) + '</b></a>' + selos(pr) + '<time datetime="' + esc(p.criado_em) + '">' + ago(p.criado_em) + '</time></p><h3><a href="#p=' + p.id + '">' + esc(p.titulo || '') + '</a></h3>' +
-              (p.spoiler ? '<p class="count">' + TX.showsp + '</p>' : '<p class="fsnip">' + sn + '</p>') + '<p class="ffoot"><a href="#p=' + p.id + '">' + p.respostas + ' ' + (p.respostas === 1 ? FT.reply1 : FT.replies) + '</a></p></div></article>';
+            return '<article class="fpost" data-id="' + p.id + '">' + voteBox(p.id, p.score, myVotes[p.id]) + '<div class="fbody"><p class="fmeta"><span class="froom r-' + esc(p.pagina.split('/')[1]) + '">' + esc(salaName(p.pagina.split('/')[1])) + '</span>' + avatar(pr, 'sm') + '<a href="' + profUrl(p.autor) + '"><b>' + esc(p.apelido) + '</b></a>' + selos(pr) + '<time datetime="' + esc(p.criado_em) + '">' + ago(p.criado_em) + '</time></p><h3><a href="#p=' + p.id + '">' + esc(p.titulo || '') + '</a></h3>' +
+              (p.spoiler ? '<p class="count">' + TX.showsp + '</p>' : '<p class="fsnip">' + sn + '</p>') + '<p class="ffoot"><a href="#p=' + p.id + '">' + p.respostas + ' ' + (p.respostas === 1 ? FT.reply1 : FT.replies) + '</a><button type="button" data-fshare="' + p.id + '">' + (PT ? 'Compartilhar' : 'Share') + '</button></p></div></article>';
           });
           if(!fs.sala){ var vc = VIDS.slice(0, 2).map(vidCard); html.splice(Math.min(2, html.length), 0, vc[0] || ''); html.splice(Math.min(6, html.length), 0, vc[1] || ''); }
           list.innerHTML = html.join('') || '<p class="count">' + FT.empty + '</p>';
@@ -726,6 +731,8 @@
       load();
     }
     fmain.addEventListener('click', function(e){
+      var shb = e.target.closest('[data-fshare]');
+      if(shb){ var u = location.origin + location.pathname + '#p=' + shb.dataset.fshare; if(navigator.share) navigator.share({url: u}).catch(function(){}); else { try{ navigator.clipboard.writeText(u); }catch(_){} shb.textContent = PT ? 'Link copiado!' : 'Link copied!'; } return; }
       var ch = e.target.closest('[data-sala]');
       if(ch){ fs.sala = ch.dataset.sala; fmain.querySelectorAll('[data-sala]').forEach(function(x){ x.setAttribute('aria-pressed', x === ch); }); feed(); return; }
       if(e.target.closest('[data-fnew]')){ composerF(); return; }
@@ -749,7 +756,7 @@
     refreshers.push(function(){ route(); });
 
     // bolão do episódio
-    var bb = fw.querySelector('[data-bolao]');
+    var bb = fw.querySelector('[data-bolao]'), bAdm = false;
     function bolao(){
       sb.from('bolao').select('*').order('fecha_em', {ascending: false}).limit(8).then(function(r){
         var rows = r.data || [], ids = rows.map(function(x){ return x.id; });
@@ -760,7 +767,7 @@
           var cnt = {}, mine = {};
           (res[0].data || []).forEach(function(x){ (cnt[x.rodada] = cnt[x.rodada] || {})[x.opcao] = x.n; });
           (res[1].data || []).forEach(function(x){ mine[x.rodada] = x.opcao; });
-          var now = Date.now(), adm = myProf && myProf.admin;
+          var now = Date.now(), adm = myProf && myProf.admin && bAdm;
           var html = rows.map(function(b){
             var ops = PT ? b.opcoes_pt : b.opcoes_en, open = b.resposta == null && new Date(b.fecha_em).getTime() > now, c = cnt[b.id] || {}, tot = 0, my = mine[b.id], show = !open || my != null;
             for(var k in c) tot += c[k];
@@ -771,6 +778,7 @@
               return '<button type="button" class="bop' + (my === i ? ' mine' : '') + (b.resposta === i ? ' right' : '') + '" data-op="' + i + '"' + (open && my == null ? '' : ' disabled') + '><span class="bbar" style="width:' + (show ? pc : 0) + '%"></span><span class="bt">' + esc(o) + (b.resposta === i ? ' ✓' : '') + '</span>' + (show ? '<b>' + pc + '%</b>' : '') + '</button>' + (adm && b.resposta == null ? '<button type="button" class="badm" data-res="' + i + '">' + (PT ? 'Lançar como certa' : 'Set as correct') + '</button>' : '');
             }).join('') + '</div><p class="count">' + esc(stt) + (show ? ' · ' + tot + (PT ? ' palpites' : ' picks') : '') + '</p></div>';
           }).join('') || '<p class="count">' + (PT ? 'Nenhuma rodada aberta agora. Volte antes do próximo episódio.' : 'No open round right now. Come back before the next episode.') + '</p>';
+          if(myProf && myProf.admin) html = '<button type="button" class="badmtog" data-badm aria-pressed="' + bAdm + '">' + (PT ? 'Modo admin do bolão' : 'Prediction admin mode') + '</button>' + html;
           if(adm) html += '<details class="badmin"><summary>' + (PT ? 'Admin: criar rodada' : 'Admin: new round') + '</summary><form novalidate><label>Pergunta (PT)<input data-b="qpt" maxlength="200"></label><label>Question (EN)<input data-b="qen" maxlength="200"></label><label>' + (PT ? 'Opções em português, uma por linha (2 a 4)' : 'Portuguese options, one per line (2 to 4)') + '<textarea data-b="opt" rows="4"></textarea></label><label>' + (PT ? 'Opções em inglês, uma por linha' : 'English options, one per line') + '<textarea data-b="oen" rows="4"></textarea></label><label>' + (PT ? 'Fecha em' : 'Closes at') + '<input type="datetime-local" data-b="fim"></label><button type="submit" class="cta">' + (PT ? 'Criar rodada' : 'Create round') + '</button><p class="cmsg" role="status"></p></form></details>';
           bb.innerHTML = html;
           var fm = bb.querySelector('.badmin form');
@@ -785,6 +793,7 @@
       });
     }
     bb.addEventListener('click', function(e){
+      if(e.target.closest('[data-badm]')){ bAdm = !bAdm; bolao(); return; }
       var rd = e.target.closest('[data-r]'); if(!rd) return;
       var op = e.target.closest('[data-op]'), rs = e.target.closest('[data-res]');
       if(op && !op.disabled){ if(!myProf){ goLogin(); return; } sb.from('palpites').insert({rodada: +rd.dataset.r, usuario: me.id, opcao: +op.dataset.op}).then(function(x){ if(!x.error) bolao(); }); return; }
@@ -792,6 +801,24 @@
     });
     onReady(bolao);
     refreshers.push(bolao);
+    function side(){
+      sb.rpc('resumo_comunidade', {idioma: L}).then(function(r){ var d = (r.data && r.data[0]) || {}; ['membros', 'semana', 'bolao'].forEach(function(k){ var el = document.querySelector('[data-st=' + k + ']'); if(el) el.textContent = num(d[k] || 0); }); });
+      var mb = fw.querySelector('[data-fme]');
+      if(mb){
+        if(myProf){
+          var lv = level(myProf.pontos || 0), pg = lv.next ? Math.round(((myProf.pontos || 0) - lv.min) / (lv.next - lv.min) * 100) : 100;
+          mb.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><a href="' + profUrl(myProf.id) + '"><b>' + esc(myProf.apelido) + '</b></a>' + selos(myProf) + '<p class="count">' + esc(lv.name) + ' · ' + num(myProf.pontos) + ' ' + TX.points + '</p></div></div><div class="kimeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pg + '" aria-label="' + TX.level + '"><span style="width:' + pg + '%"></span></div><p class="crow"><a class="cta" href="' + profUrl(myProf.id) + '">' + (PT ? 'Meu perfil' : 'My profile') + '</a><a class="cta ghost" href="' + ROOT + CFG.profile + '#ava">' + (PT ? 'Montar avatar' : 'Build avatar') + '</a></p>';
+        } else {
+          mb.innerHTML = '<h2>' + (PT ? 'Faça parte' : 'Join in') + '</h2><p class="count">' + (PT ? 'Crie sua conta grátis para postar, votar, palpitar e montar o seu guerreiro.' : 'Create a free account to post, vote, predict and build your fighter.') + '</p><p><a class="cta" href="' + loginUrl() + '">' + TX.signin + ' / ' + TX.tsignup + '</a></p>';
+        }
+      }
+      var tb = fw.querySelector('[data-ftop] .ftop');
+      if(tb) sb.rpc('ranking', {periodo: 'semana', idioma: L}).then(function(r){
+        var rows = (r.data || []).filter(function(x){ return x.pontos > 0; }).slice(0, 5);
+        tb.innerHTML = rows.length ? rows.map(function(x, i){ return '<li><span class="rpos">' + (i + 1) + '</span>' + avatar(x, 'sm') + '<a href="' + profUrl(x.id) + '"><b>' + esc(x.apelido) + '</b></a><span class="rsc">' + num(x.pontos) + '</span></li>'; }).join('') : '<li class="count">' + TX.rkempty + '</li>';
+      });
+    }
+    onReady(side); refreshers.push(side);
   }
 
   // apoio ao canal no YouTube: curtir, comentar e se inscrever valem pontos

@@ -177,3 +177,11 @@ Novidades da versão 25:
 * Ao lado do nome, em todo o site: ADMIN e MEMBRO aparecem escritos, e o avatar ganha um anel colorido (roxo e dourado para admin, rosa para apoiador, ouro, prata e bronze para o pódio).
 * Menu numa linha só, com Comunidade em destaque.
 * Rode o comunidade.sql de novo (peças novas na lista de exclusivas).
+
+Novidades da versão 26 (revisão das abas da comunidade, o avatar continua o mesmo da versão 25):
+* Comunidade: faixa de abertura com os números da comunidade (membros, posts na semana e palpites abertos), barra "No que você está pensando?" para criar post, cor diferente para cada sala, botão Compartilhar em cada post, cartão com o seu perfil e o seu nível na lateral, Top 5 da semana e o bolão com um "modo admin" (os botões de lançar resultado só aparecem quando você liga). No celular, os posts vêm antes da lateral.
+* Entrar: painel ao lado do formulário com o que a pessoa ganha ao entrar (ranking, avatar, bolão e peças exclusivas).
+* Ranking: cartão "sua posição" no topo da lateral.
+* Quiz: botão "Começar" ou "Continuar na fase N" na Trilha do Guerreiro.
+* Perfil: últimas participações em lista com o tipo (post, teoria, comentário) e link direto para a conversa.
+* Rode o comunidade.sql de novo (função nova resumo_comunidade).

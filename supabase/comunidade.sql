@@ -316,30 +316,13 @@ begin
 end $$;
 grant execute on function public.corrigir_quiz_materia(text, int[]) to anon, authenticated;
 
--- 14. Apoio ao canal no YouTube: inscrição, like e comentário (marcados pelo próprio fã)
-create table if not exists public.acoes_yt (
-  usuario uuid not null default auth.uid() references public.profiles(id) on delete cascade,
-  tipo text not null check (tipo in ('inscricao', 'like', 'comentario')),
-  alvo text not null check (char_length(alvo) between 3 and 40),
-  criado_em timestamptz not null default now(),
-  primary key (usuario, tipo, alvo)
-);
-alter table public.acoes_yt enable row level security;
-drop policy if exists "ver minhas acoes" on public.acoes_yt;
-create policy "ver minhas acoes" on public.acoes_yt for select using (usuario = auth.uid());
-drop policy if exists "marcar minha acao" on public.acoes_yt;
-create policy "marcar minha acao" on public.acoes_yt for insert to authenticated with check (usuario = auth.uid());
-
-create or replace function public.pontos_acao_yt() returns trigger
-language plpgsql security definer set search_path = public as $$
-begin
-  if new.tipo = 'inscricao' then perform public.dar_pontos(new.usuario, 'inscricao', 50, 2);
-  elsif new.tipo = 'like' then perform public.dar_pontos(new.usuario, 'like_yt', 5, 10);
-  else perform public.dar_pontos(new.usuario, 'comentario_yt', 5, 5); end if;
-  return new;
+-- v38: curtir, comentar, se inscrever ou assistir no YouTube não dá ponto (regra de engajamento do YouTube)
+drop function if exists public.pontos_acao_yt() cascade;
+do $$ begin
+  if to_regclass('public.acoes_yt') is not null then
+    drop policy if exists "marcar minha acao" on public.acoes_yt;
+  end if;
 end $$;
-drop trigger if exists ao_apoiar_canal on public.acoes_yt;
-create trigger ao_apoiar_canal after insert on public.acoes_yt for each row execute function public.pontos_acao_yt();
 
 -- visita do dia + bônus mensal de 200 pontos para os membros do canal (selo apoiador)
 create or replace function public.marcar_visita() returns void

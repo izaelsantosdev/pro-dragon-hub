@@ -124,7 +124,7 @@ Novidades da versão 19:
 * Página própria para entrar e criar conta (pt/entrar.html e en/sign-in.html): criar conta com apelido, e-mail e senha, entrar com senha, esqueci minha senha, entrar pelo link no e-mail e Google (quando ligado).
 * Comentários e teorias agora aparecem para todo mundo e qualquer um pode clicar em Responder (quem não entrou vai para a página de login).
 * Quiz relâmpago abre em uma aba nova, sem a matéria do lado e sem mostrar as respostas certas. O gabarito NÃO fica no site nem no GitHub: ele fica só no banco do Supabase (arquivo quiz-gabarito.sql, entregue à parte).
-* Pontos por apoiar o canal: curtir ou comentar um vídeo no YouTube (5 pontos por vídeo), se inscrever (50 pontos, uma vez) e ser membro do canal (200 pontos por mês, com o selo de apoiador marcado no Supabase). Curtida, comentário e inscrição são marcados pelo próprio fã: o site não tem como conferir no YouTube.
+* Botões de apoiar o canal (curtir, comentar, se inscrever e virar membro). Desde a versão 38 eles são só atalhos, sem pontos.
 * Volume no player dos vídeos e na narração do "Ouvir matéria".
 * Botão de acessibilidade agora fica do lado direito, junto do VLibras.
 * Vídeos novos dos canais estão PAUSADOS: build/data/publicacao.json com "novos_videos": false. Troque para true quando o site estiver no ar com o domínio.
@@ -262,3 +262,23 @@ Versão 35 (roupa com calça, molduras, cartões, emblemas e itens exclusivos; s
 * Quem é mais de uma coisa mostra a moldura mais alta (admin, Top 1, 2, 3, assinante) e todos os emblemas. Top 1 também usa os itens do 2 e do 3. Quem perde a posição volta a aparecer com itens comuns.
 * A lista dos exclusivos fica em avatar.js (REQ) e na tabela avatar_itens do Supabase.
 * No perfil de outra pessoa, o admin vê o Painel do administrador, com o botão para marcar ou tirar a pessoa de assinante.
+
+Versão 36 (perfil sempre atual, mapa da jornada novo e revisão geral):
+* Não precisa rodar SQL se você já rodou o da versão 35.
+* Montador de avatar em um lugar só: a página Montar avatar. O perfil tem um botão que leva até ela, e depois de salvar aparece o atalho Ver meu perfil. O perfil mostra o avatar novo na hora, mesmo usando os botões voltar e avançar.
+* O montador só guarda rascunho quando a pessoa mexe em alguma peça, separado por conta, e avisa quando o avatar na tela ainda não foi salvo.
+* Quando sobe uma versão nova do site, quem estava com a página antiga guardada no navegador recebe a nova sozinho (arquivo assets/versao.json, criado pelo build).
+* Mapa da jornada refeito no perfil e no ranking: seis paradas ilustradas, estrada que pinta conforme os pontos, o avatar da pessoa na posição dela e silhueta nas próximas formas.
+* Trilha do Guerreiro (Quiz) dividida em capítulos ilustrados, com o avatar da pessoa na fase atual.
+* Chamada Monte seu guerreiro na capa e imagem de compartilhamento do site (compartilhar-pt.jpg e compartilhar-en.jpg) para WhatsApp e redes.
+* Consertos: Enciclopédia e Quiz no celular, 16 links que não levavam a lugar nenhum, título principal em todas as páginas, descrição própria em cada página para o Google e nome do botão de acessibilidade para leitores de tela.
+
+Versão 37:
+* Os espaços de Publicidade continuam aparecendo no site para mostrar onde cada anúncio vai ficar. Quando o código do AdSense entrar no config.js, eles viram anúncios sozinhos.
+* Não precisa rodar SQL se você já rodou o da versão 35.
+
+Versão 38 (sem recompensa por ação no YouTube):
+* Rode o arquivo supabase/atualizacao-v38.sql no SQL Editor do Supabase (cole tudo e clique em Run). Ele desliga no banco os pontos por ações no YouTube.
+* Curtir, comentar, se inscrever e assistir no YouTube não valem mais ponto. O YouTube proíbe dar recompensa em troca de engajamento, e isso podia prejudicar os canais. Os botões continuam no site como atalhos.
+* Trilha do Guerreiro: as perguntas abrem direto. O vídeo fica na página para quem quiser ver, sem tempo mínimo.
+* Os pontos vêm só do que a pessoa faz no site: comentar, postar, teoria, quiz, bolão, trilha, missão da semana e visita do dia.

@@ -355,7 +355,7 @@
         var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [PT ? 'Dias seguidos' : 'Best streak', num(p.ofensiva_max)], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
         var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['mis', PT ? 'Missões' : 'Missions'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
         // estante: as peças que só se ganham jogando, cada uma no seu nicho
-        var PEC = A && A.REQ ? Object.keys(A.REQ).filter(function(k){ return A.REQ[k] === 'c' || A.REQ[k] === 'e'; }) : [], tenho = (p.itens || []).filter(function(k){ return PEC.indexOf(k) >= 0; }), favA = fav && fav.g && AR.foto ? fav : null, eqp = p.equipe && AR.eq ? AR.eq(p.equipe) : null;
+        var PEC = A && A.REQ ? Object.keys(A.REQ).filter(function(k){ return A.REQ[k] === 'c' || A.REQ[k] === 'e'; }) : [], tenho = PEC.filter(function(k){ return p.admin || (p.itens || []).indexOf(k) >= 0; }), favA = fav && fav.g && AR.foto ? fav : null, eqp = p.equipe && AR.eq ? AR.eq(p.equipe) : null;
         PEC.sort(function(x, y){ return (tenho.indexOf(y) >= 0) - (tenho.indexOf(x) >= 0); });
         var botoes = '<button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button>';
         pf.innerHTML = '<section class="cena n' + li + '" style="--cor:' + S.cor + (nx ? ';--prox:' + nx.cor : '') + '"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div>' +

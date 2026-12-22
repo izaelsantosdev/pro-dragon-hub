@@ -3,15 +3,9 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   function ss(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k); if(v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
 
-  // teletransporte: a mesma transição rápida na chegada e na troca de página, com um detalhe para cada área
-  var warp = document.querySelector('.warp'), H = document.documentElement, SEMMOV = RM || H.classList.contains('a11y-nm');
-  try{ if(JSON.parse(localStorage.getItem('pdh-a11y') || '{}').motion) SEMMOV = true; }catch(e){}
+  // troca de página: a página nova entra a partir do ponto do clique (transição nativa do navegador, sem tela de espera). O resto está no topo do HTML e no site.css
+  var H = document.documentElement;
   function area(u){ return /\/(comunidade|forum)\.html/.test(u) ? 'ki' : /\/(quiz|quiz-relampago|quick-quiz|tier-list)[\/.]/.test(u) ? 'sc' : /\/ranking\.html/.test(u) ? 'rk' : /\/arena\.html/.test(u) ? 'ar' : 'tp'; }
-  if(H.classList.contains('warping')){
-    ss('pdh-warp', null); ss('pdh-seen', '1');
-    if(SEMMOV || !warp) H.classList.remove('warping');
-    else requestAnimationFrame(function(){ requestAnimationFrame(function(){ warp.classList.add('in'); H.classList.remove('warping'); setTimeout(function(){ warp.classList.remove('in'); }, 420); }); });
-  }
   // pré-carrega a próxima página quando o mouse (ou o dedo) chega no link
   var pre = {};
   function prepara(e){
@@ -20,20 +14,15 @@
     pre[a.href] = 1; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href.split('#')[0]; document.head.appendChild(l);
   }
   document.addEventListener('mouseover', prepara); document.addEventListener('touchstart', prepara, {passive: true});
-  if(warp && !SEMMOV){
-    document.addEventListener('click', function(e){
-      var a = e.target.closest('a[href]');
-      if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
-      var href = a.getAttribute('href');
-      if(!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:|blob:|data:)/.test(href) || a.hasAttribute('data-video') || a.hasAttribute('download')) return;
-      if(a.hash && a.pathname === location.pathname && a.search === location.search) return;   // âncora na mesma página: só rola
-      e.preventDefault(); var k = area(a.href); ss('pdh-warp', k); H.setAttribute('data-w', k);
-      warp.classList.remove('in'); warp.classList.add('out');
-      setTimeout(function(){ location.href = a.href; }, 210);
-      setTimeout(function(){ warp.classList.remove('out'); }, 6000);   // se a página não abrir, devolve a tela
-    });
-    addEventListener('pageshow', function(ev){ if(ev.persisted) warp.classList.remove('out', 'in'); });
-  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href]');
+    if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('data-video') || a.hasAttribute('download')) return;
+    if(a.pathname === location.pathname && a.search === location.search) return;
+    var b = a.getBoundingClientRect(), x = e.clientX || b.left + b.width / 2, y = e.clientY || b.top + b.height / 2;
+    ss('pdh-vt', [Math.round(x), Math.round(y), area(a.href), Date.now()].join());
+    H.classList.add('indo'); setTimeout(function(){ H.classList.remove('indo'); }, 8000);   // barra fina no topo se a página demorar
+  });
+  addEventListener('pageshow', function(){ H.classList.remove('indo'); });
   // inscrição no canal: abre a confirmação do YouTube em uma janelinha, sem tirar a pessoa do site
   document.addEventListener('click', function(e){
     var a = e.target.closest('a[data-inscreve]'); if(!a || !matchMedia('(hover:hover) and (pointer:fine)').matches || e.ctrlKey || e.metaKey) return;

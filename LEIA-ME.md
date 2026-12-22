@@ -298,7 +298,7 @@ Versão 39 (Arena):
 * O site pode ser instalado como aplicativo no celular (manifest.webmanifest e sw.js, criados pelo build.py).
 
 Versão 40 (teletransporte e cartão do canal):
-* Uma transição só, rápida, na chegada e na troca de página. Cada área tem um detalhe: comunidade (explosão de ki), quiz (visor medindo o poder), ranking (sete esferas acendendo) e Arena (choque de energia). Quem desliga animações no aparelho ou no painel de acessibilidade não vê.
+* Troca de página: a página nova entra a partir do ponto do clique, com um aro de energia por cima, em menos de meio segundo e sem tela de espera. Cada área tem cor e detalhe: comunidade (explosão de ki), quiz (mira medindo o poder), ranking (sete esferas), Arena (choque de energia). É a transição nativa do navegador (Chrome, Edge, Opera e Safari novos); nos outros a página só troca. Quem desliga animações não vê.
 * Cartão do canal na capa e na lateral: banner, foto, inscritos, último vídeo, inscrição e o que o membro ganha. O GitHub atualiza os números e o vídeo a cada 3 horas; se o YouTube não responder, valem os valores fixos de CANAIS no build.py.
 * Instagram do Izael no Sobre (build/data/equipe.json).
 * Não tem SQL novo nesta versão. O último é o atualizacao-v39.sql.

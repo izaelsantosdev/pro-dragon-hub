@@ -178,9 +178,30 @@
   function loadMe(){
     if(!me){ myProf = null; return Promise.resolve(); }
     var today = new Date().toISOString().slice(0, 10);
-    var visit = Promise.resolve();
+    var visit = Promise.resolve(), antes = myProf;
     try{ if(localStorage.getItem('pdh-visita-' + me.id) !== today){ visit = sb.rpc('marcar_visita').then(function(){ localStorage.setItem('pdh-visita-' + me.id, today); }, function(){}); } }catch(_){}
-    return visit.then(function(){ return sb.from('profiles').select('*').eq('id', me.id).maybeSingle(); }).then(function(r){ myProf = r.data || {id: me.id, apelido: '', pontos: 0}; });
+    return visit.then(function(){ return sb.from('profiles').select('*').eq('id', me.id).maybeSingle(); }).then(function(r){ myProf = r.data || {id: me.id, apelido: '', pontos: 0}; if(r.data) comemora(antes); });
+  }
+  // ganhou ponto: o número sobe de onde a pessoa clicou. Passou de nível: o guerreiro aparece no palco com a cor nova
+  var TOQUE = null; document.addEventListener('pointerdown', function(e){ TOQUE = {x: e.clientX, y: e.clientY, t: Date.now()}; }, {passive: true, capture: true});
+  function calmo(){ return matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.classList.contains('a11y-motion'); }
+  function ganho(n){
+    if(n <= 0 || calmo()) return;
+    var r = hb && !hb.hidden ? hb.getBoundingClientRect() : null, q = TOQUE && Date.now() - TOQUE.t < 9000 ? TOQUE : {x: innerWidth / 2, y: innerHeight / 2}, d = document.createElement('div');
+    var x = Math.max(70, Math.min(innerWidth - 70, q.x)), y = Math.max(120, Math.min(innerHeight - 60, q.y));
+    d.className = 'ganho'; d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'left:' + x + 'px;top:' + y + 'px';
+    d.innerHTML = '<b>+' + num(n) + '</b>' + [0, 1, 2, 3, 4, 5].map(function(i){ return '<i style="--a:' + (i * 60 + 20) + 'deg"></i>'; }).join('');
+    (document.querySelector('dialog[open]') || document.body).appendChild(d); setTimeout(function(){ d.remove(); }, 1500);
+    if(r && r.bottom > 0) setTimeout(function(){ hb.classList.add('pulsa'); setTimeout(function(){ hb.classList.remove('pulsa'); }, 500); }, 850);
+  }
+  function subiu(i){
+    var d = document.createElement('dialog'); d.className = 'subiu'; d.style.setProperty('--cor', STOPS[i].cor); d.setAttribute('aria-labelledby', 'sub-t');
+    d.innerHTML = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="luta" aria-hidden="true"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + i + '.webp" alt="" width="1120" height="500"><span class="pfig">' + inteiro(myProf) + '</span></div><div class="sub-t"><p>' + (PT ? 'Você subiu de nível' : 'You leveled up') + '</p><h2 id="sub-t">' + lvIcon(i) + esc(PT ? LEVELS[i][1] : LEVELS[i][2]) + '</h2><div class="crow"><button type="button" class="cta">' + (PT ? 'Continuar' : 'Keep going') + '</button><a class="cta ghost" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a></div></div>';
+    document.body.appendChild(d); d.addEventListener('close', function(){ d.remove(); }); d.querySelector('button').addEventListener('click', function(){ d.close(); }); d.addEventListener('click', function(e){ if(e.target === d) d.close(); }); d.showModal();
+  }
+  function comemora(antes){
+    if(!antes || !myProf || antes.id !== myProf.id) return; var n = (myProf.pontos || 0) - (antes.pontos || 0); if(n <= 0) return; ganho(n);
+    var x = lvIndex(antes.pontos || 0), y = lvIndex(myProf.pontos || 0); if(y > x) setTimeout(function(){ if(!document.querySelector('dialog[open]')) subiu(y); }, calmo() ? 0 : 1300);
   }
   var refreshers = [];
   window.addEventListener('pageshow', function(e){ if(e.persisted && sb && me) loadMe().then(refreshAll); });
@@ -963,11 +984,36 @@
     try{ localStorage.removeItem('pdh-avatar-rascunho6'); var dr = JSON.parse(localStorage.getItem(DKEY) || 'null'); if(dr && dr.c && dr.c.v === 6 && Date.now() - dr.t < 7 * 864e5){ cfg = A.clean(dr.c); fromDraft = true; dirty = true; } }catch(_){}
     if(!cfg) cfg = A.clean(A.DEF);
     var TABS4 = [PT ? 'Corpo e pele' : 'Body and skin', PT ? 'Cabelo' : 'Hair', PT ? 'Rosto' : 'Face', PT ? 'Olhos' : 'Eyes', PT ? 'Nariz' : 'Nose', PT ? 'Boca' : 'Mouth', PT ? 'Barba' : 'Beard', PT ? 'Roupa' : 'Top', PT ? 'Calças' : 'Pants', PT ? 'Acessórios' : 'Headwear', PT ? 'Fundo' : 'Background', PT ? 'Mascote' : 'Mascot', PT ? 'Emblema' : 'Emblem', PT ? 'Conjuntos' : 'Full sets'], TABK = [null, 'cabelo', 'rosto', 'olhos', 'nariz', 'boca', 'barba', 'roupa', 'calca', 'acessorio', 'fundo', 'mascote', 'emb', 'conj'];
-    ab.innerHTML = '<div class="abwrap v4"><div class="abstage"><div class="abview" role="group" aria-label="' + (PT ? 'Visualização' : 'View') + '"><button type="button" data-view="full" aria-pressed="true">' + (PT ? 'Corpo inteiro' : 'Full body') + '</button><button type="button" data-view="head" aria-pressed="false">' + (PT ? 'Foto de perfil' : 'Profile picture') + '</button></div><div class="abprev v4"></div><div class="abmini">' + ['big" data-mini', '" data-mini2', 'sm" data-mini3'].map(function(x){ return '<span class="mold m-fan"><span class="cav pavw ' + x + '></span></span>'; }).join('') + '</div><div class="ablist" data-trava hidden></div>' +
+    ab.innerHTML = '<div class="abwrap v4 palc"><div class="abstage"><div class="abview" role="group" aria-label="' + (PT ? 'Visualização' : 'View') + '"><button type="button" data-view="full" aria-pressed="true">' + (PT ? 'Corpo inteiro' : 'Full body') + '</button><button type="button" data-view="head" aria-pressed="false">' + (PT ? 'Foto de perfil' : 'Profile picture') + '</button></div><div class="abprev v4"></div><div class="abmini">' + ['big" data-mini', '" data-mini2', 'sm" data-mini3'].map(function(x){ return '<span class="mold m-fan"><span class="cav pavw ' + x + '></span></span>'; }).join('') + '</div><div class="ablist" data-trava hidden></div>' +
       '<div class="abacts"><button type="button" class="cta" data-save>' + TX2.abSave + '</button><button type="button" class="cta ghost" data-rand>' + TX2.abRandom + '</button><button type="button" class="cta ghost" data-reset>' + TX2.abReset + '</button><button type="button" class="cta ghost" data-dl>' + TX2.abDownload + '</button></div><p class="cmsg" role="status"></p></div>' +
-      '<div class="abpanel"><div class="ctabs abtabs" role="tablist">' + TABS4.map(function(t, i){ return '<button type="button" role="tab" id="abt' + i + '" aria-controls="abp" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div><div id="abp" role="tabpanel" aria-labelledby="abt0"></div></div></div>';
+      '<div class="abpanel"><div class="ctabs abtabs" role="tablist">' + TABS4.map(function(t, i){ return '<button type="button" role="tab" id="abt' + i + '" aria-controls="abp" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + '><span class="abi" aria-hidden="true"></span><b>' + esc(t) + '</b></button>'; }).join('') + '</div><div id="abp" role="tabpanel" aria-labelledby="abt0"></div></div></div>';
     var prev = ab.querySelector('.abprev'), pnl = ab.querySelector('#abp'), msg = ab.querySelector('.cmsg');
-    function setView(v){ view = v; prev.classList.toggle('head', v === 'head'); ab.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view === v); }); prev.innerHTML = A.svg(cfg, {label: TX2.abPreview, bust: v === 'head', big: true}); }
+    // o guerreiro em pé no palco 3D; o fundo escolhido vira o cenário. A aura e o anel seguem o nível da pessoa
+    function setView(v){
+      view = v; prev.classList.toggle('head', v === 'head'); ab.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view === v); });
+      if(v === 'head'){ prev.innerHTML = A.svg(cfg, {label: TX2.abPreview, bust: true, big: true}); return; }
+      var li = myProf ? lvIndex(myProf.pontos || 0) : 1, g = {}, f = cfg.fundo ? +cfg.fundo.slice(1) : -1; for(var q in cfg) g[q] = cfg[q]; g.fundo = '';
+      prev.style.setProperty('--cor', STOPS[li].cor);
+      if(!prev.querySelector('.luta')) prev.innerHTML = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="abf" aria-hidden="true"></div><div class="luta"><span class="aura" aria-hidden="true"></span><img class="chao" alt="" width="1120" height="500"><span class="pfig"></span></div>';
+      var im = prev.querySelector('.chao'), u = ROOT + 'assets/av/arena' + li + '.webp', bf = prev.querySelector('.abf'); if(im.getAttribute('src') !== u) im.src = u;
+      bf.hidden = f < 0; if(f >= 0) bf.style.backgroundPosition = (f % 4 * 100 / 3) + '% ' + (Math.floor(f / 4) * 50) + '%';
+      prev.querySelector('.pfig').innerHTML = A.svg(g, {label: TX2.abPreview, big: true});
+    }
+    // cada categoria mostra a peça que a pessoa está usando agora
+    function icones(){
+      var t = ab.querySelectorAll('.abi'), sem = {}; for(var q in cfg) sem[q] = cfg[q]; sem.fundo = ''; sem.mascote = '';
+      t.forEach(function(el, i){
+        var k = TABK[i], h = '';
+        if(k === 'emb'){ var e = papel(euCom()); h = e === 'sem' ? '<i class="emb e-sem"></i>' : emb(e); }
+        else if(k === 'conj') h = ['t1', 'adm'].map(function(s){ return A.svg(Object.assign(A.vestir(s, cfg), {fundo: '', mascote: ''}), {mini: true}); }).join('');
+        else if(k === 'fundo') h = cfg.fundo ? '<i class="abfi" style="background-position:' + (+cfg.fundo.slice(1) % 4 * 100 / 3) + '% ' + (Math.floor(+cfg.fundo.slice(1) / 4) * 50) + '%"></i>' : '<i class="abfi vazio"></i>';
+        else if(k === 'mascote') h = A.svg(Object.assign({}, sem, {mascote: cfg.mascote || 'm0'}), {mini: true});
+        else if(/^(rosto|olhos|nariz|boca|barba)$/.test(k)) h = A.svg(Object.assign({}, sem, {cabelo: 'h0', acessorio: ''}), {bust: true, rosto: true});
+        else if(/^(cabelo|acessorio)$/.test(k)) h = A.svg(k === 'cabelo' ? Object.assign({}, sem, {acessorio: ''}) : sem, {bust: true});
+        else h = A.svg(k ? sem : Object.assign({}, sem, {cabelo: 'h0', acessorio: '', roupa: '', calca: 'c0'}), {mini: true});
+        el.className = 'abi i-' + (k || 'corpo') + (k === 'mascote' && !cfg.mascote ? ' vazio' : ''); if(el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; }
+      });
+    }
     ab.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
     var LOCKS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10Zm2.4 0h5.2V7a2.6 2.6 0 0 0-5.2 0Z"/></svg>';
     var EU = {admin: false, apoiador: false, pos: 0, itens: []};
@@ -980,7 +1026,7 @@
     pnl.addEventListener('click', function(e){ var b = e.target.closest('[data-conj]'); if(!b) return; cfg = A.vestir(b.dataset.conj, cfg); dirty = true; draw(); });
     ab.addEventListener('click', function(e){ if(e.target.closest('[data-livre]')){ cfg = A.strip(cfg, EU); dirty = true; draw(); panel(); } });
     function draw(){
-      setView(view); trava(); if(myProf) ab.querySelectorAll('.abmini .mold').forEach(function(m){ m.className = 'mold m-' + papel(euCom()); });
+      setView(view); icones(); trava(); if(myProf) ab.querySelectorAll('.abmini .mold').forEach(function(m){ m.className = 'mold m-' + papel(euCom()); });
       ['[data-mini]', '[data-mini2]', '[data-mini3]'].forEach(function(q, i){ ab.querySelector(q).innerHTML = A.svg(cfg, {bust: true, big: !i}); });
       try{ if(dirty) localStorage.setItem(DKEY, JSON.stringify({c: cfg, u: myProf ? myProf.id : dr && dr.u || null, t: Date.now()})); }catch(_){}
     }
@@ -1047,6 +1093,21 @@
     window.addEventListener('beforeunload', function(e){ if(dirty && myProf){ e.preventDefault(); e.returnValue = TX2.abUnsaved; } });
     draw(); panel();
     onReady(function(){ if(myProf){ EU = {admin: !!myProf.admin, apoiador: !!myProf.apoiador, pos: TOPOK ? TOP[myProf.id] || 0 : undefined, itens: myProf.itens || []}; } if(fromDraft && myProf && ((dr.u && dr.u !== myProf.id) || JSON.stringify(A.clean(myProf.avatar_cfg || {})) === JSON.stringify(cfg))){ fromDraft = false; dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} } if(fromDraft) status(msg, PT ? 'Continuando de onde você parou. Este avatar ainda não foi salvo; clique em Recomeçar para voltar ao que está no seu perfil.' : 'Picking up where you left off. This avatar is not saved yet; click Start over to go back to the one on your profile.'); if(myProf && !fromDraft) cfg = A.clean(myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : (myProf.avatar_cfg || A.seed(myProf.id))); draw(); panel(); });
+  }
+  // capa: palpite do próximo episódio ao lado da contagem. Sem rodada aberta, o espaço some
+  var ec = document.querySelector('[data-palpite]');
+  if(ec){
+    var palpite = function(){
+      sb.from('bolao').select('*').order('fecha_em', {ascending: false}).limit(8).then(function(r){
+        var ab1 = (r.data || []).filter(function(x){ return x.resposta == null && new Date(x.fecha_em).getTime() > Date.now(); }), x = ab1[ab1.length - 1]; ec.hidden = !x; if(!x) return;
+        Promise.all([sb.rpc('bolao_contagem', {rodadas: [x.id]}), myProf ? sb.from('palpites').select('rodada,opcao').eq('usuario', me.id) : Promise.resolve({data: []})]).then(function(q){
+          var n = {}, tot = 0, my = null; (q[0].data || []).forEach(function(z){ if(z.rodada === x.id){ n[z.opcao] = +z.n; tot += +z.n; } }); (q[1].data || []).forEach(function(z){ if(z.rodada === x.id) my = z.opcao; });
+          ec.innerHTML = '<h3>' + esc(PT ? x.pergunta_pt : x.pergunta_en) + '</h3><div class="bops">' + (PT ? x.opcoes_pt : x.opcoes_en).map(function(o, i){ var pc = tot ? Math.round((n[i] || 0) / tot * 100) : 0; return '<button type="button" class="bop' + (my === i ? ' mine' : '') + '" data-op="' + i + '"' + (my == null ? '' : ' disabled') + '><span class="bbar" style="width:' + (my == null ? 0 : pc) + '%"></span><span class="bt">' + esc(o) + '</span>' + (my == null ? '' : '<b>' + pc + '%</b>') + '</button>'; }).join('') + '</div><p>' + (my == null ? (PT ? 'Quem acertar ganha <b>50 pontos</b>.' : 'Get it right and win <b>50 points</b>.') : (PT ? 'Palpite registrado. O resultado sai depois do episódio.' : 'Your pick is in. The result comes after the episode.')) + '</p>';
+          ec.querySelectorAll('[data-op]').forEach(function(b){ b.addEventListener('click', function(){ if(!myProf){ goLogin(); return; } b.disabled = true; sb.from('palpites').insert({rodada: x.id, usuario: me.id, opcao: +b.dataset.op}).then(palpite); }); });
+        });
+      });
+    };
+    onReady(palpite); refreshers.push(palpite);
   }
   // porta de entrada para o arena.js
   var trocas = []; refreshers.push(function(){ trocas.forEach(function(f){ f(); }); });

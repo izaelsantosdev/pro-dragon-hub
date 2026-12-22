@@ -395,6 +395,13 @@ def canal_card(L, r, vids=None):
     return f"""<section class="canal" aria-labelledby="canal-t"><span class="cban"><img loading="lazy" src="{bn(1707)}" alt="" onerror="this.remove()"></span><div class="cgrid"><div class="cinfo">{foto}<div><h2 id="canal-t">{e(c["n"])}</h2>{num}</div><p class="cfrase">{"Teorias, notícias e análises de Dragon Ball em vídeo, direto no YouTube." if pt else "Dragon Ball theories, news and analysis on video, right on YouTube."}</p>{sub}</div>{vd}</div>
 <div class="cmemb"><span class="cvip" aria-hidden="true"></span><div><h3>{"Membro do canal ganha aqui no site" if pt else "Channel members get this on the site"}</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in perks)}</ul></div><a class="cta ghost" href="{yt}/join" target="_blank" rel="noopener">{"Seja membro" if pt else "Become a member"}</a></div></section>"""
 
+def faixa_ep(L, r):
+    # capa: contagem do próximo episódio com o palpite do bolão ao lado
+    s = S[L]; p = P[L]; pt = L == 'pt'; nxt = next_ep()
+    sched = [[f'{"Episódio" if pt else "Episode"} {n}', dt.strftime('%Y-%m-%dT%H:%M:00Z')] for n, dt in EPS if dt]
+    clock = f'<div class="clock" data-countdown="{iso(nxt[1])}" data-schedule="{e(json.dumps(sched))}">' + ''.join(f'<div><b>00</b><small>{s[k]}</small></div>' for k in 'dhms') + '</div>'
+    return f'''<section class="epi" aria-labelledby="epi-t"><img src="{thumb('BRt9s9DHZu4', 'maxresdefault')}" alt="" loading="lazy"><div class="epi-c"><p data-epnum>{"Episódio" if pt else "Episode"} {nxt[0]}</p><h2 id="epi-t">Dragon Ball Super: Beerus</h2>{clock}<p class="epi-o">{'Crunchyroll, 13h no horário de Brasília.' if pt else 'Crunchyroll, same day as Japan.'} <a href="{r}{p['beerus']}">{e(s['epguide'])}</a></p></div><div class="epi-b" data-palpite hidden></div></section>'''
+
 def aside_html(L, r, canal=True):
     s = S[L]; p = P[L]
     sched = [[f'{"Episódio" if L=="pt" else "Episode"} {n}', dt.strftime('%Y-%m-%dT%H:%M:00Z')] for n, dt in EPS if dt]
@@ -407,6 +414,7 @@ def aside_html(L, r, canal=True):
     ev = upcoming(L)[:3]
     evh = ''.join(f'<li title="{e(x["quando"])}: {e(x["t"])}"><span class="evd">{e(x["qc"])}</span><b>{e(x["ts"])}</b></li>' for x in ev)
     calp = f'<section class="panel"><h2 class="asidehead">{"Próximas datas" if L == "pt" else "Coming up"}</h2><ul class="evmini">{evh}</ul><a class="entry" href="{r}{p["cal"]}"><span><b>{"Calendário completo" if L == "pt" else "Full calendar"}</b></span>{ARROW}</a></section>' if ev else ''
+    if not canal: cd = ''   # na capa a contagem fica na faixa do episódio
     return cd + calp + ch + chans + ad(L, 'tall')
 
 MES_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
@@ -477,8 +485,8 @@ def char_nav(L, has_bio, has_arts, has_vids):
 def qrel_html(a, L, path):
     if a['slug'] not in QM: return ''
     r = '../' * path.count('/'); u = r + P[L]['qquiz'].format(a['slug'])
-    t = ('Lição da Trilha do Guerreiro', 'Assista a um trecho do vídeo e responda 10 perguntas sem consultar o texto. Acerte 7 para passar de fase e ganhar pontos no ranking.', 'Fazer a lição') if L == 'pt' else ('Fighter Path lesson', 'Watch part of the video and answer 10 questions without peeking at the text. Get 7 right to clear the stage and earn ranking points.', 'Start the lesson')
-    return f'<section class="qrel" aria-labelledby="qrel-t"><div><h2 id="qrel-t">{t[0]}</h2><p class="count">{e(t[1])}</p></div><a class="cta" href="{u}" target="_blank" rel="noopener">{t[2]} <span class="vh">{"(abre em nova aba)" if L == "pt" else "(opens in a new tab)"}</span></a></section>'
+    t = ('Teste o que você aprendeu', 'Dez perguntas sobre esta matéria. Acerte 7 e a lição de hoje está feita.', 'Fazer o teste', 'Até 60 pontos', 'Abre a cápsula do dia') if L == 'pt' else ('Test what you learned', 'Ten questions about this story. Get 7 right and today\'s lesson is done.', 'Take the test', 'Up to 60 points', 'Opens the daily capsule')
+    return f'<section class="qrel" aria-labelledby="qrel-t"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="qr-t"><h2 id="qrel-t">{t[0]}</h2><p>{e(t[1])}</p><ul><li>{t[3]}</li><li>{t[4]}</li></ul><a class="cta" href="{u}" target="_blank" rel="noopener">{t[2]} <span class="vh">{"(abre em nova aba)" if L == "pt" else "(opens in a new tab)"}</span></a></div><img src="{r}assets/av/ab-quiz.webp" alt="" width="600" height="477" loading="lazy"></section>'
 
 def vid_card(v, L):
     s = S[L]
@@ -664,6 +672,7 @@ def build_lang(L):
     theories = [a for a in AL if a['tipo'] == 'teoria' and a not in rest and a not in tops][:2]
     body = f'''<h1 class="vh">PRO Dragon Hub: {e(s['site_desc'])}</h1>
 <section>{sectitle(s['featured'])}{hero}</section>
+{faixa_ep(L, r)}
 <section class="dia">{sectitle('Jogue e ganhe pontos' if L == 'pt' else 'Play and earn points', (('Abrir a Arena' if L == 'pt' else 'Open the Arena'), r + p['arena']))}<div class="panel dia-p"><div data-a-eu hidden></div><div data-a-capsula><div class="caps"><div class="caso"></div></div></div><div class="dia-g" data-a-jogos="{TRILHA(L, AL)}">{''.join(f'<a class="wikitile arte jg" href="{r}{u}"><b>{e(t)}</b></a>' for u, t in ((p['quiz'], 'Quiz de Dragon Ball' if L == 'pt' else 'Dragon Ball quiz'), (p['arena'] + '#batalha', 'Batalha do dia' if L == 'pt' else 'Battle of the day'), (p['arena'] + '#guerreiro', 'Quem é esse guerreiro?' if L == 'pt' else 'Who is this fighter?')))}</div><p class="dia-n">{f'Comentar, postar e publicar teorias na comunidade também vale ponto. <a href="{r}{p["ranking"]}#como">Veja como ganhar</a>' if L == 'pt' else f'Comments, posts and theories in the community earn points too. <a href="{r}{p["ranking"]}#como">See how to earn</a>'}</p></div></section>
 {ad(L, 'wide')}
 <section>{sectitle(s['latestnews'], (s['more_news'], r + p['news']))}<div class="cards">{cards}</div></section>

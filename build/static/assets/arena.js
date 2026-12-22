@@ -289,7 +289,7 @@
   // ---------- liga tudo ----------
   var LIGA = {capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, jogos: jogos, convite: convite, eu: eu};
   function desenha(){ Object.keys(LIGA).forEach(function(k){ document.querySelectorAll('[data-a-' + k + ']').forEach(function(el){ try{ LIGA[k](el); }catch(e){ console.error(e); } }); }); escondida(); fogo(); var tx = $('[data-a-batalha]') ? $('[data-community] textarea') : null; if(tx && ALVO){ var du = dupla(DIA); tx.placeholder = du[0].n + T(' ou ', ' or ') + du[1].n + T('? Conte por quê.', '? Tell us why.'); } }
-  function tudo(){ return carrega().then(function(){ desenha(); return C.atualiza(); }).then(function(){ marcaAvisos(); }); }
+  function tudo(){ return carrega().then(function(){ desenha(); return C.atualiza(); }).then(function(){ marcaAvisos(); document.querySelectorAll('[data-a-eu]').forEach(eu); }); }
   window.PDHArena = {peca: figPeca, nome: nomePeca, foto: foto, eq: eq, desenha: function(){ return carrega().then(desenha); }, cartao: cartao, equipe: eqIcone, of: null, avisos: marcaAvisos};
   C.onReady(function(){
     carrega().then(desenha); conferirConvite();

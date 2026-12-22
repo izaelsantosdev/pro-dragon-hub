@@ -333,3 +333,13 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Janela de criar conta na chegada, só para quem nunca entrou naquele aparelho. Fechou, só volta depois de 3 dias. No celular é uma faixa embaixo, porque o Google penaliza janela que cobre a página inteira.
 * Troca de idioma com confirmação. Transições próprias para a comunidade e para o idioma; o resto segue com a esfera.
 * Abertura em cena 3D em todas as seções (Notícias, Anime, Mangá, Jogos, Colecionáveis, Teorias, Guias, Personagens, Sagas, Enciclopédia, Vídeos, Calendário, Quiz, Arena, Ranking e Comunidade), cada uma com a sua cor e o seu guerreiro. A lista fica em `CENAS`, no `build.py`, e as imagens são `av/ab-*.webp`.
+
+## Versão 44
+
+* Não precisa de SQL novo (continua valendo o da v43).
+* Montador no palco 3D: o fundo escolhido vira o cenário, a aura e o anel seguem o nível, e cada categoria mostra a peça em uso como ícone.
+* Pontos subindo na tela sempre que o total da pessoa aumenta, com qualquer ação do site. Ao passar de nível, abre a tela "Você subiu de nível". Quem desliga animações não vê o número subindo.
+* Capa: faixa do próximo episódio com a contagem e o palpite do bolão. Sem rodada aberta no bolão, o palpite some e fica só a contagem. Para abrir uma rodada: Comunidade, Modo admin do bolão.
+* Matéria: bloco "Teste o que você aprendeu" no fim. Cartões de notícia na cor da categoria.
+* Correções: texto das opções do bolão, que aparecia cortado, e estante do administrador com todas as peças.
+

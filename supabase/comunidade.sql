@@ -377,121 +377,101 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.niveis() to anon, authenticated;
 
--- peças exclusivas do avatar: apoiador, nível, Top 1/2/3 ou admin; ninguém marca a si mesmo como admin ou apoiador
+-- peças exclusivas do avatar: assinante, Top 1/2/3 do ranking geral ou admin; ninguém marca a si mesmo como admin ou assinante
 create or replace function public.conferir_avatar() returns trigger
 language plpgsql security definer set search_path = public as $$
-declare
-  falta int; minimos int[] := array[0, 500, 2000, 6000, 12000, 25000]; pos int;
+declare falta int; lugar int;
 begin
   if new.avatar_cfg is null or coalesce(new.admin, false) then return new; end if;
-  if coalesce((new.avatar_cfg->>'v')::int, 1) <> 3 then return new; end if;
-  select 1 + count(*) into pos from public.profiles p where p.pontos > coalesce(new.pontos, 0);
+  if coalesce(new.avatar_cfg->>'v', '') <> '6' then return new; end if;
+  select t.pos into lugar from public.top_geral() t where t.id = new.id;
   select count(*) into falta
     from jsonb_each_text(new.avatar_cfg) x
-    join public.avatar_itens i on i.id = x.key || ':' || x.value
+    join public.avatar_itens i on i.id in (x.key || ':' || x.value, coalesce(new.avatar_cfg->>'sexo', 'M') || ':' || x.key || ':' || x.value)
    where i.req = 'adm'
       or (i.req = 'a' and not coalesce(new.apoiador, false))
-      or (i.req like 't%' and (coalesce(new.pontos, 0) <= 0 or pos > substr(i.req, 2)::int))
-      or (i.req ~ '^[0-9]$' and coalesce(new.pontos, 0) < minimos[i.req::int + 1]);
+      or (i.req in ('t1', 't2', 't3') and coalesce(lugar, 99) > substr(i.req, 2)::int);
   if falta > 0 then raise exception 'Peça do avatar ainda bloqueada para este perfil'; end if;
   return new;
 end $$;
 drop trigger if exists ao_salvar_avatar on public.profiles;
 create trigger ao_salvar_avatar before insert or update of avatar_cfg on public.profiles for each row execute function public.conferir_avatar();
 
--- 16. v21: avatar montado com as peças em imagem. Cada peça bloqueada diz o que precisa: 'a' = apoiador, número = nível mínimo
+-- 16. v34: lista das peças exclusivas. 'a' = assinante, 't1' a 't3' = posição no ranking geral, 'adm' = admin. M: e F: valem só para aquele corpo
 create table if not exists public.avatar_itens (id text primary key, req text not null);
 alter table public.avatar_itens enable row level security;
 drop policy if exists "avatar_itens leitura" on public.avatar_itens;
 create policy "avatar_itens leitura" on public.avatar_itens for select using (true);
 delete from public.avatar_itens;
 insert into public.avatar_itens (id, req) values
-('pele:x_verde', 'a'),
-('pele:x_lilas', 'a'),
-('pele:x_azul', '3'),
-('pele:x_ouro', 't1'),
-('cabelo:principe', '1'),
-('cabelo:longo_rebelde', '2'),
-('cabelo:chamas', 'a'),
-('cabelo:besta', '3'),
-('cabelo:juba', '4'),
-('corCabelo:x_ki_dourado', '2'),
-('corCabelo:x_ki_azul', '4'),
-('corCabelo:x_ki_prata', '5'),
-('corCabelo:x_ki_rosa', 't3'),
-('corCabelo:x_arcoiris', 'a'),
-('corOlhos:x_ki', '3'),
-('corOlhos:x_dourado', '2'),
-('corOlhos:x_vermelho', 't2'),
-('corOlhos:x_prata', '5'),
-('rosto:x_selo', '4'),
-('barba:mestre', '3'),
-('barba:barba_lorde', '2'),
-('oculos:visor', '1'),
-('cabeca:x_coroa_admin', 'adm'),
-('cabeca:x_aureola', '3'),
-('cabeca:x_tiara', 'a'),
-('cabeca:x_coroa', 't1'),
-('roupa:manto', '1'),
-('roupa:armadura', '2'),
-('roupa:x_traje_guerreira', '3'),
-('roupa:x_vestido_estelar', 'a'),
-('roupa:jaqueta_futuro', '1'),
-('roupa:patrulha', '2'),
-('roupa:armadura_classica', '3'),
-('roupa:x_lendario', '5'),
-('roupa:x_armadura_real', 'a'),
-('roupa:x_capa_mestre', 'a'),
-('roupa:x_tunica_celestial', 'a'),
-('roupa:x_manto_divino', 't2'),
-('roupa:x_traje_destruicao', 't1'),
-('roupa:x_armadura_admin', 'adm'),
-('corRoupa:x_ouro', 'a'),
-('corRoupa:x_prata', '4'),
-('corRoupa2:x_ouro', 'a'),
-('corRoupa2:x_prata', '4'),
-('calca:armadura', '2'),
-('corCalca:x_ouro', 'a'),
-('corCalca:x_prata', '4'),
-('calcado:botas_armadura', '2'),
-('calcado:x_botas_douradas', 'a'),
-('calcado:x_botas_admin', 'adm'),
-('brinco:x_esfera', 'a'),
-('brinco:x_fusao', 'a'),
-('colar:x_colar_divino', 't3'),
-('pulso:x_braceletes', '4'),
-('corAcessorio:x_ouro', 'a'),
-('corAcessorio:x_prata', '4'),
-('costas:rabo', '1'),
-('costas:x_asas', 'a'),
-('costas:x_capa_real', 't1'),
-('aura:dourada', '2'),
-('aura:azul', '1'),
-('aura:vermelha', '1'),
-('aura:roxa', '3'),
-('aura:verde', '1'),
-('aura:x_raios', '4'),
-('aura:x_prata', '5'),
-('aura:x_rosa', 't2'),
-('aura:x_arcoiris', 'a'),
-('aura:x_admin', 'adm'),
-('fundo:templo', '1'),
-('fundo:planeta', '2'),
-('fundo:espaco', '3'),
-('fundo:x_torneio', 't3'),
-('fundo:x_divino', 'a'),
-('pet:esfera', '1'),
-('pet:nuvem', 'a'),
-('pet:dragao', 'a'),
-('pet:robo', 'a'),
-('pet:gato', 'a'),
-('pet:x_dragao_dourado', 't1'),
-('moldura:x_apoiador', 'a'),
-('moldura:x_top3', 't3'),
-('moldura:x_top2', 't2'),
-('moldura:x_top1', 't1'),
-('moldura:x_ouro', '5'),
-('moldura:x_admin', 'adm');
+('roupa:t6', 't1'),
+('roupa:t20', 't1'),
+('calca:c6', 't1'),
+('acessorio:a28', 't1'),
+('acessorio:a10', 't1'),
+('acessorio:a27', 't1'),
+('acessorio:a20', 't1'),
+('fundo:f4', 't1'),
+('fundo:f8', 't1'),
+('mascote:m4', 't1'),
+('mascote:m2', 't1'),
+('rosto:r4', 't1'),
+('M:cabelo:h21', 't1'),
+('M:cabelo:h26', 't1'),
+('M:barba:b10', 't1'),
+('F:cabelo:h9', 't1'),
+('F:cabelo:h12', 't1'),
+('roupa:t8', 't2'),
+('roupa:t0', 't2'),
+('calca:c13', 't2'),
+('calca:c8', 't2'),
+('acessorio:a1', 't2'),
+('acessorio:a22', 't2'),
+('fundo:f11', 't2'),
+('fundo:f7', 't2'),
+('mascote:m3', 't2'),
+('rosto:r1', 't2'),
+('M:cabelo:h18', 't2'),
+('M:barba:b2', 't2'),
+('F:cabelo:h27', 't2'),
+('roupa:t19', 't3'),
+('calca:c12', 't3'),
+('calca:c4', 't3'),
+('acessorio:a9', 't3'),
+('acessorio:a25', 't3'),
+('fundo:f1', 't3'),
+('mascote:m0', 't3'),
+('rosto:r0', 't3'),
+('M:cabelo:h19', 't3'),
+('M:cabelo:h10', 't3'),
+('M:barba:b13', 't3'),
+('F:cabelo:h21', 't3'),
+('roupa:t13', 'a'),
+('roupa:t9', 'a'),
+('calca:c10', 'a'),
+('acessorio:a3', 'a'),
+('acessorio:a18', 'a'),
+('fundo:f9', 'a'),
+('mascote:m5', 'a'),
+('mascote:m1', 'a'),
+('rosto:r2', 'a'),
+('M:cabelo:h22', 'a'),
+('M:barba:b3', 'a'),
+('F:cabelo:h8', 'a'),
+('roupa:t18', 'adm'),
+('roupa:t3', 'adm'),
+('calca:c7', 'adm'),
+('acessorio:a21', 'adm'),
+('acessorio:a0', 'adm'),
+('acessorio:a17', 'adm'),
+('fundo:f10', 'adm'),
+('mascote:m6', 'adm'),
+('rosto:r16', 'adm'),
+('M:cabelo:h25', 'adm'),
+('M:cabelo:h23', 'adm'),
+('M:barba:b7', 'adm'),
+('F:cabelo:h5', 'adm'),
+('F:cabelo:h10', 'adm');
 
 -- (a conferência das peças fica na função conferir_avatar mais acima)
 
@@ -613,3 +593,15 @@ language sql stable security definer set search_path = public as $$
          (select count(*) from public.bolao where resposta is null and fecha_em > now())::int;
 $$;
 grant execute on function public.resumo_comunidade(text) to anon, authenticated;
+
+-- 21. v34: painel do administrador
+-- botão "Marcar como assinante" no perfil da pessoa: só funciona para quem é admin
+create or replace function public.admin_membro(u uuid, valor boolean) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.profiles where id = auth.uid() and admin) then raise exception 'Só administradores'; end if;
+  update public.profiles set apoiador = coalesce(valor, false) where id = u;
+  return coalesce(valor, false);
+end $$;
+revoke execute on function public.admin_membro(uuid, boolean) from public, anon;
+grant execute on function public.admin_membro(uuid, boolean) to authenticated;

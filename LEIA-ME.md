@@ -109,7 +109,7 @@ O site usa o projeto Supabase zenly-rafa-pro-dragon-hub. Os dados públicos (URL
 1. Rode o arquivo supabase/comunidade.sql no SQL Editor do Supabase (pode rodar de novo quando ele mudar).
 2. Em Authentication > URL Configuration: Site URL https://izaelsantosdev.github.io/pro-dragon-hub/ e Redirect URL https://izaelsantosdev.github.io/pro-dragon-hub/**
 3. E-mails de login: o servidor de e-mail grátis do Supabase é só para teste. Para o público, ligue um SMTP próprio em Authentication > Emails > SMTP Settings (por exemplo Brevo, plano grátis) ou ligue o login com Google e troque SUPABASE_GOOGLE para true no config.js.
-4. Selo de apoiador: no Table Editor, tabela profiles, marque a coluna apoiador como true para a pessoa.
+4. Assinante do canal: entre no site com a conta de admin, abra o perfil da pessoa e clique em Marcar como assinante. (Também dá pelo Table Editor, tabela profiles, coluna apoiador = true.)
 5. Esconder um comentário: tabela posts, coluna oculto = true. Com 3 denúncias ele some sozinho.
 
 O que tem: botão de perfil no topo (Entrar), perfil com avatar, nível, conquistas e missão da semana, comentários e teorias com votos em todas as matérias e na Enciclopédia, ranking da semana e geral, destaques da comunidade na página inicial, nota do teste salva no ranking e 5 pontos por dia de visita.
@@ -212,3 +212,53 @@ Versão 30 (avatar em camadas):
 * Tiaras, auréolas, óculos, orelhas e antenas ficam junto com o cabelo. Capacetes e chapéus que cobrem a cabeça escondem o cabelo.
 * Quem já tinha salvo um avatar ganha o primeiro rosto automaticamente.
 * Não precisa rodar SQL.
+
+Versão 31 (avatar completo em camadas):
+* O cabelo virou uma camada própria, então ele fica por cima da roupa.
+* Entraram 21 roupas da parte de cima (masculino e feminino), olhos (12) e bocas (4). Dá para usar um "rosto pronto" ou montar com olhos e boca separados.
+* As barbas agora encaixam na altura certa, do nariz para baixo.
+* Os rostos voltaram a ter a parte branca dos olhos.
+* Saíram itens repetidos: o cabelo 29 masculino e acessórios parecidos (orelhas pontudas repetidas, antena do Majin Boo, um capacete, uma bandana e um turbante repetidos).
+* Não precisa rodar SQL.
+
+Versão 32 (avatar refeito do zero em cima dos seus desenhos):
+* Todas as peças foram recortadas de novo com outro método, comparando o mesmo desenho nas 12 cores de pele. Assim só sobra a peça, sem fundo branco, sem buraco e sem pedaço de pele junto.
+* As roupas masculinas e femininas estavam trocadas na versão 31. Agora cada corpo usa a sua.
+* 41 acessórios com nome, iguais para os dois corpos. A bandana vermelha masculina, que tinha ficado de fora, entrou.
+* Cabelo comprido continua aparecendo atrás quando a pessoa usa chapéu ou capacete. Coroa, tiaras, chifres, orelhas e óculos ficam por cima do cabelo.
+* Barba e boca combinam: a boca aparece no meio da barba e o bigode passa por cima dela.
+* Orelhas pontudas, orelhas altas, antenas e tentáculo podem seguir a cor da pele.
+* O enquadramento aproxima o boneco sozinho, sem cortar cabelo alto.
+* A pasta build/static/assets/av tem arquivos com nomes novos (m-cabelo.webp, f-roupa.webp e assim por diante). No GitHub, apague os antigos que começam com m01 até m12, f01 até f12, mx e fx.
+* Quem já tinha avatar salvo só precisa escolher o acessório de novo.
+* Não precisa rodar SQL.
+
+Versão 33 (avatar com calças, nariz, fundo e mascote):
+* Cabelos encaixados na cabeça: cada cabelo traz a linha do couro cabeludo e as orelhas do desenho original, e a cor da pele entra por baixo. O filete branco das bordas saiu.
+* Com boné, chapéu e turbante aparecem a franja e as laterais do cabelo; com capacete aparece só o comprimento.
+* Peças novas: 15 calças com calçado, 10 narizes, 12 fundos e 6 mascotes.
+* Olhos, nariz e boca seguem a mesma medida e combinam em qualquer mistura. As bocas foram centralizadas e se ajustam à abertura de cada barba.
+* A barba passa por cima do queixo e do cabelo comprido.
+* Auréola refeita, sem fundo branco.
+* Saíram os acessórios repetidos em outra cor: capuz rosa com tentáculo, antenas verdes, orelhas roxas, orelhas pontudas vermelhas e o capacete vermelho de orelhas. Ficaram os que seguem a cor da pele.
+* Na aba Rosto as miniaturas mostram sempre o rosto pronto original.
+* A pasta build/static/assets/av mudou: no GitHub, apague a pasta av inteira antes de enviar a nova.
+* Quem já tinha avatar salvo continua com ele. Não precisa rodar SQL.
+
+Versão 35 (roupa com calça, molduras, cartões, emblemas e itens exclusivos; substitui a 34):
+* ANTES DE USAR: rode o arquivo supabase/atualizacao-v35.sql no SQL Editor do Supabase (cole tudo e clique em Run). Sem ele o site abre normal, mas o banco não trava os itens exclusivos e o botão de assinante do painel do admin não funciona.
+* No GitHub, apague a pasta build/static/assets/av inteira antes de enviar a nova.
+* A barra de todas as roupas foi recortada de novo, seguindo o contorno. Camisa curta entra por dentro da calça. A boca fica maior quando o avatar tem barba.
+* Cada categoria é um tema só, com moldura redonda (comentários, comunidade, ranking e topo do site), cartão do perfil, emblema ao lado do nome e peças do avatar combinando. Quanto mais forte e raro, mais alta a categoria:
+  * Top 1, branco e dourado: Instinto Superior, Besta, coroa, auréola, armadura com capa, galáxia dourada, templo no céu, anel de esferas e gatinho com asas.
+  * Top 2, raio azul: cabelo Blue, armadura prateada, roupa azul, capacete preto, visor, energia azul, cidade do futuro e robô.
+  * Top 3, dojo laranja e azul-marinho: Super Saiyajin 3, roupa rasgada, arena do torneio e nuvem dourada.
+  * Assinante, fogo vermelho: Super Saiyajin Deus, manto vinho, chifres vermelhos, vulcões, chaminha e dragãozinho.
+  * Admin, galáxia roxa: Ultra Ego, Rosé, roupas roxas, arena no espaço e dragão da galáxia. Admin também usa tudo dos outros.
+  * Comum, verde: conjunto Lendário Verde, livre para todos.
+* Mascote é só para Top 1, 2 e 3, assinante e admin.
+* Aba Conjuntos no montador: veste o conjunto inteiro com um clique.
+* Ordem das peças: nenhum, pretos, coloridos, Top 3, Top 2, Top 1, assinante e admin.
+* Quem é mais de uma coisa mostra a moldura mais alta (admin, Top 1, 2, 3, assinante) e todos os emblemas. Top 1 também usa os itens do 2 e do 3. Quem perde a posição volta a aparecer com itens comuns.
+* A lista dos exclusivos fica em avatar.js (REQ) e na tabela avatar_itens do Supabase.
+* No perfil de outra pessoa, o admin vê o Painel do administrador, com o botão para marcar ou tirar a pessoa de assinante.

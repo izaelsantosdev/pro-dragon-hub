@@ -67,8 +67,8 @@ EXTRA = [
 # Fotos revisadas (capas dos canais sem texto). Quem não está aqui aparece com o símbolo de cor.
 EXTRA_FOTO = {'bardock': ('OExslYY7RXo', '50% 35%'), 'jiren': ('VqrT51FV-r8', '32% 45%'), 'zalama': ('YyAEGDHBPdA', '22% 45%'),
  # terceiro campo: aproximação da imagem (zoom, ponto fixo na horizontal e na vertical)
- 'numero-17': ('Klso8yrGq1w', '37% 50%', '2.18 50% 64%'), 'piccolo': ('Klso8yrGq1w', '100% 50%', '2.3 100% 12%'), 'champa': ('sLbx8h48nr4', '19% 50%', '1.45 50% 100%'),
- 'vados': ('5LsYrIXE-3Q', '90% 45%'), 'zamasu': ('QWT3wFb6XZw', '100% 45%')}
+ 'numero-17': ('Klso8yrGq1w', '37% 50%', '2.88 50% 54%'), 'piccolo': ('Klso8yrGq1w', '100% 50%', '2.3 100% 12%'), 'champa': ('sLbx8h48nr4', '19% 50%', '1.45 50% 100%'),
+ 'vados': ('5LsYrIXE-3Q', '90% 45%'), 'zamasu': ('QWT3wFb6XZw', '100% 45%', '2 100% 4%')}
 
 # Categorias da página de personagens
 CATEGORIAS = [

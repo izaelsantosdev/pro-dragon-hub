@@ -198,7 +198,9 @@ def thumb(i, q='hqdefault'):
     if q == 'maxresdefault' and QUAL.get(i) == 's': q = 'sddefault'
     return f'https://i.ytimg.com/vi/{i}/{q}.jpg'
 def img_max(i, cls='', alt=''): return f'<img class="{cls}{hqcls(i)}" src="{thumb(i, "maxresdefault")}" data-hq="{thumb(i, "hqdefault")}" alt="{e(alt)}">'
-def img_sd(i, alt=''): return f'<img loading="lazy" class="{hqcls(i).strip()}" src="{thumb(i, "sddefault")}" data-hq="{thumb(i, "hqdefault")}" alt="{e(alt)}">'
+def img_sd(i, alt='', sz='(max-width:840px) 92vw, 320px'):
+    ss = f' srcset="{thumb(i, "sddefault")} 640w, {thumb(i, "maxresdefault")} 1280w" sizes="{sz}"' if i not in QUAL else ''
+    return f'<img loading="lazy" class="{hqcls(i).strip()}"{ss} src="{thumb(i, "sddefault")}" data-hq="{thumb(i, "hqdefault")}" alt="{e(alt)}">'
 def readmin(a, L): return max(2, round(len(a[L]['corpo'].split()) / 200))
 def vdata(v): return e(json.dumps(v, ensure_ascii=False))
 
@@ -430,7 +432,7 @@ SECSHOP = {
 }
 def shop_strip(L, key, r):
     base = 'https://www.amazon.com.br/s?k=' if L == 'pt' else 'https://www.amazon.com/s?k='
-    tiles = ''.join(f'<a class="shoptile aff" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, q in SECSHOP[key])
+    tiles = ''.join(f'<a class="shoptile aff" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, q in SECSHOP[key])
     note = 'Links de afiliado da Amazon: o portal pode ganhar uma comissão, sem custo extra para você.' if L == 'pt' else 'Amazon affiliate links: the site may earn a commission at no extra cost to you.'
     return f'<section style="margin-top:38px">{sectitle(("Colecionáveis" if L == "pt" else "Collectibles"), (("Ver a loja" if L == "pt" else "See the shop"), r + P[L]["shop"]))}<p class="count">{e(note)}</p><div class="shopgrid">{tiles}</div></section>'
 
@@ -441,7 +443,7 @@ def char_shop(L, k, n, r):
              ('Funko Pop', 'Funko Pop', f'A versão Funko de {n}', f'The Funko version of {n}', f'funko pop {q} dragon ball'),
              ('Camisetas e moletons', 'T-shirts and hoodies', f'Roupas com estampa de {n}', f'Apparel featuring {n}', (f'camiseta {q} dragon ball' if L == 'pt' else f'{q} dragon ball t-shirt')),
              ('Chaveiros, cards e pôsteres', 'Keychains, cards and posters', f'Lembranças menores de {n}', f'Smaller {n} keepsakes', f'{q} dragon ball chaveiro' if L == 'pt' else f'{q} dragon ball keychain')]
-    tiles = ''.join(f'<a class="shoptile aff" href="{base}{qq.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, qq in items)
+    tiles = ''.join(f'<a class="shoptile aff" href="{base}{qq.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, qq in items)
     note = 'Links de afiliado da Amazon: o portal pode ganhar uma comissão, sem custo extra para você.' if L == 'pt' else 'Amazon affiliate links: the site may earn a commission at no extra cost to you.'
     return f'<section style="margin-top:38px" id="colecionaveis">{sectitle((f"Colecionáveis de {n}" if L == "pt" else f"{n} collectibles"), (("Ver a loja" if L == "pt" else "See the shop"), r + P[L]["shop"]))}<p class="count">{e(note)}</p><div class="shopgrid">{tiles}</div></section>'
 
@@ -476,13 +478,21 @@ def foto_extra(k, alt='', lazy=True):
     st = f'object-position:{pos};--px:{pos.split()[0]}' + (f';--z:{z[0]};transform-origin:{z[1]} {z[2]}' if z else '')
     return f'<img {"loading=lazy " if lazy else ""}class="{"zf" if z else ""}{hqcls(vid)}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="{e(alt)}" style="{st}">'
 
+# arte dos cartões de navegação (capas dos vídeos do canal, sem texto): chave -> (vídeo, posição)
+ARTE = {'ordem': ('kHNFHvAI9x0', '50% 40%'), 'formas': ('pA8-urgh1UA', '22% 40%'), 'chars': ('Klso8yrGq1w', '52% 40%'), 'series': ('tgI2Dl66kUA', '70% 40%'), 'wiki': ('vpCEEwyZ5bo', '58% 40%'), 'quem': ('6mYcQ0WfivI', '50% 40%'), 'tier': ('TMNOZJ_z3vs', '50% 40%'), 'teste': ('GI6Ytom7JqU', '50% 40%'),
+        'transformacoes': ('pA8-urgh1UA', '22% 40%'), 'esferas': ('vpCEEwyZ5bo', '58% 40%'), 'toriyama': ('tgI2Dl66kUA', '70% 40%'), 'anime-manga': ('dH7WgB5q2QE', '62% 40%'), 'dublagem': ('GaxaTdLWkJ8', '50% 40%'), 'deuses': ('TMNOZJ_z3vs', '50% 40%'), 'tecnicas': ('iP348J-n6Jw', '50% 40%'),
+        'dragon-ball': ('tgI2Dl66kUA', '70% 40%'), 'dragon-ball-z': ('kHNFHvAI9x0', '50% 40%'), 'dragon-ball-gt': ('8epGMrH5lKQ', '50% 40%'), 'dragon-ball-super': ('Fe81sGwV0hc', '50% 40%'), 'dragon-ball-daima': ('GaxaTdLWkJ8', '20% 40%'), 'beerus': ('BRt9s9DHZu4', '60% 40%')}
+def arte(k):
+    vid, pos = ARTE[k]
+    return f'<img loading="lazy" class="{hqcls(vid).strip()}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="" style="object-position:{pos};--px:{pos.split()[0]}">'
+
 def mono(n, color, cls='mono'):
     dig = re.findall(r'\d+', n)
     ini = dig[0] if dig else ''.join(w[0] for w in n.split()[:2]).upper()
     return f'<div class="{cls}" style="--c:{color}" aria-hidden="true"><span>{e(ini)}</span>{BALL4}</div>'
 
 def short_card(v, L):
-    return f'<button type="button" class="short" data-video="{vdata(v)}"><span class="sthumb"><img loading="lazy" src="{thumb(v["id"])}" alt=""><span class="play">▶</span></span><span class="stitle">{e(v["t"])}</span></button>'
+    return f'<button type="button" class="short" data-video="{vdata(v)}"><span class="sthumb"><img loading="lazy" src="https://i.ytimg.com/vi/{v["id"]}/oardefault.jpg" data-hq="{thumb(v["id"])}" alt=""><span class="play">▶</span></span><span class="stitle">{e(v["t"])}</span></button>'
 
 CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>'
 def ball_svg(n, cls=''):
@@ -549,7 +559,7 @@ def arruma(h):
 
 def TRILHA(L, al):
     # fases da trilha, na ordem: [slug, página da fase, título, imagem]
-    return e(json.dumps([[a['slug'], P[L]['qquiz'].format(a['slug']), a[L]['titulo'], thumb(imgid(a, L), 'hqdefault')] for a in sorted([a for a in al if a['slug'] in QM], key=lambda a: a['date'])], ensure_ascii=False))
+    return e(json.dumps([[a['slug'], P[L]['qquiz'].format(a['slug']), a[L]['titulo'], thumb(imgid(a, L), 'maxresdefault')] for a in sorted([a for a in al if a['slug'] in QM], key=lambda a: a['date'])], ensure_ascii=False))
 
 def ORBES():
     # páginas onde a esfera do dia pode se esconder: [caminho PT, caminho EN, onde fica PT, onde fica EN]
@@ -612,7 +622,7 @@ def build_lang(L):
     # home
     path = p['home']; r = r_of(path); top = AL[0]
     scenes_src = sorted(vids[:60], key=lambda v: 0 if ('goku' in v['c'] or 'vegeta' in v['c']) else 1)[:24]
-    scenes = ''.join(f'<a href="#" data-video="{vdata(v)}" aria-label="{e(v["t"])}"><img loading="lazy" src="{thumb(v["id"], "mqdefault")}" alt=""></a>' for v in scenes_src)
+    scenes = ''.join(f'<a href="#" data-video="{vdata(v)}" aria-label="{e(v["t"])}"><img loading="lazy" src="{thumb(v["id"], "mqdefault")}" srcset="{thumb(v["id"], "mqdefault")} 320w, {thumb(v["id"])} 480w" sizes="180px" alt=""></a>' for v in scenes_src)
     tk = TKC[top['tipo']]
     own = [a for a in AL if a['tipo'] != 'guia' and not a.get('noticia') and a['yt']]
     tops = (own + [a for a in AL if a['tipo'] != 'guia' and a not in own])[:5]
@@ -630,28 +640,23 @@ def build_lang(L):
                 (p['wiki'], s['nav']['wiki'], ('Esferas, deuses, técnicas e Toriyama' if L == 'pt' else 'Dragon Balls, gods, techniques and Toriyama')),
                 (p['quizp'], ('Qual guerreiro você seria?' if L == 'pt' else 'Which fighter are you?'), ('Responda 8 perguntas e descubra' if L == 'pt' else 'Answer 8 questions and find out')),
                 (p['tier'], ('Monte sua tier list' if L == 'pt' else 'Make your tier list'), ('Ranqueie os personagens e salve a imagem' if L == 'pt' else 'Rank the characters and save the image'))]
-    explore_home = ''.join(f'<a class="wikitile" href="{r}{u}">{ball_svg(n + 1)}<b>{e(t)}</b><small>{e(d)}</small></a>' for n, (u, t, d) in enumerate(ex_items))
+    explore_home = ''.join(f'<a class="wikitile arte" href="{r}{u}">{arte(("ordem", "formas", "chars", "series", "wiki", "quem", "tier")[n])}<b>{e(t)}</b><small>{e(d)}</small></a>' for n, (u, t, d) in enumerate(ex_items))
     cards = ''.join(art_card(a, L, r) for a in rest)
     theories = [a for a in AL if a['tipo'] == 'teoria' and a not in rest and a not in tops][:2]
     body = f'''<h1 class="vh">PRO Dragon Hub: {e(s['site_desc'])}</h1>
 <section>{sectitle(s['featured'])}{hero}</section>
-<section data-a-inicio hidden></section>
-<section class="dia">{sectitle('Hoje na Arena' if L == 'pt' else 'Today in the Arena', (('Abrir a Arena' if L == 'pt' else 'Open the Arena'), r + p['arena']))}<div class="dia-g"><article class="post" data-a-duelo><div class="thumb"></div><div class="copy"><h3><a href="{r}{p['arena']}#batalha">{'Batalha do dia' if L == 'pt' else 'Battle of the day'}</a></h3></div></article><article class="post" data-a-trilha="{TRILHA(L, AL)}"><div class="thumb"></div><div class="copy"><h3><a href="{r}{p['quiz']}#trilha">{'Trilha do Guerreiro' if L == 'pt' else 'Fighter Path'}</a></h3></div></article><div class="panel" data-a-hoje></div></div></section>
+<section class="dia">{sectitle('Jogue e ganhe pontos' if L == 'pt' else 'Play and earn points', (('Abrir a Arena' if L == 'pt' else 'Open the Arena'), r + p['arena']))}<div class="panel dia-p"><div data-a-capsula><div class="caps"><div class="caso"></div></div></div><div class="dia-g" data-a-jogos="{TRILHA(L, AL)}">{''.join(f'<a class="wikitile arte jg" href="{r}{u}"><b>{e(t)}</b></a>' for u, t in ((p['quiz'], 'Quiz de Dragon Ball' if L == 'pt' else 'Dragon Ball quiz'), (p['arena'] + '#batalha', 'Batalha do dia' if L == 'pt' else 'Battle of the day'), (p['arena'] + '#guerreiro', 'Quem é esse guerreiro?' if L == 'pt' else 'Who is this fighter?')))}</div><p class="dia-n">{f'Comentar, postar e publicar teorias na comunidade também vale ponto. <a href="{r}{p["ranking"]}#como">Veja como ganhar</a>' if L == 'pt' else f'Comments, posts and theories in the community earn points too. <a href="{r}{p["ranking"]}#como">See how to earn</a>'}</p></div></section>
 {ad(L, 'wide')}
 <section>{sectitle(s['latestnews'], (s['more_news'], r + p['news']))}<div class="cards">{cards}</div></section>
+<section>{sectitle(s['theories'])}<div class="cards two">{''.join(art_card(a, L, r) for a in theories)}</div></section>
 {canal_card(L, r, an)}
-<section class="hcom" aria-labelledby="hcom-t"><div class="hct"><h2 id="hcom-t">{'Monte seu guerreiro' if L == 'pt' else 'Build your fighter'}</h2><p>{'Crie seu avatar, comente, jogue os quizzes e suba no ranking. Os três primeiros e os assinantes do canal ganham moldura, cartão e roupas exclusivas.' if L == 'pt' else 'Create your avatar, comment, play the quizzes and climb the ranking. The top three and channel members get exclusive frames, cards and outfits.'}</p><div class="crow"><a class="cta" href="{r}{p['avatar']}">{'Montar meu avatar' if L == 'pt' else 'Build my avatar'}</a><a class="cta ghost" href="{r}{p['ranking']}">{'Ver o ranking' if L == 'pt' else 'See the ranking'}</a></div></div><img src="{r}assets/comunidade.webp" width="1157" height="558" loading="lazy" alt=""></section>
-<section>{sectitle('Explore o universo Dragon Ball' if L == 'pt' else 'Explore the Dragon Ball universe')}<div class="wikigrid small explore3">{explore_home}</div></section>
 <section>{sectitle(s['newvideos'], (s['allvideos'], r + p['videos']))}<div class="cards four">{''.join(vid_card(v, L) for v in an[:12])}</div></section>
 {ad(L, 'wide')}
-<section>{sectitle(s['theories'])}<div class="cards two">{''.join(art_card(a, L, r) for a in theories)}</div></section>
 <section>{sectitle(s['fanvids'], (s['allvideos'], r + p['videos'] + '?tipo=fa'))}<p class="notice fan">{e(s['fan'])}</p><div class="cards four">{''.join(vid_card(v, L) for v in fa[:4])}</div></section>'''
-    if POSTS[L]:
-        body += f'''<section>{sectitle(("Mural do canal" if L == "pt" else "From the channel community"), (("Ver o mural" if L == "pt" else "See all posts"), r + p['posts']))}<div class="posts">{''.join(post_card(x, L) for x in POSTS[L][:4])}</div></section>'''
-    body += f'''<section class="cmhome" data-cm-home hidden>{sectitle(("Destaques da comunidade" if L == "pt" else "Community highlights"), (("Ver o ranking" if L == "pt" else "See the ranking"), r + p['ranking']))}<div class="cmhgrid"></div></section>'''
-    body += ad(L, 'wide')
-    if SHORTS[L]:
-        body += f'''<section>{sectitle(s['shorts'], (('Ver todos os shorts' if L == 'pt' else 'See all shorts'), r + p['videos'] + '?formato=shorts'))}<p class="notice fan">{e(s['shorts_note'])}</p><div class="shorts">{''.join(short_card(v, L) for v in SHORTS[L][:12])}</div></section>'''
+    if SHORTS[L]: body += f'''<section>{sectitle(s['shorts'], (('Ver todos os shorts' if L == 'pt' else 'See all shorts'), r + p['videos'] + '?formato=shorts'))}<p class="notice fan">{e(s['shorts_note'])}</p><div class="shorts">{''.join(short_card(v, L) for v in SHORTS[L][:6])}</div></section>'''
+    body += f'''<section class="hcom" aria-labelledby="hcom-t"><div class="hct"><h2 id="hcom-t">{'Monte seu guerreiro' if L == 'pt' else 'Build your fighter'}</h2><p>{'Crie seu avatar, comente, jogue os quizzes e suba no ranking. Os três primeiros e os assinantes do canal ganham moldura, cartão e roupas exclusivas.' if L == 'pt' else 'Create your avatar, comment, play the quizzes and climb the ranking. The top three and channel members get exclusive frames, cards and outfits.'}</p><div class="crow"><a class="cta" href="{r}{p['avatar']}">{'Montar meu avatar' if L == 'pt' else 'Build my avatar'}</a><a class="cta ghost" href="{r}{p['ranking']}">{'Ver o ranking' if L == 'pt' else 'See the ranking'}</a></div></div><img src="{r}assets/comunidade.webp" width="1157" height="558" loading="lazy" alt=""></section><section class="cmhome" data-cm-home hidden>{sectitle(("Destaques da comunidade" if L == "pt" else "Community highlights"), (("Ver o ranking" if L == "pt" else "See the ranking"), r + p['ranking']))}<div class="cmhgrid"></div></section>'''
+    if POSTS[L]: body += f'''<section>{sectitle(("Mural do canal" if L == "pt" else "From the channel community"), (("Ver o mural" if L == "pt" else "See all posts"), r + p['posts']))}<div class="posts">{''.join(post_card(x, L) for x in POSTS[L][:4])}</div></section>'''
+    body += ad(L, 'wide') + f'''<section>{sectitle('Explore o universo Dragon Ball' if L == 'pt' else 'Explore the Dragon Ball universe')}<div class="wikigrid small explore3">{explore_home}</div></section>'''
     html_ = page(L, 'home', path, '', s['site_desc'], body, po['home'], aside_html(L, r, False), og_img=thumb(imgid(tops[0], L), 'maxresdefault'))
     html_ = html_.replace('<div class="layout wrap">', f'<div class="scenes" aria-label="{e(s["scenes"])}"><div class="track">{scenes}{scenes}</div></div><div class="layout wrap">', 1)
     write(path, html_)
@@ -882,7 +887,7 @@ def build_lang(L):
     nxt = next_ep()
     banner = f"""<a class="promo" href="{r}{p['beerus']}"><img src="{thumb('YaXBiG0w6Yk', 'maxresdefault')}" data-hq="{thumb('YaXBiG0w6Yk', 'hqdefault')}" alt=""><span><small>{'Central do episódio' if L=='pt' else 'Episode hub'}</small><b>Dragon Ball Super: Beerus</b><em>{('Próximo: episódio ' if L=='pt' else 'Next: episode ') + str(nxt[0])}, {fdate(nxt[1].strftime('%Y-%m-%d'), L) if nxt[1] else ('data a confirmar' if L == 'pt' else 'date TBA')}</em></span></a>"""
     anime = [a for a in AL if a['cat'] in ('Anime', 'Notícias')]
-    stiles = '<div class="wikigrid small seriesgrid">' + ''.join(f'<a class="wikitile" href="{r}{p["serie"].format(x["slug"])}">{ball_svg(k + 1)}<b>{e(x["nome"])}</b><small>{e(x[L]["dek"])}</small></a>' for k, x in enumerate(SERIES)) + f'<a class="wikitile" href="{r}{p["beerus"]}">{ball_svg(6)}<b>Dragon Ball Super: Beerus</b><small>{e("O remake de 2026: guia de episódios e contagem." if L == "pt" else "The 2026 remake: episode guide and countdown.")}</small></a></div>'
+    stiles = '<div class="wikigrid small seriesgrid">' + ''.join(f'<a class="wikitile arte" href="{r}{p["serie"].format(x["slug"])}">{arte(x["slug"])}<b>{e(x["nome"])}</b><small>{e(x[L]["dek"])}</small></a>' for k, x in enumerate(SERIES)) + f'<a class="wikitile arte" href="{r}{p["beerus"]}">{arte("beerus")}<b>Dragon Ball Super: Beerus</b><small>{e("O remake de 2026: guia de episódios e contagem." if L == "pt" else "The 2026 remake: episode guide and countdown.")}</small></a></div>'
     banner += f'<section style="margin:6px 0 30px">{sectitle("Séries" if L == "pt" else "Series")}{stiles}</section>'
     for x in SERIES:
         path = p['serie'].format(x['slug']); r2 = r_of(path); X = x[L]
@@ -952,7 +957,7 @@ def build_lang(L):
     path = p['shop']; r = r_of(path)
     base = 'https://www.amazon.com.br/s?k=' if L == 'pt' else 'https://www.amazon.com/s?k='
     SHOPCAT = ['fig', 'fig', 'ler', 'jogo', 'roupa', 'jogo', 'casa', 'casa']
-    tiles = ''.join(f'<a class="shoptile aff" data-cat="{SHOPCAT[i_]}" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><span class="ball" aria-hidden="true">{BALL4}</span><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for i_, (tp, te, dp, de, q) in enumerate(SHOP))
+    tiles = ''.join(f'<a class="shoptile aff" data-cat="{SHOPCAT[i_]}" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for i_, (tp, te, dp, de, q) in enumerate(SHOP))
     intro = 'Figuras, mangás, jogos e presentes de Dragon Ball para a sua coleção.' if L == 'pt' else 'Dragon Ball figures, manga, games and gifts for your collection.'
     disc = 'Links de afiliado: o PRO Dragon Hub pode ganhar uma comissão quando você compra, sem custo extra para você.' if L == 'pt' else 'Affiliate links: PRO Dragon Hub may earn a commission when you buy, at no extra cost to you.'
     pt = L == 'pt'
@@ -974,7 +979,7 @@ def build_lang(L):
 
     # enciclopédia
     def wiki_tile(w, r):
-        return f'<a class="wikitile" href="{r}{p["wikient"].format(w[L + "_slug"])}">{ball_svg(w["stars"])}<b>{e(w[L]["titulo"])}</b><small>{e(w[L]["dek"])}</small></a>'
+        return f'<a class="wikitile arte" href="{r}{p["wikient"].format(w[L + "_slug"])}">{arte(w["key"])}<b>{e(w[L]["titulo"])}</b><small>{e(w[L]["dek"])}</small></a>'
     path = p['wiki']; r = r_of(path)
     pt = L == 'pt'
     facts = []
@@ -985,12 +990,12 @@ def build_lang(L):
             if 50 <= len(first) <= 230: facts.append(dict(t=first, w=w[L]['titulo'], u=p['wikient'].format(w[L + '_slug'])))
     def wiki_tile2(w):
         n_sec = len(w['secoes']); mins = max(2, round(sum(len((x[2] if pt else x[3]).split()) for x in w['secoes']) / 200))
-        return f'<a class="wikitile" data-cat="wiki" href="{r}{p["wikient"].format(w[L + "_slug"])}">{ball_svg(w["stars"])}<b>{e(w[L]["titulo"])}</b><small>{e(w[L]["dek"])}</small><span class="wmeta">{n_sec} {"seções" if pt else "sections"} · {mins} min</span></a>'
+        return f'<a class="wikitile arte" data-cat="wiki" href="{r}{p["wikient"].format(w[L + "_slug"])}">{arte(w["key"])}{ball_svg(w["stars"])}<b>{e(w[L]["titulo"])}</b><small>{e(w[L]["dek"])}</small><span class="wmeta">{n_sec} {"seções" if pt else "sections"} · {mins} min</span></a>'
     ser_tl = ''.join(f'<li><a href="{r}{p["serie"].format(x["slug"])}"><b>{e(x["nome"])}</b><span>{e(dict(x[L]["fatos"]).get("Exibição" if pt else "Aired", ""))}</span><small>{e(dict(x[L]["fatos"]).get("Episódios" if pt else "Episodes", ""))} {"episódios" if pt else "episodes"}</small></a></li>' for x in SERIES)
     cat_links = ''.join(f'<a class="fchip" href="{r}{p["chars"]}#{c}">{e(cp if pt else ce)}</a>' for c, cp, ce, ks in CATEGORIAS)
     body = f'''<div class="pagehead">{sectitle(s["nav"]["wiki"])}<p>{e(s["wiki_intro"])}</p></div>
 <div class="wikitools" data-filterbox><label class="wsearch"><span class="vh">{"Buscar na enciclopédia" if pt else "Search the encyclopedia"}</span><input type="search" data-search placeholder="{"Buscar: Ultra Instinto, esferas, Zeno..." if pt else "Search: Ultra Instinct, Dragon Balls, Zeno..."}"></label>
-<div class="wikigrid" data-items>{"".join(wiki_tile2(w) for w in WIKI)}</div><p class="count" data-empty hidden>{"Nada encontrado. Tente outra palavra." if pt else "Nothing found. Try another word."}</p></div>
+<div class="wikigrid explore3 wk" data-items>{"".join(wiki_tile2(w) for w in WIKI)}</div><p class="count" data-empty hidden>{"Nada encontrado. Tente outra palavra." if pt else "Nothing found. Try another word."}</p></div>
 <section class="dyk" data-facts="{e(json.dumps(facts, ensure_ascii=False, separators=(',', ':')))}" aria-live="polite"><h2>{"Você sabia?" if pt else "Did you know?"}</h2><p data-fact-t></p><p class="count"><a data-fact-u href="#"></a></p><button type="button" class="cta ghost" data-fact-next>{"Outra curiosidade" if pt else "Another fact"}</button></section>
 <section style="margin-top:34px">{sectitle("Linha do tempo das séries" if pt else "Series timeline")}<ol class="stl">{ser_tl}</ol></section>
 <section style="margin-top:34px">{sectitle("Personagens por grupo" if pt else "Characters by group")}<div class="fchips">{cat_links}</div></section>'''
@@ -1068,13 +1073,15 @@ def build_lang(L):
     path = p['ranking']; r = r_of(path)
     lv = [("Saibaman", "Saibaman", 0), ("Guerreiro Z", "Z Fighter", 500), ("Super Saiyajin", "Super Saiyan", 2000), ("Super Saiyajin Deus", "Super Saiyan God", 6000), ("Super Saiyajin Blue", "Super Saiyan Blue", 12000), ("Instinto Superior", "Ultra Instinct", 25000)]
     lvh = ''.join(f'<li><b>{e(a_ if pt else b_)}</b><span>{n:,} {"pontos" if pt else "points"}</span></li>'.replace(',', '.' if pt else ',') for a_, b_, n in lv)
-    how = ([("Comentar numa matéria", "10 pontos, até 10 por dia"), ("Criar um post na comunidade", "20 pontos, até 3 por dia"), ("Acertar o bolão do episódio", "50 pontos por acerto"), ("Publicar uma teoria", "30 pontos, até 2 por dia"), ("Receber uma curtida", "2 pontos"), ("Fase da Trilha do Guerreiro", "4 por acerto, 10 de bônus ao passar de fase (7 acertos) e 20 se acertar as 10, até 6 por dia"), ("Fazer o teste de Dragon Ball", "10 pontos + 5 por acerto, até 3 por dia"), ("Ser membro do canal", "200 pontos por mês, moldura, emblema e itens de assinante"), ("Cápsula diária", "10 a 80 pontos; 100 e uma peça de avatar a cada 7 dias seguidos"), ("Votar na batalha do dia", "5 pontos"), ("Quem é esse guerreiro?", "5 a 20 pontos por dia"), ("Achar a esfera do dia", "5 pontos"), ("Pedido ao dragão", "150 pontos ou uma peça, com as 7 esferas da semana"), ("Torneio do Poder", "200 pontos e uma roupa, no fim do mês"), ("Primeiros passos", "100 pontos, uma vez"), ("Entrar no site", "5 pontos por dia"), ("Missão da semana", "150 pontos")] if pt else
-           [("Comment on a story", "10 points, up to 10 a day"), ("Create a community post", "20 points, up to 3 a day"), ("Get an episode prediction right", "50 points per correct pick"), ("Post a theory", "30 points, up to 2 a day"), ("Get a like", "2 points"), ("Fighter Path stage", "4 per right answer, a 10 bonus for clearing the stage (7 right) and 20 for a perfect 10, up to 6 a day"), ("Take the Dragon Ball quiz", "10 points + 5 per right answer, up to 3 a day"), ("Be a channel member", "200 points a month plus the member frame, emblem and items"), ("Daily capsule", "10 to 80 points; 100 and an avatar item every 7 days in a row"), ("Vote in the battle of the day", "5 points"), ("Who is this fighter?", "5 to 20 points a day"), ("Find the ball of the day", "5 points"), ("Wish to the dragon", "150 points or an item, with all 7 balls of the week"), ("Tournament of Power", "200 points and an outfit, at the end of the month"), ("First steps", "100 points, once"), ("Visit the site", "5 points a day"), ("Weekly mission", "150 points")])
-    howh = ''.join(f'<li><b>{e(a_)}</b><span>{e(b_)}</span></li>' for a_, b_ in how)
+    how = ([("Comentar numa matéria", "10 pontos, até 10 por dia"), ("Criar um post na comunidade", "20 pontos, até 3 por dia"), ("Acertar o bolão do episódio", "50 pontos por acerto"), ("Publicar uma teoria", "30 pontos, até 2 por dia"), ("Receber uma curtida", "2 pontos"), ("Fase da Trilha do Guerreiro", "4 por acerto, 10 de bônus ao passar de fase (7 acertos) e 20 se acertar as 10, até 6 por dia"), ("Fazer o teste de Dragon Ball", "10 pontos + 5 por acerto, até 3 por dia"), ("Ser membro do canal", "200 pontos por mês, moldura, emblema e itens de assinante"), ("Cápsula diária", "10 a 80 pontos; no sétimo dia seguido vêm 100 e uma peça de avatar"), ("Votar na batalha do dia", "5 pontos"), ("Quem é esse guerreiro?", "5 a 20 pontos por dia"), ("Achar a esfera do dia", "5 pontos"), ("Pedido ao dragão", "150 pontos ou uma peça, com as 7 esferas da semana"), ("Torneio do Poder", "200 pontos e uma roupa, no fim do mês"), ("Primeiros passos", "100 pontos, uma vez"), ("Entrar no site", "5 pontos por dia"), ("Missão da semana", "150 pontos")] if pt else
+           [("Comment on a story", "10 points, up to 10 a day"), ("Create a community post", "20 points, up to 3 a day"), ("Get an episode prediction right", "50 points per correct pick"), ("Post a theory", "30 points, up to 2 a day"), ("Get a like", "2 points"), ("Fighter Path stage", "4 per right answer, a 10 bonus for clearing the stage (7 right) and 20 for a perfect 10, up to 6 a day"), ("Take the Dragon Ball quiz", "10 points + 5 per right answer, up to 3 a day"), ("Be a channel member", "200 points a month plus the member frame, emblem and items"), ("Daily capsule", "10 to 80 points; on the seventh day in a row you get 100 and an avatar item"), ("Vote in the battle of the day", "5 points"), ("Who is this fighter?", "5 to 20 points a day"), ("Find the ball of the day", "5 points"), ("Wish to the dragon", "150 points or an item, with all 7 balls of the week"), ("Tournament of Power", "200 points and an outfit, at the end of the month"), ("First steps", "100 points, once"), ("Visit the site", "5 points a day"), ("Weekly mission", "150 points")])
+    def howli(a_, b_):
+        m = re.match(r'(\d+(?: (?:a|to) \d+)?)\s*(?:pontos|points)?[,;]?\s*(.*)', b_); return f'<li><i>{m[1]}</i><b>{e(a_)}</b><span>{e(m[2])}</span></li>'
+    howh = ''.join(f'<h3>{e(t_)}</h3><ul class="rkhow2">{"".join(howli(*how[k]) for k in ks)}</ul>' for t_, ks in ((('Participando', 'Taking part')[not pt], (0, 1, 3, 4, 2, 5, 6)), (('Todo dia', 'Every day')[not pt], (8, 9, 10, 11, 15)), (('De vez em quando', 'Now and then')[not pt], (16, 12, 13, 14, 7))))
     body = f"""<div class="pagehead">{sectitle("Ranking dos usuários" if pt else "User ranking")}<p>{"Quem mais participa da comunidade sobe no ranking. O ranking da semana zera toda segunda-feira." if pt else "The fans who take part the most climb the ranking. The weekly ranking resets every Monday."}</p></div>
 <div class="rkwrap"><div><div class="ctabs" role="tablist"><button type="button" role="tab" id="rk-s" aria-controls="rk-list" aria-selected="true" data-period="semana">{"Esta semana" if pt else "This week"}</button><button type="button" role="tab" id="rk-m" aria-controls="rk-list" aria-selected="false" tabindex="-1" data-period="mes">{"Este mês" if pt else "This month"}</button><button type="button" role="tab" id="rk-g" aria-controls="rk-list" aria-selected="false" tabindex="-1" data-period="geral">{"Geral" if pt else "All time"}</button></div>
 <div id="rk-list" role="tabpanel" aria-live="polite"><p class="count">{"Carregando o ranking..." if pt else "Loading the ranking..."}</p></div><section class="rkx">{sectitle("Equipes do mês" if pt else "Teams this month")}<div data-a-equipes></div></section><section class="rkx">{sectitle("Campeões do mês" if pt else "Monthly champions")}<div data-a-campeoes></div></section><section class="cmmission" data-rkmap></section></div>
-<aside class="rkside"><section class="rkme" data-rkme hidden></section><section class="ytcard" data-ytcard></section><section><h2>{"Como ganhar pontos" if pt else "How to earn points"}</h2><ul class="rkhow">{howh}</ul></section><section><h2>{"Molduras e emblemas" if pt else "Frames and emblems"}</h2><ul class="rkhow selohow"><li><span class="mold m-adm"><span class="cav"><i class="emb e-adm"></i></span></span><b>{"Administrador" if pt else "Admin"}</b><span>{"Quem cuida do site" if pt else "The people who run the site"}</span></li><li><span class="mold m-t1"><span class="cav"><i class="emb e-t1"></i></span></span><b>{"Top 1"}</b><span>{"1º lugar do ranking geral" if pt else "#1 in the all-time ranking"}</span></li><li><span class="mold m-t2"><span class="cav"><i class="emb e-t2"></i></span></span><b>{"Top 2"}</b><span>{"2º lugar do ranking geral" if pt else "#2 in the all-time ranking"}</span></li><li><span class="mold m-t3"><span class="cav"><i class="emb e-t3"></i></span></span><b>{"Top 3"}</b><span>{"3º lugar do ranking geral" if pt else "#3 in the all-time ranking"}</span></li><li><span class="mold m-apo"><span class="cav"><i class="emb e-apo"></i></span></span><b>{"Assinante" if pt else "Member"}</b><span>{"Membro do canal no YouTube" if pt else "YouTube channel member"}</span></li><li><span class="mold m-fan"><span class="cav"><i class="emb e-fan"></i></span></span><b>{"Guerreiro" if pt else "Fighter"}</b><span>{"Todo mundo que participa da comunidade" if pt else "Everyone who joins the community"}</span></li></ul></section></aside></div>{ad(L, "wide")}"""
+<aside class="rkside"><section class="rkme" data-rkme hidden></section><section class="ytcard" data-ytcard></section><section id="como"><h2>{"Como ganhar pontos" if pt else "How to earn points"}</h2>{howh}</section><section><h2>{"Molduras e emblemas" if pt else "Frames and emblems"}</h2><ul class="rkhow selohow"><li><span class="mold m-adm"><span class="cav"><i class="emb e-adm"></i></span></span><b>{"Administrador" if pt else "Admin"}</b><span>{"Quem cuida do site" if pt else "The people who run the site"}</span></li><li><span class="mold m-t1"><span class="cav"><i class="emb e-t1"></i></span></span><b>{"Top 1"}</b><span>{"1º lugar do ranking geral" if pt else "#1 in the all-time ranking"}</span></li><li><span class="mold m-t2"><span class="cav"><i class="emb e-t2"></i></span></span><b>{"Top 2"}</b><span>{"2º lugar do ranking geral" if pt else "#2 in the all-time ranking"}</span></li><li><span class="mold m-t3"><span class="cav"><i class="emb e-t3"></i></span></span><b>{"Top 3"}</b><span>{"3º lugar do ranking geral" if pt else "#3 in the all-time ranking"}</span></li><li><span class="mold m-apo"><span class="cav"><i class="emb e-apo"></i></span></span><b>{"Assinante" if pt else "Member"}</b><span>{"Membro do canal no YouTube" if pt else "YouTube channel member"}</span></li><li><span class="mold m-fan"><span class="cav"><i class="emb e-fan"></i></span></span><b>{"Guerreiro" if pt else "Fighter"}</b><span>{"Todo mundo que participa da comunidade" if pt else "Everyone who joins the community"}</span></li></ul></section></aside></div>{ad(L, "wide")}"""
     write(path, page(L, '', path, ("Ranking dos usuários" if pt else "User ranking"), ("Os usuários que mais participam da comunidade do PRO Dragon Hub, com pódio e mapa de níveis." if pt else "The most active users in the PRO Dragon Hub community, with a podium and level map."), body, po['ranking'], None))
 
     # comunidade estilo fórum + bolão do episódio
@@ -1156,8 +1163,8 @@ def build_lang(L):
 <div class="quizbox" id="quiz" data-kind="{kind}" data-r="{r}"></div>{ad(L, 'wide')}'''
         write(path, page(L, 'quiz', path, title_, intro_, body, po[key_], aside_html(L, r), scripts=qjs))
     path = p['quiz']; r = r_of(path)
-    tiles = ''.join(f'<a class="wikitile" href="{r}{p[k_]}">{ball_svg(n_)}<b>{e(t_)}</b><small>{e(i_)}</small></a>' for (k_, _, t_, i_), n_ in zip(pages_q, (1, 2)))
-    tiles += f'<a class="wikitile" href="{r}{p["tier"]}">{ball_svg(3)}<b>{"Monte sua tier list" if L == "pt" else "Make your tier list"}</b><small>{"Arraste os personagens, salve a imagem e compartilhe" if L == "pt" else "Drag the characters, save the image and share it"}</small></a>'
+    tiles = ''.join(f'<a class="wikitile arte" href="{r}{p[k_]}">{arte(("", "quem", "teste")[n_])}<b>{e(t_)}</b><small>{e(i_)}</small></a>' for (k_, _, t_, i_), n_ in zip(pages_q, (1, 2)))
+    tiles += f'<a class="wikitile arte" href="{r}{p["tier"]}">{arte("tier")}<b>{"Monte sua tier list" if L == "pt" else "Make your tier list"}</b><small>{"Arraste os personagens, salve a imagem e compartilhe" if L == "pt" else "Drag the characters, save the image and share it"}</small></a>'
     pt = L == 'pt'
     dq = [dict(q=q[0 if pt else 1], o=[o[0 if pt else 1] for o in opts], a=ans, x=ex[0 if pt else 1]) for (q, opts, ans, ex) in quiz_data.TRIVIA]
     tnodes = ''
@@ -1172,7 +1179,7 @@ def build_lang(L):
 <section class="dq" data-dq="{e(json.dumps(dq, ensure_ascii=False, separators=(',', ':')))}" aria-labelledby="dq-t"><div class="dqhead"><span class="dqball" aria-hidden="true">{ball_svg(4)}</span><div><h2 id="dq-t">{"Pergunta do dia" if pt else "Question of the day"}</h2><p class="count" data-dq-date></p></div><p class="dqstreak" data-dq-streak></p></div><p class="dqq" data-dq-q></p><div class="dqopts" data-dq-o></div><p class="dqx" data-dq-x role="status" aria-live="polite"></p><p class="count">{"Uma pergunta nova todo dia. Volte amanhã para manter a sequência." if pt else "A new question every day. Come back tomorrow to keep your streak."}</p></section>
 
 </div>
-<section style="margin-top:34px">{sectitle("Jogos" if pt else "Games")}<div class="wikigrid small">{tiles}<a class="wikitile" href="{r}{p['avatar']}">{ball_svg(5)}<b>{"Monte seu avatar" if pt else "Build your avatar"}</b><small>{"Crie seu guerreiro e use no perfil" if pt else "Create your fighter and use it on your profile"}</small></a></div></section>
+<section style="margin-top:34px">{sectitle("Jogos" if pt else "Games")}<div class="wikigrid small jogos">{tiles}<a class="wikitile arte meu" href="{r}{p['avatar']}"><b>{"Monte seu avatar" if pt else "Build your avatar"}</b><small>{"Crie seu guerreiro e use no perfil" if pt else "Create your fighter and use it on your profile"}</small></a></div></section>
 {ad(L, "wide")}
 <section id="trilha" class="trail" aria-labelledby="trilha-t" style="margin-top:34px"><div class="trhead"><div><h2 id="trilha-t" class="sectitle">{"Trilha do Guerreiro" if pt else "Fighter Path"}</h2><p>{"Cada fase tem 10 perguntas sobre uma matéria do portal, com o vídeo do canal para quem quiser relembrar. Acerte pelo menos 7 para passar e liberar a próxima fase. Faça uma fase por dia para manter a sua ofensiva." if pt else "Each stage has 10 questions about a story from the site, with the channel video there if you want a refresher. Get at least 7 right to clear it and unlock the next stage. Clear a stage every day to keep your streak."}</p></div><a class="cta trgo" data-trgo hidden href="#trilha"></a><dl class="trstats"><div><dt>{"Fases concluídas" if pt else "Stages cleared"}</dt><dd data-tr="done">0/{len(LESSONS)}</dd></div><div><dt>{"Ofensiva" if pt else "Streak"}</dt><dd><span class="trflame" aria-hidden="true"></span><span data-tr="streak">0</span> <small>{"dias" if pt else "days"}</small></dd></div></dl></div>
 <div class="trbar" role="progressbar" aria-valuemin="0" aria-valuemax="{len(LESSONS)}" aria-valuenow="0" aria-label="{"Progresso na trilha" if pt else "Path progress"}"><span></span></div>

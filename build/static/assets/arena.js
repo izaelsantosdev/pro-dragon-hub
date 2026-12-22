@@ -12,7 +12,8 @@
   function semente(n){ n = Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0; return function(){ n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; }
   function embaralha(l, s){ var r = semente(s), a = l.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var GENTE = (window.AVATARES || []).filter(function(x){ return x.img && x.f; }), PORK = {}; GENTE.forEach(function(x){ PORK[x.k] = x; });
-  function foto(x, cls){ return '<img class="' + (cls || '') + '" src="' + esc(x.g || x.img) + '" onerror="this.onerror=null;this.src=\'' + esc(x.img) + '\'" alt="" style="object-position:' + esc(x.pos) + '">'; }
+  function foto(x, cls){ return '<img class="' + (cls || '') + (/hqdefault/.test(x.g || '') ? ' hq43' : '') + '" src="' + esc(x.g || x.img) + '" onerror="this.onerror=null;this.className=\'\';this.src=\'' + esc(x.img) + '\'" alt="" style="object-position:' + esc(x.pos) + '">'; }
+  function capa(u){ return '<img' + (/hqdefault/.test(u) ? ' class="hq43"' : '') + ' src="' + esc(u) + '" alt="">'; }
   function aviso(txt, ruim){
     var b = $('.toasts') || document.body.appendChild(Object.assign(document.createElement('div'), {className: 'toasts'})); b.setAttribute('role', 'status');
     var t = document.createElement('div'); t.className = 'toast' + (ruim ? ' ruim' : ''); t.textContent = txt; b.appendChild(t); setTimeout(function(){ t.classList.add('sai'); setTimeout(function(){ t.remove(); }, 400); }, 4200);
@@ -27,13 +28,13 @@
   // ---------- desenhos próprios ----------
   var CAPI = '<img class="capi" src="' + ROOT + 'assets/av/capsula-mini.webp" alt="" width="17" height="26">';
   var EQ = [
-    {k: 'saiyajins', n: T('Saiyajins', 'Saiyans'), cor: '#ffb81c', a: {v: 6, sexo: 'M', pele: 'p2', cabelo: 'h27', rosto: 'r0', roupa: 't19', calca: 'c12'}, i: '<path d="M4 15 2 8l5 2 0-7 5 5 3-6 2 6 5-2-2 7 2 5H3Z"/>'},
-    {k: 'namek', n: T('Namekuseijins', 'Namekians'), cor: '#5fd35a', a: {v: 6, sexo: 'M', pele: 'p7', cabelo: 'h0', rosto: 'r3', roupa: 't3', calca: 'c12', acessorio: 'a33'}, i: '<path d="M7 11C7 6 5 5 3 5M17 11c0-5 2-6 4-6" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/><path d="M12 9c5 0 7 3.500 7 7s-3 6-7 6-7-2.500-7-6 2-7 7-7Z"/>'},
-    {k: 'deuses', n: T('Deuses', 'Gods'), cor: '#b98bff', a: {v: 6, sexo: 'F', pele: 'p10', cabelo: 'h9', rosto: 'r4', roupa: 't13', calca: 'c10', acessorio: 'a10'}, i: '<ellipse cx="12" cy="5" rx="8" ry="2.800" fill="none" stroke="currentColor" stroke-width="2.400"/><path d="m12 9 2 4.600 5 .5-3.800 3.300L16.400 22 12 19.300 7.600 22l1.200-4.600L5 14.100l5-.5Z"/>'},
-    {k: 'androides', n: T('Androides', 'Androids'), cor: '#46c8ff', a: {v: 6, sexo: 'F', pele: 'p1', cabelo: 'h23', rosto: 'r1', roupa: 't17', calca: 'c5'}, i: '<path d="M5 6h14v13H5Zm4 4.500v3h2v-3Zm4 0v3h2v-3Z" fill-rule="evenodd"/><path d="M12 6V2M3 11v4M21 11v4" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>'}
+    {k: 'saiyajins', n: T('Saiyajins', 'Saiyans'), cor: '#ffb81c', a: {v: 6, sexo: 'M', pele: 'p2', cabelo: 'h27', rosto: 'r0', roupa: 't19', calca: 'c12'}},
+    {k: 'namek', n: T('Namekuseijins', 'Namekians'), cor: '#5fd35a', a: {v: 6, sexo: 'M', pele: 'p7', cabelo: 'h0', rosto: 'r3', roupa: 't3', calca: 'c12', acessorio: 'a33'}},
+    {k: 'deuses', n: T('Deuses', 'Gods'), cor: '#b98bff', a: {v: 6, sexo: 'F', pele: 'p10', cabelo: 'h9', rosto: 'r4', roupa: 't13', calca: 'c10', acessorio: 'a10'}},
+    {k: 'androides', n: T('Androides', 'Androids'), cor: '#46c8ff', a: {v: 6, sexo: 'F', pele: 'p1', cabelo: 'h23', rosto: 'r1', roupa: 't17', calca: 'c5'}}
   ];
   function eq(k){ return EQ.filter(function(x){ return x.k === k; })[0]; }
-  function eqIcone(k){ var x = eq(k); return x ? '<span class="eqi" style="color:' + x.cor + '" title="' + esc(T('Equipe ', 'Team ') + x.n) + '"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + x.i + '</svg><span class="vh">' + esc(T('Equipe ', 'Team ') + x.n) + '</span></span>' : ''; }
+  function eqIcone(k){ var x = eq(k); return x ? '<span class="eqi" title="' + esc(T('Equipe ', 'Team ') + x.n) + '">' + C.emb3('e-' + k) + '<span class="vh">' + esc(T('Equipe ', 'Team ') + x.n) + '</span></span>' : ''; }
   C.equipe = eqIcone;
 
   // ---------- batalha do dia ----------
@@ -53,10 +54,18 @@
       el.querySelectorAll('[data-lado]').forEach(function(bt){ bt.addEventListener('click', function(){ if(precisa()) return; el.querySelectorAll('[data-lado]').forEach(function(x){ x.disabled = true; }); rpc('votar_batalha', {lado: +bt.dataset.lado}).then(function(){ VOTEI = true; aviso(T('Voto contado! +5 pontos.', 'Vote counted! +5 points.')); return tudo(); }).catch(function(e){ falhou(e); tudo(); }); }); });
     });
   }
-  // na capa: a dupla do dia em um cartão igual ao das notícias
-  function duelo(el){
-    var D = dupla(DIA), v = ME && ME.batalha, votou = v === 0 || v === 1;
-    el.innerHTML = '<div class="thumb duo">' + foto(D[0]) + foto(D[1]) + '</div><div class="copy"><div class="tagrow"><span class="tag t-teoria">' + T('Batalha', 'Battle') + '</span><span>' + T('Vale hoje', 'Today only') + '</span></div><h3><a href="' + ROOT + P.arena + '#batalha">' + esc(D[0].n) + T(' ou ', ' or ') + esc(D[1].n) + T('? Quem vence essa luta', '? Who wins this fight') + '</a></h3><small><span>' + (votou ? T('Você votou em ', 'You voted for ') + esc(D[v].n) : T('Vote e veja o placar', 'Vote to see the score')) + '</span><span>' + (votou ? T('Feito', 'Done') : T('5 pontos', '5 points')) + '</span></small></div>';
+  // na capa: o quiz primeiro, depois a batalha e o guerreiro do dia, com os pontos à vista
+  function jogos(el){
+    var L = []; try{ L = JSON.parse(el.dataset.aJogos); }catch(_){} var q = fase(L), D = dupla(DIA), v = ME && ME.batalha, votou = v === 0 || v === 1, g = gler(), ok = !!(g.fim || (ME && ME.guerreiro));
+    function t(u, img, nome, txt, pts, feito, cls){ return '<a class="wikitile arte jg' + (feito ? ' feito' : '') + (cls || '') + '" href="' + ROOT + u + '">' + img + '<span class="jgp">' + (feito ? T('Feito', 'Done') : pts) + '</span><b>' + nome + '</b><small>' + txt + '</small></a>'; }
+    el.innerHTML = t(q.fim ? P.quiz + '#trilha' : q.at[1], capa(q.at[3]), T('Quiz de Dragon Ball', 'Dragon Ball quiz'), q.fim ? T('Você passou todas as fases. Jogue de novo.', 'You cleared every stage. Play again.') : T('Fase ', 'Stage ') + (q.cur + 1) + T(' de ', ' of ') + L.length + ': ' + esc(q.at[2]), T('até 60 pontos', 'up to 60 points'), false) +
+      t(P.arena + '#batalha', '<span class="duo">' + foto(D[0]) + foto(D[1]) + '</span>', esc(D[0].n) + T(' ou ', ' or ') + esc(D[1].n) + '?', votou ? T('Você votou em ', 'You voted for ') + esc(D[v].n) : T('Vote em quem vence a batalha de hoje', 'Vote for the winner of today\'s battle'), T('5 pontos', '5 points'), votou) +
+      (ALVO ? t(P.arena + '#guerreiro', '<span class="dz" style="--o:' + esc(ALVO.pos) + '">' + foto(ALVO) + '</span>', T('Quem é esse guerreiro?', 'Who is this fighter?'), ok ? T('Amanhã tem outro', 'Another one comes tomorrow') : T('Adivinhe pela foto, com cinco chances', 'Guess from the picture, with five tries'), T('até 20 pontos', 'up to 20 points'), ok) : '');
+  }
+  // em que fase da trilha a pessoa está
+  function fase(L){
+    var ok = {}, n = 0, cur = -1; ((ME && ME.fases) || []).forEach(function(x){ ok[x] = 1; }); try{ JSON.parse(localStorage.getItem('pdh-trilha-ok') || '[]').forEach(function(x){ ok[x] = 1; }); }catch(_){}
+    L.forEach(function(x, i){ if(ok[x[0]]) n++; else if(cur < 0) cur = i; }); return {n: n, cur: cur, fim: cur < 0, at: L[cur < 0 ? L.length - 1 : cur]};
   }
 
   // ---------- quem é esse guerreiro ----------
@@ -93,8 +102,9 @@
       var foi = i < passo || (ab && i === passo), eh = i === passo && !ab, st = ' style="--i:' + (i - 1) + '"';
       h += eh ? '<button type="button" class="cps agora"' + st + ' aria-label="' + T('Abrir a cápsula de hoje, dia ', 'Open today\'s capsule, day ') + i + '">' + IMG(i) + '<b>' + i + '</b><span class="fumo" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function(k){ return '<i style="--a:' + k * 40 + 'deg;--d:' + (k % 3) + '"></i>'; }).join('') + '</span></button>' : '<span class="cps ' + (foi ? 'foi' : 'fut') + '"' + st + '>' + (foi ? '' : IMG(i)) + '<b><span class="vh">' + T('Dia ', 'Day ') + '</span>' + i + '<span class="vh">' + (foi ? T(', aberta', ', opened') : T(', ainda fechada', ', still closed')) + '</span></b></span>';
     }
-    el.innerHTML = '<div class="panel caps"><div class="caso">' + h + '</div><div class="capt">' + (ab ? (ab.item ? figPeca(ab.item) : '') + '<h3>' + (ab.pontos ? '+' + ab.pontos + ' ' + T('pontos', 'points') : T('Aberta', 'Opened')) + '</h3><p>' + (ab.item ? T('E uma peça nova no seu montador: ', 'And a new item in your builder: ') + '<b>' + esc(nomePeca(ab.item)) + '</b>. ' : '') + T('A próxima cápsula abre à meia-noite.', 'The next capsule opens at midnight, Brasília time.') + '</p>' : '<h3>' + (passo === 7 ? T('Hoje é a dourada', 'Today is the golden one') : T('Cápsula ', 'Capsule ') + passo + T(' de 7', ' of 7')) + '</h3><p>' + (passo === 7 ? T('São 100 pontos e uma peça de avatar que só sai aqui.', '100 points and an avatar item you can only get here.') : T('Vem de 10 a 80 pontos. Abra sete dias seguidos e chegue na dourada: 100 pontos e uma peça de avatar que só sai nela.', 'You get 10 to 80 points. Open seven days in a row to reach the golden one: 100 points and an avatar item you can only get there.')) + '</p><button type="button" class="cta" data-abre>' + T('Abrir cápsula', 'Open capsule') + '</button>') +
-      (of ? '<p class="capof"><b>' + of + '</b> ' + (of === 1 ? T('dia seguido', 'day in a row') : T('dias seguidos', 'days in a row')) + (ME && ME.recorde > of ? '<small>' + T('Seu recorde: ', 'Your best: ') + ME.recorde + '</small>' : '') + '</p>' : '') + '</div></div>';
+    var seq = of ? '<p class="seq"><b>' + of + '</b><span>' + (of === 1 ? T('dia seguido', 'day in a row') : T('dias seguidos', 'days in a row')) + (ME && ME.recorde > of ? '<small>' + T('Seu recorde: ', 'Your best: ') + ME.recorde + '</small>' : '') + '</span></p>' : '<h3>' + T('Entre todo dia e ganhe', 'Come back daily and win') + '</h3>';
+    el.innerHTML = '<div class="panel caps"><div class="caso">' + h + '</div><div class="capt">' + (ab && ab.item ? figPeca(ab.item) : '') + seq + (ab ? '<p>' + (ab.pontos ? T('Hoje saíram ', 'Today you got ') + '<b>' + ab.pontos + ' ' + T('pontos', 'points') + '</b>' : T('Cápsula de hoje aberta', 'Today\'s capsule is open')) + (ab.item ? T(' e uma peça nova: ', ' and a new item: ') + '<b>' + esc(nomePeca(ab.item)) + '</b>' : '') + '. ' + T('Volte amanhã para não perder a sequência.', 'Come back tomorrow to keep your streak.') + '</p>' :
+      '<p>' + (passo === 7 ? T('Hoje é a dourada: 100 pontos e uma peça de avatar que só sai aqui.', 'Today is the golden one: 100 points and an avatar item you can only get here.') : of ? T('Abra a de hoje para não perder a sequência. No sétimo dia vem a dourada, com 100 pontos e uma peça de avatar.', 'Open today\'s to keep your streak. Day seven is the golden one, with 100 points and an avatar item.') : T('Cada dia tem uma cápsula com 10 a 80 pontos. No sétimo dia seguido vem a dourada, com 100 pontos e uma peça de avatar.', 'Every day has a capsule with 10 to 80 points. Day seven in a row is the golden one, with 100 points and an avatar item.')) + '</p><button type="button" class="cta" data-abre>' + T('Abrir a cápsula de hoje', 'Open today\'s capsule') + '</button>') + '</div></div>';
     function abre(){
       if(precisa()) return; var bx = $('.caps', el), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, t0 = Date.now(); if(bx.classList.contains('abrindo')) return; bx.classList.add('abrindo');
       rpc('abrir_capsula').then(function(r){
@@ -137,7 +147,7 @@
       var ini = Date.parse(t.inicio + 'T00:00:00Z') / 864e5, fim = Date.parse(t.fim + 'T00:00:00Z') / 864e5, d = function(x){ return new Date(x * 864e5).toLocaleDateString(PT ? 'pt-BR' : 'en-US', {day: 'numeric', month: 'long', timeZone: 'UTC'}); };
       var PR = [['capsulas', 4, T('Abrir 4 cápsulas', 'Open 4 capsules')], ['batalhas', 4, T('Votar em 4 batalhas', 'Vote in 4 battles')], ['guerreiros', 3, T('Acertar 3 guerreiros', 'Guess 3 fighters')], ['comentarios', 3, T('Escrever 3 comentários', 'Write 3 comments')], ['quizzes', 2, T('Jogar 2 quizzes ou fases da trilha', 'Play 2 quizzes or path stages')]];
       var ok = PR.every(function(x){ return t[x[0]] >= x[1]; });
-      var arte = PORK.broly;
+      var arte = {g: 'https://i.ytimg.com/vi/Klso8yrGq1w/maxresdefault.jpg', img: 'https://i.ytimg.com/vi/Klso8yrGq1w/mqdefault.jpg'};
       el.innerHTML = '<div class="panel torn' + (t.aberto ? ' on' : '') + '">' + (arte ? '<div class="torn-i">' + foto({g: arte.g, img: arte.img, pos: '50% 50%'}) + '</div>' : '') + '<div class="torn-t"><h3>' + (t.feito ? T('Você venceu o torneio deste mês', 'You won this month\'s tournament') : t.aberto ? T('Aberto até ' + d(fim), 'Open until ' + d(fim)) : T('Começa em ' + d(ini), 'Starts ' + d(ini))) + '</h3><p>' + (t.feito ? T('A roupa de herói já está no seu montador de avatar.', 'The hero outfit is already in your avatar builder.') : T('Cumpra as cinco provas na última semana do mês e leve 200 pontos e a roupa de herói com capa.', 'Complete the five trials in the last week of the month to win 200 points and the caped hero outfit.')) + '</p>' +
         '<ul class="prv">' + PR.map(function(x){ var v = t.aberto && C.prof() ? Math.min(t[x[0]], x[1]) : 0, p = ''; for(var i = 0; i < x[1]; i++) p += '<i' + (i < v ? ' class="on"' : '') + '></i>'; return '<li class="' + (v >= x[1] ? 'ok' : '') + '"><span>' + x[2] + '</span><span class="pip" aria-hidden="true">' + p + '</span><span class="vh">' + v + T(' de ', ' of ') + x[1] + '</span></li>'; }).join('') + '</ul>' + (t.aberto && !t.feito ? '<button type="button" class="cta" data-venc' + (ok && C.prof() ? '' : ' disabled') + '>' + (ok && C.prof() ? T('Resgatar o prêmio', 'Claim the prize') : T('Complete as 5 provas', 'Complete the 5 trials')) + '</button>' : '') + '</div>' + (A ? '<span class="tornf" aria-hidden="true">' + A.svg({v: 6, sexo: 'M', pele: 'p2', cabelo: 'h36', rosto: 'r1', roupa: 't7', calca: 'c11'}, {big: true}) + '</span>' : '') + '</div>';
       var b = $('[data-venc]', el); if(b) b.addEventListener('click', function(){ b.disabled = true; rpc('vencer_torneio').then(function(){ aviso(T('Você venceu o Torneio do Poder! +200 pontos e a roupa de herói.', 'You won the Tournament of Power! +200 points and the hero outfit.')); return tudo(); }).catch(function(e){ falhou(e); tudo(); }); });
@@ -162,11 +172,6 @@
   }
 
   // ---------- painel do dia na capa ----------
-  function painel(el){
-    var g = gler(), L = [['capsula', T('Cápsula diária', 'Daily capsule'), T('De 10 a 80 pontos', '10 to 80 points'), CAPI, !!(ME && ME.capsula)], ['guerreiro', T('Quem é esse guerreiro?', 'Who is this fighter?'), T('Até 20 pontos', 'Up to 20 points'), ALVO ? '<span class="dz" style="--o:' + esc(ALVO.pos) + '">' + foto(ALVO) + '</span>' : '', !!(g.fim || (ME && ME.guerreiro))], ['esferas', T('Esfera do dia', 'Ball of the day'), ESC.length ? T('Está em ', 'It is in ') + esc(ESC[SEM - 1][2 + LG]) : T('Ache no site', 'Find it on the site'), C.esfera(SEM), !!(ME && ME.esferas.indexOf(SEM) >= 0)]], of = ME ? ME.ofensiva : 0;
-    el.innerHTML = '<h3 class="asidehead">' + (of ? of + ' ' + (of === 1 ? T('dia seguido', 'day in a row') : T('dias seguidos', 'days in a row')) : T('Para fazer hoje', 'To do today')) + '</h3>' + L.map(function(x){ return '<a class="entry' + (x[4] ? ' feito' : '') + '" href="' + ROOT + P.arena + '#' + x[0] + '"><span class="di" aria-hidden="true">' + x[3] + '</span><span><b>' + x[1] + '</b><small>' + (x[4] ? T('Feito hoje', 'Done today') : x[2]) + '</small></span><i class="chk" aria-hidden="true"></i></a>'; }).join('');
-  }
-
   // ---------- primeiros passos de quem criou a conta agora ----------
   function inicio(el){
     var i = ME && ME.inicio; if(!i || ME.inicio_feito){ el.hidden = true; el.innerHTML = ''; return; }
@@ -183,7 +188,7 @@
     var ok = {}, n = 0, cur = -1; ((ME && ME.fases) || []).forEach(function(x){ ok[x] = 1; }); try{ JSON.parse(localStorage.getItem('pdh-trilha-ok') || '[]').forEach(function(x){ ok[x] = 1; }); }catch(_){}
     L.forEach(function(x, i){ if(ok[x[0]]) n++; else if(cur < 0) cur = i; });
     var fim = cur < 0, at = L[fim ? L.length - 1 : cur], u = ROOT + (fim ? P.quiz + '#trilha' : at[1]);
-    el.innerHTML = '<div class="thumb"><img src="' + esc(at[3]) + '" alt=""></div><div class="copy"><div class="tagrow"><span class="tag">' + T('Trilha', 'Path') + '</span><span>' + (fim ? n + T(' fases concluídas', ' stages cleared') : T('Fase ', 'Stage ') + (cur + 1) + T(' de ', ' of ') + L.length) + '</span></div><h3><a href="' + u + '">' + (fim ? T('Você passou todas as fases', 'You cleared every stage') : esc(at[2])) + '</a></h3><small><span>' + (fim ? T('Uma nova chega a cada matéria', 'A new one comes with each story') : T('Acerte 7 de 10', 'Get 7 of 10 right')) + '</span><span>' + (fim ? '' : T('até 60 pontos', 'up to 60 points')) + '</span></small></div>';
+    el.innerHTML = '<div class="thumb">' + capa(at[3]) + '</div><div class="copy"><div class="tagrow"><span class="tag">' + T('Trilha', 'Path') + '</span><span>' + (fim ? n + T(' fases concluídas', ' stages cleared') : T('Fase ', 'Stage ') + (cur + 1) + T(' de ', ' of ') + L.length) + '</span></div><h3><a href="' + u + '">' + (fim ? T('Você passou todas as fases', 'You cleared every stage') : esc(at[2])) + '</a></h3><small><span>' + (fim ? T('Uma nova chega a cada matéria', 'A new one comes with each story') : T('Acerte 7 de 10', 'Get 7 of 10 right')) + '</span><span>' + (fim ? '' : T('até 60 pontos', 'up to 60 points')) + '</span></small></div>';
     var px = el.nextElementSibling, dep = fim ? [] : L.slice(cur + 1, cur + 4);
     if(px && px.classList.contains('prox') && dep.length){ px.hidden = false; px.innerHTML = '<h3 class="asidehead">' + T('Depois dessa', 'After this one') + '</h3>' + dep.map(function(x, k){ return '<div class="entry"><b>' + (cur + 2 + k) + '</b><span>' + esc(x[2]) + '</span></div>'; }).join(''); }
   }
@@ -234,7 +239,7 @@
   document.addEventListener('click', function(e){ if(e.target.closest('[data-instala] button') && INST){ INST.prompt(); INST = null; } });
 
   // ---------- liga tudo ----------
-  var LIGA = {capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, hoje: painel, duelo: duelo};
+  var LIGA = {capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, jogos: jogos};
   function desenha(){ Object.keys(LIGA).forEach(function(k){ document.querySelectorAll('[data-a-' + k + ']').forEach(function(el){ try{ LIGA[k](el); }catch(e){ console.error(e); } }); }); escondida(); fogo(); var tx = $('[data-a-batalha]') ? $('[data-community] textarea') : null; if(tx && ALVO){ var du = dupla(DIA); tx.placeholder = du[0].n + T(' ou ', ' or ') + du[1].n + T('? Conte por quê.', '? Tell us why.'); } }
   function tudo(){ return carrega().then(function(){ desenha(); return C.atualiza(); }).then(function(){ marcaAvisos(); }); }
   window.PDHArena = {cartao: cartao, equipe: eqIcone, of: null, avisos: marcaAvisos};

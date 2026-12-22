@@ -308,3 +308,15 @@ Versão 41 (visual novo da Arena, esfera na troca de página e tela de carregame
 * Arena, "Hoje na Arena" da capa, primeiros passos, equipes e cartão do canal redesenhados com os mesmos títulos, painéis e cartões das notícias. A cápsula virou um estojo 3D com sete lugares (estojo.webp, capsula1.webp e a dourada capsula2.webp).
 * Fotos de Número 17, Piccolo, Champa, Vados e Zamasu, tiradas de capas dos vídeos do canal (EXTRA_FOTO no chars_extra.py). O Merus não aparece em nenhuma capa, então segue com a letra.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
+
+Versão 42 (perfil, ranking, emblemas e capa):
+* Capa: um bloco só, "Jogue e ganhe pontos", com o estojo de cápsulas, os dias seguidos em destaque e três jogos (quiz, batalha e guerreiro do dia) com os pontos à vista. A cápsula abre ali mesmo. Os primeiros passos continuam na Arena e no perfil.
+* Ranking: pódio em 3D (podio1 a podio3.webp) com o guerreiro de corpo inteiro de cada um; "Como ganhar pontos" separado por Participando, Todo dia e De vez em quando.
+* Perfil: medidor de poder com o próximo nível, números em uma linha, conquistas nas sete esferas.
+* Emblemas de nível, Top 10 e equipes em 3D (emb-*.webp em build/static/assets/av).
+* Enciclopédia, Séries, Jogos do Quiz e Explore: cartões com arte dos vídeos do canal no lugar da esfera repetida (mapa ARTE no build.py; troque o código do vídeo para trocar a imagem).
+* Capa agrupada por assunto: notícias e teorias, canal, comunidade e, por último, o Explore.
+* Imagens: notícias e vídeos usam a capa em alta quando a tela pede; os Shorts usam a capa original em pé (oardefault.jpg).
+* Celular e tablet conferidos de 320 a 1180 de largura, sem nada passando da borda.
+* Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
+* Não tem SQL novo. O último é o atualizacao-v39.sql.

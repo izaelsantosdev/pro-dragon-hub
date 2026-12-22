@@ -18,7 +18,7 @@
     var b = $('.toasts') || document.body.appendChild(Object.assign(document.createElement('div'), {className: 'toasts'})); b.setAttribute('role', 'status');
     var t = document.createElement('div'); t.className = 'toast' + (ruim ? ' ruim' : ''); t.textContent = txt; b.appendChild(t); setTimeout(function(){ t.classList.add('sai'); setTimeout(function(){ t.remove(); }, 400); }, 4200);
   }
-  function falhou(e){ aviso((e && /já|Faltam|Ainda/.test(e.message || '') && PT) ? e.message : T('Não deu certo agora. Atualize a página e tente de novo.', 'That did not work. Refresh the page and try again.'), true); }
+  function falhou(e){ aviso((e && /já|Faltam|Ainda|Faça/.test(e.message || '') && PT) ? e.message : T('Não deu certo agora. Atualize a página e tente de novo.', 'That did not work. Refresh the page and try again.'), true); }
   function precisa(){ if(C.prof()) return false; aviso(T('Entre na sua conta para jogar e ganhar pontos.', 'Sign in to play and earn points.')); setTimeout(C.login, 900); return true; }
   function nomePeca(id){ if(!id || !A) return ''; var q = id.split(':'), l = A.CAT[q[0]].byGender.M, o = l.filter(function(x){ return x.id === q[1]; })[0]; return o ? o.n : ''; }
   function figPeca(id, cls){ var q = id.split(':'), c = {v: 6, sexo: 'M', pele: 'p2', cabelo: 'h36', rosto: 'r5', roupa: 't2', calca: 'c2'}; c[q[0]] = q[1]; return '<span class="' + (cls || 'apeca') + '">' + A.svg(c, q[0] === 'acessorio' ? {bust: true, big: true} : {mini: true}) + '</span>'; }
@@ -54,11 +54,16 @@
       el.querySelectorAll('[data-lado]').forEach(function(bt){ bt.addEventListener('click', function(){ if(precisa()) return; el.querySelectorAll('[data-lado]').forEach(function(x){ x.disabled = true; }); rpc('votar_batalha', {lado: +bt.dataset.lado}).then(function(){ VOTEI = true; aviso(T('Voto contado! +5 pontos.', 'Vote counted! +5 points.')); return tudo(); }).catch(function(e){ falhou(e); tudo(); }); }); });
     });
   }
+  function eu(el){
+    var p = C.prof(); el.hidden = !p; if(!p){ el.innerHTML = ''; return; } var f = C.faixa(p);
+    el.className = 'eu'; el.style.setProperty('--cor', f.cor);
+    el.innerHTML = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="luta" aria-hidden="true"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + f.i + '.webp" alt="" width="1120" height="500"><span class="pfig" data-u="' + esc(p.id) + '">' + f.fig + '</span></div><div class="eu-t"><a href="' + ROOT + P.profile + '">' + esc(p.apelido) + '</a>' + f.selos + '<div class="feixe"><span style="--w:' + f.pct + '%"></span></div><p>' + f.falta + '</p></div>';
+  }
   // na capa: o quiz primeiro, depois a batalha e o guerreiro do dia, com os pontos à vista
   function jogos(el){
     var L = []; try{ L = JSON.parse(el.dataset.aJogos); }catch(_){} var q = fase(L), D = dupla(DIA), v = ME && ME.batalha, votou = v === 0 || v === 1, g = gler(), ok = !!(g.fim || (ME && ME.guerreiro));
     function t(u, img, nome, txt, pts, feito, cls){ return '<a class="wikitile arte jg' + (feito ? ' feito' : '') + (cls || '') + '" href="' + ROOT + u + '">' + img + '<span class="jgp">' + (feito ? T('Feito', 'Done') : pts) + '</span><b>' + nome + '</b><small>' + txt + '</small></a>'; }
-    el.innerHTML = t(q.fim ? P.quiz + '#trilha' : q.at[1], capa(q.at[3]), T('Quiz de Dragon Ball', 'Dragon Ball quiz'), q.fim ? T('Você passou todas as fases. Jogue de novo.', 'You cleared every stage. Play again.') : T('Fase ', 'Stage ') + (q.cur + 1) + T(' de ', ' of ') + L.length + ': ' + esc(q.at[2]), T('até 60 pontos', 'up to 60 points'), false) +
+    el.innerHTML = t(licao().u, capa(q.at[3]), T('Quiz de Dragon Ball', 'Dragon Ball quiz'), q.fim ? T('Você passou todas as fases. Revise uma hoje.', 'You cleared every stage. Replay one today.') : T('Fase ', 'Stage ') + (q.cur + 1) + T(' de ', ' of ') + L.length + ': ' + esc(q.at[2]), ME && ME.licao ? '' : T('Lição de hoje', 'Today\'s lesson'), ME && ME.licao) +
       t(P.arena + '#batalha', '<span class="duo">' + foto(D[0]) + foto(D[1]) + '</span>', esc(D[0].n) + T(' ou ', ' or ') + esc(D[1].n) + '?', votou ? T('Você votou em ', 'You voted for ') + esc(D[v].n) : T('Vote em quem vence a batalha de hoje', 'Vote for the winner of today\'s battle'), T('5 pontos', '5 points'), votou) +
       (ALVO ? t(P.arena + '#guerreiro', '<span class="dz" style="--o:' + esc(ALVO.pos) + '">' + foto(ALVO) + '</span>', T('Quem é esse guerreiro?', 'Who is this fighter?'), ok ? T('Amanhã tem outro', 'Another one comes tomorrow') : T('Adivinhe pela foto, com cinco chances', 'Guess from the picture, with five tries'), T('até 20 pontos', 'up to 20 points'), ok) : '');
   }
@@ -96,22 +101,29 @@
   }
 
   // ---------- cápsula diária ----------
+  // a lição de hoje: a próxima fase da trilha; quem já passou todas revisa uma, que muda a cada dia
+  function licao(){
+    var o = $('[data-a-jogos],[data-a-trilha],[data-fases]'), L = []; try{ L = JSON.parse(o.dataset.aJogos || o.dataset.aTrilha || o.dataset.fases); }catch(_){}
+    if(!L.length) return {u: P.quiz + '#trilha'}; var q = fase(L); return q.fim ? {u: L[DIA % L.length][1], rev: 1} : {u: q.at[1]};
+  }
   function capsula(el){
+    var lic = !!(ME && (ME.licao === undefined || ME.licao)), LQ = licao(), QA = function(t, k){ return '<a class="cta" href="' + ROOT + LQ.u + '"' + (k || '') + '>' + t + '</a>'; };   // banco sem a v43: vale a regra antiga
     var of = ME ? ME.ofensiva : 0, ab = ME && ME.capsula, passo = ME && ME.ativo ? (of - 1) % 7 + 1 : of % 7 + 1, h = '', IMG = function(i){ return '<img src="' + ROOT + 'assets/av/capsula' + (i === 7 ? 2 : 1) + '.webp" alt="" width="192" height="400" draggable="false">'; };
     for(var i = 1; i <= 7; i++){
       var foi = i < passo || (ab && i === passo), eh = i === passo && !ab, st = ' style="--i:' + (i - 1) + '"';
-      h += eh ? '<button type="button" class="cps agora"' + st + ' aria-label="' + T('Abrir a cápsula de hoje, dia ', 'Open today\'s capsule, day ') + i + '">' + IMG(i) + '<b>' + i + '</b><span class="fumo" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function(k){ return '<i style="--a:' + k * 40 + 'deg;--d:' + (k % 3) + '"></i>'; }).join('') + '</span></button>' : '<span class="cps ' + (foi ? 'foi' : 'fut') + '"' + st + '>' + (foi ? '' : IMG(i)) + '<b><span class="vh">' + T('Dia ', 'Day ') + '</span>' + i + '<span class="vh">' + (foi ? T(', aberta', ', opened') : T(', ainda fechada', ', still closed')) + '</span></b></span>';
+      h += eh && !lic ? '<a class="cps agora presa" href="' + ROOT + LQ.u + '"' + st + ' aria-label="' + T('Fazer a lição de hoje para abrir a cápsula do dia ', 'Do today\'s lesson to open the day ') + i + T('', ' capsule') + '">' + IMG(i) + '<b>' + i + '</b><svg class="cad" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10Zm2.4 0h5.2V7a2.6 2.6 0 0 0-5.2 0Z"/></svg></a>' : eh ? '<button type="button" class="cps agora"' + st + ' aria-label="' + T('Abrir a cápsula de hoje, dia ', 'Open today\'s capsule, day ') + i + '">' + IMG(i) + '<b>' + i + '</b><span class="fumo" aria-hidden="true">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function(k){ return '<i style="--a:' + k * 40 + 'deg;--d:' + (k % 3) + '"></i>'; }).join('') + '</span></button>' : '<span class="cps ' + (foi ? 'foi' : 'fut') + '"' + st + '>' + (foi ? '' : IMG(i)) + '<b><span class="vh">' + T('Dia ', 'Day ') + '</span>' + i + '<span class="vh">' + (foi ? T(', aberta', ', opened') : T(', ainda fechada', ', still closed')) + '</span></b></span>';
     }
-    var seq = of ? '<p class="seq"><b>' + of + '</b><span>' + (of === 1 ? T('dia seguido', 'day in a row') : T('dias seguidos', 'days in a row')) + (ME && ME.recorde > of ? '<small>' + T('Seu recorde: ', 'Your best: ') + ME.recorde + '</small>' : '') + '</span></p>' : '<h3>' + T('Entre todo dia e ganhe', 'Come back daily and win') + '</h3>';
+    var seq = of ? '<p class="seq"><b>' + of + '</b><span>' + (of === 1 ? T('dia seguido', 'day in a row') : T('dias seguidos', 'days in a row')) + (ME && ME.recorde > of ? '<small>' + T('Seu recorde: ', 'Your best: ') + ME.recorde + '</small>' : '') + '</span></p>' : '<h3>' + T('Uma lição por dia, um prêmio', 'One lesson a day, one prize') + '</h3>';
     el.innerHTML = '<div class="panel caps"><div class="caso">' + h + '</div><div class="capt">' + (ab && ab.item ? figPeca(ab.item) : '') + seq + (ab ? '<p>' + (ab.pontos ? T('Hoje saíram ', 'Today you got ') + '<b>' + ab.pontos + ' ' + T('pontos', 'points') + '</b>' : T('Cápsula de hoje aberta', 'Today\'s capsule is open')) + (ab.item ? T(' e uma peça nova: ', ' and a new item: ') + '<b>' + esc(nomePeca(ab.item)) + '</b>' : '') + '. ' + T('Volte amanhã para não perder a sequência.', 'Come back tomorrow to keep your streak.') + '</p>' :
-      '<p>' + (passo === 7 ? T('Hoje é a dourada: 100 pontos e uma peça de avatar que só sai aqui.', 'Today is the golden one: 100 points and an avatar item you can only get here.') : of ? T('Abra a de hoje para não perder a sequência. No sétimo dia vem a dourada, com 100 pontos e uma peça de avatar.', 'Open today\'s to keep your streak. Day seven is the golden one, with 100 points and an avatar item.') : T('Cada dia tem uma cápsula com 10 a 80 pontos. No sétimo dia seguido vem a dourada, com 100 pontos e uma peça de avatar.', 'Every day has a capsule with 10 to 80 points. Day seven in a row is the golden one, with 100 points and an avatar item.')) + '</p><button type="button" class="cta" data-abre>' + T('Abrir a cápsula de hoje', 'Open today\'s capsule') + '</button>') + '</div></div>';
+      !lic ? '<p>' + (passo === 7 ? T('Hoje é a dourada: 100 pontos e uma peça de avatar que só sai aqui. ', 'Today is the golden one: 100 points and an avatar item you can only get here. ') : '') + T('Acerte 7 de 10 em uma fase do quiz e a cápsula de hoje abre', 'Get 7 of 10 right in a quiz stage and today\'s capsule opens') + (of ? T('. Assim a sua sequência continua.', '. That keeps your streak going.') : T('. No sétimo dia seguido vem a dourada, com 100 pontos e uma peça de avatar.', '. Day seven in a row brings the golden one, with 100 points and an avatar item.')) + '</p>' + QA(LQ.rev ? T('Revisar uma fase', 'Replay a stage') : T('Fazer a lição de hoje', 'Do today\'s lesson')) :
+      '<p>' + (passo === 7 ? T('Lição feita. Hoje é a dourada: 100 pontos e uma peça de avatar que só sai aqui.', 'Lesson done. Today is the golden one: 100 points and an avatar item you can only get here.') : T('Lição de hoje feita. A cápsula está liberada, com 10 a 80 pontos.', 'Today\'s lesson is done. The capsule is unlocked, with 10 to 80 points.')) + '</p><button type="button" class="cta" data-abre>' + T('Abrir a cápsula de hoje', 'Open today\'s capsule') + '</button>') + '</div></div>';
     function abre(){
       if(precisa()) return; var bx = $('.caps', el), calmo = matchMedia('(prefers-reduced-motion:reduce)').matches, t0 = Date.now(); if(bx.classList.contains('abrindo')) return; bx.classList.add('abrindo');
       rpc('abrir_capsula').then(function(r){
         setTimeout(function(){ bx.classList.add('pou'); setTimeout(function(){ aviso('+' + r.pontos + ' ' + T('pontos', 'points') + (r.item ? T(' e peça nova: ', ' and a new item: ') + nomePeca(r.item) : '') + '!'); tudo(); }, calmo ? 0 : 620); }, calmo ? 0 : Math.max(0, 520 - (Date.now() - t0)));
       }).catch(function(e){ bx.classList.remove('abrindo'); falhou(e); tudo(); });
     }
-    el.querySelectorAll('.cps.agora,[data-abre]').forEach(function(b){ b.addEventListener('click', abre); });
+    el.querySelectorAll('button.cps.agora,[data-abre]').forEach(function(b){ b.addEventListener('click', abre); });
   }
 
   // ---------- esferas da semana ----------
@@ -175,7 +187,7 @@
   // ---------- primeiros passos de quem criou a conta agora ----------
   function inicio(el){
     var i = ME && ME.inicio; if(!i || ME.inicio_feito){ el.hidden = true; el.innerHTML = ''; return; }
-    var L = [['avatar', T('Monte o seu avatar', 'Build your avatar'), ROOT + P.avatar], ['capsula', T('Abra uma cápsula', 'Open a capsule'), ROOT + P.arena + '#capsula'], ['trilha', T('Passe a fase 1', 'Clear stage 1'), ROOT + P.quiz + '#trilha'], ['equipe', T('Entre em uma equipe', 'Join a team'), ROOT + P.arena + '#equipes'], ['comentario', T('Faça um comentário', 'Post a comment'), ROOT + P.community]];
+    var L = [['avatar', T('Monte o seu avatar', 'Build your avatar'), ROOT + P.avatar], ['trilha', T('Passe a fase 1', 'Clear stage 1'), ROOT + P.quiz + '#trilha'], ['capsula', T('Abra uma cápsula', 'Open a capsule'), ROOT + P.arena + '#capsula'], ['equipe', T('Entre em uma equipe', 'Join a team'), ROOT + P.arena + '#equipes'], ['comentario', T('Faça um comentário', 'Post a comment'), ROOT + P.community]];
     var n = L.filter(function(x){ return i[x[0]]; }).length, prox = L.filter(function(x){ return !i[x[0]]; })[0]; el.hidden = false;
     el.innerHTML = '<div class="panel ini"><div><h2>' + T('Primeiros passos', 'First steps') + '</h2><p>' + (n === 5 ? T('Tudo pronto. Os 100 pontos são seus.', 'All done. The 100 points are yours.') : n + T(' de 5 feitos. Complete e ganhe 100 pontos.', ' of 5 done. Finish them for 100 points.')) + '</p></div><ol>' + L.map(function(x){ return '<li class="' + (i[x[0]] ? 'ok' : '') + '"><a href="' + x[2] + '"><i class="chk" aria-hidden="true"></i>' + x[1] + (i[x[0]] ? '<span class="vh"> ' + T('(feito)', '(done)') + '</span>' : '') + '</a></li>'; }).join('') + '</ol>' + (n === 5 ? '<button type="button" class="cta" data-ini>' + T('Resgatar 100 pontos', 'Claim 100 points') + '</button>' : '<a class="cta" href="' + prox[2] + '">' + prox[1] + '</a>') + '</div>';
     var b = $('[data-ini]', el); if(b) b.addEventListener('click', function(){ b.disabled = true; rpc('premio_inicio').then(function(){ aviso(T('Começou bem! +100 pontos.', 'Great start! +100 points.')); return tudo(); }).catch(function(e){ falhou(e); tudo(); }); });
@@ -191,6 +203,42 @@
     el.innerHTML = '<div class="thumb">' + capa(at[3]) + '</div><div class="copy"><div class="tagrow"><span class="tag">' + T('Trilha', 'Path') + '</span><span>' + (fim ? n + T(' fases concluídas', ' stages cleared') : T('Fase ', 'Stage ') + (cur + 1) + T(' de ', ' of ') + L.length) + '</span></div><h3><a href="' + u + '">' + (fim ? T('Você passou todas as fases', 'You cleared every stage') : esc(at[2])) + '</a></h3><small><span>' + (fim ? T('Uma nova chega a cada matéria', 'A new one comes with each story') : T('Acerte 7 de 10', 'Get 7 of 10 right')) + '</span><span>' + (fim ? '' : T('até 60 pontos', 'up to 60 points')) + '</span></small></div>';
     var px = el.nextElementSibling, dep = fim ? [] : L.slice(cur + 1, cur + 4);
     if(px && px.classList.contains('prox') && dep.length){ px.hidden = false; px.innerHTML = '<h3 class="asidehead">' + T('Depois dessa', 'After this one') + '</h3>' + dep.map(function(x, k){ return '<div class="entry"><b>' + (cur + 2 + k) + '</b><span>' + esc(x[2]) + '</span></div>'; }).join(''); }
+  }
+
+  // ---------- convite: quem traz um amigo ganha pontos quando ele joga em 3 dias diferentes ----------
+  function guarda(k, x){ try{ if(x === undefined) return localStorage.getItem(k); if(x === null) localStorage.removeItem(k); else localStorage.setItem(k, x); }catch(_){} return null; }
+  function aparelho(){ var k = guarda('pdh-aparelho'); if(!k || k.length < 16){ k = [].map.call(crypto.getRandomValues(new Uint8Array(16)), function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); guarda('pdh-aparelho', k); } return k; }
+  function convite(el){
+    if(!C.prof()){ el.hidden = true; return; }
+    rpc('meus_convites').then(function(r){
+      if(!r || !r.codigo) return; el.hidden = false;
+      var u = new URL(ROOT + (PT ? 'pt' : 'en') + '/index.html', location.href); u.search = '?convite=' + r.codigo; u.hash = '';
+      var L = r.amigos || [];
+      el.innerHTML = '<div class="panel conv"><div class="conv-t"><h3>' + T('Chame um amigo para lutar', 'Bring a friend to the fight') + '</h3><p>' + T('Quando ele criar a conta pelo seu link e fizer a lição em 3 dias diferentes, você ganha <b>50 pontos</b> e ele ganha <b>30</b>.', 'When they sign up with your link and do the lesson on 3 different days, you get <b>50 points</b> and they get <b>30</b>.') + '</p><div class="conv-l"><input type="text" readonly value="' + esc(u.href) + '" aria-label="' + T('Seu link de convite', 'Your invite link') + '"><button type="button" class="cta" data-copia>' + T('Copiar link', 'Copy link') + '</button></div><p class="count">' + T('Vale para conta nova em um aparelho que ainda não entrou no site. Até ', 'Counts for new accounts on a device that has not signed in here before. Up to ') + r.limite + T(' amigos por mês', ' friends a month') + (r.mes ? T('; você já trouxe ', '; you brought ') + r.mes + T(' neste mês', ' this month') : '') + '.</p></div>' +
+        (L.length ? '<ul class="conv-a">' + L.map(function(x){ return '<li>' + C.avatar(x, 'sm') + '<a href="' + C.perfil(x.id) + '">' + esc(x.apelido) + '</a><span class="conv-d" role="img" aria-label="' + x.dias + T(' de 3 dias', ' of 3 days') + '">' + [1, 2, 3].map(function(k){ return '<i' + (k <= x.dias ? ' class="ok"' : '') + '></i>'; }).join('') + '</span><small>' + (x.pago ? T('+50 pontos', '+50 points') : x.dias + T(' de 3 dias', ' of 3 days')) + '</small></li>'; }).join('') + '</ul>' : '<img class="conv-i" src="' + ROOT + 'assets/comunidade.webp" alt="" width="1157" height="558" loading="lazy">') + '</div>';
+      $('[data-copia]', el).addEventListener('click', function(){ var bt = this, ok = function(){ bt.textContent = T('Link copiado!', 'Link copied!'); setTimeout(function(){ bt.textContent = T('Copiar link', 'Copy link'); }, 2200); };
+        if(navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share({title: 'PRO Dragon Hub', text: T('Vem jogar comigo no PRO Dragon Hub', 'Come play with me on PRO Dragon Hub'), url: u.href}).catch(function(){});
+        var i = $('input', el); i.select(); if(navigator.clipboard) navigator.clipboard.writeText(u.href).then(ok, function(){ document.execCommand('copy'); ok(); }); else { document.execCommand('copy'); ok(); } });
+    }, function(){ el.hidden = true; });
+  }
+  // chegou por um link de convite: guarda o código até a pessoa criar a conta
+  (function(){
+    var m = /[?&]convite=([0-9a-f]{8})(?:&|$)/.exec(location.search); if(!m) return; guarda('pdh-convite', m[1]);
+    if(history.replaceState) history.replaceState(null, '', location.pathname + location.hash);
+    C.onReady(function(){
+      if(C.prof() || !C.sb()) return;
+      rpc('quem_convidou', {codigo_: m[1]}).then(function(n){
+        C.chegada(n || '');
+      }, function(){ C.chegada(''); });
+    });
+  })();
+  function conferirConvite(){
+    var p = C.prof(), k = guarda('pdh-convite'); if(!p) return;
+    if(k) rpc('aceitar_convite', {codigo_: k, aparelho_: aparelho()}).then(function(r){
+      guarda('pdh-convite', null); guarda('pdh-ap-' + p.id, '1');
+      if(r === 'ok') aviso(T('Convite aceito! Faça a lição em 3 dias e ganhe 30 pontos.', 'Invite accepted! Do the lesson on 3 days and get 30 points.')); else if(r === 'aparelho') aviso(T('Este aparelho já tem uma conta no site, então o convite não vale pontos.', 'This device already has an account here, so the invite earns no points.'), true);
+    }, function(){});
+    else if(!guarda('pdh-ap-' + p.id)) rpc('registrar_aparelho', {aparelho_: aparelho()}).then(function(){ guarda('pdh-ap-' + p.id, '1'); }, function(){});
   }
 
   // ---------- avisos ----------
@@ -239,12 +287,12 @@
   document.addEventListener('click', function(e){ if(e.target.closest('[data-instala] button') && INST){ INST.prompt(); INST = null; } });
 
   // ---------- liga tudo ----------
-  var LIGA = {capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, jogos: jogos};
+  var LIGA = {capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, jogos: jogos, convite: convite, eu: eu};
   function desenha(){ Object.keys(LIGA).forEach(function(k){ document.querySelectorAll('[data-a-' + k + ']').forEach(function(el){ try{ LIGA[k](el); }catch(e){ console.error(e); } }); }); escondida(); fogo(); var tx = $('[data-a-batalha]') ? $('[data-community] textarea') : null; if(tx && ALVO){ var du = dupla(DIA); tx.placeholder = du[0].n + T(' ou ', ' or ') + du[1].n + T('? Conte por quê.', '? Tell us why.'); } }
   function tudo(){ return carrega().then(function(){ desenha(); return C.atualiza(); }).then(function(){ marcaAvisos(); }); }
-  window.PDHArena = {cartao: cartao, equipe: eqIcone, of: null, avisos: marcaAvisos};
+  window.PDHArena = {peca: figPeca, nome: nomePeca, foto: foto, eq: eq, desenha: function(){ return carrega().then(desenha); }, cartao: cartao, equipe: eqIcone, of: null, avisos: marcaAvisos};
   C.onReady(function(){
-    carrega().then(desenha);
+    carrega().then(desenha); conferirConvite();
     if(C.prof()) rpc('avisos').then(function(l){ AV = l || []; marcaAvisos(); }, function(){});
   });
   C.aoTrocar(function(){ carrega().then(desenha); });

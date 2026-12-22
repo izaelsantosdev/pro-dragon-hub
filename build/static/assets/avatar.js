@@ -70,6 +70,7 @@
     c.cabelo = 'h' + h;
     // quem salvou antes de existirem rostos ganha o primeiro rosto
     c.rosto = ok && 'rosto' in cfg ? pick(cfg.rosto, 'r', g.nf) : (g.nf ? 'r0' : '');
+    if(/^(sem|adm|t1|t2|t3|apo|fan)$/.test(cfg.emb || '')) c.emb = cfg.emb;   // emblema escolhido; quem tem direito é conferido no comunidade.js
     c.barba = ok ? pick(cfg.barba, 'b', g.nb) : '';
     c.acessorio = cfg.v === 6 ? pick(cfg.acessorio, 'a', g.na) : '';
     // a lista de acessórios encolheu na versão 6: acha a mesma peça pela posição antiga
@@ -266,7 +267,7 @@
     {k: 'adm', n: T('Lorde da Galáxia', 'Galaxy Lord'), t: {rosto: 'r16', roupa: 't18', calca: 'c7', fundo: 'f10', mascote: 'm6'}, M: {cabelo: 'h25'}, F: {cabelo: 'h10', nome: T('Lady da Galáxia', 'Galaxy Lady')}}
   ];
   function vestir(k, cfg){
-    var s = SETS.filter(function(x){ return x.k === k; })[0], c = {v: 6, sexo: cfg.sexo, pele: cfg.pele}; if(!s) return cfg;
+    var s = SETS.filter(function(x){ return x.k === k; })[0], c = {v: 6, sexo: cfg.sexo, pele: cfg.pele, emb: cfg.emb}; if(!s) return cfg;
     [s.t, s[cfg.sexo]].forEach(function(o){ for(var q in o) if(q !== 'nome') c[q] = o[q]; }); return clean(c);
   }
   // troca o que a pessoa não pode usar por uma peça livre (quem perde o topo devolve os itens do topo)

@@ -72,13 +72,12 @@
   function ago(d){ var s = (Date.now() - new Date(d).getTime()) / 1000; if(s < 60) return TX.ago[0]; if(s < 3600) return TX.ago[1].replace('{n}', Math.floor(s / 60)); if(s < 86400) return TX.ago[2].replace('{n}', Math.floor(s / 3600)); if(s < 86400 * 30) return TX.ago[3].replace('{n}', Math.floor(s / 86400)); return new Date(d).toLocaleDateString(PT ? 'pt-BR' : 'en-US'); }
   function avById(k){ var A = window.AVATARES || []; for(var i = 0; i < A.length; i++) if(A[i].k === k) return A[i]; return A[0] || null; }
   function colorOf(id){ var h = 0; String(id).split('').forEach(function(c){ h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COLORS[h % COLORS.length]; }
-  function esfera(n){
-    var P = {1: [[0, 0]], 2: [[-5, 0], [5, 0]], 3: [[-5, -3], [5, -3], [0, 5]], 4: [[-5, -5], [5, -5], [-5, 5], [5, 5]], 5: [[-6, -5], [6, -5], [0, 0], [-6, 6], [6, 6]], 6: [[-6, -6], [6, -6], [-6, 1], [6, 1], [-2, 8], [5, 8]], 7: [[0, 0], [-7, -5], [7, -5], [-7, 4], [7, 4], [0, -9], [0, 9]]}[n];
-    var st = 'M0,-3.2 L.9,-1 3.1,-1 1.3,.4 2,2.6 0,1.3 -2,2.6 -1.3,.4 -3.1,-1 -.9,-1 Z';
-    return '<svg viewBox="-16 -16 32 32"><circle r="14.5" fill="#ffa21a" stroke="#10142a" stroke-width="2"/><circle r="14.5" fill="url(#)" opacity="0"/><ellipse cx="-5" cy="-7" rx="5" ry="3" fill="#fff" opacity=".55"/>' + P.map(function(q){ return '<path transform="translate(' + q[0] + ' ' + q[1] + ') scale(' + (n > 4 ? .85 : 1.1) + ')" d="' + st + '" fill="#e8283a"/>'; }).join('') + '</svg>';
-  }
+  function esfera(n){ return '<svg viewBox="-16 -16 32 32" class="e3"><image href="' + ROOT + 'assets/av/esfera' + n + '.webp" x="-15.2" y="-15.2" width="30.4" height="30.4"/></svg>'; }
   // papel da pessoa: manda na moldura do avatar, no cartão do perfil e no emblema
-  function papel(p){ var pos = p && TOP[p.id]; return !p ? 'fan' : p.admin ? 'adm' : pos && pos <= 3 ? 't' + pos : p.apoiador ? 'apo' : 'fan'; }
+  function cats(p){ var pos = p && TOP[p.id], L = []; if(p && p.admin) L.push('adm'); if(pos && pos <= 3) L.push('t' + pos); if(p && p.apoiador) L.push('apo'); L.push('fan'); return L; }
+  function escolha(p){ var q = p && p.avatar_cfg && p.avatar_cfg.emb; return q === 'sem' || cats(p).indexOf(q) >= 0 ? q : ''; }
+  function papel(p){ return escolha(p) || cats(p)[0]; }
+  function papelC(p){ var k = papel(p); return k === 'sem' ? 'fan' : k; }   // cartão: sem emblema usa o modelo verde
   function quem(p){ return {admin: p.admin, apoiador: p.apoiador, pos: TOPOK ? TOP[p.id] || 0 : undefined, itens: p.itens}; }
   function cfgDe(p){ var A = window.PDHAV, k = p.avatar_cfg || A.seed(p.id); return A.strip ? A.strip(k, quem(p)) : k; }
   function emb(k){ return '<i class="emb e-' + k + '" aria-hidden="true"></i>'; }
@@ -107,11 +106,12 @@
     if(!p) return '';
     var h = '', li = lvIndex(p.total != null ? p.total : p.pontos), pos = TOP[p.id];
     var lvn = PT ? LEVELS[li][1] : LEVELS[li][2];
-    if(p.admin) h += selo('s-adm', emb('adm'), TX2.admin, 'ADMIN');
-    if(p.apoiador) h += selo('s-apo', emb('apo'), TX2.supporter, PT ? 'ASSINANTE' : 'MEMBER');
-    if(pos && pos <= 3) h += selo('s-top s-t' + pos, emb('t' + pos), TX2.top.replace('{n}', pos), 'TOP ' + pos);
-    else if(pos && pos <= 10) h += selo('s-top', emb3('t10'), TX2.top10, big ? 'TOP 10' : '');
-    if(!p.admin && !p.apoiador && !(pos && pos <= 3)) h = selo('s-fan', emb('fan'), PT ? 'Guerreiro da comunidade' : 'Community fighter', big ? (PT ? 'GUERREIRO' : 'FIGHTER') : '') + h;
+    var q = escolha(p), tem = function(k){ return !q || q === k; };
+    if(p.admin && tem('adm')) h += selo('s-adm', emb('adm'), TX2.admin, 'ADMIN');
+    if(p.apoiador && tem('apo')) h += selo('s-apo', emb('apo'), TX2.supporter, PT ? 'ASSINANTE' : 'MEMBER');
+    if(pos && pos <= 3){ if(tem('t' + pos)) h += selo('s-top s-t' + pos, emb('t' + pos), TX2.top.replace('{n}', pos), 'TOP ' + pos); }
+    else if(pos && pos <= 10 && q !== 'sem') h += selo('s-top', emb3('t10'), TX2.top10, big ? 'TOP 10' : '');
+    if(papel(p) === 'fan') h = selo('s-fan', emb('fan'), PT ? 'Guerreiro da comunidade' : 'Community fighter', big ? (PT ? 'GUERREIRO' : 'FIGHTER') : '') + h;
     if(p.equipe && window.PDHArena) h += window.PDHArena.equipe(p.equipe);
     h += selo('s-lv', lvIcon(li), TX2.lvl + ' ' + lvn, big ? lvn.toUpperCase() : '');
     return '<span class="selos' + (big ? ' big' : '') + '"' + (p.id ? ' data-su="' + esc(p.id) + '"' : '') + '>' + h + '</span>';
@@ -159,6 +159,7 @@
   function status(el, msg, kind){ if(!el) return; el.textContent = msg; el.className = 'cmsg' + (kind ? ' ' + kind : ''); }
 
   // carrega a biblioteca do Supabase só quando precisa
+  var CONV = /[?&]convite=[0-9a-f]{8}/.test(location.search);   // chegou por convite: a janela sai com o nome de quem chamou
   var sb = null, me = null, myProf = null, ready = [], RECOVERY = location.hash.indexOf('type=recovery') >= 0;
   function loginUrl(){ return ROOT + CFG.login + '?volta=' + encodeURIComponent(location.pathname + location.search); }
   function goLogin(){ location.href = loginUrl(); }
@@ -194,7 +195,7 @@
     hb.hidden = false;
     if(myProf){
       var lv = level(myProf.pontos || 0);
-      hb.innerHTML = avatar(myProf, 'sm') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo();
+      hb.innerHTML = avatar(myProf, 'big hav') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo();
       hb.setAttribute('aria-label', (myProf.apelido || '') + ' ' + lv.name + ((window.PDHArena && window.PDHArena.of) ? ' ' + window.PDHArena.of.n + (PT ? ' dias seguidos' : ' days in a row') : '') + ', ' + TX.myprofile);
       hb.classList.add('on');
     } else {
@@ -210,8 +211,11 @@
       if(!myProf){ goLogin(); return; }
       if(menu){ closeMenu(); return; }
       menu = document.createElement('div'); menu.className = 'hmenu'; menu.setAttribute('role', 'menu');
-      menu.innerHTML = '<a role="menuitem" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a><a role="menuitem" href="' + ROOT + CFG.arena + '">Arena</a><button type="button" role="menuitem" data-avisos>' + (PT ? 'Avisos' : 'Notifications') + ' <b class="avn" data-avn hidden></b></button><a role="menuitem" href="' + ROOT + CFG.avatar + '">' + TX2.builder + '</a><a role="menuitem" href="' + ROOT + CFG.ranking + '">' + TX.ranking + '</a><button type="button" role="menuitem" data-out>' + TX.signout + '</button>';
+      var mlv = level(myProf.pontos || 0), mli = lvIndex(myProf.pontos || 0), mof = window.PDHArena && window.PDHArena.of;
+      menu.innerHTML = '<a role="menuitem" class="hm-p" style="--cor:' + STOPS[mli].cor + '" href="' + ROOT + CFG.profile + '"><span class="hm-f" aria-hidden="true">' + inteiro(myProf) + '</span><span class="hm-t"><b>' + esc(myProf.apelido) + '</b><span>' + lvIcon(mli) + esc(mlv.name) + '</span><i><s style="width:' + (mlv.next ? Math.max(4, Math.round((myProf.pontos - mlv.min) / (mlv.next - mlv.min) * 100)) : 100) + '%"></s></i><small>' + num(myProf.pontos) + ' ' + TX.points + (mof && mof.n ? (PT ? ', ' + mof.n + (mof.n === 1 ? ' dia seguido' : ' dias seguidos') : ', ' + mof.n + '-day streak') : '') + '</small></span></a><a role="menuitem" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a><a role="menuitem" href="' + ROOT + CFG.arena + '">Arena</a><button type="button" role="menuitem" data-avisos>' + (PT ? 'Avisos' : 'Notifications') + ' <b class="avn" data-avn hidden></b></button><a role="menuitem" href="' + ROOT + CFG.avatar + '">' + TX2.builder + '</a><a role="menuitem" href="' + ROOT + CFG.ranking + '">' + TX.ranking + '</a><button type="button" role="menuitem" data-out>' + TX.signout + '</button>';
       hb.parentNode.appendChild(menu); if(window.PDHArena && window.PDHArena.avisos) window.PDHArena.avisos(); hb.setAttribute('aria-expanded', 'true');
+      var bx = menu.offsetParent.getBoundingClientRect(), rb = hb.getBoundingClientRect(), dir = Math.min(bx.right - rb.right, bx.right - 8 - menu.offsetWidth);   // abre alinhado com o botão, sem sair da tela
+      menu.style.right = Math.max(bx.right - innerWidth + 8, dir) + 'px'; menu.style.top = rb.bottom - bx.top + 10 + 'px';
       menu.querySelector('a').focus();
       menu.querySelector('[data-out]').addEventListener('click', function(){ closeMenu(); sb.auth.signOut(); });
     });
@@ -340,30 +344,38 @@
         var pos = TOP[p.id], li = lvIndex(p.pontos || 0), A = window.PDHAV;
         var role = papel(p);
         var roleTxt = {adm: PT ? 'Administrador do PRO Dragon Hub' : 'PRO Dragon Hub administrator', apo: PT ? 'Assinante do canal' : 'Channel member', t1: PT ? 'Campeão do ranking geral' : 'All-time ranking champion', t2: PT ? 'Vice-campeão do ranking geral' : 'Runner-up in the all-time ranking', t3: PT ? 'Terceiro lugar no ranking geral' : 'Third place in the all-time ranking', fan: PT ? 'Guerreiro da comunidade' : 'Community fighter'}[role];
-        var card = '';
+        var card = '', S = STOPS[li], nx = STOPS[li + 1], nn = LEVELS[li + 1], AR = window.PDHArena || {};
+        role = papelC(p);
         if(A && A.svg){
           var ac = cfgDe(p), al = TX2.abAlt.replace('{n}', p.apelido);
           card = '<div class="mcard mc-' + role + '"><div class="mwin">' + A.svg(ac, {bust: true, big: true, label: al}) + '</div><span class="mfr" aria-hidden="true"></span>' +
             '<p class="mname" style="--n:' + Math.max(6, p.apelido.length) + '" aria-hidden="true">' + esc(p.apelido) + '</p>' +
-            '<div class="mpan" aria-hidden="true"><span class="mlv">' + lvIcon(li) + '<b>' + esc(lv.name) + '</b></span><span class="mpt">' + num(p.pontos) + ' ' + TX.points + '</span><span class="mbar"><i style="width:' + prog + '%"></i></span></div></div>' +
-            '<div class="mfull" hidden>' + A.svg(ac, {label: al, big: true}) + '</div><button type="button" class="mtog" data-corpo aria-pressed="false">' + (PT ? 'Ver corpo inteiro' : 'See full body') + '</button>';
-        } else card = avatar(p, 'big');
+            '<div class="mpan" aria-hidden="true"><span class="mlv">' + lvIcon(li) + '<b>' + esc(lv.name) + '</b></span><span class="mpt">' + num(p.pontos) + ' ' + TX.points + '</span><span class="mbar"><i style="width:' + prog + '%"></i></span></div></div>';
+        }
         var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [PT ? 'Dias seguidos' : 'Best streak', num(p.ofensiva_max)], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
         var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['mis', PT ? 'Missões' : 'Missions'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
-        pf.innerHTML = (own ? '<section data-a-inicio hidden></section>' : '') + '<section class="phero ph-' + role + '"><div class="pcard">' + card + '</div><div class="pinfo">' +
-          '<h2>' + esc(p.apelido) + '</h2>' + selos(p, true) +
-          '<div class="poder"><p class="pod-n"><span>' + (PT ? 'Nível de poder' : 'Power level') + '</span><b data-conta="' + (p.pontos || 0) + '">' + num(p.pontos) + '</b></p><div class="pod-m"><p class="pod-l"><span>' + lvIcon(li) + esc(lv.name) + '</span>' + (LEVELS[li + 1] ? '<span class="pprox">' + esc(PT ? LEVELS[li + 1][1] : LEVELS[li + 1][2]) + lvIcon(li + 1) + '</span>' : '') + '</p><div class="kimeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + prog + '" aria-label="' + TX.level + '"><span style="width:' + prog + '%"></span></div><p class="count">' + (lv.next ? (PT ? 'Faltam ' : '') + num(lv.next - p.pontos) + ' ' + TX.points + (PT ? '' : ' to go') : TX.max) + '</p></div></div>' +
-          (p.bio ? '<p class="cbio">' + esc(p.bio) + '</p>' : '') +
-          '<p class="pmeta">' + (fav ? '<span>' + TX.fav + ': <b>' + esc(fav.n) + '</b></span>' : '') + '<span>' + TX.joined + ' ' + new Date(p.criado_em).toLocaleDateString(PT ? 'pt-BR' : 'en-US') + '</span></p>' +
+        // estante: as peças que só se ganham jogando, cada uma no seu nicho
+        var PEC = A && A.REQ ? Object.keys(A.REQ).filter(function(k){ return A.REQ[k] === 'c' || A.REQ[k] === 'e'; }) : [], tenho = (p.itens || []).filter(function(k){ return PEC.indexOf(k) >= 0; }), favA = fav && fav.g && AR.foto ? fav : null, eqp = p.equipe && AR.eq ? AR.eq(p.equipe) : null;
+        PEC.sort(function(x, y){ return (tenho.indexOf(y) >= 0) - (tenho.indexOf(x) >= 0); });
+        var botoes = '<button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button>';
+        pf.innerHTML = '<section class="cena n' + li + '" style="--cor:' + S.cor + (nx ? ';--prox:' + nx.cor : '') + '"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div>' +
+          '<div class="luta" role="img" aria-label="' + esc(TX2.abAlt.replace('{n}', p.apelido)) + '"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + li + '.webp" alt="" width="1120" height="500"><span class="pfig" data-u="' + esc(p.id) + '" aria-hidden="true">' + inteiro(p) + '</span></div>' +
+          '<div class="ficha"><h2 style="--n:' + p.apelido.length + '">' + esc(p.apelido) + '</h2>' + selos(p, true) + (p.bio ? '<p class="cbio">' + esc(p.bio) + '</p>' : '') +
+          '<div class="ki"><p class="ki-n"><b data-conta="' + (p.pontos || 0) + '">' + num(p.pontos) + '</b><span>' + (PT ? 'de poder' : 'power level') + '</span></p><div class="feixe" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + prog + '" aria-label="' + TX.level + '"><span style="--w:' + Math.max(4, prog) + '%"></span></div><p class="ki-f">' + (nn ? (PT ? 'Faltam <b>' + num(lv.next - p.pontos) + ' pontos</b> para virar ' : '<b>' + num(lv.next - p.pontos) + ' points</b> to become ') + esc(PT ? nn[1] : nn[2]) : TX.max) + '</p></div>' +
+          '<p class="crow">' + (own ? '<a class="cta" href="' + ROOT + CFG.avatar + '">' + TX2.abEditMine + '</a>' : '') + botoes + '</p></div>' +
+          (nx && A ? '<div class="forma" aria-hidden="true"><span>' + A.svg(Object.assign({v: 6}, nx.a), {mini: true}) + '</span><b>' + esc(PT ? nn[1] : nn[2]) + '</b><small>' + (PT ? 'Próxima forma' : 'Next form') + '</small></div>' : '') +
           '<dl class="pstats">' + stats.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
-          (own ? '<p class="crow"><a class="cta" href="' + ROOT + CFG.avatar + '">' + TX2.abEditMine + '</a><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button><button type="button" class="cta ghost" data-cartao>' + (PT ? 'Baixar cartão' : 'Download card') + '</button></p>' : '<p class="crow"><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button><button type="button" class="cta ghost" data-cartao>' + (PT ? 'Baixar cartão' : 'Download card') + '</button></p>') +
-          '</div></section>' + (myProf && myProf.admin && !own ? '<section class="admbox"><h3>' + emb('adm') + (PT ? 'Painel do administrador' : 'Admin panel') + '</h3><p>' + (p.apoiador ? (PT ? 'Esta pessoa está marcada como assinante do canal: moldura, cartão, emblema e itens de assinante liberados.' : 'This person is marked as a channel member: frame, card, emblem and member items are unlocked.') : (PT ? 'Confirmou que esta pessoa é membro do canal no YouTube? Marque aqui para liberar a moldura, o cartão, o emblema e os itens de assinante.' : 'Confirmed this person is a YouTube channel member? Mark them here to unlock the member frame, card, emblem and items.')) + '</p><p class="crow"><button type="button" class="cta' + (p.apoiador ? ' ghost' : '') + '" data-membro>' + (p.apoiador ? (PT ? 'Tirar de assinante' : 'Remove membership') : (PT ? 'Marcar como assinante' : 'Mark as member')) + '</button></p><p class="cmsg" role="status"></p></section>' : '') +
+          '</section>' + (own ? '<section data-a-inicio hidden></section>' : '') + (myProf && myProf.admin && !own ? '<section class="admbox"><h3>' + emb('adm') + (PT ? 'Painel do administrador' : 'Admin panel') + '</h3><p>' + (p.apoiador ? (PT ? 'Esta pessoa está marcada como assinante do canal: moldura, cartão, emblema e itens de assinante liberados.' : 'This person is marked as a channel member: frame, card, emblem and member items are unlocked.') : (PT ? 'Confirmou que esta pessoa é membro do canal no YouTube? Marque aqui para liberar a moldura, o cartão, o emblema e os itens de assinante.' : 'Confirmed this person is a YouTube channel member? Mark them here to unlock the member frame, card, emblem and items.')) + '</p><p class="crow"><button type="button" class="cta' + (p.apoiador ? ' ghost' : '') + '" data-membro>' + (p.apoiador ? (PT ? 'Tirar de assinante' : 'Remove membership') : (PT ? 'Marcar como assinante' : 'Mark as member')) + '</button></p><p class="cmsg" role="status"></p></section>' : '') +
           (tabs ? '<div class="ctabs ptabs" role="tablist">' + tabs.map(function(t, i){ return '<button type="button" role="tab" id="pt-' + t[0] + '" aria-controls="pp-' + t[0] + '" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + ' data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') +
           '<div class="ppanel" id="pp-vis" role="tabpanel" aria-labelledby="pt-vis">' +
+          (own ? '<section class="psec"><div class="sectiontitle"><h2>' + (PT ? 'O seu dia' : 'Your day') + '</h2><span class="rule" aria-hidden="true"></span></div><div data-a-capsula><div class="panel caps"><div class="caso"></div></div></div></section>' : '') +
+          (card ? '<section class="psec"><div class="sectiontitle"><h2>' + (PT ? 'Estante' : 'Showcase') + '</h2><span class="rule" aria-hidden="true"></span><span class="pq">' + tenho.length + (PT ? ' de ' : ' of ') + PEC.length + (PT ? ' peças raras' : ' rare items') + '</span></div><div class="estante panel"><div class="es-c">' + card + '<button type="button" class="cta ghost" data-cartao>' + (PT ? 'Baixar cartão' : 'Download card') + '</button></div>' +
+            '<ul class="nichos">' + PEC.map(function(k){ var g = tenho.indexOf(k) >= 0; return '<li class="' + (g ? 'got' : '') + '"><span class="nic">' + (AR.peca ? AR.peca(k) : '') + '</span><b>' + (g ? esc(AR.nome ? AR.nome(k) : '') : A.reqLabel(A.REQ[k])) + '</b>' + (g ? '' : '<span class="vh">' + (PT ? ', ainda não conquistada' : ', not earned yet') + '</span>') + '</li>'; }).join('') + '</ul>' +
+            (favA || eqp ? '<div class="es-l">' + (favA ? '<a class="wikitile arte" href="' + ROOT + favA.u[PT ? 0 : 1] + '">' + AR.foto(favA) + '<b>' + esc(favA.n) + '</b><small>' + TX.fav + '</small></a>' : '') + (eqp ? '<a class="es-e" style="--e:' + eqp.cor + '" href="' + ROOT + CFG.arena + '#equipes">' + emb3('e-' + p.equipe) + '<span><b>' + esc(eqp.n) + '</b><small>' + (PT ? 'Equipe' : 'Team') + '</small></span></a>' : '') + '</div>' : '') + '</div></section>' : '') +
           '<section class="psec"><div class="sectiontitle"><h2>' + TX.badges + '</h2><span class="rule" aria-hidden="true"></span><span class="pq">' + bd.filter(function(b){ return b[2]; }).length + (PT ? ' de 7' : ' of 7') + '</span></div><ul class="conq panel">' + bd.map(function(b, i){ return '<li class="' + (b[2] ? 'got' : '') + '"><span aria-hidden="true">' + esfera(i + 1) + '</span><b>' + esc(b[1]) + '</b>' + (b[2] ? '' : '<span class="vh">' + (PT ? 'ainda não' : 'not yet') + '</span>') + '</li>'; }).join('') + '</ul></section>' +
           '<section class="psec"><div class="sectiontitle"><h2>' + TX.recentp + '</h2><span class="rule" aria-hidden="true"></span></div>' + (rec.length ? '<ul class="partic panel">' + rec.map(function(x){ var forum = x.pagina.indexOf('comunidade/') === 0, href = forum ? ROOT + CFG.community + '#' + (x.pagina.indexOf('comunidade/video/') === 0 ? 'v=' + x.pagina.split('/').pop() : 'p=' + (x.tipo === 'topico' ? x.id : x.resposta_a)) : ROOT + x.pagina + '.html'; return '<li><span class="tag' + (x.tipo === 'topico' ? '' : x.tipo === 'teoria' ? ' t-teoria' : ' t-serie') + '">' + (x.tipo === 'topico' ? (PT ? 'Post' : 'Post') : x.tipo === 'teoria' ? TX.th : (PT ? 'Comentário' : 'Comment')) + '</span><a href="' + esc(href) + '">' + (x.titulo ? '<b>' + esc(x.titulo) + '</b> ' : '') + esc(x.texto.slice(0, 140)) + (x.texto.length > 140 ? '…' : '') + '</a><time>' + ago(x.criado_em) + '</time></li>'; }).join('') + '</ul>' : '<p class="count">' + TX.nonep + '</p>') + '</section>' +
           '<section class="cmmission" data-lmap></section></div>' +
-          (own ? '<div class="ppanel" id="pp-mis" role="tabpanel" aria-labelledby="pt-mis" hidden><section class="cmmission" data-mission></section><section class="cmmission ytcard" data-ytcard></section></div><div class="ppanel" id="pp-cfg" role="tabpanel" aria-labelledby="pt-cfg" hidden>' + editForm(p) + '</div>' : '');
+          (own ? '<div class="ppanel" id="pp-mis" role="tabpanel" aria-labelledby="pt-mis" hidden><section class="cmmission" data-mission></section><section class="cmmission" data-a-convite hidden></section><section class="cmmission ytcard" data-ytcard></section></div><div class="ppanel" id="pp-cfg" role="tabpanel" aria-labelledby="pt-cfg" hidden>' + editForm(p) + '</div>' : '');
         conta(pf.querySelector('[data-conta]'));
         function ptab(k){
           pf.querySelectorAll('[role=tab][data-ptab]').forEach(function(t){ var on = t.dataset.ptab === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
@@ -385,6 +397,7 @@
         if(sh) sh.addEventListener('click', function(){ var u = location.origin + location.pathname + '?u=' + encodeURIComponent(p.id); if(navigator.share) navigator.share({title: p.apelido + ' · PRO Dragon Hub', url: u}).catch(function(){}); else { try{ navigator.clipboard.writeText(u); }catch(_){} sh.textContent = PT ? 'Link copiado!' : 'Link copied!'; } });
         if(own && /^#(mis|cfg)$/.test(location.hash)) ptab(location.hash.slice(1));
         levelMap(pf.querySelector('[data-lmap]'), p.pontos || 0, p); if(own){ bindEdit(p); mission(); pf.querySelectorAll('[data-ytcard]').forEach(channelCard); }
+        if(own && AR.desenha) AR.desenha();
       });
     }
     function mission(){
@@ -513,6 +526,55 @@
     onReady(rkMap); refreshers.push(rkMap);
   }
 
+  // formulário de criar conta: serve para a página Entrar e para a janela da chegada
+    function field(id, label, type, ac, extra){ return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (extra || '') + '>'; }
+    function consent(id){ return '<label class="ldchk"><input type="checkbox" id="' + id + '"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>'; }
+    function google(){ return window.SUPABASE_GOOGLE ? '<button type="button" class="cta ghost ldg" data-google>' + TX.google + '</button><p class="ldor">' + TX.or + '</p>' : ''; }
+  function cadastro(fu, depois){
+      var mu = fu.querySelector('.cmsg');
+      fu.addEventListener('submit', function(e){
+        e.preventDefault();
+        var nick = fu.querySelector('#up-nick').value.trim(), mail = fu.querySelector('#up-mail').value.trim(), p1 = fu.querySelector('#up-pw').value, r2 = fu.querySelector('#up-pw2'), p2 = r2 ? r2.value : p1;
+        if(nick.length < 3){ status(mu, TX.nickhint, 'err'); fu.querySelector('#up-nick').focus(); return; }
+        if(BAD.test(nick)){ status(mu, TX.badword, 'err'); return; }
+        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ status(mu, TX.bademail, 'err'); fu.querySelector('#up-mail').focus(); return; }
+        if(p1.length < 8){ status(mu, TX.pwshort, 'err'); fu.querySelector('#up-pw').focus(); return; }
+        if(p1 !== p2){ status(mu, TX.pwdiff, 'err'); return; }
+        if(!fu.querySelector('#up-ok').checked){ status(mu, TX.needconsent, 'err'); fu.querySelector('#up-ok').focus(); return; }
+        var b = fu.querySelector('[type=submit]'); b.disabled = true;
+        sb.auth.signUp({email: mail, password: p1, options: {data: {apelido: nick}, emailRedirectTo: new URL(ROOT + CFG.profile, location.href).href}}).then(function(r){
+          b.disabled = false;
+          if(r.error){ status(mu, /registered|exists/i.test(r.error.message) ? TX.exists : TX.error + ' (' + r.error.message + ')', 'err'); return; }
+          if(r.data && r.data.user && r.data.user.identities && r.data.user.identities.length === 0){ status(mu, TX.exists, 'err'); return; }
+          if(r.data && r.data.session){ status(mu, TX.signupok, 'ok'); setTimeout(depois, 900); }
+          else { fu.innerHTML = '<p class="cmsg ok">' + esc(TX.signupmail.replace('{e}', mail)) + '</p>'; }
+        });
+      });
+  }
+
+  // janela da chegada: só para quem nunca entrou neste aparelho; fechou, só volta depois de 3 dias
+  function chegada(quem){
+    if(!sb || me || document.querySelector('.cheg,dialog[open]') || document.getElementById('entrar') || /(privacidade|privacy|termos|terms|contato|contact|direitos-autorais|copyright)/.test(location.pathname)) return;
+    if(!quem) try{
+      if(Date.now() - (+localStorage.getItem('pdh-chegada') || 0) < 3 * 864e5) return;
+      for(var i = 0; i < localStorage.length; i++) if(/^pdh-(visita|ap)-/.test(localStorage.key(i))) return;
+    }catch(_){}
+    var H = document.documentElement; if(/(^| )(carrega|fecha|abre|indo)( |$)/.test(H.className)){ setTimeout(function(){ chegada(quem); }, 350); return; }
+    var cel = matchMedia('(max-width:760px)').matches, d = document.createElement('dialog'); d.className = 'cheg' + (cel ? ' folha' : ''); d.setAttribute('aria-labelledby', 'cheg-t');
+    d.innerHTML = '<button type="button" class="fx" aria-label="' + (PT ? 'Fechar' : 'Close') + '">×</button><div class="cheg-a" aria-hidden="true"><i></i><i></i><img src="' + ROOT + 'assets/comunidade.webp" alt="" width="1157" height="558"></div>' +
+      '<div class="cheg-f"><h2 id="cheg-t">' + (quem ? (PT ? esc(quem) + ' chamou você para a luta' : esc(quem) + ' called you to the fight') : (PT ? 'Crie o seu guerreiro' : 'Create your fighter')) + '</h2><p>' + (quem ? (PT ? 'Crie a conta, faça a lição em 3 dias diferentes e ganhe 30 pontos.' : 'Sign up, do the lesson on 3 different days and get 30 points.') : (PT ? 'A conta é grátis. Monte o seu avatar, faça a lição do dia e abra uma cápsula com prêmio.' : 'It is free. Build your avatar, do the daily lesson and open a capsule with a prize.')) + '</p>' +
+      '<button type="button" class="cta cheg-b">' + (PT ? 'Criar conta grátis' : 'Create a free account') + '</button><form class="authform" novalidate data-up>' + google() + field('up-nick', TX.nick, 'text', 'nickname', ' maxlength="24"') + field('up-mail', TX.email, 'email', 'email') + field('up-pw', TX.pw + (PT ? ' (8 caracteres ou mais)' : ' (8 characters or more)'), 'password', 'new-password') + consent('up-ok') + '<button type="submit" class="cta">' + TX.tsignup + '</button><p class="cmsg" role="status"></p></form>' +
+      '<p class="cheg-l">' + (PT ? 'Já tem conta?' : 'Already have an account?') + ' <a href="' + loginUrl() + '">' + TX.tlogin + '</a></p></div>';
+    document.body.appendChild(d);
+    function fecha(){ try{ localStorage.setItem('pdh-chegada', Date.now()); }catch(_){} if(d.open) d.close(); d.remove(); }
+    var troca = false; d.addEventListener('close', function(){ if(troca){ troca = false; return; } fecha(); }); d.querySelector('.fx').addEventListener('click', fecha); d.addEventListener('click', function(e){ if(e.target === d && !cel) fecha(); });
+    d.querySelector('.cheg-b').addEventListener('click', function(){ troca = true; d.close(); d.classList.add('aberta'); d.showModal(); d.querySelector('#up-nick').focus(); });
+    var g = d.querySelector('[data-google]'); if(g) g.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: new URL(ROOT + CFG.profile, location.href).href}}); });
+    cadastro(d.querySelector('[data-up]'), function(){ location.href = ROOT + CFG.avatar; });
+    if(cel) d.show(); else d.showModal();
+  }
+  onReady(function(){ if(!/[?&]convite=/.test(location.search) && !CONV) setTimeout(chegada, 500); });
+
   // página de entrar e criar conta
   var au = document.getElementById('entrar');
   if(au){
@@ -520,9 +582,6 @@
     if(!volta || volta.charAt(0) !== '/' || volta.indexOf('//') === 0) volta = null;
     function after(){ location.href = volta || (ROOT + CFG.arena); }
     function back(){ return new URL(ROOT + CFG.login, location.href).href + (volta ? '?volta=' + encodeURIComponent(volta) : ''); }
-    function field(id, label, type, ac, extra){ return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (extra || '') + '>'; }
-    function consent(id){ return '<label class="ldchk"><input type="checkbox" id="' + id + '"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>'; }
-    function google(){ return window.SUPABASE_GOOGLE ? '<button type="button" class="cta ghost ldg" data-google>' + TX.google + '</button><p class="ldor">' + TX.or + '</p>' : ''; }
     function showAuth(){
       if(RECOVERY && me){
         au.innerHTML = '<section class="authcard"><h1>' + TX.newpwt + '</h1><form novalidate>' + field('np-1', TX.pwnew, 'password', 'new-password') + field('np-2', TX.pwconf, 'password', 'new-password') + '<button type="submit" class="cta">' + TX.pwsave + '</button><p class="cmsg" role="status"></p></form></section>';
@@ -564,25 +623,7 @@
         var m = fi.querySelector('#in-mail').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ status(mi, TX.forgotneed, 'err'); fi.querySelector('#in-mail').focus(); return; }
         sb.auth.signInWithOtp({email: m, options: {shouldCreateUser: false, emailRedirectTo: volta ? new URL(volta, location.href).href : new URL(ROOT + CFG.profile, location.href).href}}).then(function(r){ status(mi, r.error && !/not found|signups/i.test(r.error.message) ? TX.error + ' (' + r.error.message + ')' : TX.magicsent, r.error && !/not found|signups/i.test(r.error.message) ? 'err' : 'ok'); });
       });
-      var fu = au.querySelector('[data-up]'), mu = fu.querySelector('.cmsg');
-      fu.addEventListener('submit', function(e){
-        e.preventDefault();
-        var nick = fu.querySelector('#up-nick').value.trim(), mail = fu.querySelector('#up-mail').value.trim(), p1 = fu.querySelector('#up-pw').value, p2 = fu.querySelector('#up-pw2').value;
-        if(nick.length < 3){ status(mu, TX.nickhint, 'err'); fu.querySelector('#up-nick').focus(); return; }
-        if(BAD.test(nick)){ status(mu, TX.badword, 'err'); return; }
-        if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ status(mu, TX.bademail, 'err'); fu.querySelector('#up-mail').focus(); return; }
-        if(p1.length < 8){ status(mu, TX.pwshort, 'err'); fu.querySelector('#up-pw').focus(); return; }
-        if(p1 !== p2){ status(mu, TX.pwdiff, 'err'); return; }
-        if(!fu.querySelector('#up-ok').checked){ status(mu, TX.needconsent, 'err'); fu.querySelector('#up-ok').focus(); return; }
-        var b = fu.querySelector('[type=submit]'); b.disabled = true;
-        sb.auth.signUp({email: mail, password: p1, options: {data: {apelido: nick}, emailRedirectTo: new URL(ROOT + CFG.profile, location.href).href}}).then(function(r){
-          b.disabled = false;
-          if(r.error){ status(mu, /registered|exists/i.test(r.error.message) ? TX.exists : TX.error + ' (' + r.error.message + ')', 'err'); return; }
-          if(r.data && r.data.user && r.data.user.identities && r.data.user.identities.length === 0){ status(mu, TX.exists, 'err'); return; }
-          if(r.data && r.data.session){ status(mu, TX.signupok, 'ok'); setTimeout(after, 900); }
-          else { fu.innerHTML = '<p class="cmsg ok">' + esc(TX.signupmail.replace('{e}', mail)) + '</p>'; }
-        });
-      });
+      cadastro(au.querySelector('[data-up]'), after);
     }
     onReady(showAuth);
     refreshers.push(showAuth);
@@ -657,6 +698,7 @@
             var verdict = ok ? (PT ? 'Fase concluída! A próxima fase está liberada.' : 'Stage cleared! The next stage is unlocked.') : (PT ? 'Faltou pouco. Você precisa de ' + PASS + ' acertos para passar de fase. Releia a matéria e tente outra vez.' : 'So close. You need ' + PASS + ' right answers to clear the stage. Read the story again and try once more.');
             qq.innerHTML = '<div class="qresult score"><span class="qball">' + n + '<small>/' + QQ.length + '</small></span><div><h2>' + TX.qqres.replace('{n}', n).replace('{t}', QQ.length) + '</h2><p class="qverd ' + (ok ? 'ok' : 'no') + '">' + esc(verdict) + '</p><p class="cmsg ' + (myProf && !had ? 'ok' : '') + '">' + esc(extra) + '</p>' + (myProf ? '' : '<p><a class="cta" href="' + loginUrl() + '">' + TX.signin + ' / ' + TX.tsignup + '</a></p>') + '<p class="crow">' + (ok ? (qq.dataset.next ? '<a class="cta" href="' + esc(qq.dataset.next) + '">' + (PT ? 'Próxima fase' : 'Next stage') + '</a>' : '') : '<a class="cta" href="' + esc(location.pathname) + '">' + (PT ? 'Tentar de novo' : 'Try again') + '</a>') + '<a class="cta ghost" href="' + esc(qq.dataset.trail) + '">' + (PT ? 'Ver a trilha' : 'See the path') + '</a></p></div></div>';
             if(myProf) loadMe().then(refreshAll);
+            if(myProf && ok) sb.rpc('meu_dia').then(function(d){ d = d.data; if(!d || !d.licao || d.capsula) return; qq.querySelector('.qresult>div').insertAdjacentHTML('beforeend', '<div class="qlic"><img src="' + ROOT + 'assets/av/capsula' + (d.ofensiva % 7 ? 1 : 2) + '.webp" alt="" width="192" height="400"><p><b>' + (PT ? 'Lição de hoje feita' : 'Today\'s lesson is done') + '</b>' + (PT ? 'A sua cápsula do dia ' + d.ofensiva + ' está liberada.' : 'Your day ' + d.ofensiva + ' capsule is unlocked.') + '</p><a class="cta" href="' + ROOT + CFG.arena + '#capsula">' + (PT ? 'Abrir a cápsula' : 'Open the capsule') + '</a></div>'); }, function(){});
           });
         });
       });
@@ -918,7 +960,7 @@
     var A = window.PDHAV, DKEY = 'pdh-avatar-rascunho7', cfg = null, dirty = false, tabI = 0, fromDraft = false, view = 'full';
     try{ localStorage.removeItem('pdh-avatar-rascunho6'); var dr = JSON.parse(localStorage.getItem(DKEY) || 'null'); if(dr && dr.c && dr.c.v === 6 && Date.now() - dr.t < 7 * 864e5){ cfg = A.clean(dr.c); fromDraft = true; dirty = true; } }catch(_){}
     if(!cfg) cfg = A.clean(A.DEF);
-    var TABS4 = [PT ? 'Corpo e pele' : 'Body and skin', PT ? 'Cabelo' : 'Hair', PT ? 'Rosto' : 'Face', PT ? 'Olhos' : 'Eyes', PT ? 'Nariz' : 'Nose', PT ? 'Boca' : 'Mouth', PT ? 'Barba' : 'Beard', PT ? 'Roupa' : 'Top', PT ? 'Calças' : 'Pants', PT ? 'Acessórios' : 'Headwear', PT ? 'Fundo' : 'Background', PT ? 'Mascote' : 'Mascot', PT ? 'Conjuntos' : 'Full sets'], TABK = [null, 'cabelo', 'rosto', 'olhos', 'nariz', 'boca', 'barba', 'roupa', 'calca', 'acessorio', 'fundo', 'mascote', 'conj'];
+    var TABS4 = [PT ? 'Corpo e pele' : 'Body and skin', PT ? 'Cabelo' : 'Hair', PT ? 'Rosto' : 'Face', PT ? 'Olhos' : 'Eyes', PT ? 'Nariz' : 'Nose', PT ? 'Boca' : 'Mouth', PT ? 'Barba' : 'Beard', PT ? 'Roupa' : 'Top', PT ? 'Calças' : 'Pants', PT ? 'Acessórios' : 'Headwear', PT ? 'Fundo' : 'Background', PT ? 'Mascote' : 'Mascot', PT ? 'Emblema' : 'Emblem', PT ? 'Conjuntos' : 'Full sets'], TABK = [null, 'cabelo', 'rosto', 'olhos', 'nariz', 'boca', 'barba', 'roupa', 'calca', 'acessorio', 'fundo', 'mascote', 'emb', 'conj'];
     ab.innerHTML = '<div class="abwrap v4"><div class="abstage"><div class="abview" role="group" aria-label="' + (PT ? 'Visualização' : 'View') + '"><button type="button" data-view="full" aria-pressed="true">' + (PT ? 'Corpo inteiro' : 'Full body') + '</button><button type="button" data-view="head" aria-pressed="false">' + (PT ? 'Foto de perfil' : 'Profile picture') + '</button></div><div class="abprev v4"></div><div class="abmini">' + ['big" data-mini', '" data-mini2', 'sm" data-mini3'].map(function(x){ return '<span class="mold m-fan"><span class="cav pavw ' + x + '></span></span>'; }).join('') + '</div><div class="ablist" data-trava hidden></div>' +
       '<div class="abacts"><button type="button" class="cta" data-save>' + TX2.abSave + '</button><button type="button" class="cta ghost" data-rand>' + TX2.abRandom + '</button><button type="button" class="cta ghost" data-reset>' + TX2.abReset + '</button><button type="button" class="cta ghost" data-dl>' + TX2.abDownload + '</button></div><p class="cmsg" role="status"></p></div>' +
       '<div class="abpanel"><div class="ctabs abtabs" role="tablist">' + TABS4.map(function(t, i){ return '<button type="button" role="tab" id="abt' + i + '" aria-controls="abp" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div><div id="abp" role="tabpanel" aria-labelledby="abt0"></div></div></div>';
@@ -927,6 +969,7 @@
     ab.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
     var LOCKS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10Zm2.4 0h5.2V7a2.6 2.6 0 0 0-5.2 0Z"/></svg>';
     var EU = {admin: false, apoiador: false, pos: 0, itens: []};
+    function euCom(){ var o = {}; for(var q in myProf || {}) o[q] = myProf[q]; o.avatar_cfg = cfg; return o; }
     function trava(){
       var L = A.locked(cfg, EU), el = ab.querySelector('[data-trava]'); el.hidden = !L.length;
       if(L.length) el.innerHTML = '<p><b>' + (PT ? 'Você está experimentando itens exclusivos:' : 'You are trying exclusive items:') + '</b></p><ul>' + L.map(function(x){ return '<li>' + emb(x.req === 'a' ? 'apo' : x.req) + '<span>' + esc(x.n) + ' <small>' + esc(A.reqLabel(x.req)) + '</small></span></li>'; }).join('') + '</ul><p class="crow"><button type="button" class="cta ghost" data-livre>' + (PT ? 'Trocar por itens livres' : 'Swap for free items') + '</button>' + (L.some(function(x){ return x.req === 'a'; }) ? '<a class="cta ghost" href="https://www.youtube.com/' + (CFG.yt || '@rafapro1') + '/join" target="_blank" rel="noopener">' + TX2.abBeMember + '</a>' : '') + '</p>';
@@ -935,7 +978,7 @@
     pnl.addEventListener('click', function(e){ var b = e.target.closest('[data-conj]'); if(!b) return; cfg = A.vestir(b.dataset.conj, cfg); dirty = true; draw(); });
     ab.addEventListener('click', function(e){ if(e.target.closest('[data-livre]')){ cfg = A.strip(cfg, EU); dirty = true; draw(); panel(); } });
     function draw(){
-      setView(view); trava();
+      setView(view); trava(); if(myProf) ab.querySelectorAll('.abmini .mold').forEach(function(m){ m.className = 'mold m-' + papel(euCom()); });
       ['[data-mini]', '[data-mini2]', '[data-mini3]'].forEach(function(q, i){ ab.querySelector(q).innerHTML = A.svg(cfg, {bust: true, big: !i}); });
       try{ if(dirty) localStorage.setItem(DKEY, JSON.stringify({c: cfg, u: myProf ? myProf.id : dr && dr.u || null, t: Date.now()})); }catch(_){}
     }
@@ -950,6 +993,10 @@
       if(tabI === 0){
         html += '<fieldset class="abset"><legend>' + esc(A.CAT.sexo.n) + '</legend><div class="abopts">' + A.CAT.sexo.o.map(function(o){ var t = {v: 6, sexo: o.id, pele: cfg.pele, cabelo: 'h0'}; return opt('sexo', o.id, '<span class="abthumb tall">' + A.svg(t, {mini: true}) + '</span>', o.n); }).join('') + '</div></fieldset>';
         html += '<fieldset class="abset colors"><legend>' + esc(A.CAT.pele.n) + '</legend><div class="abopts">' + A.CAT.pele.o.map(function(o){ return opt('pele', o.id, '<span class="abswatch" style="background:' + A.CAT.pele.color[o.id] + '"></span>', o.n); }).join('') + '</div></fieldset>';
+      } else if(TABK[tabI] === 'emb'){
+        var eu = euCom(), meus = cats(eu), qual = papel(eu), NE = {sem: [PT ? 'Sem emblema' : 'No emblem', PT ? 'Só o seu guerreiro, sem moldura' : 'Just your fighter, no frame'], fan: [PT ? 'Guerreiro' : 'Fighter', PT ? 'Livre para todos' : 'Free for everyone'], t3: ['Top 3', PT ? 'Terceiro do ranking geral' : 'Third in the all-time ranking'], t2: ['Top 2', PT ? 'Segundo do ranking geral' : 'Second in the all-time ranking'], t1: ['Top 1', PT ? 'Primeiro do ranking geral' : 'First in the all-time ranking'], apo: [PT ? 'Assinante' : 'Member', PT ? 'Membros do canal' : 'Channel members'], adm: ['Admin', PT ? 'Só administradores' : 'Admins only']};
+        html += '<p class="abnote">' + (PT ? 'O emblema aparece ao lado do seu nome e a moldura fica em volta da sua foto. Escolha qual mostrar entre os que você tem, ou não mostre nenhum.' : 'The emblem shows next to your name and the frame goes around your picture. Pick which one to show from those you have, or show none.') + '</p>' + (myProf ? '<div class="embv">' + avatar(eu, 'big') + '<div><b>' + esc(myProf.apelido) + '</b>' + selos(eu, true) + '</div></div>' : '') +
+          '<fieldset class="abset"><legend>' + (PT ? 'Emblema e moldura' : 'Emblem and frame') + '</legend><div class="embs">' + ['sem', 'fan', 't3', 't2', 't1', 'apo', 'adm'].map(function(k){ var pode = k === 'sem' || meus.indexOf(k) >= 0; return '<label class="embo c-' + k + (pode ? '' : ' nao') + '"><input type="radio" name="ab-emb" value="' + k + '"' + (qual === k ? ' checked' : '') + (pode ? '' : ' disabled') + '>' + (k === 'sem' ? '<i class="emb e-sem" aria-hidden="true"></i>' : emb(k)) + '<span><b>' + NE[k][0] + '</b><small>' + (pode ? '' : LOCKS) + NE[k][1] + '</small></span></label>'; }).join('') + '</div></fieldset>';
       } else if(TABK[tabI] === 'conj'){
         html += '<p class="abnote abexcl">' + (PT ? 'Cada conjunto combina com a moldura, o cartão do perfil e o emblema da categoria. Clique para vestir inteiro; depois dá para trocar peça por peça.' : 'Each set matches the frame, profile card and emblem of its category. Click to wear it all; you can still swap pieces after.') + '</p><div class="conjs">' + A.SETS.map(function(s){
           var rq = {fan: null, apo: 'a'}[s.k]; if(rq === undefined) rq = s.k; var ok = A.canUse(rq, EU);
@@ -978,7 +1025,7 @@
       t.addEventListener('click', function(){ tabI = i; tabs.forEach(function(x, j){ x.setAttribute('aria-selected', j === i); x.tabIndex = j === i ? 0 : -1; }); panel(); pnl.scrollTop = 0; });
       t.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if(!d) return; e.preventDefault(); var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); });
     });
-    ab.querySelector('[data-rand]').addEventListener('click', function(){ cfg = A.random(); dirty = true; draw(); panel(); });
+    ab.querySelector('[data-rand]').addEventListener('click', function(){ var em0 = cfg.emb; cfg = A.random(); if(em0) cfg.emb = em0; dirty = true; draw(); panel(); });
     ab.querySelector('[data-reset]').addEventListener('click', function(){ cfg = A.clean(myProf && myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : A.DEF); dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} status(msg, ''); draw(); panel(); });
     ab.querySelector('[data-dl]').addEventListener('click', function(){
       A.render(cfg, {size: 1200, bust: view === 'head'}).then(function(cv){ cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'meu-avatar-pro-dragon-hub.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, 'image/png'); });
@@ -997,10 +1044,10 @@
     });
     window.addEventListener('beforeunload', function(e){ if(dirty && myProf){ e.preventDefault(); e.returnValue = TX2.abUnsaved; } });
     draw(); panel();
-    onReady(function(){ if(myProf){ EU = {admin: !!myProf.admin, apoiador: !!myProf.apoiador, pos: TOPOK ? TOP[myProf.id] || 0 : undefined, itens: myProf.itens || []}; ab.querySelectorAll('.abmini .mold').forEach(function(m){ m.className = 'mold m-' + papel(myProf); }); } if(fromDraft && myProf && ((dr.u && dr.u !== myProf.id) || JSON.stringify(A.clean(myProf.avatar_cfg || {})) === JSON.stringify(cfg))){ fromDraft = false; dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} } if(fromDraft) status(msg, PT ? 'Continuando de onde você parou. Este avatar ainda não foi salvo; clique em Recomeçar para voltar ao que está no seu perfil.' : 'Picking up where you left off. This avatar is not saved yet; click Start over to go back to the one on your profile.'); if(myProf && !fromDraft) cfg = A.clean(myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : (myProf.avatar_cfg || A.seed(myProf.id))); draw(); panel(); });
+    onReady(function(){ if(myProf){ EU = {admin: !!myProf.admin, apoiador: !!myProf.apoiador, pos: TOPOK ? TOP[myProf.id] || 0 : undefined, itens: myProf.itens || []}; } if(fromDraft && myProf && ((dr.u && dr.u !== myProf.id) || JSON.stringify(A.clean(myProf.avatar_cfg || {})) === JSON.stringify(cfg))){ fromDraft = false; dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} } if(fromDraft) status(msg, PT ? 'Continuando de onde você parou. Este avatar ainda não foi salvo; clique em Recomeçar para voltar ao que está no seu perfil.' : 'Picking up where you left off. This avatar is not saved yet; click Start over to go back to the one on your profile.'); if(myProf && !fromDraft) cfg = A.clean(myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : (myProf.avatar_cfg || A.seed(myProf.id))); draw(); panel(); });
   }
   // porta de entrada para o arena.js
   var trocas = []; refreshers.push(function(){ trocas.forEach(function(f){ f(); }); });
-  window.PDHC = {emb3: emb3, PT: PT, esc: esc, num: num, avatar: avatar, esfera: esfera, login: goLogin, onReady: onReady, topo: header, perfil: profUrl,
+  window.PDHC = {faixa: function(p){ var pts = p.pontos || 0, i = lvIndex(pts), lv = level(pts), n = LEVELS[i + 1]; return {fig: inteiro(p), selos: selos(p, true), cor: STOPS[i].cor, i: i, pct: lv.next ? Math.max(4, Math.round((pts - lv.min) / (lv.next - lv.min) * 100)) : 100, falta: n ? (PT ? 'Faltam <b>' + num(lv.next - pts) + ' pontos</b> para virar ' + esc(n[1]) : '<b>' + num(lv.next - pts) + ' points</b> to become ' + esc(n[2])) : TX.max}; }, chegada: chegada, emb3: emb3, PT: PT, esc: esc, num: num, avatar: avatar, esfera: esfera, login: goLogin, onReady: onReady, topo: header, perfil: profUrl,
     sb: function(){ return sb; }, prof: function(){ return myProf; }, atualiza: function(){ return loadMe().then(header); }, aoTrocar: function(f){ trocas.push(f); }};
 })();

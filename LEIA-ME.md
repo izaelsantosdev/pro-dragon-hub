@@ -320,3 +320,15 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Celular e tablet conferidos de 320 a 1180 de largura, sem nada passando da borda.
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
+
+## Versão 43
+
+* **Rode o arquivo `supabase/atualizacao-v43.sql` no SQL Editor do Supabase.** Precisa da v39 já rodada. Pode rodar mais de uma vez. Enquanto não rodar, o site funciona com a regra antiga da cápsula e a parte do convite fica escondida.
+* Lição do dia: passar em uma fase do quiz (7 de 10), nova ou de revisão. Só a lição conta a sequência de dias, e a cápsula só abre depois dela. Batalha, guerreiro e esfera continuam dando pontos.
+* Convite de amigo: link pessoal na Arena e na aba Missões do perfil. O amigo precisa criar conta nova, em um aparelho em que ninguém entrou antes, e fazer a lição em 3 dias diferentes. Aí quem chamou ganha 50 pontos e o amigo 30. Limite de 10 amigos por mês. Tudo conferido no banco (tabelas `convites` e `aparelhos`, que ninguém lê pelo site).
+* Perfil novo: cena com o guerreiro no palco 3D e a aura na cor do nível, próxima forma em silhueta, o dia da pessoa (cápsula) e a estante com o cartão, as peças raras nos nichos, o personagem favorito e a equipe.
+* Imagens 3D novas em `assets/av`: `arena0` a `arena5` (palco por nível), `aura`, `nicho0` e `nicho1`, `esfera1` a `esfera7`.
+* Montador: aba Emblema, para escolher qual emblema e moldura mostrar ou nenhum (campo `emb` dentro de `avatar_cfg`; só vale se a pessoa tem direito). O quadrado inteiro das peças exclusivas usa a cor da categoria (roxo para admin).
+* Topo: guerreiro maior e menu com retrato, aberto embaixo do botão. Capa: faixa com o guerreiro de quem entrou.
+* Janela de criar conta na chegada, só para quem nunca entrou naquele aparelho. Fechou, só volta depois de 3 dias. No celular é uma faixa embaixo, porque o Google penaliza janela que cobre a página inteira.
+* Troca de idioma com confirmação. Transições próprias para a comunidade e para o idioma; o resto segue com a esfera.

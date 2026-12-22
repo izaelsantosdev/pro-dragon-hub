@@ -13,17 +13,30 @@
     pre[a.href] = 1; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href.split('#')[0]; document.head.appendChild(l);
   }
   document.addEventListener('mouseover', prepara); document.addEventListener('touchstart', prepara, {passive: true});
+  // trocar de idioma pede confirmação, nos dois idiomas, porque quem clica pode não ler o da página
+  function lingua(a){
+    var en = a.hreflang === 'en', F = document.querySelectorAll('.lang a svg'), d = document.createElement('dialog'); d.className = 'ling'; d.setAttribute('aria-labelledby', 'ling-t');
+    d.innerHTML = '<div class="ling-m" aria-hidden="true">' + F[en ? 0 : 1].outerHTML + '<svg class="ling-s" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>' + F[en ? 1 : 0].outerHTML + '</div><h2 id="ling-t" lang="' + (en ? 'en' : 'pt-BR') + '">' + (en ? 'Switch to English?' : 'Mudar para o português?') + '</h2>' +
+      '<p>' + (en ? 'Tem certeza que quer mudar o site para o inglês? As notícias e os vídeos passam a ser os do canal PRO English.' : 'Are you sure you want the site in Portuguese? Stories and videos will come from the Rafa PRO channel.') + '</p>' +
+      '<div class="ling-b"><a class="cta" data-sim href="' + a.getAttribute('href') + '" lang="' + (en ? 'en' : 'pt-BR') + '">' + (en ? 'Yes, English' : 'Sim, português') + '</a><button type="button" class="cta ghost">' + (en ? 'Ficar no português' : 'Stay in English') + '</button></div>';
+    document.body.appendChild(d); d.addEventListener('close', function(){ d.remove(); }); d.querySelector('button').addEventListener('click', function(){ d.close(); }); d.addEventListener('click', function(e){ if(e.target === d) d.close(); }); d.showModal();
+  }
   document.addEventListener('click', function(e){
     var a = e.target.closest('a[href]');
     if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('data-video') || a.hasAttribute('download')) return;
     if(a.pathname === location.pathname && a.search === location.search) return;
+    if(a.closest('.lang')){ e.preventDefault(); lingua(a); return; }
     if(SEMMOV) return;
-    ss('pdh-vt', String(Date.now())); e.preventDefault(); H.classList.remove('abre', 'carrega', 'fecha'); H.classList.add('indo');
-    setTimeout(function(){ location.href = a.href; }, 330);
+    var sim = a.hasAttribute('data-sim'); if(sim) a.closest('dialog').close();
+    // três entradas: a esfera (padrão), a turma no balão de grito (comunidade) e as duas metades com a medalha (idioma)
+    var cm = (window.PDH || {}).community, tp = sim || a.closest('.lang') ? 'lang' : cm && a.pathname.slice(-cm.length) === cm && location.pathname.slice(-cm.length) !== cm ? 'com' : '';
+    ss('pdh-vt', Date.now() + '|' + tp); e.preventDefault(); H.classList.remove('abre', 'carrega', 'fecha', 't-com', 't-lang'); if(tp) H.classList.add('t-' + tp); H.classList.add('indo');
+    setTimeout(function(){ location.href = a.href; }, tp === 'lang' ? 720 : tp ? 640 : 330);
     var demora = setTimeout(function(){ H.classList.add('carrega'); }, 1300);   // página demorou: entra a tela de carregamento
-    setTimeout(function(){ clearTimeout(demora); H.classList.remove('indo', 'carrega'); }, 9000);
+    setTimeout(function(){ clearTimeout(demora); H.classList.remove('indo', 'carrega', 't-com', 't-lang'); }, 9000);
   });
-  addEventListener('pageshow', function(e){ if(e.persisted) H.classList.remove('indo', 'carrega', 'fecha', 'abre'); });
+  addEventListener('load', function(){ setTimeout(function(){ if(!SEMMOV) new Image().src = ((window.PDH || {}).root || '') + 'assets/comunidade.webp'; }, 1500); });
+  addEventListener('pageshow', function(e){ if(e.persisted) H.classList.remove('indo', 'carrega', 'fecha', 'abre', 't-com', 't-lang'); });
   // inscrição no canal: abre a confirmação do YouTube em uma janelinha, sem tirar a pessoa do site
   document.addEventListener('click', function(e){
     var a = e.target.closest('a[data-inscreve]'); if(!a || !matchMedia('(hover:hover) and (pointer:fine)').matches || e.ctrlKey || e.metaKey) return;

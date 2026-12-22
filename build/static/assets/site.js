@@ -3,8 +3,9 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   function ss(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k); if(v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
 
-  // troca de página: a página nova entra a partir do ponto do clique (transição nativa do navegador, sem tela de espera). O resto está no topo do HTML e no site.css
-  var H = document.documentElement;
+  // troca de página: a página velha apaga de leve, e a nova entra a partir do ponto do clique com um aro de energia. A chegada é só CSS (classe posta no topo do HTML), então nunca espera script nenhum
+  var H = document.documentElement, SEMMOV = RM; try{ if(JSON.parse(localStorage.getItem('pdh-a11y') || '{}').motion) SEMMOV = true; }catch(e){}
+  if(H.classList.contains('chega')) setTimeout(function(){ H.classList.remove('chega'); }, 700);
   function area(u){ return /\/(comunidade|forum)\.html/.test(u) ? 'ki' : /\/(quiz|quiz-relampago|quick-quiz|tier-list)[\/.]/.test(u) ? 'sc' : /\/ranking\.html/.test(u) ? 'rk' : /\/arena\.html/.test(u) ? 'ar' : 'tp'; }
   // pré-carrega a próxima página quando o mouse (ou o dedo) chega no link
   var pre = {};
@@ -19,8 +20,10 @@
     if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('data-video') || a.hasAttribute('download')) return;
     if(a.pathname === location.pathname && a.search === location.search) return;
     var b = a.getBoundingClientRect(), x = e.clientX || b.left + b.width / 2, y = e.clientY || b.top + b.height / 2;
+    if(SEMMOV) return;
     ss('pdh-vt', [Math.round(x), Math.round(y), area(a.href), Date.now()].join());
-    H.classList.add('indo'); setTimeout(function(){ H.classList.remove('indo'); }, 8000);   // barra fina no topo se a página demorar
+    e.preventDefault(); H.classList.remove('chega'); H.classList.add('indo');   // se a página demorar, aparece uma barra fina no topo
+    setTimeout(function(){ location.href = a.href; }, 110); setTimeout(function(){ H.classList.remove('indo'); }, 8000);
   });
   addEventListener('pageshow', function(){ H.classList.remove('indo'); });
   // inscrição no canal: abre a confirmação do YouTube em uma janelinha, sem tirar a pessoa do site

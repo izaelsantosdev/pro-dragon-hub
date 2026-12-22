@@ -1583,24 +1583,19 @@ footer p a,.crumbs a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:840px){.cards,.cards.two{--n:1}}
 @media(max-width:680px){.cards.four,.chargrid{--n:2;--g:10px}.shorts{--n:2}}
 
-/* ===== troca de página: mergulho no ponto do clique, com um aro de energia por cima. Só transform e opacity, para rodar na placa de vídeo e não engasgar ===== */
-@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-::view-transition{background:#0b1026}
-::view-transition-group(root){animation:none}
-::view-transition-image-pair(root){isolation:auto}
-::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;transform-origin:var(--vx,50vw) var(--vy,50vh)}
-::view-transition-old(root){animation:vtsai .2s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(root){animation:vtentra .34s .1s cubic-bezier(.1,.8,.2,1) both}
-@keyframes vtsai{to{opacity:0;transform:scale(1.050)}}
-@keyframes vtentra{from{opacity:0;transform:scale(.955)}45%{opacity:1}to{opacity:1;transform:none}}
-/* aro de energia que sai do clique; a cor é da área */
-.vanel,.vfx{display:none;position:fixed;pointer-events:none;z-index:400}html.vt .vanel,html.vt .vfx{display:block}
+/* ===== troca de página: a velha apaga de leve e a nova entra a partir do clique, com um aro de energia. Só transform e opacity, para rodar na placa de vídeo ===== */
 html{--vc:#6fdcff;--vc2:#fff}html[data-w=ki]{--vc:#ff8a1a;--vc2:#ffe9a8}html[data-w=sc]{--vc:#36e08a;--vc2:#d9ffe9}html[data-w=rk]{--vc:#ffb81c;--vc2:#fff3c4}html[data-w=ar]{--vc:#ff5a2a;--vc2:#8fdcff}
-.vanel{left:calc(var(--vx,50vw) - 100px);top:calc(var(--vy,50vh) - 100px);width:200px;height:200px;border-radius:50%;box-sizing:border-box;border:2px solid var(--vc2);box-shadow:0 0 9px 2px var(--vc),inset 0 0 9px 1px var(--vc);view-transition-name:anel}
-.vfx{left:calc(var(--vx,50vw) - 120px);top:calc(var(--vy,50vh) - 120px);width:240px;height:240px;view-transition-name:fx}
-::view-transition-group(anel),::view-transition-group(fx){animation:none}
-::view-transition-new(anel){animation:vtaro .44s cubic-bezier(.25,.5,.4,1) both}@keyframes vtaro{from{transform:scale(0);opacity:1}55%{opacity:.8}to{transform:scale(var(--vs,12));opacity:0}}
-::view-transition-new(fx){animation:vtfx .42s ease-out both}@keyframes vtfx{from{transform:scale(.25);opacity:0}20%{opacity:1}50%{opacity:1}to{transform:scale(1.350);opacity:0}}
+.vanel,.vfx{display:none;position:fixed;pointer-events:none;z-index:400}
+@media (prefers-reduced-motion:no-preference){
+html.indo .layout{opacity:.28;transition:opacity .13s linear}
+html.chega .layout{animation:vtentra .36s cubic-bezier(.1,.8,.2,1) both}
+html.chega .vanel{display:block;animation:vtaro .46s cubic-bezier(.25,.5,.4,1) both}
+html.chega .vfx{display:block;animation:vtfx .44s ease-out both}}
+@keyframes vtentra{from{opacity:.28;transform:translateY(16px)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes vtaro{from{transform:scale(0);opacity:1}55%{opacity:.8}to{transform:scale(var(--vs,12));opacity:0}}
+@keyframes vtfx{from{transform:scale(.25);opacity:0}20%{opacity:1}50%{opacity:1}to{transform:scale(1.350);opacity:0}}
+.vanel{left:calc(var(--vx,50vw) - 100px);top:calc(var(--vy,50vh) - 100px);width:200px;height:200px;border-radius:50%;box-sizing:border-box;border:2px solid var(--vc2);box-shadow:0 0 9px 2px var(--vc),inset 0 0 9px 1px var(--vc)}
+.vfx{left:calc(var(--vx,50vw) - 120px);top:calc(var(--vy,50vh) - 120px);width:240px;height:240px}
 .vfx i{position:absolute;inset:0;display:none}html[data-w=tp] .v-tp,html[data-w=ki] .v-ki,html[data-w=sc] .v-sc,html[data-w=rk] .v-rk,html[data-w=ar] .v-ar{display:block}
 .v-tp{background:#fff;clip-path:polygon(50% 8%,53% 47%,92% 50%,53% 53%,50% 92%,47% 53%,8% 50%,47% 47%)}
 .v-ki{border-radius:50%;background:radial-gradient(#fff 9%,#fff0a8 17%,#ffa51f 27%,#0000 34%),repeating-conic-gradient(#ffc23c 0 7deg,#0000 7deg 20deg);-webkit-mask:radial-gradient(#000 34%,#0000 68%);mask:radial-gradient(#000 34%,#0000 68%)}

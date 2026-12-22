@@ -74,7 +74,16 @@ insert into public.avatar_itens (id, req) values
 ('M:cabelo:h23', 'adm'),
 ('M:barba:b7', 'adm'),
 ('F:cabelo:h5', 'adm'),
-('F:cabelo:h10', 'adm');
+('F:cabelo:h10', 'adm'),
+('fundo:f5', 'c'),
+('acessorio:a13', 'c'),
+('acessorio:a12', 'c'),
+('acessorio:a14', 'c'),
+('acessorio:a16', 'c'),
+('acessorio:a2', 'c'),
+('roupa:t15', 'c'),
+('calca:c1', 'c'),
+('roupa:t7', 'e');
 
 -- peças exclusivas do avatar: assinante, Top 1/2/3 do ranking geral ou admin; ninguém marca a si mesmo como admin ou assinante
 create or replace function public.conferir_avatar() returns trigger

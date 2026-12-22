@@ -1,13 +1,42 @@
 {
  "LEIA": "Quem faz o PRO Dragon Hub. Pode editar os textos à vontade e fazer o Commit. A foto do Rafa usa o avatar do canal; o desenvolvedor aparece com as iniciais.",
  "pessoas": [
-  {"nome": "Rafael (Rafa PRO)", "papel": ["Criador dos canais e dono do portal", "Channel creator and site owner"], "foto": "avatar", "iniciais": "RP",
-   "bio": ["Criador dos canais Rafa PRO, em português, e PRO English, em inglês, que juntos passam de 640 mil inscritos. Há anos ele analisa episódios, capítulos do mangá e teorias de Dragon Ball, e é dele a linha editorial do PRO Dragon Hub: separar sempre o que é oficial, o que é análise e o que é teoria.",
-           "Creator of the Rafa PRO channel, in Portuguese, and PRO English, which together have over 640K subscribers. He has spent years analyzing Dragon Ball episodes, manga chapters and theories, and he sets PRO Dragon Hub's editorial line: always separate what is official, what is analysis and what is theory."],
-   "links": [["YouTube Rafa PRO", "https://www.youtube.com/@rafapro1"], ["YouTube PRO English", "https://www.youtube.com/@proenglish1"]]},
-  {"nome": "Izael Pereira dos Santos", "papel": ["Desenvolvedor do site", "Site developer"], "foto": null, "iniciais": "IZ",
-   "bio": ["Responsável pelo desenvolvimento do PRO Dragon Hub: o design, a estrutura em dois idiomas, a atualização automática com os vídeos dos canais, a busca, os quizzes, a tier list e os recursos de acessibilidade. Estudante de Engenharia de Software.",
-           "Responsible for building PRO Dragon Hub: the design, the two-language structure, the automatic updates from the channels' videos, the search, the quizzes, the tier list and the accessibility features. Software Engineering student."],
-   "links": []}
+  {
+   "nome": "Rafael (Rafa PRO)",
+   "papel": [
+    "Criador dos canais e dono do portal",
+    "Channel creator and site owner"
+   ],
+   "foto": "avatar",
+   "iniciais": "RP",
+   "bio": [
+    "Criador dos canais Rafa PRO, em português, e PRO English, em inglês, que juntos passam de 640 mil inscritos. Há anos ele analisa episódios, capítulos do mangá e teorias de Dragon Ball, e é dele a linha editorial do PRO Dragon Hub: separar sempre o que é oficial, o que é análise e o que é teoria.",
+    "Creator of the Rafa PRO channel, in Portuguese, and PRO English, which together have over 640K subscribers. He has spent years analyzing Dragon Ball episodes, manga chapters and theories, and he sets PRO Dragon Hub's editorial line: always separate what is official, what is analysis and what is theory."
+   ],
+   "links": [
+    [
+     "YouTube Rafa PRO",
+     "https://www.youtube.com/@rafapro1"
+    ],
+    [
+     "YouTube PRO English",
+     "https://www.youtube.com/@proenglish1"
+    ]
+   ]
+  },
+  {
+   "nome": "Izael Pereira dos Santos",
+   "papel": [
+    "Desenvolvedor do site",
+    "Site developer"
+   ],
+   "foto": "data:image/webp;base64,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",
+   "iniciais": "IZ",
+   "bio": [
+    "Responsável pelo desenvolvimento do PRO Dragon Hub: o design, a estrutura em dois idiomas, a atualização automática com os vídeos dos canais, a busca, os quizzes, a tier list e os recursos de acessibilidade. Estudante de Engenharia de Software.",
+    "Responsible for building PRO Dragon Hub: the design, the two-language structure, the automatic updates from the channels' videos, the search, the quizzes, the tier list and the accessibility features. Software Engineering student."
+   ],
+   "links": []
+  }
  ]
 }

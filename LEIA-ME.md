@@ -246,7 +246,7 @@ Versão 33 (avatar com calças, nariz, fundo e mascote):
 * Quem já tinha avatar salvo continua com ele. Não precisa rodar SQL.
 
 Versão 35 (roupa com calça, molduras, cartões, emblemas e itens exclusivos; substitui a 34):
-* ANTES DE USAR: rode o arquivo supabase/atualizacao-v35.sql no SQL Editor do Supabase (cole tudo e clique em Run). Sem ele o site abre normal, mas o banco não trava os itens exclusivos e o botão de assinante do painel do admin não funciona.
+* ANTES DE USAR: rode o arquivo supabase/atualizacao-v39.sql (o mais novo, já inclui os anteriores) no SQL Editor do Supabase (cole tudo e clique em Run). Sem ele o site abre normal, mas o banco não trava os itens exclusivos e o botão de assinante do painel do admin não funciona.
 * No GitHub, apague a pasta build/static/assets/av inteira antes de enviar a nova.
 * A barra de todas as roupas foi recortada de novo, seguindo o contorno. Camisa curta entra por dentro da calça. A boca fica maior quando o avatar tem barba.
 * Cada categoria é um tema só, com moldura redonda (comentários, comunidade, ranking e topo do site), cartão do perfil, emblema ao lado do nome e peças do avatar combinando. Quanto mais forte e raro, mais alta a categoria:
@@ -278,7 +278,21 @@ Versão 37:
 * Não precisa rodar SQL se você já rodou o da versão 35.
 
 Versão 38 (sem recompensa por ação no YouTube):
-* Rode o arquivo supabase/atualizacao-v38.sql no SQL Editor do Supabase (cole tudo e clique em Run). Ele desliga no banco os pontos por ações no YouTube.
+* O arquivo supabase/atualizacao-v39.sql já inclui esta mudança. Ele desliga no banco os pontos por ações no YouTube.
 * Curtir, comentar, se inscrever e assistir no YouTube não valem mais ponto. O YouTube proíbe dar recompensa em troca de engajamento, e isso podia prejudicar os canais. Os botões continuam no site como atalhos.
 * Trilha do Guerreiro: as perguntas abrem direto. O vídeo fica na página para quem quiser ver, sem tempo mínimo.
 * Os pontos vêm só do que a pessoa faz no site: comentar, postar, teoria, quiz, bolão, trilha, missão da semana e visita do dia.
+
+Versão 39 (Arena):
+* RODE PRIMEIRO o arquivo supabase/atualizacao-v39.sql no SQL Editor do Supabase (cole tudo e clique em Run). Ele já inclui as versões anteriores e pode rodar mais de uma vez. Depois suba a pasta build.
+* Página nova **Arena** (pt/arena.html e en/arena.html): cápsula diária, Trilha do Guerreiro, batalha do dia, Quem é esse guerreiro?, esferas da semana, Torneio do Poder e equipes. Tudo troca sozinho à meia-noite de Brasília, sem você mexer.
+* Ofensiva: conta o dia em que a pessoa fizer qualquer coisa (cápsula, batalha, guerreiro, esfera ou fase da trilha). Aparece no topo do site, ao lado do avatar.
+* Primeiros passos: cartão para quem acabou de criar conta. Completou os cinco, ganha 100 pontos.
+* Peças que agora saem na cápsula: fundo 5, acessórios 2, 12, 13, 14 e 16, roupa 15 e calça 1. Prêmio do Torneio: roupa 7. Para mudar, edite a tabela avatar_itens (req 'c' = cápsula, 'e' = torneio) e o mapa REQ no avatar.js.
+* Torneio do Poder: abre sozinho nos sete últimos dias de cada mês.
+* Ranking: aba Este mês, equipes do mês e campeões dos meses anteriores.
+* Avisos: respostas e votos recebidos, no menu do perfil.
+* Cartão do guerreiro: botão Baixar cartão no perfil (imagem 1080 por 1350).
+* Avatar, moldura, emblema e nome mudam em todo o site, inclusive em comentários antigos, em até 45 segundos ou ao voltar para a aba.
+* Fotos do Sobre: a do canal vem do YouTube e muda sozinha. A do Izael fica em build/data/equipe.json, campo "foto" (o Instagram não deixa outro site buscar a foto automaticamente).
+* O site pode ser instalado como aplicativo no celular (manifest.webmanifest e sw.js, criados pelo build.py).

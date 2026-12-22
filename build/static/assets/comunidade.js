@@ -79,14 +79,14 @@
   }
   // papel da pessoa: manda na moldura do avatar, no cartão do perfil e no emblema
   function papel(p){ var pos = p && TOP[p.id]; return !p ? 'fan' : p.admin ? 'adm' : pos && pos <= 3 ? 't' + pos : p.apoiador ? 'apo' : 'fan'; }
-  function quem(p){ return {admin: p.admin, apoiador: p.apoiador, pos: TOPOK ? TOP[p.id] || 0 : undefined}; }
+  function quem(p){ return {admin: p.admin, apoiador: p.apoiador, pos: TOPOK ? TOP[p.id] || 0 : undefined, itens: p.itens}; }
   function cfgDe(p){ var A = window.PDHAV, k = p.avatar_cfg || A.seed(p.id); return A.strip ? A.strip(k, quem(p)) : k; }
   function emb(k){ return '<i class="emb e-' + k + '" aria-hidden="true"></i>'; }
-  function moldura(k, html){ return '<span class="mold m-' + k + '">' + html + '</span>'; }
+  function moldura(k, html, u, cls){ return '<span class="mold m-' + k + '"' + (u ? ' data-u="' + esc(u) + '" data-c="' + (cls || '') + '"' : '') + '>' + html + '</span>'; }
   function avatar(p, cls){
     cls = cls || '';
     var nm = (p && p.apelido) || '?', alt = esc(TX2.abAlt.replace('{n}', nm)), k = papel(p);
-    if(window.PDHAV && window.PDHAV.seed && p && (p.avatar_cfg || p.id)) return moldura(k, '<span class="cav pavw ' + cls + '" data-avcfg="' + esc(JSON.stringify(cfgDe(p))) + '" data-alt="' + alt + '" role="img" aria-label="' + alt + '"></span>');
+    if(window.PDHAV && window.PDHAV.seed && p && (p.avatar_cfg || p.id)) return moldura(k, '<span class="cav pavw ' + cls + '" data-avcfg="' + esc(JSON.stringify(cfgDe(p))) + '" data-alt="' + alt + '" role="img" aria-label="' + alt + '"></span>', p.id, cls);
     return moldura(k, '<span class="cav ' + cls + '" style="--c:' + colorOf(p && p.id) + '" aria-hidden="true">' + esc(nm.slice(0, 2).toUpperCase()) + '</span>');
   }
   // selos ao lado do nome: admin, apoiador, posição no ranking geral e nível
@@ -116,8 +116,9 @@
     if(pos && pos <= 3) h += selo('s-top s-t' + pos, emb('t' + pos), TX2.top.replace('{n}', pos), 'TOP ' + pos);
     else if(pos && pos <= 10) h += selo('s-top', ICON.t10, TX2.top10, big ? 'TOP 10' : '');
     if(!p.admin && !p.apoiador && !(pos && pos <= 3)) h = selo('s-fan', emb('fan'), PT ? 'Guerreiro da comunidade' : 'Community fighter', big ? (PT ? 'GUERREIRO' : 'FIGHTER') : '') + h;
+    if(p.equipe && window.PDHArena) h += window.PDHArena.equipe(p.equipe);
     h += selo('s-lv', lvIcon(li), TX2.lvl + ' ' + lvn, big ? lvn.toUpperCase() : '');
-    return '<span class="selos' + (big ? ' big' : '') + '">' + h + '</span>';
+    return '<span class="selos' + (big ? ' big' : '') + '"' + (p.id ? ' data-su="' + esc(p.id) + '"' : '') + '>' + h + '</span>';
   }
   function apo(p){ return selos(p); }
   // mapa da jornada: seis paradas ilustradas. Passadas em cor, a atual com o avatar da pessoa, as próximas em silhueta
@@ -190,13 +191,15 @@
 
   // botão de perfil no topo
   var hb = document.querySelector('[data-auth]'), menu = null;
+  // foguinho da ofensiva: dias seguidos com alguma atividade no site
+  function fogoTopo(){ var o = window.PDHArena && window.PDHArena.of; return o ? '<span class="hfogo' + (o.hoje ? ' on' : '') + '" title="' + (PT ? 'Ofensiva: dias seguidos no site' : 'Streak: days in a row') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.600 1.500c.8 3.600 5.900 5.700 5.900 12a6.700 6.700 0 0 1-13.400 0c0-3 1.600-4.700 2.700-6.700.7 1.200.9 2 1 3 2-1.800 3.400-4.600 3.800-8.300Z"/></svg><b>' + o.n + '</b><span class="vh">' + (PT ? ' dias seguidos' : ' days in a row') + '</span></span>' : ''; }
   function header(){
     if(!hb) return;
     hb.hidden = false;
     if(myProf){
       var lv = level(myProf.pontos || 0);
-      hb.innerHTML = avatar(myProf, 'sm') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>';
-      hb.setAttribute('aria-label', (myProf.apelido || '') + ' ' + lv.name + ', ' + TX.myprofile);
+      hb.innerHTML = avatar(myProf, 'sm') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo();
+      hb.setAttribute('aria-label', (myProf.apelido || '') + ' ' + lv.name + ((window.PDHArena && window.PDHArena.of) ? ' ' + window.PDHArena.of.n + (PT ? ' dias seguidos' : ' days in a row') : '') + ', ' + TX.myprofile);
       hb.classList.add('on');
     } else {
       hb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>' + TX.signin + '</span>';
@@ -211,8 +214,8 @@
       if(!myProf){ goLogin(); return; }
       if(menu){ closeMenu(); return; }
       menu = document.createElement('div'); menu.className = 'hmenu'; menu.setAttribute('role', 'menu');
-      menu.innerHTML = '<a role="menuitem" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a><a role="menuitem" href="' + ROOT + CFG.avatar + '">' + TX2.builder + '</a><a role="menuitem" href="' + ROOT + CFG.ranking + '">' + TX.ranking + '</a><button type="button" role="menuitem" data-out>' + TX.signout + '</button>';
-      hb.parentNode.appendChild(menu); hb.setAttribute('aria-expanded', 'true');
+      menu.innerHTML = '<a role="menuitem" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a><a role="menuitem" href="' + ROOT + CFG.arena + '">Arena</a><button type="button" role="menuitem" data-avisos>' + (PT ? 'Avisos' : 'Notifications') + ' <b class="avn" data-avn hidden></b></button><a role="menuitem" href="' + ROOT + CFG.avatar + '">' + TX2.builder + '</a><a role="menuitem" href="' + ROOT + CFG.ranking + '">' + TX.ranking + '</a><button type="button" role="menuitem" data-out>' + TX.signout + '</button>';
+      hb.parentNode.appendChild(menu); if(window.PDHArena && window.PDHArena.avisos) window.PDHArena.avisos(); hb.setAttribute('aria-expanded', 'true');
       menu.querySelector('a').focus();
       menu.querySelector('[data-out]').addEventListener('click', function(){ closeMenu(); sb.auth.signOut(); });
     });
@@ -349,9 +352,9 @@
             '<div class="mpan" aria-hidden="true"><span class="mlv">' + lvIcon(li) + '<b>' + esc(lv.name) + '</b></span><span class="mpt">' + num(p.pontos) + ' ' + TX.points + '</span><span class="mbar"><i style="width:' + prog + '%"></i></span></div></div>' +
             '<div class="mfull" hidden>' + A.svg(ac, {label: al, big: true}) + '</div><button type="button" class="mtog" data-corpo aria-pressed="false">' + (PT ? 'Ver corpo inteiro' : 'See full body') + '</button>';
         } else card = avatar(p, 'big');
-        var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
+        var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [PT ? 'Recorde de ofensiva' : 'Best streak', num(p.ofensiva_max)], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
         var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['mis', PT ? 'Missões' : 'Missions'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
-        pf.innerHTML = '<section class="phero ph-' + role + '"><div class="pcard">' + card + '</div><div class="pinfo">' +
+        pf.innerHTML = (own ? '<section data-a-inicio hidden></section>' : '') + '<section class="phero ph-' + role + '"><div class="pcard">' + card + '</div><div class="pinfo">' +
           '<p class="prole">' + emb(role) + '<span>' + esc(roleTxt) + '</span></p>' +
           '<h2>' + esc(p.apelido) + '</h2>' + selos(p, true) +
           '<div class="ppower"><div><span>' + (PT ? 'Nível de poder' : 'Power level') + '</span><b>' + num(p.pontos) + '</b></div><div class="plv"><span>' + TX.level + '</span><b>' + esc(lv.name) + '</b></div></div>' +
@@ -359,7 +362,7 @@
           (p.bio ? '<p class="cbio">' + esc(p.bio) + '</p>' : '') +
           '<p class="pmeta">' + (fav ? '<span>' + TX.fav + ': <b>' + esc(fav.n) + '</b></span>' : '') + '<span>' + TX.joined + ' ' + new Date(p.criado_em).toLocaleDateString(PT ? 'pt-BR' : 'en-US') + '</span></p>' +
           '<dl class="pstats">' + stats.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
-          (own ? '<p class="crow"><a class="cta" href="' + ROOT + CFG.avatar + '">' + TX2.abEditMine + '</a><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button></p>' : '<p class="crow"><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button></p>') +
+          (own ? '<p class="crow"><a class="cta" href="' + ROOT + CFG.avatar + '">' + TX2.abEditMine + '</a><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button><button type="button" class="cta ghost" data-cartao>' + (PT ? 'Baixar cartão' : 'Download card') + '</button></p>' : '<p class="crow"><button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button><button type="button" class="cta ghost" data-cartao>' + (PT ? 'Baixar cartão' : 'Download card') + '</button></p>') +
           '</div></section>' + (myProf && myProf.admin && !own ? '<section class="admbox"><h3>' + emb('adm') + (PT ? 'Painel do administrador' : 'Admin panel') + '</h3><p>' + (p.apoiador ? (PT ? 'Esta pessoa está marcada como assinante do canal: moldura, cartão, emblema e itens de assinante liberados.' : 'This person is marked as a channel member: frame, card, emblem and member items are unlocked.') : (PT ? 'Confirmou que esta pessoa é membro do canal no YouTube? Marque aqui para liberar a moldura, o cartão, o emblema e os itens de assinante.' : 'Confirmed this person is a YouTube channel member? Mark them here to unlock the member frame, card, emblem and items.')) + '</p><p class="crow"><button type="button" class="cta' + (p.apoiador ? ' ghost' : '') + '" data-membro>' + (p.apoiador ? (PT ? 'Tirar de assinante' : 'Remove membership') : (PT ? 'Marcar como assinante' : 'Mark as member')) + '</button></p><p class="cmsg" role="status"></p></section>' : '') +
           (tabs ? '<div class="ctabs ptabs" role="tablist">' + tabs.map(function(t, i){ return '<button type="button" role="tab" id="pt-' + t[0] + '" aria-controls="pp-' + t[0] + '" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + ' data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') +
           '<div class="ppanel" id="pp-vis" role="tabpanel" aria-labelledby="pt-vis">' +
@@ -382,6 +385,7 @@
           mb1.disabled = true;
           sb.rpc('admin_membro', {u: p.id, valor: !p.apoiador}).then(function(r){ if(r.error){ mb1.disabled = false; status(pf.querySelector('.admbox .cmsg'), TX.error, 'err'); return; } showProfile(); });
         });
+        var bc = pf.querySelector('[data-cartao]'); if(bc) bc.addEventListener('click', function(){ if(window.PDHArena) window.PDHArena.cartao(p, cfgDe(p), role, lv.name, bc); });
         var sh = pf.querySelector('[data-share]');
         if(sh) sh.addEventListener('click', function(){ var u = location.origin + location.pathname + '?u=' + encodeURIComponent(p.id); if(navigator.share) navigator.share({title: p.apelido + ' · PRO Dragon Hub', url: u}).catch(function(){}); else { try{ navigator.clipboard.writeText(u); }catch(_){} sh.textContent = PT ? 'Link copiado!' : 'Link copied!'; } });
         if(own && /^#(mis|cfg)$/.test(location.hash)) ptab(location.hash.slice(1));
@@ -443,15 +447,39 @@
   if(hm){
     onReady(function(){
       sb.rpc('destaques', {idioma: L}).then(function(r){
-        var rows = r.data || [], fans = rows.filter(function(x){ return x.tipo === 'fa' && x.pontos > 0; }), th = rows.filter(function(x){ return x.tipo === 'teoria'; })[0];
+        var rows = (r.data || []).map(function(x){ x.id = x.usuario; return x; }), fans = rows.filter(function(x){ return x.tipo === 'fa' && x.pontos > 0; }), th = rows.filter(function(x){ return x.tipo === 'teoria'; })[0];
         if(!fans.length && !th) return;
         var html = '';
-        if(fans.length) html += '<div class="cmhcard"><h3>' + TX.fanweek + '</h3><ol class="rklist">' + fans.map(function(x, i){ return '<li><span class="rpos">' + (i + 1) + '</span>' + avatar(x, 'sm') + '<a href="' + profUrl(x.usuario) + '"><b>' + esc(x.apelido) + '</b></a><span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span></li>'; }).join('') + '</ol></div>';
-        if(th) html += '<div class="cmhcard"><h3>' + TX.toptheory + '</h3><p class="cmeta">' + avatar({avatar: th.avatar, avatar_cfg: th.avatar_cfg, apelido: th.apelido, id: th.usuario}, 'sm') + '<a href="' + profUrl(th.usuario) + '"><b>' + esc(th.apelido) + '</b></a><span>' + num(th.votos) + ' ' + TX.likes + '</span></p><h4>' + esc(th.titulo || TX.th) + '</h4><p class="ctext">' + esc((th.texto || '').slice(0, 220)) + ((th.texto || '').length > 220 ? '…' : '') + '</p><a class="cta ghost" href="' + ROOT + esc(th.pagina) + '.html">' + TX.readit + '</a></div>';
+        if(fans.length) html += '<div class="cmhcard"><h3>' + TX.fanweek + '</h3><ol class="rklist">' + fans.map(function(x, i){ return '<li><span class="rpos">' + (i + 1) + '</span>' + avatar(x, 'sm') + '<a href="' + profUrl(x.usuario) + '"><b>' + esc(x.apelido) + '</b></a>' + selos(x) + '<span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span></li>'; }).join('') + '</ol></div>';
+        if(th) html += '<div class="cmhcard"><h3>' + TX.toptheory + '</h3><p class="cmeta">' + avatar(th, 'sm') + '<a href="' + profUrl(th.usuario) + '"><b>' + esc(th.apelido) + '</b></a>' + selos(th) + '<span>' + num(th.votos) + ' ' + TX.likes + '</span></p><h4>' + esc(th.titulo || TX.th) + '</h4><p class="ctext">' + esc((th.texto || '').slice(0, 220)) + ((th.texto || '').length > 220 ? '…' : '') + '</p><a class="cta ghost" href="' + ROOT + esc(th.pagina) + '.html">' + TX.readit + '</a></div>';
         hm.querySelector('.cmhgrid').innerHTML = html; hm.hidden = false;
       });
     });
   }
+
+  // ao vivo: confere de tempos em tempos (e sempre que a pessoa volta para a aba) quem aparece na página e troca só o que mudou
+  var vivoEm = 0, vivoOn = false;
+  function vivo(){
+    if(!sb || vivoOn || document.hidden) return;
+    var ids = {}; document.querySelectorAll('[data-u],[data-su]').forEach(function(el){ ids[el.dataset.u || el.dataset.su] = 1; }); ids = Object.keys(ids).slice(0, 120); if(!ids.length) return;
+    vivoOn = true; vivoEm = Date.now();
+    Promise.all([sb.rpc('top_geral'), sb.from('profiles').select('*').in('id', ids)]).then(function(R){
+      if(!R[0].error && R[0].data){ TOP = {}; R[0].data.forEach(function(x){ TOP[x.id] = x.pos; }); }
+      var Q = {}; (R[1].data || []).forEach(function(x){ Q[x.id] = x; }); var meu = myProf && Q[myProf.id], novo = function(h){ var t = document.createElement('template'); t.innerHTML = h; return t.content.firstChild; };
+      document.querySelectorAll('.mold[data-u]').forEach(function(el){
+        var x = Q[el.dataset.u], cv = el.querySelector('[data-avcfg]'); if(!x || !cv) return; var n = novo(avatar(x, el.dataset.c)), nc = n.querySelector('[data-avcfg]');
+        if(!nc || (nc.dataset.avcfg === cv.dataset.avcfg && n.className === el.className)) return;
+        el.replaceWith(n);
+      });
+      document.querySelectorAll('.selos[data-su]').forEach(function(el){ var x = Q[el.dataset.su]; if(!x) return; var h = selos(Object.assign({}, x, {total: null}), el.classList.contains('big')), n = novo(h); if(n.textContent !== el.textContent || n.querySelectorAll('.selo,.eqi').length !== el.querySelectorAll('.selo,.eqi').length) el.replaceWith(n); });
+      ids.forEach(function(id){ var x = Q[id]; if(x) document.querySelectorAll('a[href$="?u=' + encodeURIComponent(id) + '"]>b').forEach(function(b){ if(b.textContent !== x.apelido) b.textContent = x.apelido; }); });
+      if(meu){ var mudou = JSON.stringify(meu.avatar_cfg) !== JSON.stringify(myProf.avatar_cfg) || meu.apoiador !== myProf.apoiador || meu.admin !== myProf.admin; Object.assign(myProf, meu); if(mudou) header(); }
+    }).catch(function(){}).then(function(){ vivoOn = false; });
+  }
+  onReady(function(){ setTimeout(vivo, 2500); }); setInterval(vivo, 45000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && Date.now() - vivoEm > 3000) vivo(); });
+  window.addEventListener('storage', function(e){ if(e.key === 'pdh-mudei') vivo(); });
+  refreshers.push(function(){ setTimeout(vivo, 400); });
 
   // página de ranking
   var rk = document.getElementById('rk-list');
@@ -463,9 +491,9 @@
         if(!rows.length){ rk.innerHTML = '<p class="count">' + TX.rkempty + '</p>'; return; }
         var podium = rows.slice(0, 3), others = rows.slice(3);
         var order = podium.length === 3 ? [1, 0, 2] : podium.map(function(_, i){ return i; });
-        var ph = '<h2 class="cmsub">' + (period === 'geral' ? TX2.podiumg : TX2.podium) + '</h2><ol class="podium">' + order.map(function(i){ var x = podium[i]; return '<li class="p' + (i + 1) + (me && x.id === me.id ? ' me' : '') + '"><a href="' + profUrl(x.id) + '">' + avatar(x, 'big') + '<b>' + esc(x.apelido) + '</b></a>' + selos(x) + '<span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span><span class="pstep" aria-hidden="true">' + ICON.med(i + 1) + '</span><span class="vh">' + (i + 1) + 'º</span></li>'; }).join('') + '</ol>';
+        var ph = '<h2 class="cmsub">' + (period === 'geral' ? TX2.podiumg : period === 'mes' ? (PT ? 'Pódio do mês' : 'This month\'s podium') : TX2.podium) + '</h2><ol class="podium">' + order.map(function(i){ var x = podium[i]; return '<li class="p' + (i + 1) + (me && x.id === me.id ? ' me' : '') + '"><a href="' + profUrl(x.id) + '">' + avatar(x, 'big') + '<b>' + esc(x.apelido) + '</b></a>' + selos(x) + '<span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span><span class="pstep" aria-hidden="true">' + ICON.med(i + 1) + '</span><span class="vh">' + (i + 1) + 'º</span></li>'; }).join('') + '</ol>';
         var mi = me ? rows.map(function(x){ return x.id; }).indexOf(me.id) : -1, mbox = document.querySelector('[data-rkme]');
-        if(mbox){ mbox.hidden = !myProf; if(myProf) mbox.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><b>' + esc(myProf.apelido) + '</b>' + selos(myProf) + '<p class="rkmepos">' + (mi >= 0 ? (mi + 1) + (PT ? '<small>º</small> lugar ' : ' place ') + (period === 'geral' ? (PT ? 'no geral' : 'all time') : (PT ? 'na semana' : 'this week')) : (PT ? 'Ainda fora do ranking ' + (period === 'geral' ? 'geral' : 'da semana') : 'Not ranked yet')) + '</p><p class="count">' + num(mi >= 0 ? rows[mi].pontos : 0) + ' ' + TX.points + '</p></div></div>'; }
+        if(mbox){ mbox.hidden = !myProf; if(myProf) mbox.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><b>' + esc(myProf.apelido) + '</b>' + selos(myProf) + '<p class="rkmepos">' + (mi >= 0 ? (mi + 1) + (PT ? '<small>º</small> lugar ' : ' place ') + (period === 'geral' ? (PT ? 'no geral' : 'all time') : period === 'mes' ? (PT ? 'no mês' : 'this month') : (PT ? 'na semana' : 'this week')) : (PT ? 'Ainda fora do ranking ' + (period === 'geral' ? 'geral' : 'da semana') : 'Not ranked yet')) + '</p><p class="count">' + num(mi >= 0 ? rows[mi].pontos : 0) + ' ' + TX.points + '</p></div></div>'; }
         rk.innerHTML = ph + (others.length ? '<ol class="rklist" start="4">' + others.map(function(x, i){ return '<li' + (me && x.id === me.id ? ' class="me"' : '') + '><span class="rpos">' + (i + 4) + '</span>' + avatar(x, 'sm') + '<a href="' + profUrl(x.id) + '"><b>' + esc(x.apelido) + '</b>' + (me && x.id === me.id ? ' <small>(' + TX.you + ')</small>' : '') + '</a>' + selos(x) + '<span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span></li>'; }).join('') + '</ol>' : '');
       });
     }
@@ -483,7 +511,7 @@
   if(au){
     var volta = new URLSearchParams(location.search).get('volta');
     if(!volta || volta.charAt(0) !== '/' || volta.indexOf('//') === 0) volta = null;
-    function after(){ location.href = volta || (ROOT + CFG.profile); }
+    function after(){ location.href = volta || (ROOT + CFG.arena); }
     function back(){ return new URL(ROOT + CFG.login, location.href).href + (volta ? '?volta=' + encodeURIComponent(volta) : ''); }
     function field(id, label, type, ac, extra){ return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (extra || '') + '>'; }
     function consent(id){ return '<label class="ldchk"><input type="checkbox" id="' + id + '"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>'; }
@@ -617,11 +645,11 @@
             if(r.error || r.data === null || r.data === undefined){ qq.innerHTML = '<p class="cmsg err">' + TX.qqerr + '</p>'; return; }
             var n = r.data, PASS = Math.ceil(QQ.length * .7), ok = n >= PASS, pts = 4 * n + (n === QQ.length ? 20 : ok ? 10 : 0);
             if(ok) try{ var dn = JSON.parse(localStorage.getItem('pdh-trilha-ok') || '[]'); var sl = QPAGE.split('/').pop(); if(dn.indexOf(sl) < 0){ dn.push(sl); localStorage.setItem('pdh-trilha-ok', JSON.stringify(dn)); } }catch(_){}
-            if(ok) trailDay();
+            if(ok && !myProf) trailDay();
             var extra = myProf ? (had ? TX.qqagain : pts ? TX.qqpts.replace('{p}', pts) : (PT ? 'Desta vez não rendeu pontos. Na próxima tentativa o seu melhor resultado fica salvo.' : 'No points this time. Your best score is saved on the next try.')) : TX.qqlogin;
             var verdict = ok ? (PT ? 'Fase concluída! A próxima fase está liberada.' : 'Stage cleared! The next stage is unlocked.') : (PT ? 'Faltou pouco. Você precisa de ' + PASS + ' acertos para passar de fase. Releia a matéria e tente outra vez.' : 'So close. You need ' + PASS + ' right answers to clear the stage. Read the story again and try once more.');
             qq.innerHTML = '<div class="qresult score"><span class="qball">' + n + '<small>/' + QQ.length + '</small></span><div><h2>' + TX.qqres.replace('{n}', n).replace('{t}', QQ.length) + '</h2><p class="qverd ' + (ok ? 'ok' : 'no') + '">' + esc(verdict) + '</p><p class="cmsg ' + (myProf && !had ? 'ok' : '') + '">' + esc(extra) + '</p>' + (myProf ? '' : '<p><a class="cta" href="' + loginUrl() + '">' + TX.signin + ' / ' + TX.tsignup + '</a></p>') + '<p class="crow">' + (ok ? (qq.dataset.next ? '<a class="cta" href="' + esc(qq.dataset.next) + '">' + (PT ? 'Próxima fase' : 'Next stage') + '</a>' : '') : '<a class="cta" href="' + esc(location.pathname) + '">' + (PT ? 'Tentar de novo' : 'Try again') + '</a>') + '<a class="cta ghost" href="' + esc(qq.dataset.trail) + '">' + (PT ? 'Ver a trilha' : 'See the path') + '</a></p></div></div>';
-            if(myProf && !had) loadMe().then(header);
+            if(myProf) loadMe().then(refreshAll);
           });
         });
       });
@@ -891,7 +919,7 @@
     function setView(v){ view = v; prev.classList.toggle('head', v === 'head'); ab.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view === v); }); prev.innerHTML = A.svg(cfg, {label: TX2.abPreview, bust: v === 'head', big: true}); }
     ab.querySelectorAll('[data-view]').forEach(function(b){ b.addEventListener('click', function(){ setView(b.dataset.view); }); });
     var LOCKS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10Zm2.4 0h5.2V7a2.6 2.6 0 0 0-5.2 0Z"/></svg>';
-    var EU = {admin: false, apoiador: false, pos: 0};
+    var EU = {admin: false, apoiador: false, pos: 0, itens: []};
     function trava(){
       var L = A.locked(cfg, EU), el = ab.querySelector('[data-trava]'); el.hidden = !L.length;
       if(L.length) el.innerHTML = '<p><b>' + (PT ? 'Você está experimentando itens exclusivos:' : 'You are trying exclusive items:') + '</b></p><ul>' + L.map(function(x){ return '<li>' + emb(x.req === 'a' ? 'apo' : x.req) + '<span>' + esc(x.n) + ' <small>' + esc(A.reqLabel(x.req)) + '</small></span></li>'; }).join('') + '</ul><p class="crow"><button type="button" class="cta ghost" data-livre>' + (PT ? 'Trocar por itens livres' : 'Swap for free items') + '</button>' + (L.some(function(x){ return x.req === 'a'; }) ? '<a class="cta ghost" href="https://www.youtube.com/' + (CFG.yt || '@rafapro1') + '/join" target="_blank" rel="noopener">' + TX2.abBeMember + '</a>' : '') + '</p>';
@@ -905,7 +933,7 @@
       try{ if(dirty) localStorage.setItem(DKEY, JSON.stringify({c: cfg, u: myProf ? myProf.id : dr && dr.u || null, t: Date.now()})); }catch(_){}
     }
     function opt(cat, id, look, label){
-      var rq = A.req(cat, id, cfg.sexo), ok = A.canUse(rq, EU);
+      var rq = A.req(cat, id, cfg.sexo), ok = A.canUse(rq, EU, cat + ':' + id);
       if(rq) look += '<span class="ablock">' + emb(rq === 'a' ? 'apo' : rq) + '</span>';
       return '<label class="abopt' + (rq ? ' excl x-' + rq : '') + (ok ? '' : ' locked') + '"><input type="radio" name="ab-' + cat + '" value="' + esc(id) + '"' + (cfg[cat] === id ? ' checked' : '') + '>' + look + '<span class="abn">' + esc(label) + (rq ? '<small>' + (ok ? '' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h2v11H5V10Zm2.4 0h5.2V7a2.6 2.6 0 0 0-5.2 0Z"/></svg>') + esc(A.reqLabel(rq)) + '</small>' : '') + '</span></label>';
     }
@@ -926,7 +954,7 @@
         else {
           if(k === 'rosto') html += '<p class="abnote">' + (PT ? 'Rosto pronto já vem completo. Para criar uma expressão só sua, escolha olhos, nariz e boca nas próximas abas; eles encaixam em qualquer combinação.' : 'A ready face is complete. To make your own expression, pick eyes, nose and mouth in the next tabs; any mix fits together.') + '</p>';
           if(k === 'acessorio') html += '<p class="abnote">' + (PT ? 'O cabelo se adapta ao acessório: com boné e chapéu aparecem a franja e as laterais, com capacete aparece só o comprimento.' : 'Your hair adapts to the headwear: caps and hats show your bangs and sides, helmets show only the length.') + '</p>';
-          if(C.byGender[cfg.sexo].some(function(o){ return A.req(k, o.id, cfg.sexo); })) html += '<p class="abnote abexcl">' + (EU.admin ? (PT ? 'Você é administrador: todos os itens estão liberados.' : 'You are an admin: every item is unlocked.') : (PT ? 'Itens com emblema são exclusivos de assinante do canal, do Top 1, 2 e 3 do ranking geral ou da administração. Dá para experimentar todos; para salvar, é preciso ter o emblema.' : 'Items with an emblem are exclusive to channel members, the all-time Top 1, 2 and 3 or the admins. Try any of them on; to save, you need the emblem.')) + '</p>';
+          if(C.byGender[cfg.sexo].some(function(o){ return A.req(k, o.id, cfg.sexo); })) html += '<p class="abnote abexcl">' + (EU.admin ? (PT ? 'Você é administrador: todos os itens estão liberados.' : 'You are an admin: every item is unlocked.') : (PT ? 'Itens com emblema se conquistam: cápsula diária, Torneio do Poder, Top 1, 2 e 3 do ranking geral ou assinatura do canal. Dá para experimentar todos; para salvar, é preciso ter conquistado.' : 'Items with an emblem are earned: daily capsule, Tournament of Power, all-time Top 1, 2 and 3, or a channel membership. Try any of them on; to save, you need to have earned it.')) + '</p>';
           html += '<fieldset class="abset"><legend>' + esc(C.n) + '</legend><div class="abopts hairs">' + C.byGender[cfg.sexo].map(function(o){ var t = {}; for(var q in cfg) t[q] = cfg[q]; t[k] = o.id; var perto = /^(rosto|olhos|nariz|boca|barba)$/.test(k); if(perto){ t.cabelo = 'h0'; t.acessorio = ''; } if(k === 'cabelo') t.acessorio = ''; if(k !== 'fundo') t.fundo = ''; if(k !== 'mascote') t.mascote = ''; if(/^(olhos|nariz|boca)$/.test(k)) t.rosto = ''; if(k === 'rosto'){ t.olhos = ''; t.nariz = ''; t.boca = ''; t.barba = ''; } return opt(k, o.id, /^(roupa|calca|fundo|mascote)$/.test(k) ? '<span class="abthumb tall">' + A.svg(t, {mini: true}) + '</span>' : '<span class="abthumb">' + A.svg(t, {bust: true, rosto: perto}) + '</span>', o.n); }).join('') + '</div></fieldset>';
         }
       }
@@ -956,12 +984,16 @@
       sb.from('profiles').update({avatar_cfg: A.clean(cfg)}).eq('id', myProf.id).then(function(r){
         b.disabled = false;
         if(r.error){ status(msg, TX2.abErr, 'err'); return; }
-        dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){}
+        dirty = false; try{ localStorage.removeItem(DKEY); localStorage.setItem('pdh-mudei', Date.now()); }catch(_){}
         status(msg, TX2.abSaved, 'ok'); msg.insertAdjacentHTML('beforeend', ' <a class="cta" href="' + ROOT + CFG.profile + '">' + (PT ? 'Ver meu perfil' : 'See my profile') + '</a>'); loadMe().then(refreshAll);
       });
     });
     window.addEventListener('beforeunload', function(e){ if(dirty && myProf){ e.preventDefault(); e.returnValue = TX2.abUnsaved; } });
     draw(); panel();
-    onReady(function(){ if(myProf){ EU = {admin: !!myProf.admin, apoiador: !!myProf.apoiador, pos: TOPOK ? TOP[myProf.id] || 0 : undefined}; ab.querySelectorAll('.abmini .mold').forEach(function(m){ m.className = 'mold m-' + papel(myProf); }); } if(fromDraft && myProf && ((dr.u && dr.u !== myProf.id) || JSON.stringify(A.clean(myProf.avatar_cfg || {})) === JSON.stringify(cfg))){ fromDraft = false; dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} } if(fromDraft) status(msg, PT ? 'Continuando de onde você parou. Este avatar ainda não foi salvo; clique em Recomeçar para voltar ao que está no seu perfil.' : 'Picking up where you left off. This avatar is not saved yet; click Start over to go back to the one on your profile.'); if(myProf && !fromDraft) cfg = A.clean(myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : (myProf.avatar_cfg || A.seed(myProf.id))); draw(); panel(); });
+    onReady(function(){ if(myProf){ EU = {admin: !!myProf.admin, apoiador: !!myProf.apoiador, pos: TOPOK ? TOP[myProf.id] || 0 : undefined, itens: myProf.itens || []}; ab.querySelectorAll('.abmini .mold').forEach(function(m){ m.className = 'mold m-' + papel(myProf); }); } if(fromDraft && myProf && ((dr.u && dr.u !== myProf.id) || JSON.stringify(A.clean(myProf.avatar_cfg || {})) === JSON.stringify(cfg))){ fromDraft = false; dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} } if(fromDraft) status(msg, PT ? 'Continuando de onde você parou. Este avatar ainda não foi salvo; clique em Recomeçar para voltar ao que está no seu perfil.' : 'Picking up where you left off. This avatar is not saved yet; click Start over to go back to the one on your profile.'); if(myProf && !fromDraft) cfg = A.clean(myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : (myProf.avatar_cfg || A.seed(myProf.id))); draw(); panel(); });
   }
+  // porta de entrada para o arena.js
+  var trocas = []; refreshers.push(function(){ trocas.forEach(function(f){ f(); }); });
+  window.PDHC = {PT: PT, esc: esc, num: num, avatar: avatar, esfera: esfera, login: goLogin, onReady: onReady, topo: header, perfil: profUrl,
+    sb: function(){ return sb; }, prof: function(){ return myProf; }, atualiza: function(){ return loadMe().then(header); }, aoTrocar: function(f){ trocas.push(f); }};
 })();

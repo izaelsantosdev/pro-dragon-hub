@@ -48,7 +48,37 @@ def by_rss(cid):
     ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
     return [(e.find('yt:videoId', ns).text, e.find('a:title', ns).text) for e in ET.fromstring(xml).findall('a:entry', ns)]
 
+def canais():
+    """Dados do cartão do canal: inscritos, banner e último vídeo de Dragon Ball. Se o YouTube não responder, o build usa os valores fixos."""
+    out = {}
+    for (canal, handle, cid), L in zip(CHANNELS, ('pt', 'en')):
+        c = {}
+        try:
+            q = urllib.request.Request(f'https://www.youtube.com/{handle}?hl={"pt-BR" if L == "pt" else "en"}', headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': LANG[canal], 'Cookie': 'SOCS=CAI'})
+            t = urllib.request.urlopen(q, timeout=30).read().decode('utf-8', 'ignore')
+            m = re.search(r'"([\d.,]+)\s?(mil|mi|K|M|thousand|million)?(?: de)? (?:inscritos|subscribers)[",]', t)
+            if m:
+                u = {'mil': 'k', 'k': 'k', 'thousand': 'k', 'mi': 'm', 'm': 'm', 'million': 'm'}.get((m.group(2) or '').lower(), '')
+                c['subs'] = (m.group(1).replace('.', ',') if u and L == 'pt' else m.group(1).replace(',', '.') if u else m.group(1)) + {'k': ' mil' if L == 'pt' else 'K', 'm': ' mi' if L == 'pt' else 'M', '': ''}[u]
+            m = re.search(r'"(?:imageBannerViewModel|banner)":\{"(?:image|thumbnails)":.{0,300}?(https://yt3\.googleusercontent\.com/[^"=]+)=', t, re.S)
+            if m: c['banner'] = m.group(1)
+        except Exception as ex:
+            print(canal, 'dados do canal falharam:', ex)
+        try:
+            xml = urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/feeds/videos.xml?channel_id={cid}', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
+            ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
+            for x in ET.fromstring(xml).findall('a:entry', ns):
+                t = x.find('a:title', ns).text or ''; ln = x.find('a:link', ns)
+                if '/shorts/' in (ln.get('href') if ln is not None else '') or '#short' in t.lower() or tipo(t) == 'fora_do_tema': continue
+                c['ultimo'] = {'id': x.find('yt:videoId', ns).text, 't': t}; break
+        except Exception as ex:
+            print(canal, 'último vídeo falhou:', ex)
+        out[L] = c; print(canal, c)
+    json.dump(out, open(os.path.join(ROOT, 'data', 'canais.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+
 def main():
+    try: canais()
+    except Exception as ex: print('cartão do canal:', ex)
     try:
         pub = json.load(open(os.path.join(ROOT, 'data', 'publicacao.json'), encoding='utf-8'))
     except Exception:

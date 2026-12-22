@@ -3,42 +3,48 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   function ss(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k); if(v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
 
-  // tela de carregamento: aparece desde o primeiro desenho da página, só na primeira visita da sessão
-  var loader = document.querySelector('.loader'), H = document.documentElement;
-  if(loader && H.classList.contains('firstload')){
-    ss('pdh-seen', '1');
-    var t0 = performance.now ? performance.now() : 0;
-    var bye = function(){ if(bye.done) return; bye.done = 1; setTimeout(function(){ loader.classList.add('bye'); setTimeout(function(){ H.classList.remove('firstload'); loader.remove(); }, 450); }, Math.max(0, 1100 - ((performance.now ? performance.now() : 0) - t0))); };
-    if(document.readyState === 'complete') bye(); else addEventListener('load', bye);
-    setTimeout(bye, 3000);
-  } else if(loader) loader.remove();
-  if(RM || !document.querySelector('.warp')) document.documentElement.classList.remove('warping');
-
-  // transição entre páginas com a esfera do dragão
-  var warp = document.querySelector('.warp');
-  if(warp && !RM){
-    if(ss('pdh-warp')){
-      ss('pdh-warp', null);
-      requestAnimationFrame(function(){ warp.classList.add('in'); document.documentElement.classList.remove('warping'); setTimeout(function(){ warp.classList.remove('in'); }, 750); });
-    }
-    // pré-carrega a próxima página quando o mouse para em cima do link
-    var pre = {};
-    document.addEventListener('mouseover', function(e){
-      var a = e.target.closest('a[href]'); if(!a) return; var h = a.getAttribute('href');
-      if(!h || h.charAt(0) === '#' || /^(https?:|mailto:)/.test(h) || pre[a.href]) return;
-      pre[a.href] = 1; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
-    });
+  // teletransporte: a mesma transição rápida na chegada e na troca de página, com um detalhe para cada área
+  var warp = document.querySelector('.warp'), H = document.documentElement, SEMMOV = RM || H.classList.contains('a11y-nm');
+  try{ if(JSON.parse(localStorage.getItem('pdh-a11y') || '{}').motion) SEMMOV = true; }catch(e){}
+  function area(u){ return /\/(comunidade|forum)\.html/.test(u) ? 'ki' : /\/(quiz|quiz-relampago|quick-quiz|tier-list)[\/.]/.test(u) ? 'sc' : /\/ranking\.html/.test(u) ? 'rk' : /\/arena\.html/.test(u) ? 'ar' : 'tp'; }
+  if(H.classList.contains('warping')){
+    ss('pdh-warp', null); ss('pdh-seen', '1');
+    if(SEMMOV || !warp) H.classList.remove('warping');
+    else requestAnimationFrame(function(){ requestAnimationFrame(function(){ warp.classList.add('in'); H.classList.remove('warping'); setTimeout(function(){ warp.classList.remove('in'); }, 420); }); });
+  }
+  // pré-carrega a próxima página quando o mouse (ou o dedo) chega no link
+  var pre = {};
+  function prepara(e){
+    var a = e.target.closest && e.target.closest('a[href]'); if(!a) return; var h = a.getAttribute('href');
+    if(!h || h.charAt(0) === '#' || /^(https?:|mailto:|tel:|blob:|data:)/.test(h) || pre[a.href]) return;
+    pre[a.href] = 1; var l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href.split('#')[0]; document.head.appendChild(l);
+  }
+  document.addEventListener('mouseover', prepara); document.addEventListener('touchstart', prepara, {passive: true});
+  if(warp && !SEMMOV){
     document.addEventListener('click', function(e){
       var a = e.target.closest('a[href]');
       if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
       var href = a.getAttribute('href');
       if(!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:|blob:|data:)/.test(href) || a.hasAttribute('data-video') || a.hasAttribute('download')) return;
-      e.preventDefault(); ss('pdh-warp', '1');
+      if(a.hash && a.pathname === location.pathname && a.search === location.search) return;   // âncora na mesma página: só rola
+      e.preventDefault(); var k = area(a.href); ss('pdh-warp', k); H.setAttribute('data-w', k);
       warp.classList.remove('in'); warp.classList.add('out');
-      setTimeout(function(){ location.href = a.href; }, 400);
+      setTimeout(function(){ location.href = a.href; }, 210);
+      setTimeout(function(){ warp.classList.remove('out'); }, 6000);   // se a página não abrir, devolve a tela
     });
-    addEventListener('pageshow', function(ev){ if(ev.persisted){ warp.classList.remove('out','in'); } });
+    addEventListener('pageshow', function(ev){ if(ev.persisted) warp.classList.remove('out', 'in'); });
   }
+  // inscrição no canal: abre a confirmação do YouTube em uma janelinha, sem tirar a pessoa do site
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[data-inscreve]'); if(!a || !matchMedia('(hover:hover) and (pointer:fine)').matches || e.ctrlKey || e.metaKey) return;
+    var w = window.open(a.href, 'inscricao', 'width=760,height=720,left=' + Math.max(0, (screen.width - 760) / 2) + ',top=80'); if(w) e.preventDefault();
+  });
+  // vídeo do cartão do canal: o player do YouTube entra quando o mouse chega ou quando aparece na tela do celular. O play é da pessoa, então conta como visualização
+  document.querySelectorAll('.cvid[data-yt]').forEach(function(b){
+    function poe(){ if(b.dataset.ok) return; b.dataset.ok = 1; var f = document.createElement('iframe'); f.title = b.dataset.t; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin'; f.addEventListener('load', function(){ b.classList.add('pronto'); }); f.src = 'https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?rel=0&playsinline=1&hl=' + (H.lang.indexOf('pt') === 0 ? 'pt' : 'en'); b.appendChild(f); }
+    b.addEventListener('pointerenter', poe); b.addEventListener('click', poe); b.addEventListener('focusin', poe);
+    if('IntersectionObserver' in window && matchMedia('(hover:none)').matches) new IntersectionObserver(function(l, o){ if(l[0].isIntersecting){ o.disconnect(); poe(); } }, {threshold: .6}).observe(b);
+  });
   var L = document.documentElement.lang.indexOf('pt') === 0 ? 'pt' : 'en';
   var T = {
     pt:{d:'dias',h:'horas',m:'min',s:'seg',none:'Nenhum vídeo encontrado com esses filtros.',more:'Ver mais vídeos',count:function(n){return n+' vídeos'},copied:'Link copiado',fan:'História criada por fãs. Não é conteúdo oficial de Dragon Ball.',yt:'Ver no YouTube'},
@@ -352,7 +358,7 @@
     var e3 = function(x){ return String(x || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
     window.SEARCH.forEach(function(it){ if(it.y === 'v') it.n = it.t; });
     window.SEARCH.forEach(function(it){ it._h = norm(it.n + ' ' + (it.d || '') + ' ' + (it.x || '') + ' ' + (it.c ? it.c.join(' ') : '') + ' ' + (it.s || '')); it._n = norm(it.n); });
-    var ballSvg = document.querySelector('.warp svg');
+    var ballSvg = document.querySelector('.sectiontitle .balls svg, .balls svg');
     function item(it){
       if(it.y === 'v'){
         var d = esc4(JSON.stringify({id:it.id, t:it.n || it.t, s:it.s, k:it.k, c:it.c, f:it.f}));
@@ -1040,4 +1046,14 @@
       sel.addEventListener('change', links); links();
     }
   })();
+})();
+
+// versão nova no ar: se o navegador abriu uma página antiga que tinha guardado, busca a nova uma vez
+(function(){
+  var C = window.PDH; if(!C || !C.v || !/^http/.test(location.protocol) || !window.fetch) return;
+  fetch(C.root + 'assets/versao.json?t=' + Date.now(), {cache: 'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+    if(!j || !j.v || j.v === C.v) return;
+    try{ if(sessionStorage.getItem('pdh-versao') === j.v) return; sessionStorage.setItem('pdh-versao', j.v); }catch(_){ return; }
+    fetch(location.href, {cache: 'reload'}).then(function(){ location.reload(); });
+  }).catch(function(){});
 })();

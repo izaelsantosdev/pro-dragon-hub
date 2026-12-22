@@ -224,7 +224,9 @@ FLAG_US = ('<svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><defs><clip
   '<rect width="16" height="32" fill="#fff"/>' + ''.join(f'<rect y="{y}" width="16" height="2.4" fill="#c8102e"/>' for y in (2, 6.8, 11.6, 16.4, 21.2, 26)) + '<rect width="10" height="14" fill="#1b3f8f"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r=".75" fill="#fff"/>' for x in (3, 7) for y in (4, 8, 12)) +
   '<g clip-path="url(#fc-uk)"><rect x="16" width="16" height="32" fill="#012169"/><path d="M16 4 32 28M32 4 16 28" stroke="#fff" stroke-width="4"/><path d="M16 4 32 28M32 4 16 28" stroke="#c8102e" stroke-width="1.4"/><path d="M24 0v32M16 16h16" stroke="#fff" stroke-width="5"/><path d="M24 0v32M16 16h16" stroke="#c8102e" stroke-width="3"/></g>'
   '</g>' + GLOSS + '</svg>')
-CLOUD = '''<svg class="cloud" viewBox="0 0 240 90" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9"/><stop offset=".55" stop-color="#ffd24a"/><stop offset="1" stop-color="#f2a100"/></linearGradient></defs><path d="M30 70c-16 0-24-12-16-24 6-9 18-9 22-6 2-14 18-22 32-14 8-14 30-16 40-2 10-8 28-6 34 6 14-4 30 4 30 16 16 0 26 10 22 20-4 6-10 8-16 8H34z" fill="url(#cg)" stroke="#030717" stroke-width="3" stroke-linejoin="round"/><path d="M60 52c10 4 20 4 30 0M120 48c10 5 22 5 32 0" fill="none" stroke="#f0a000" stroke-width="3" stroke-linecap="round"/></svg>'''
+WARP = '<div class="warp" aria-hidden="true"><div class="sl">' + ''.join(f'<i style="--k:{k}"></i>' for k in (4, 2, 5, 1, 3, 0, 4, 2, 5, 1, 3)) + '</div><div class="wd wd-tp"><i></i><i></i><i></i><b></b></div><div class="wd wd-ki"><i></i><b></b></div><div class="wd wd-sc"><i></i><b><u>1024<br>5300<br>8001<br>3720<br>9000<br>????</u></b></div><div class="wd wd-rk">' + ''.join(f'<i style="--k:{k}">' + '★' * (k + 1) + '</i>' for k in range(7)) + '</div><div class="wd wd-ar"><i></i><i></i><b></b></div></div>'
+def area_w(u): return 'ki' if re.search(r'(comunidade|forum)\.html', u) else 'sc' if re.search(r'/(quiz|quiz-relampago|quick-quiz|tier-list)[/.]', u) else 'rk' if u.endswith('ranking.html') else 'ar' if u.endswith('arena.html') else 'tp'
+
 SVGDEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gb" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffb81c"/><stop offset="1" stop-color="#e06a00"/></radialGradient></defs></svg>'
 ARROW = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 BOLT = '<svg class="ico" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>'
@@ -279,13 +281,12 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <link rel="preconnect" href="https://i.ytimg.com"><link rel="preload" href="{r}assets/fonts/bangers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/site.css">
 {extra_head}{crumbs_ld}{GA}
-<script>try{{var d=document.documentElement;if(sessionStorage.getItem('pdh-warp'))d.classList.add('warping');if(!sessionStorage.getItem('pdh-seen'))d.classList.add('firstload')}}catch(e){{}}</script>
+<script>try{{var d=document.documentElement,w=sessionStorage.getItem('pdh-warp'),m=matchMedia('(prefers-reduced-motion:reduce)').matches||JSON.parse(localStorage.getItem('pdh-a11y')||'{{}}').motion;if(!m&&(w||!sessionStorage.getItem('pdh-seen'))){{d.setAttribute('data-w',w||'{area_w(path)}');d.classList.add('warping')}}}}catch(e){{}}</script>
 </head>
 <body>
 <a class="skip" href="#conteudo">{'Pular para o conteúdo' if L == 'pt' else 'Skip to content'}</a>
 {SVGDEFS}
-<div class="loader" aria-hidden="true"><div class="stage"><div class="fly"><span class="trail"></span><span class="ball">{BALL4}</span>{CLOUD}</div><p data-t="{'CARREGANDO' if L=='pt' else 'LOADING'}"><span>.</span><span>.</span><span>.</span></p></div></div>
-<div class="warp" aria-hidden="true"><span class="disc"></span>{BALL4}</div>
+{WARP}
 <header class="mast">
  <div class="wrap brand">
   <a class="logo" href="{r}{p['home']}"><picture><source srcset="{r}assets/logo.webp" type="image/webp"><img src="{r}assets/logo.png" width="640" height="240" alt="PRO Dragon Hub"></picture></a>
@@ -351,7 +352,29 @@ def a11y_panel(L, r):
 def ad(L, cls=''):
     return f'<div class="ad {cls}" role="complementary" aria-label="{S[L]["ad"]}">{S[L]["ad"]}</div>'
 
-def aside_html(L, r):
+# cartão do canal. Os números, a foto, o banner e o último vídeo vêm do YouTube a cada 3 horas (data/canais.json, criado pelo fetch_videos.py); sem ele valem estes
+CANAIS = {'pt': dict(n='Rafa PRO', h='@rafapro1', subs='471 mil', banner='https://yt3.googleusercontent.com/YrkumBKiiHMXU4Z9mSXAhY2dovJzGKr1UfdRyHR7w-D_8_t4zC0EHIaEs790s-sudZrb-YCKVw'),
+          'en': dict(n='PRO English', h='@proenglish1', subs='172K', banner='https://yt3.googleusercontent.com/wM_yuyM3W6YWhPe1HA0h-siybIb4aBOswPGppAFZZ9EawnvVemXj09n-nYJefHbBBNZ1p2zL')}
+try:
+    for k_, v_ in json.load(open(os.path.join(ROOT, 'data', 'canais.json'), encoding='utf-8')).items():
+        if k_ in CANAIS: CANAIS[k_].update({a: x for a, x in v_.items() if x})
+except Exception: pass
+YTI = '<svg viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#fff"/><path d="M11 5.500v9l8-4.500Z" fill="#d61f1f"/></svg>'
+def canal_card(L, r, vids=None):
+    c = CANAIS[L]; pt = L == 'pt'; yt = f'https://www.youtube.com/{c["h"]}'
+    bn = lambda w: f'{c["banner"]}=w{w}-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj'
+    sub = f'<a class="inscr" data-inscreve href="{yt}?sub_confirmation=1" target="_blank" rel="noopener">{YTI}<span>{"Inscrever-se" if pt else "Subscribe"}</span></a>'
+    foto = f'<span class="cfoto">{canal_img(L, r, 96, "", True)}</span>'
+    num = f'<p class="csubs"><b>{e(c["subs"])}</b> {"inscritos" if pt else "subscribers"}</p>'
+    if vids is None:
+        return f'<section class="panel canal mini"><span class="cban"><img loading="lazy" src="{bn(1060)}" alt="" onerror="this.remove()"></span><div class="cinfo">{foto}<h2>{e(c["n"])}</h2>{num}{sub}</div></section>'
+    ult = c.get('ultimo') or (dict(id=vids[0]['id'], t=vids[0]['t']) if vids else None)
+    vd = f'<div class="cvidbox"><h3>{"Último vídeo" if pt else "Latest video"}</h3><div class="cvid" data-yt="{e(ult["id"])}" data-t="{e(ult["t"])}"><button type="button" aria-label="{"Assistir: " if pt else "Watch: "}{e(ult["t"])}"><img loading="lazy" src="https://i.ytimg.com/vi/{e(ult["id"])}/hqdefault.jpg" alt=""><i></i></button></div><p>{e(ult["t"])}</p></div>' if ult else ''
+    perks = ['Moldura de fogo e cartão VIP no perfil', 'Roupas e itens de avatar só de membro', '200 pontos por mês no ranking'] if pt else ['Fire frame and VIP card on your profile', 'Avatar outfits and items just for members', '200 ranking points every month']
+    return f"""<section class="canal" aria-labelledby="canal-t"><span class="cban"><img loading="lazy" src="{bn(1707)}" alt="" onerror="this.remove()"></span><div class="cgrid"><div class="cinfo">{foto}<div><h2 id="canal-t">{e(c["n"])}</h2>{num}</div><p class="cfrase">{"Teorias, notícias e análises de Dragon Ball em vídeo, direto no YouTube." if pt else "Dragon Ball theories, news and analysis on video, right on YouTube."}</p>{sub}</div>{vd}</div>
+<div class="cmemb"><span class="cvip" aria-hidden="true"></span><div><h3>{"Membro do canal ganha aqui no site" if pt else "Channel members get this on the site"}</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in perks)}</ul></div><a class="cta ghost" href="{yt}/join" target="_blank" rel="noopener">{"Seja membro" if pt else "Become a member"}</a></div></section>"""
+
+def aside_html(L, r, canal=True):
     s = S[L]; p = P[L]
     sched = [[f'{"Episódio" if L=="pt" else "Episode"} {n}', dt.strftime('%Y-%m-%dT%H:%M:00Z')] for n, dt in EPS if dt]
     nxt = next_ep()
@@ -359,11 +382,7 @@ def aside_html(L, r):
     cd = f'''<section class="panel"><h2 class="asidehead">{e(s['nextep'])}</h2><div class="countdown"><p class="label" data-epnum>{"Episódio" if L=="pt" else "Episode"} {nxt[0]}</p><h3>Dragon Ball Super: Beerus</h3>{clock}<p>{'Crunchyroll, 13h no horário de Brasília.' if L=='pt' else 'Crunchyroll, same day as Japan.'}</p><a href="{r}{p['beerus']}">{e(s['epguide'])}</a></div></section>'''
     chars = ''.join(f'<a class="entry" href="{r}{p["char"].format(k)}"><img loading="lazy" src="{thumb(vid, "mqdefault")}" alt="" style="object-position:{POS.get(k)}"><span><b>{e(name)}</b><small>{e(dpt if L=="pt" else den)}</small></span>{ARROW}</a>' for k, name, vid, dpt, den, _ in CHARS[:6])
     ch = f'<section class="panel"><h2 class="asidehead">{e(s["chars"])}</h2>{chars}<a class="entry" href="{r}{p["chars"]}"><span><b>{"Ver todos" if L=="pt" else "See all"}</b></span>{ARROW}</a></section>'
-    if L == 'pt':
-        one = '<a class="channel" href="https://www.youtube.com/@rafapro1?sub_confirmation=1" target="_blank" rel="noopener"><span><b>Rafa PRO</b><small>Cerca de 470 mil inscritos falando de Dragon Ball</small></span><span class="yt">Inscrever</span></a>'
-    else:
-        one = '<a class="channel" href="https://www.youtube.com/@proenglish1?sub_confirmation=1" target="_blank" rel="noopener"><span><b>PRO English</b><small>About 171K subscribers talking Dragon Ball</small></span><span class="yt">Subscribe</span></a>'
-    chans = f'<section class="panel"><h2 class="asidehead">{"O canal" if L == "pt" else "The channel"}</h2><div class="channels">{one}</div></section>'
+    chans = canal_card(L, r) if canal else ''
     ev = upcoming(L)[:3]
     evh = ''.join(f'<li title="{e(x["quando"])}: {e(x["t"])}"><span class="evd">{e(x["qc"])}</span><b>{e(x["ts"])}</b></li>' for x in ev)
     calp = f'<section class="panel"><h2 class="asidehead">{"Próximas datas" if L == "pt" else "Coming up"}</h2><ul class="evmini">{evh}</ul><a class="entry" href="{r}{p["cal"]}"><span><b>{"Calendário completo" if L == "pt" else "Full calendar"}</b></span>{ARROW}</a></section>' if ev else ''
@@ -616,6 +635,7 @@ def build_lang(L):
 <section class="hoje" aria-labelledby="hoje-t" data-a-hoje><div class="hoje-t"><h2 id="hoje-t">{'Hoje na Arena' if L == 'pt' else 'Today in the Arena'}</h2><p class="hojes" data-hs></p></div><div class="hojeg">{''.join(f'<a class="hj h-{k}" data-h="{k}" data-t="{e(d)}" href="{r}{p["arena"]}#{h}"><b>{e(t)}</b><small>{e(d)}</small></a>' for k, h, t, d in ((('capsula', 'capsula', 'Cápsula diária', '10 a 80 pontos'), ('batalha', 'batalha', 'Batalha do dia', 'Vote em quem vence'), ('guerreiro', 'guerreiro', 'Quem é esse guerreiro?', 'Até 20 pontos'), ('esfera', 'esferas', 'Esfera do dia', 'Ache no site')) if L == 'pt' else (('capsula', 'capsula', 'Daily capsule', '10 to 80 points'), ('batalha', 'batalha', 'Battle of the day', 'Vote for the winner'), ('guerreiro', 'guerreiro', 'Who is this fighter?', 'Up to 20 points'), ('esfera', 'esferas', 'Ball of the day', 'Find it on the site'))))}</div></section>
 {ad(L, 'wide')}
 <section>{sectitle(s['latestnews'], (s['more_news'], r + p['news']))}<div class="cards">{cards}</div></section>
+{canal_card(L, r, an)}
 <section class="hcom" aria-labelledby="hcom-t"><div class="hct"><h2 id="hcom-t">{'Monte seu guerreiro' if L == 'pt' else 'Build your fighter'}</h2><p>{'Crie seu avatar, comente, jogue os quizzes e suba no ranking. Os três primeiros e os assinantes do canal ganham moldura, cartão e roupas exclusivas.' if L == 'pt' else 'Create your avatar, comment, play the quizzes and climb the ranking. The top three and channel members get exclusive frames, cards and outfits.'}</p><div class="crow"><a class="cta" href="{r}{p['avatar']}">{'Montar meu avatar' if L == 'pt' else 'Build my avatar'}</a><a class="cta ghost" href="{r}{p['ranking']}">{'Ver o ranking' if L == 'pt' else 'See the ranking'}</a></div></div><img src="{r}assets/comunidade.webp" width="1157" height="558" loading="lazy" alt=""></section>
 <section>{sectitle('Explore o universo Dragon Ball' if L == 'pt' else 'Explore the Dragon Ball universe')}<div class="wikigrid small explore3">{explore_home}</div></section>
 <section>{sectitle(s['newvideos'], (s['allvideos'], r + p['videos']))}<div class="cards four">{''.join(vid_card(v, L) for v in an[:12])}</div></section>
@@ -628,7 +648,7 @@ def build_lang(L):
     body += ad(L, 'wide')
     if SHORTS[L]:
         body += f'''<section>{sectitle(s['shorts'], (('Ver todos os shorts' if L == 'pt' else 'See all shorts'), r + p['videos'] + '?formato=shorts'))}<p class="notice fan">{e(s['shorts_note'])}</p><div class="shorts">{''.join(short_card(v, L) for v in SHORTS[L][:12])}</div></section>'''
-    html_ = page(L, 'home', path, '', s['site_desc'], body, po['home'], aside_html(L, r), og_img=thumb(imgid(tops[0], L), 'maxresdefault'))
+    html_ = page(L, 'home', path, '', s['site_desc'], body, po['home'], aside_html(L, r, False), og_img=thumb(imgid(tops[0], L), 'maxresdefault'))
     html_ = html_.replace('<div class="layout wrap">', f'<div class="scenes" aria-label="{e(s["scenes"])}"><div class="track">{scenes}{scenes}</div></div><div class="layout wrap">', 1)
     write(path, html_)
 

@@ -296,3 +296,9 @@ Versão 39 (Arena):
 * Avatar, moldura, emblema e nome mudam em todo o site, inclusive em comentários antigos, em até 45 segundos ou ao voltar para a aba.
 * Fotos do Sobre: a do canal vem do YouTube e muda sozinha. A do Izael fica em build/data/equipe.json, campo "foto" (o Instagram não deixa outro site buscar a foto automaticamente).
 * O site pode ser instalado como aplicativo no celular (manifest.webmanifest e sw.js, criados pelo build.py).
+
+Versão 40 (teletransporte e cartão do canal):
+* Uma transição só, rápida, na chegada e na troca de página. Cada área tem um detalhe: comunidade (explosão de ki), quiz (visor medindo o poder), ranking (sete esferas acendendo) e Arena (choque de energia). Quem desliga animações no aparelho ou no painel de acessibilidade não vê.
+* Cartão do canal na capa e na lateral: banner, foto, inscritos, último vídeo, inscrição e o que o membro ganha. O GitHub atualiza os números e o vídeo a cada 3 horas; se o YouTube não responder, valem os valores fixos de CANAIS no build.py.
+* Instagram do Izael no Sobre (build/data/equipe.json).
+* Não tem SQL novo nesta versão. O último é o atualizacao-v39.sql.

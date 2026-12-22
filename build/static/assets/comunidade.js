@@ -552,6 +552,8 @@
       });
   }
 
+  // um guerreiro só no palco, que vai trocando de visual (assets/av/ab-*.webp)
+  function troca(){ return '<span class="troca">' + ['noticias', 'comunidade', 'sagas', 'anime'].map(function(k){ return '<img src="' + ROOT + 'assets/av/ab-' + k + '.webp" alt="" width="600" height="558">'; }).join('') + '</span>'; }
   // janela da chegada: só para quem nunca entrou neste aparelho; fechou, só volta depois de 3 dias
   function chegada(quem){
     if(!sb || me || document.querySelector('.cheg,dialog[open]') || document.getElementById('entrar') || /(privacidade|privacy|termos|terms|contato|contact|direitos-autorais|copyright)/.test(location.pathname)) return;
@@ -561,14 +563,14 @@
     }catch(_){}
     var H = document.documentElement; if(/(^| )(carrega|fecha|abre|indo)( |$)/.test(H.className)){ setTimeout(function(){ chegada(quem); }, 350); return; }
     var cel = matchMedia('(max-width:760px)').matches, d = document.createElement('dialog'); d.className = 'cheg' + (cel ? ' folha' : ''); d.setAttribute('aria-labelledby', 'cheg-t');
-    d.innerHTML = '<button type="button" class="fx" aria-label="' + (PT ? 'Fechar' : 'Close') + '">×</button><div class="cheg-a" aria-hidden="true"><i></i><i></i><img src="' + ROOT + 'assets/comunidade.webp" alt="" width="1157" height="558"></div>' +
+    d.innerHTML = '<button type="button" class="fx" aria-label="' + (PT ? 'Fechar' : 'Close') + '">×</button><div class="cheg-a" aria-hidden="true"><i></i><i></i>' + troca() + '</div>' +
       '<div class="cheg-f"><h2 id="cheg-t">' + (quem ? (PT ? esc(quem) + ' chamou você para a luta' : esc(quem) + ' called you to the fight') : (PT ? 'Crie o seu guerreiro' : 'Create your fighter')) + '</h2><p>' + (quem ? (PT ? 'Crie a conta, faça a lição em 3 dias diferentes e ganhe 30 pontos.' : 'Sign up, do the lesson on 3 different days and get 30 points.') : (PT ? 'A conta é grátis. Monte o seu avatar, faça a lição do dia e abra uma cápsula com prêmio.' : 'It is free. Build your avatar, do the daily lesson and open a capsule with a prize.')) + '</p>' +
       '<button type="button" class="cta cheg-b">' + (PT ? 'Criar conta grátis' : 'Create a free account') + '</button><form class="authform" novalidate data-up>' + google() + field('up-nick', TX.nick, 'text', 'nickname', ' maxlength="24"') + field('up-mail', TX.email, 'email', 'email') + field('up-pw', TX.pw + (PT ? ' (8 caracteres ou mais)' : ' (8 characters or more)'), 'password', 'new-password') + consent('up-ok') + '<button type="submit" class="cta">' + TX.tsignup + '</button><p class="cmsg" role="status"></p></form>' +
       '<p class="cheg-l">' + (PT ? 'Já tem conta?' : 'Already have an account?') + ' <a href="' + loginUrl() + '">' + TX.tlogin + '</a></p></div>';
     document.body.appendChild(d);
     function fecha(){ try{ localStorage.setItem('pdh-chegada', Date.now()); }catch(_){} if(d.open) d.close(); d.remove(); }
-    var troca = false; d.addEventListener('close', function(){ if(troca){ troca = false; return; } fecha(); }); d.querySelector('.fx').addEventListener('click', fecha); d.addEventListener('click', function(e){ if(e.target === d && !cel) fecha(); });
-    d.querySelector('.cheg-b').addEventListener('click', function(){ troca = true; d.close(); d.classList.add('aberta'); d.showModal(); d.querySelector('#up-nick').focus(); });
+    var abrindo = false; d.addEventListener('close', function(){ if(abrindo){ abrindo = false; return; } fecha(); }); d.querySelector('.fx').addEventListener('click', fecha); d.addEventListener('click', function(e){ if(e.target === d && !cel) fecha(); });
+    d.querySelector('.cheg-b').addEventListener('click', function(){ abrindo = true; d.close(); d.classList.add('aberta'); d.showModal(); d.querySelector('#up-nick').focus(); });
     var g = d.querySelector('[data-google]'); if(g) g.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: new URL(ROOT + CFG.profile, location.href).href}}); });
     cadastro(d.querySelector('[data-up]'), function(){ location.href = ROOT + CFG.avatar; });
     if(cel) d.show(); else d.showModal();

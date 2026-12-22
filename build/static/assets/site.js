@@ -35,7 +35,6 @@
     var demora = setTimeout(function(){ H.classList.add('carrega'); }, 1300);   // página demorou: entra a tela de carregamento
     setTimeout(function(){ clearTimeout(demora); H.classList.remove('indo', 'carrega', 't-com', 't-lang'); }, 9000);
   });
-  addEventListener('load', function(){ setTimeout(function(){ if(!SEMMOV) new Image().src = ((window.PDH || {}).root || '') + 'assets/comunidade.webp'; }, 1500); });
   addEventListener('pageshow', function(e){ if(e.persisted) H.classList.remove('indo', 'carrega', 'fecha', 'abre', 't-com', 't-lang'); });
   // inscrição no canal: abre a confirmação do YouTube em uma janelinha, sem tirar a pessoa do site
   document.addEventListener('click', function(e){

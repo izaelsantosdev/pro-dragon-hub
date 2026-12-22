@@ -332,3 +332,4 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Topo: guerreiro maior e menu com retrato, aberto embaixo do botão. Capa: faixa com o guerreiro de quem entrou.
 * Janela de criar conta na chegada, só para quem nunca entrou naquele aparelho. Fechou, só volta depois de 3 dias. No celular é uma faixa embaixo, porque o Google penaliza janela que cobre a página inteira.
 * Troca de idioma com confirmação. Transições próprias para a comunidade e para o idioma; o resto segue com a esfera.
+* Abertura em cena 3D em todas as seções (Notícias, Anime, Mangá, Jogos, Colecionáveis, Teorias, Guias, Personagens, Sagas, Enciclopédia, Vídeos, Calendário, Quiz, Arena, Ranking e Comunidade), cada uma com a sua cor e o seu guerreiro. A lista fica em `CENAS`, no `build.py`, e as imagens são `av/ab-*.webp`.

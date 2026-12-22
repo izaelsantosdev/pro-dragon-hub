@@ -227,7 +227,7 @@ FLAG_US = ('<svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><defs><clip
   '<g clip-path="url(#fc-uk)"><rect x="16" width="16" height="32" fill="#012169"/><path d="M16 4 32 28M32 4 16 28" stroke="#fff" stroke-width="4"/><path d="M16 4 32 28M32 4 16 28" stroke="#c8102e" stroke-width="1.4"/><path d="M24 0v32M16 16h16" stroke="#fff" stroke-width="5"/><path d="M24 0v32M16 16h16" stroke="#c8102e" stroke-width="3"/></g>'
   '</g>' + GLOSS + '</svg>')
 # tela de carregamento (desenho próprio: cânion em camadas e a esfera voando) e a esfera que fecha e abre as páginas
-def WCOM(L): return f'<span class="w-com"><i></i><i></i><i></i><b>{"Comunidade" if L == "pt" else "Community"}</b><em></em></span>'
+def WCOM(L): return f'<span class="w-com"><i></i><i></i><i></i>{"".join(f'<svg viewBox="0 0 200 150" aria-hidden="true"><path d="{d}"/><text x="100" y="88">{t}</text></svg>' for d, t in (("M100 12c50 0 88 25 88 58s-38 58-88 58c-9 0-18-1-26-3L38 144l8-31C25 102 12 87 12 70 12 37 50 12 100 12Z", "HAAA!"), ("M100 12c50 0 88 25 88 58 0 17-13 32-34 43l8 31-36-19c-8 2-17 3-26 3-50 0-88-25-88-58s38-58 88-58Z", "?!"), ("M100 12c50 0 88 25 88 58s-38 58-88 58c-9 0-18-1-26-3L38 144l8-31C25 102 12 87 12 70 12 37 50 12 100 12Z", "KAAA!"), ("M100 12c50 0 88 25 88 58 0 17-13 32-34 43l8 31-36-19c-8 2-17 3-26 3-50 0-88-25-88-58s38-58 88-58Z", "!!!")))}<b>{"Comunidade" if L == "pt" else "Community"}</b></span>'
 def WLANG(L):
     eu, ou = (FLAG_BR, FLAG_US) if L == 'pt' else (FLAG_US, FLAG_BR); nm = ('Português', 'English') if L == 'pt' else ('English', 'Português')
     return f'<span class="w-lang"><i></i><i></i><span class="moeda">{eu.replace("fc-", "wa-")}{ou.replace("fc-", "wb-")}</span><b>{nm[0]}</b><b>{nm[1]}</b></span>'
@@ -240,6 +240,20 @@ BOLT = '<svg class="ico" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z
 def sectitle(text, more=None, ballz=True):
     m = f'<a class="more" href="{more[1]}">{e(more[0])}</a>' if more else ''
     return f'<div class="sectiontitle"><h2>{e(text)}</h2><span class="rule" aria-hidden="true"></span>{BALLS if ballz and not more else ""}{m}</div>'
+
+# abertura em cena das seções: chave da página -> (imagem do palco, cor do cenário). As imagens ab-*.webp são desenho próprio
+CENAS = dict(news=('noticias', '#ffa51c'), anime=('anime', '#2f9dff'), manga=('manga', '#aab4dd'), games=('jogos', '#ff5fa8'), shop=('colecionaveis', '#ffb81c'), theories=('teorias', '#a45cff'), guides=('guias', '#5fc84a'), sagas=('sagas', '#ff4a30'), wiki=('enciclopedia', '#2fd6c0'), videos=('videos', '#ff5a3a'), cal=('calendario', '#ff8a2a'), quiz=('quiz', '#ff8a2a'), arena=('arena', '#a45cff'), ranking=('ranking', '#ffc93a'), chars=('personagens', '#ff7a2a'), community=('comunidade', '#3f7dff'))
+def cena(L, path, body, r):
+    k = next((k for k in CENAS if P[L][k] == path), None)
+    m = k and re.match(r'\s*<div class="pagehead">\s*<div class="sectiontitle"><h[12]>(.*?)</h[12]>.*?</div>(?:<p>(.*?)</p>)?\s*</div>', body, re.S)
+    if not m: return '', body
+    img, cor = CENAS[k]; t, tx, ex, resto = m[1], m[2] or '', '', body[m.end():]
+    f = re.match(r'\s*<section class="fhero".*?<p>(.*?)</p></div>(<dl.*?</dl>)</section>', resto, re.S)
+    if f: tx, ex, resto = f[1], f[2], resto[f.end():]
+    w, h = (700, 550) if img == 'arena' else (700, 517) if img == 'colecionaveis' else (600, 477) if img == 'quiz' else (600, 558) if img else (1157, 558)
+    src = f'assets/av/ab-{img}.webp' if img else 'assets/comunidade.webp'
+    return (f'<section class="cab{"" if img else " turma"}" aria-labelledby="cab-t" style="--cor:{cor};--n:{max(map(len, t.split()))};--vai:-{list(CENAS).index(k) * 173}px"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div>'
+      f'<div class="cab-t"><h1 id="cab-t">{t}</h1>{f"<p>{tx}</p>" if tx else ""}{ex}</div><img src="{r}{src}" alt="" width="{w}" height="{h}" fetchpriority="high"></section>'), resto
 
 # ---------------------------------------------------------------- moldura
 def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, extra_head='', scripts='', alt_ok=True):
@@ -271,7 +285,8 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
         crumbs_ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "PRO Dragon Hub", "url": f"{DOMAIN}/{path}", "inLanguage": 'pt-BR' if L == 'pt' else 'en',
             "potentialAction": {"@type": "SearchAction", "target": f"{DOMAIN}/{p['search']}?q={{search_term_string}}", "query-input": "required name=search_term_string"},
             "publisher": {"@type": "Organization", "name": "PRO Dragon Hub", "logo": f"{DOMAIN}/assets/logo.png", "sameAs": ["https://www.youtube.com/@rafapro1", "https://www.youtube.com/@proenglish1"]}}, ensure_ascii=False) + '</script>'
-    layout = f'<div class="layout wrap"><main id="conteudo">{body}</main><aside>{aside}</aside></div>' if aside else f'<div class="layout single wrap"><main id="conteudo">{body}</main></div>'
+    cab, body = cena(L, path, body, r)
+    layout = f'<div class="layout wrap">{cab}<main id="conteudo">{body}</main><aside>{aside}</aside></div>' if aside else f'<div class="layout single wrap">{cab}<main id="conteudo">{body}</main></div>'
     modal = f'''<dialog id="videoModal" aria-label="{e(s['watch'])}"><div class="dhead"><span>PRO Dragon Hub</span><button class="close" type="button" aria-label="Fechar">×</button></div><div class="player"></div><div class="dfoot"><h3></h3><span class="fanflag" hidden>{e(s['fan'])}</span><div class="dbtns"><a class="cta dread" href="#" hidden></a><a class="cta ghost" target="_blank" rel="noopener" href="#">{e(s['fullyt'])}</a></div></div><div class="ad dad" data-lazy-ad role="complementary" aria-label="{e(s['ad'])}">{e(s['ad'])}</div></dialog>'''
     return f'''<!doctype html>
 <html lang="{'pt-BR' if L == 'pt' else 'en'}">
@@ -286,7 +301,6 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <link rel="icon" href="{r}assets/favicon.png"><link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png"><link rel="manifest" href="{r}manifest.webmanifest"><meta name="theme-color" content="#0B1026">
 <link rel="preconnect" href="https://i.ytimg.com"><link rel="preload" href="{r}assets/fonts/bangers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/site.css">
-{'<link rel="preload" as="image" type="image/webp" href="' + r + 'assets/comunidade.webp">' if path == p['community'] else ''}
 {extra_head}{crumbs_ld}{GA}
 <script>try{{(function(){{var d=document.documentElement,c=d.classList,S=sessionStorage,q=(S.getItem('pdh-vt')||'').split('|'),v=+q[0],n=!S.getItem('pdh-on'),i=Date.now(),x;S.removeItem('pdh-vt');S.setItem('pdh-on',1);if(matchMedia('(prefers-reduced-motion:reduce)').matches||JSON.parse(localStorage.getItem('pdh-a11y')||'{{}}').motion)return;function abre(){{if(q[1])c.add('t-'+q[1]);c.add('abre');requestAnimationFrame(function(){{setTimeout(function(){{c.remove('abre','t-com','t-lang')}},q[1]?1100:800)}})}}if(v&&i-v<15000)return abre();if(!n)return;c.add('carrega');for(var k=0;k<3;k++)new Image().src='{r}assets/av/canion'+k+'.webp';function fim(){{if(x)return;x=1;setTimeout(function(){{c.add('fecha');setTimeout(function(){{c.remove('carrega','fecha');abre()}},380)}},Math.max(0,{1500 if path == p['home'] else 1000}-(Date.now()-i)))}}document.addEventListener('readystatechange',fim);setTimeout(fim,2300)}})()}}catch(e){{}}</script>
 </head>
@@ -659,7 +673,7 @@ def build_lang(L):
 {ad(L, 'wide')}
 <section>{sectitle(s['fanvids'], (s['allvideos'], r + p['videos'] + '?tipo=fa'))}<p class="notice fan">{e(s['fan'])}</p><div class="cards four">{''.join(vid_card(v, L) for v in fa[:4])}</div></section>'''
     if SHORTS[L]: body += f'''<section>{sectitle(s['shorts'], (('Ver todos os shorts' if L == 'pt' else 'See all shorts'), r + p['videos'] + '?formato=shorts'))}<p class="notice fan">{e(s['shorts_note'])}</p><div class="shorts">{''.join(short_card(v, L) for v in SHORTS[L][:6])}</div></section>'''
-    body += f'''<section class="hcom" aria-labelledby="hcom-t"><div class="hct"><h2 id="hcom-t">{'Monte seu guerreiro' if L == 'pt' else 'Build your fighter'}</h2><p>{'Crie seu avatar, comente, jogue os quizzes e suba no ranking. Os três primeiros e os assinantes do canal ganham moldura, cartão e roupas exclusivas.' if L == 'pt' else 'Create your avatar, comment, play the quizzes and climb the ranking. The top three and channel members get exclusive frames, cards and outfits.'}</p><div class="crow"><a class="cta" href="{r}{p['avatar']}">{'Montar meu avatar' if L == 'pt' else 'Build my avatar'}</a><a class="cta ghost" href="{r}{p['ranking']}">{'Ver o ranking' if L == 'pt' else 'See the ranking'}</a></div></div><img src="{r}assets/comunidade.webp" width="1157" height="558" loading="lazy" alt=""></section><section class="cmhome" data-cm-home hidden>{sectitle(("Destaques da comunidade" if L == "pt" else "Community highlights"), (("Ver o ranking" if L == "pt" else "See the ranking"), r + p['ranking']))}<div class="cmhgrid"></div></section>'''
+    body += f'''<section class="hcom" aria-labelledby="hcom-t"><div class="hct"><h2 id="hcom-t">{'Monte seu guerreiro' if L == 'pt' else 'Build your fighter'}</h2><p>{'Crie seu avatar, comente, jogue os quizzes e suba no ranking. Os três primeiros e os assinantes do canal ganham moldura, cartão e roupas exclusivas.' if L == 'pt' else 'Create your avatar, comment, play the quizzes and climb the ranking. The top three and channel members get exclusive frames, cards and outfits.'}</p><div class="crow"><a class="cta" href="{r}{p['avatar']}">{'Montar meu avatar' if L == 'pt' else 'Build my avatar'}</a><a class="cta ghost" href="{r}{p['ranking']}">{'Ver o ranking' if L == 'pt' else 'See the ranking'}</a></div></div><span class="troca">{"".join(f'<img src="{r}assets/av/ab-{k_}.webp" width="600" height="558" loading="lazy" alt="">' for k_ in ("noticias", "comunidade", "sagas", "anime"))}</span></section><section class="cmhome" data-cm-home hidden>{sectitle(("Destaques da comunidade" if L == "pt" else "Community highlights"), (("Ver o ranking" if L == "pt" else "See the ranking"), r + p['ranking']))}<div class="cmhgrid"></div></section>'''
     if POSTS[L]: body += f'''<section>{sectitle(("Mural do canal" if L == "pt" else "From the channel community"), (("Ver o mural" if L == "pt" else "See all posts"), r + p['posts']))}<div class="posts">{''.join(post_card(x, L) for x in POSTS[L][:4])}</div></section>'''
     body += ad(L, 'wide') + f'''<section>{sectitle('Explore o universo Dragon Ball' if L == 'pt' else 'Explore the Dragon Ball universe')}<div class="wikigrid small explore3">{explore_home}</div></section>'''
     html_ = page(L, 'home', path, '', s['site_desc'], body, po['home'], aside_html(L, r, False), og_img=thumb(imgid(tops[0], L), 'maxresdefault'))

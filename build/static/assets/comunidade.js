@@ -67,7 +67,11 @@
   var BAD = /\b(porra|caralho|buceta|puta|puto|viad[oa]|fdp|arrombad[oa]|desgra[cç]ad[oa]|vagabund[oa]|cuz[aã]o|fuck|shit|bitch|cunt|nigg|fag|retard)/i;
 
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  function level(p){ var cur = LEVELS[0], nxt = null; for(var i = 0; i < LEVELS.length; i++){ if(p >= LEVELS[i][0]){ cur = LEVELS[i]; nxt = LEVELS[i + 1] || null; } } return {name: PT ? cur[1] : cur[2], min: cur[0], next: nxt ? nxt[0] : null}; }
+  // administrador: nível próprio, acima dos seis, sem depender de pontos. 1e9 é só a marca interna
+  var ADM = 1e9, NV = LEVELS.concat([[ADM, 'Rei de Tudo', 'Omni-King']]);
+  var MAXA = PT ? 'O nível mais alto. Só administradores chegam aqui.' : 'The highest level. Only admins get here.', INF = PT ? 'Poder infinito' : 'Infinite power';
+  function poder(p){ return p && p.admin ? ADM : (p && p.pontos) || 0; }
+  function level(p){ if(p >= ADM) return {name: PT ? NV[6][1] : NV[6][2], min: 0, next: null, adm: true}; var cur = LEVELS[0], nxt = null; for(var i = 0; i < LEVELS.length; i++){ if(p >= LEVELS[i][0]){ cur = LEVELS[i]; nxt = LEVELS[i + 1] || null; } } return {name: PT ? cur[1] : cur[2], min: cur[0], next: nxt ? nxt[0] : null}; }
   function num(n){ return Number(n || 0).toLocaleString(PT ? 'pt-BR' : 'en-US'); }
   function ago(d){ var s = (Date.now() - new Date(d).getTime()) / 1000; if(s < 60) return TX.ago[0]; if(s < 3600) return TX.ago[1].replace('{n}', Math.floor(s / 60)); if(s < 86400) return TX.ago[2].replace('{n}', Math.floor(s / 3600)); if(s < 86400 * 30) return TX.ago[3].replace('{n}', Math.floor(s / 86400)); return new Date(d).toLocaleDateString(PT ? 'pt-BR' : 'en-US'); }
   function avById(k){ var A = window.AVATARES || []; for(var i = 0; i < A.length; i++) if(A[i].k === k) return A[i]; return A[0] || null; }
@@ -98,14 +102,14 @@
   // emblema em 3D (assets/av/emb-*.webp); vai dentro de um svg para herdar os tamanhos que o site já usa
   function emb3(n){ return '<svg viewBox="0 0 24 24" class="e3"><image href="' + ROOT + 'assets/av/emb-' + n + '.webp" width="24" height="24"/></svg>'; }
   function lvIcon(i){ return emb3('n' + i); }
-  function lvIndex(pts){ var k = 0; for(var i = 0; i < LEVELS.length; i++) if((pts || 0) >= LEVELS[i][0]) k = i; return k; }
+  function lvIndex(pts){ if(pts >= ADM) return 6; var k = 0; for(var i = 0; i < LEVELS.length; i++) if((pts || 0) >= LEVELS[i][0]) k = i; return k; }
   var TOP = {}, TOPOK = false, topReady = null;
   function loadTop(){ if(!topReady) topReady = sb.rpc('top_geral').then(function(r){ (r.data || []).forEach(function(x){ TOP[x.id] = x.pos; }); TOPOK = !r.error; }, function(){}); return topReady; }
   function selo(cls, icon, label, chip){ return chip ? '<span class="schip ' + cls + '" title="' + esc(label) + '"><span class="selo">' + icon + '</span><b>' + esc(chip) + '</b><span class="vh">' + esc(label) + '</span></span>' : '<span class="selo ' + cls + '" title="' + esc(label) + '">' + icon + '<span class="vh">' + esc(label) + '</span></span>'; }
   function selos(p, big){
     if(!p) return '';
-    var h = '', li = lvIndex(p.total != null ? p.total : p.pontos), pos = TOP[p.id];
-    var lvn = PT ? LEVELS[li][1] : LEVELS[li][2];
+    var h = '', li = lvIndex(p.admin ? ADM : p.total != null ? p.total : p.pontos), pos = TOP[p.id];
+    var lvn = PT ? NV[li][1] : NV[li][2];
     var q = escolha(p), tem = function(k){ return !q || q === k; };
     if(p.admin && tem('adm')) h += selo('s-adm', emb('adm'), TX2.admin, 'ADMIN');
     if(p.apoiador && tem('apo')) h += selo('s-apo', emb('apo'), TX2.supporter, PT ? 'ASSINANTE' : 'MEMBER');
@@ -124,7 +128,8 @@
     {bg: 1, cor: '#ffd23f', a: {sexo: 'M', pele: 'p2', cabelo: 'h27', rosto: 'r0', roupa: 't19', calca: 'c12'}},
     {bg: 9, cor: '#ff4b3a', a: {sexo: 'M', pele: 'p2', cabelo: 'h22', rosto: 'r2', roupa: 't13', calca: 'c10'}},
     {bg: 11, cor: '#3fc4ff', a: {sexo: 'M', pele: 'p2', cabelo: 'h18', rosto: 'r1', roupa: 't8', calca: 'c13'}},
-    {bg: 4, cor: '#e9eefc', a: {sexo: 'M', pele: 'p2', cabelo: 'h21', rosto: 'r4', roupa: 't6', calca: 'c6'}}
+    {bg: 4, cor: '#e9eefc', a: {sexo: 'M', pele: 'p2', cabelo: 'h21', rosto: 'r4', roupa: 't6', calca: 'c6'}},
+    {bg: 10, cor: '#a45cff'}   // administrador
   ];
   // estrada de cada formato (3 por linha, 2 por linha e tudo em uma linha), em trechos para pintar o progresso
   var ROADS = [
@@ -134,6 +139,7 @@
   ];
   function levelMap(box, pts, p){
     if(!box) return;
+    var adm = !!(p && p.admin); if(adm) pts = 25000;
     var A = window.PDHAV, fora = pts == null, cur = fora ? -1 : lvIndex(pts), nx = LEVELS[cur + 1], falta = nx ? nx[0] - (pts || 0) : 0;
     var frac = fora || !nx ? 0 : (pts - LEVELS[cur][0]) / (nx[0] - LEVELS[cur][0]), nome = function(i){ return PT ? LEVELS[i][1] : LEVELS[i][2]; };
     var roads = ROADS.map(function(r){
@@ -150,8 +156,9 @@
         '<span class="jlab"><b><span class="jico" aria-hidden="true">' + lvIcon(i) + '</span>' + esc(nome(i)) + '</b><span class="jpts">' + num(l[0]) + ' ' + TX.points + '</span><small data-lvc="' + i + '"></small></span></li>';
     }).join('');
     var topo = fora ? '<p>' + (PT ? 'Entre, comente, jogue os quizzes e veja o seu guerreiro andar por este mapa.' : 'Sign in, comment, play the quizzes and watch your fighter move across this map.') + '</p><button type="button" class="cta" data-login>' + TX.signin + '</button>' :
-      '<div class="jnow"><span>' + (PT ? 'Nível atual' : 'Current level') + '</span><b>' + esc(nome(cur)) + '</b></div><div class="jgo"><div class="jgobar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(nx ? frac * 100 : 100) + '" aria-label="' + (PT ? 'Progresso até o próximo nível' : 'Progress to the next level') + '"><i style="width:' + (nx ? Math.max(3, frac * 100) : 100) + '%"></i></div><p>' + (nx ? (PT ? 'Faltam <b>' + num(falta) + ' pontos</b> para ' : '<b>' + num(falta) + ' points</b> to ') + esc(nome(cur + 1)) : TX.max) + '</p></div>';
+      '<div class="jnow"><span>' + (PT ? 'Nível atual' : 'Current level') + '</span><b>' + esc(adm ? NV[6][PT ? 1 : 2] : nome(cur)) + '</b></div><div class="jgo"><div class="jgobar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(nx ? frac * 100 : 100) + '" aria-label="' + (PT ? 'Progresso até o próximo nível' : 'Progress to the next level') + '"><i style="width:' + (nx ? Math.max(3, frac * 100) : 100) + '%"></i></div><p>' + (nx ? (PT ? 'Faltam <b>' + num(falta) + ' pontos</b> para ' : '<b>' + num(falta) + ' points</b> to ') + esc(nome(cur + 1)) : adm ? MAXA : TX.max) + '</p></div>';
     box.classList.add('jbox');
+    if('IntersectionObserver' in window) setTimeout(function(){ var jm = box.querySelector('.jmap'); if(jm) new IntersectionObserver(function(l){ jm.classList.toggle('vis', l[0].isIntersecting); }).observe(jm); }, 0);
     box.innerHTML = '<div class="jmap"><div class="jhead' + (fora ? ' fora' : '') + '"><h3>' + TX2.map + '</h3>' + topo + '</div><div class="jfield">' + roads + '<ol class="jstops">' + lis + '</ol></div></div>';
     sb.rpc('niveis').then(function(r){ (r.data || []).forEach(function(x){ var el = box.querySelector('[data-lvc="' + x.nivel + '"]'); if(el) el.textContent = x.total ? (x.total == 1 ? TX2.mapuser1 : TX2.mapusers.replace('{n}', num(x.total))) : TX2.mapnone; }); }, function(){});
   }
@@ -180,7 +187,7 @@
     var today = new Date().toISOString().slice(0, 10);
     var visit = Promise.resolve(), antes = myProf;
     try{ if(localStorage.getItem('pdh-visita-' + me.id) !== today){ visit = sb.rpc('marcar_visita').then(function(){ localStorage.setItem('pdh-visita-' + me.id, today); }, function(){}); } }catch(_){}
-    return visit.then(function(){ return sb.from('profiles').select('*').eq('id', me.id).maybeSingle(); }).then(function(r){ myProf = r.data || {id: me.id, apelido: '', pontos: 0}; if(r.data) comemora(antes); });
+    return visit.then(function(){ return sb.from('profiles').select('*').eq('id', me.id).maybeSingle(); }).then(function(r){ myProf = r.data || {id: me.id, apelido: '', pontos: 0}; if(r.data) comemora(antes); if(r.data && window.PDHAV && window.PDHAV.guarda) setTimeout(function(){ if(myProf) window.PDHAV.guarda(cfgDe(myProf)); }, 1800); });
   }
   // ganhou ponto: o número sobe de onde a pessoa clicou. Passou de nível: o guerreiro aparece no palco com a cor nova
   var TOQUE = null; document.addEventListener('pointerdown', function(e){ TOQUE = {x: e.clientX, y: e.clientY, t: Date.now()}; }, {passive: true, capture: true});
@@ -195,13 +202,13 @@
     if(r && r.bottom > 0) setTimeout(function(){ hb.classList.add('pulsa'); setTimeout(function(){ hb.classList.remove('pulsa'); }, 500); }, 850);
   }
   function subiu(i){
-    var d = document.createElement('dialog'); d.className = 'subiu'; d.style.setProperty('--cor', STOPS[i].cor); d.setAttribute('aria-labelledby', 'sub-t');
+    var d = document.createElement('dialog'); d.className = 'subiu n' + i; d.style.setProperty('--cor', STOPS[i].cor); d.setAttribute('aria-labelledby', 'sub-t');
     d.innerHTML = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="luta" aria-hidden="true"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + i + '.webp" alt="" width="1120" height="500"><span class="pfig">' + inteiro(myProf) + '</span></div><div class="sub-t"><p>' + (PT ? 'Você subiu de nível' : 'You leveled up') + '</p><h2 id="sub-t">' + lvIcon(i) + esc(PT ? LEVELS[i][1] : LEVELS[i][2]) + '</h2><div class="crow"><button type="button" class="cta">' + (PT ? 'Continuar' : 'Keep going') + '</button><a class="cta ghost" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a></div></div>';
     document.body.appendChild(d); d.addEventListener('close', function(){ d.remove(); }); d.querySelector('button').addEventListener('click', function(){ d.close(); }); d.addEventListener('click', function(e){ if(e.target === d) d.close(); }); d.showModal();
   }
   function comemora(antes){
     if(!antes || !myProf || antes.id !== myProf.id) return; var n = (myProf.pontos || 0) - (antes.pontos || 0); if(n <= 0) return; ganho(n);
-    var x = lvIndex(antes.pontos || 0), y = lvIndex(myProf.pontos || 0); if(y > x) setTimeout(function(){ if(!document.querySelector('dialog[open]')) subiu(y); }, calmo() ? 0 : 1300);
+    var x = lvIndex(poder(antes)), y = lvIndex(poder(myProf)); if(y > x) setTimeout(function(){ if(!document.querySelector('dialog[open]')) subiu(y); }, calmo() ? 0 : 1300);
   }
   var refreshers = [];
   window.addEventListener('pageshow', function(e){ if(e.persisted && sb && me) loadMe().then(refreshAll); });
@@ -215,7 +222,7 @@
     if(!hb) return;
     hb.hidden = false;
     if(myProf){
-      var lv = level(myProf.pontos || 0);
+      var lv = level(poder(myProf));
       hb.innerHTML = avatar(myProf, 'big hav') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo();
       hb.setAttribute('aria-label', (myProf.apelido || '') + ' ' + lv.name + ((window.PDHArena && window.PDHArena.of) ? ' ' + window.PDHArena.of.n + (PT ? ' dias seguidos' : ' days in a row') : '') + ', ' + TX.myprofile);
       hb.classList.add('on');
@@ -232,8 +239,8 @@
       if(!myProf){ goLogin(); return; }
       if(menu){ closeMenu(); return; }
       menu = document.createElement('div'); menu.className = 'hmenu'; menu.setAttribute('role', 'menu');
-      var mlv = level(myProf.pontos || 0), mli = lvIndex(myProf.pontos || 0), mof = window.PDHArena && window.PDHArena.of;
-      menu.innerHTML = '<a role="menuitem" class="hm-p" style="--cor:' + STOPS[mli].cor + '" href="' + ROOT + CFG.profile + '"><span class="hm-f" aria-hidden="true">' + inteiro(myProf) + '</span><span class="hm-t"><b>' + esc(myProf.apelido) + '</b><span>' + lvIcon(mli) + esc(mlv.name) + '</span><i><s style="width:' + (mlv.next ? Math.max(4, Math.round((myProf.pontos - mlv.min) / (mlv.next - mlv.min) * 100)) : 100) + '%"></s></i><small>' + num(myProf.pontos) + ' ' + TX.points + (mof && mof.n ? (PT ? ', ' + mof.n + (mof.n === 1 ? ' dia seguido' : ' dias seguidos') : ', ' + mof.n + '-day streak') : '') + '</small></span></a><a role="menuitem" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a><a role="menuitem" href="' + ROOT + CFG.arena + '">Arena</a><button type="button" role="menuitem" data-avisos>' + (PT ? 'Avisos' : 'Notifications') + ' <b class="avn" data-avn hidden></b></button><a role="menuitem" href="' + ROOT + CFG.avatar + '">' + TX2.builder + '</a><a role="menuitem" href="' + ROOT + CFG.ranking + '">' + TX.ranking + '</a><button type="button" role="menuitem" data-out>' + TX.signout + '</button>';
+      var mlv = level(poder(myProf)), mli = lvIndex(poder(myProf)), mof = window.PDHArena && window.PDHArena.of;
+      menu.innerHTML = '<a role="menuitem" class="hm-p" style="--cor:' + STOPS[mli].cor + '" href="' + ROOT + CFG.profile + '"><span class="hm-f" aria-hidden="true">' + inteiro(myProf) + '</span><span class="hm-t"><b>' + esc(myProf.apelido) + '</b><span>' + lvIcon(mli) + esc(mlv.name) + '</span><i><s style="width:' + (mlv.next ? Math.max(4, Math.round((myProf.pontos - mlv.min) / (mlv.next - mlv.min) * 100)) : 100) + '%"></s></i><small>' + (myProf.admin ? INF : num(myProf.pontos) + ' ' + TX.points) + (mof && mof.n ? (PT ? ', ' + mof.n + (mof.n === 1 ? ' dia seguido' : ' dias seguidos') : ', ' + mof.n + '-day streak') : '') + '</small></span></a><a role="menuitem" href="' + ROOT + CFG.profile + '">' + TX.myprofile + '</a><a role="menuitem" href="' + ROOT + CFG.arena + '">Arena</a><button type="button" role="menuitem" data-avisos>' + (PT ? 'Avisos' : 'Notifications') + ' <b class="avn" data-avn hidden></b></button><a role="menuitem" href="' + ROOT + CFG.avatar + '">' + TX2.builder + '</a><a role="menuitem" href="' + ROOT + CFG.ranking + '">' + TX.ranking + '</a><button type="button" role="menuitem" data-out>' + TX.signout + '</button>';
       hb.parentNode.appendChild(menu); if(window.PDHArena && window.PDHArena.avisos) window.PDHArena.avisos(); hb.setAttribute('aria-expanded', 'true');
       var bx = menu.offsetParent.getBoundingClientRect(), rb = hb.getBoundingClientRect(), dir = Math.min(bx.right - rb.right, bx.right - 8 - menu.offsetWidth);   // abre alinhado com o botão, sem sair da tela
       menu.style.right = Math.max(bx.right - innerWidth + 8, dir) + 'px'; menu.style.top = rb.bottom - bx.top + 10 + 'px';
@@ -297,7 +304,7 @@
       });
     }
     function item(p, isReply){
-      var pr = p.profiles || {id:p.autor, apelido:'?'}, v = votes[p.id] || {up:0, down:0}, lv = level(pr.pontos || 0), own = me && p.autor === me.id, th = p.tipo === 'teoria' && !isReply;
+      var pr = p.profiles || {id:p.autor, apelido:'?'}, v = votes[p.id] || {up:0, down:0}, lv = level(poder(pr)), own = me && p.autor === me.id, th = p.tipo === 'teoria' && !isReply;
       var body = (th && p.titulo ? '<h4>' + esc(p.titulo) + '</h4>' : '') + '<p class="ctext">' + esc(p.texto).replace(/\n/g, '<br>') + '</p>';
       if(p.spoiler) body = '<div class="cspoil"><button type="button" class="cspbtn">' + TX.showsp + '</button><div hidden>' + body + '</div></div>';
       var acts = th ?
@@ -358,20 +365,20 @@
       if(!uid){ pf.innerHTML = '<div class="cmlogin"><p>' + TX.loginprof + '</p><button type="button" class="cta" data-login>' + TX.signin + '</button></div>'; return; }
       Promise.all([sb.from('profiles').select('*').eq('id', uid).maybeSingle(), sb.rpc('resumo_perfil', {u: uid}), sb.from('posts').select('id,tipo,titulo,texto,pagina,criado_em,resposta_a').eq('autor', uid).order('criado_em', {ascending:false}).limit(8)]).then(function(R){
         var p = R[0].data; if(!p){ pf.innerHTML = '<p>' + TX.notfound + '</p>'; return; }
-        var st = (R[1].data && R[1].data[0]) || {}, rec = R[2].data || [], lv = level(p.pontos || 0), own = me && me.id === uid;
+        var st = (R[1].data && R[1].data[0]) || {}, rec = R[2].data || [], lv = level(poder(p)), own = me && me.id === uid;
         var prog = lv.next ? Math.round((p.pontos - lv.min) / (lv.next - lv.min) * 100) : 100;
         var fav = avById(p.favorito);
-        var bd = [[1, PT ? 'Primeiro comentário' : 'First comment', st.comentarios >= 1], [2, PT ? 'Primeira teoria' : 'First theory', st.teorias >= 1], [3, PT ? '10 de 10 no teste' : '10 out of 10 on the quiz', st.melhor_quiz === 10], [4, PT ? 'Nível Super Saiyajin' : 'Super Saiyan level', p.pontos >= 2000], [5, PT ? '25 comentários' : '25 comments', st.comentarios >= 25], [6, PT ? '100 curtidas recebidas' : '100 likes received', st.curtidas >= 100], [7, PT ? 'Instinto Superior' : 'Ultra Instinct', p.pontos >= 25000]];
-        var pos = TOP[p.id], li = lvIndex(p.pontos || 0), A = window.PDHAV;
+        var bd = [[1, PT ? 'Primeiro comentário' : 'First comment', st.comentarios >= 1], [2, PT ? 'Primeira teoria' : 'First theory', st.teorias >= 1], [3, PT ? '10 de 10 no teste' : '10 out of 10 on the quiz', st.melhor_quiz === 10], [4, PT ? 'Nível Super Saiyajin' : 'Super Saiyan level', poder(p) >= 2000], [5, PT ? '25 comentários' : '25 comments', st.comentarios >= 25], [6, PT ? '100 curtidas recebidas' : '100 likes received', st.curtidas >= 100], [7, PT ? 'Instinto Superior' : 'Ultra Instinct', poder(p) >= 25000]];
+        var pos = TOP[p.id], li = lvIndex(poder(p)), A = window.PDHAV;
         var role = papel(p);
         var roleTxt = {adm: PT ? 'Administrador do PRO Dragon Hub' : 'PRO Dragon Hub administrator', apo: PT ? 'Assinante do canal' : 'Channel member', t1: PT ? 'Campeão do ranking geral' : 'All-time ranking champion', t2: PT ? 'Vice-campeão do ranking geral' : 'Runner-up in the all-time ranking', t3: PT ? 'Terceiro lugar no ranking geral' : 'Third place in the all-time ranking', fan: PT ? 'Guerreiro da comunidade' : 'Community fighter'}[role];
-        var card = '', S = STOPS[li], nx = STOPS[li + 1], nn = LEVELS[li + 1], AR = window.PDHArena || {};
+        var card = '', S = STOPS[li], nx = li < 5 ? STOPS[li + 1] : null, nn = LEVELS[li + 1], AR = window.PDHArena || {};
         role = papelC(p);
         if(A && A.svg){
           var ac = cfgDe(p), al = TX2.abAlt.replace('{n}', p.apelido);
           card = '<div class="mcard mc-' + role + '"><div class="mwin">' + A.svg(ac, {bust: true, big: true, label: al}) + '</div><span class="mfr" aria-hidden="true"></span>' +
             '<p class="mname" style="--n:' + Math.max(6, p.apelido.length) + '" aria-hidden="true">' + esc(p.apelido) + '</p>' +
-            '<div class="mpan" aria-hidden="true"><span class="mlv">' + lvIcon(li) + '<b>' + esc(lv.name) + '</b></span><span class="mpt">' + num(p.pontos) + ' ' + TX.points + '</span><span class="mbar"><i style="width:' + prog + '%"></i></span></div></div>';
+            '<div class="mpan" aria-hidden="true"><span class="mlv">' + lvIcon(li) + '<b>' + esc(lv.name) + '</b></span><span class="mpt">' + (p.admin ? INF : num(p.pontos) + ' ' + TX.points) + '</span><span class="mbar"><i style="width:' + prog + '%"></i></span></div></div>';
         }
         var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [PT ? 'Dias seguidos' : 'Best streak', num(p.ofensiva_max)], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
         var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['mis', PT ? 'Missões' : 'Missions'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
@@ -382,14 +389,14 @@
         pf.innerHTML = '<section class="cena n' + li + '" style="--cor:' + S.cor + (nx ? ';--prox:' + nx.cor : '') + '"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div>' +
           '<div class="luta" role="img" aria-label="' + esc(TX2.abAlt.replace('{n}', p.apelido)) + '"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + li + '.webp" alt="" width="1120" height="500"><span class="pfig" data-u="' + esc(p.id) + '" aria-hidden="true">' + inteiro(p) + '</span></div>' +
           '<div class="ficha"><h2 style="--n:' + p.apelido.length + '">' + esc(p.apelido) + '</h2>' + selos(p, true) + (p.bio ? '<p class="cbio">' + esc(p.bio) + '</p>' : '') +
-          '<div class="ki"><p class="ki-n"><b data-conta="' + (p.pontos || 0) + '">' + num(p.pontos) + '</b><span>' + (PT ? 'de poder' : 'power level') + '</span></p><div class="feixe" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + prog + '" aria-label="' + TX.level + '"><span style="--w:' + Math.max(4, prog) + '%"></span></div><p class="ki-f">' + (nn ? (PT ? 'Faltam <b>' + num(lv.next - p.pontos) + ' pontos</b> para virar ' : '<b>' + num(lv.next - p.pontos) + ' points</b> to become ') + esc(PT ? nn[1] : nn[2]) : TX.max) + '</p></div>' +
+          '<div class="ki"><p class="ki-n"><b' + (p.admin ? ' class="inf" aria-label="' + INF + '">∞' : ' data-conta="' + (p.pontos || 0) + '">' + num(p.pontos)) + '</b><span>' + (PT ? 'de poder' : 'power level') + '</span></p><div class="feixe" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + prog + '" aria-label="' + TX.level + '"><span style="--w:' + Math.max(4, prog) + '%"></span></div><p class="ki-f">' + (nn ? (PT ? 'Faltam <b>' + num(lv.next - p.pontos) + ' pontos</b> para virar ' : '<b>' + num(lv.next - p.pontos) + ' points</b> to become ') + esc(PT ? nn[1] : nn[2]) : p.admin ? MAXA : TX.max) + '</p></div>' +
           '<p class="crow">' + (own ? '<a class="cta" href="' + ROOT + CFG.avatar + '">' + TX2.abEditMine + '</a>' : '') + botoes + '</p></div>' +
           (nx && A ? '<div class="forma" aria-hidden="true"><span>' + A.svg(Object.assign({v: 6}, nx.a), {mini: true}) + '</span><b>' + esc(PT ? nn[1] : nn[2]) + '</b><small>' + (PT ? 'Próxima forma' : 'Next form') + '</small></div>' : '') +
           '<dl class="pstats">' + stats.map(function(x){ return '<div><dt>' + esc(x[0]) + '</dt><dd>' + x[1] + '</dd></div>'; }).join('') + '</dl>' +
-          '</section>' + (own ? '<section data-a-inicio hidden></section>' : '') + (myProf && myProf.admin && !own ? '<section class="admbox"><h3>' + emb('adm') + (PT ? 'Painel do administrador' : 'Admin panel') + '</h3><p>' + (p.apoiador ? (PT ? 'Esta pessoa está marcada como assinante do canal: moldura, cartão, emblema e itens de assinante liberados.' : 'This person is marked as a channel member: frame, card, emblem and member items are unlocked.') : (PT ? 'Confirmou que esta pessoa é membro do canal no YouTube? Marque aqui para liberar a moldura, o cartão, o emblema e os itens de assinante.' : 'Confirmed this person is a YouTube channel member? Mark them here to unlock the member frame, card, emblem and items.')) + '</p><p class="crow"><button type="button" class="cta' + (p.apoiador ? ' ghost' : '') + '" data-membro>' + (p.apoiador ? (PT ? 'Tirar de assinante' : 'Remove membership') : (PT ? 'Marcar como assinante' : 'Mark as member')) + '</button></p><p class="cmsg" role="status"></p></section>' : '') +
+          '</section>' + (own && !p.admin ? '<section data-a-inicio hidden></section>' : '') + (myProf && myProf.admin && !own ? '<section class="admbox"><h3>' + emb('adm') + (PT ? 'Painel do administrador' : 'Admin panel') + '</h3><p>' + (p.apoiador ? (PT ? 'Esta pessoa está marcada como assinante do canal: moldura, cartão, emblema e itens de assinante liberados.' : 'This person is marked as a channel member: frame, card, emblem and member items are unlocked.') : (PT ? 'Confirmou que esta pessoa é membro do canal no YouTube? Marque aqui para liberar a moldura, o cartão, o emblema e os itens de assinante.' : 'Confirmed this person is a YouTube channel member? Mark them here to unlock the member frame, card, emblem and items.')) + '</p><p class="crow"><button type="button" class="cta' + (p.apoiador ? ' ghost' : '') + '" data-membro>' + (p.apoiador ? (PT ? 'Tirar de assinante' : 'Remove membership') : (PT ? 'Marcar como assinante' : 'Mark as member')) + '</button></p><p class="cmsg" role="status"></p></section>' : '') +
           (tabs ? '<div class="ctabs ptabs" role="tablist">' + tabs.map(function(t, i){ return '<button type="button" role="tab" id="pt-' + t[0] + '" aria-controls="pp-' + t[0] + '" aria-selected="' + (i === 0) + '"' + (i ? ' tabindex="-1"' : '') + ' data-ptab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') +
           '<div class="ppanel" id="pp-vis" role="tabpanel" aria-labelledby="pt-vis">' +
-          (own ? '<section class="psec"><div class="sectiontitle"><h2>' + (PT ? 'O seu dia' : 'Your day') + '</h2><span class="rule" aria-hidden="true"></span></div><div data-a-capsula><div class="panel caps"><div class="caso"></div></div></div></section>' : '') +
+          (own && !p.admin ? '<section class="psec"><div class="sectiontitle"><h2>' + (PT ? 'O seu dia' : 'Your day') + '</h2><span class="rule" aria-hidden="true"></span></div><div data-a-capsula><div class="panel caps"><div class="caso"></div></div></div></section>' : '') +
           (card ? '<section class="psec"><div class="sectiontitle"><h2>' + (PT ? 'Estante' : 'Showcase') + '</h2><span class="rule" aria-hidden="true"></span><span class="pq">' + tenho.length + (PT ? ' de ' : ' of ') + PEC.length + (PT ? ' peças raras' : ' rare items') + '</span></div><div class="estante panel"><div class="es-c">' + card + '<button type="button" class="cta ghost" data-cartao>' + (PT ? 'Baixar cartão' : 'Download card') + '</button></div>' +
             '<ul class="nichos">' + PEC.map(function(k){ var g = tenho.indexOf(k) >= 0; return '<li class="' + (g ? 'got' : '') + '"><span class="nic">' + (AR.peca ? AR.peca(k) : '') + '</span><b>' + (g ? esc(AR.nome ? AR.nome(k) : '') : A.reqLabel(A.REQ[k])) + '</b>' + (g ? '' : '<span class="vh">' + (PT ? ', ainda não conquistada' : ', not earned yet') + '</span>') + '</li>'; }).join('') + '</ul>' +
             (favA || eqp ? '<div class="es-l">' + (favA ? '<a class="wikitile arte" href="' + ROOT + favA.u[PT ? 0 : 1] + '">' + AR.foto(favA) + '<b>' + esc(favA.n) + '</b><small>' + TX.fav + '</small></a>' : '') + (eqp ? '<a class="es-e" style="--e:' + eqp.cor + '" href="' + ROOT + CFG.arena + '#equipes">' + emb3('e-' + p.equipe) + '<span><b>' + esc(eqp.n) + '</b><small>' + (PT ? 'Equipe' : 'Team') + '</small></span></a>' : '') + '</div>' : '') + '</div></section>' : '') +
@@ -945,7 +952,7 @@
       var mb = fw.querySelector('[data-fme]');
       if(mb){
         if(myProf){
-          var lv = level(myProf.pontos || 0), pg = lv.next ? Math.round(((myProf.pontos || 0) - lv.min) / (lv.next - lv.min) * 100) : 100;
+          var lv = level(poder(myProf)), pg = lv.next ? Math.round(((myProf.pontos || 0) - lv.min) / (lv.next - lv.min) * 100) : 100;
           mb.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><a href="' + profUrl(myProf.id) + '"><b>' + esc(myProf.apelido) + '</b></a>' + selos(myProf) + '<p class="count">' + esc(lv.name) + ' · ' + num(myProf.pontos) + ' ' + TX.points + '</p></div></div><div class="kimeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pg + '" aria-label="' + TX.level + '"><span style="width:' + pg + '%"></span></div><p class="crow"><a class="cta" href="' + profUrl(myProf.id) + '">' + (PT ? 'Meu perfil' : 'My profile') + '</a><a class="cta ghost" href="' + ROOT + CFG.profile + '#ava">' + (PT ? 'Montar avatar' : 'Build avatar') + '</a></p>';
         } else {
           mb.innerHTML = '<h2>' + (PT ? 'Faça parte' : 'Join in') + '</h2><p class="count">' + (PT ? 'Crie sua conta grátis para postar, votar, palpitar e montar o seu guerreiro.' : 'Create a free account to post, vote, predict and build your fighter.') + '</p><p><a class="cta" href="' + loginUrl() + '">' + TX.signin + ' / ' + TX.tsignup + '</a></p>';
@@ -992,8 +999,8 @@
     function setView(v){
       view = v; prev.classList.toggle('head', v === 'head'); ab.querySelectorAll('[data-view]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.view === v); });
       if(v === 'head'){ prev.innerHTML = A.svg(cfg, {label: TX2.abPreview, bust: true, big: true}); return; }
-      var li = myProf ? lvIndex(myProf.pontos || 0) : 1, g = {}, f = cfg.fundo ? +cfg.fundo.slice(1) : -1; for(var q in cfg) g[q] = cfg[q]; g.fundo = '';
-      prev.style.setProperty('--cor', STOPS[li].cor);
+      var li = myProf ? lvIndex(poder(myProf)) : 1, g = {}, f = cfg.fundo ? +cfg.fundo.slice(1) : -1; for(var q in cfg) g[q] = cfg[q]; g.fundo = '';
+      prev.style.setProperty('--cor', STOPS[li].cor); prev.className = prev.className.replace(/ n\d/, '') + ' n' + li;
       if(!prev.querySelector('.luta')) prev.innerHTML = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="abf" aria-hidden="true"></div><div class="luta"><span class="aura" aria-hidden="true"></span><img class="chao" alt="" width="1120" height="500"><span class="pfig"></span></div>';
       var im = prev.querySelector('.chao'), u = ROOT + 'assets/av/arena' + li + '.webp', bf = prev.querySelector('.abf'); if(im.getAttribute('src') !== u) im.src = u;
       bf.hidden = f < 0; if(f >= 0) bf.style.backgroundPosition = (f % 4 * 100 / 3) + '% ' + (Math.floor(f / 4) * 50) + '%';
@@ -1111,6 +1118,6 @@
   }
   // porta de entrada para o arena.js
   var trocas = []; refreshers.push(function(){ trocas.forEach(function(f){ f(); }); });
-  window.PDHC = {faixa: function(p){ var pts = p.pontos || 0, i = lvIndex(pts), lv = level(pts), n = LEVELS[i + 1]; return {fig: inteiro(p), selos: selos(p, true), cor: STOPS[i].cor, i: i, pct: lv.next ? Math.max(4, Math.round((pts - lv.min) / (lv.next - lv.min) * 100)) : 100, falta: n ? (PT ? 'Faltam <b>' + num(lv.next - pts) + ' pontos</b> para virar ' + esc(n[1]) : '<b>' + num(lv.next - pts) + ' points</b> to become ' + esc(n[2])) : TX.max}; }, chegada: chegada, emb3: emb3, PT: PT, esc: esc, num: num, avatar: avatar, esfera: esfera, login: goLogin, onReady: onReady, topo: header, perfil: profUrl,
+  window.PDHC = {faixa: function(p){ var pts = poder(p), i = lvIndex(pts), lv = level(pts), n = LEVELS[i + 1]; return {fig: inteiro(p), selos: selos(p, true), cor: STOPS[i].cor, i: i, pct: lv.next ? Math.max(4, Math.round((pts - lv.min) / (lv.next - lv.min) * 100)) : 100, falta: n ? (PT ? 'Faltam <b>' + num(lv.next - pts) + ' pontos</b> para virar ' + esc(n[1]) : '<b>' + num(lv.next - pts) + ' points</b> to become ' + esc(n[2])) : p.admin ? MAXA : TX.max}; }, chegada: chegada, emb3: emb3, PT: PT, esc: esc, num: num, avatar: avatar, esfera: esfera, login: goLogin, onReady: onReady, topo: header, perfil: profUrl,
     sb: function(){ return sb; }, prof: function(){ return myProf; }, atualiza: function(){ return loadMe().then(header); }, aoTrocar: function(f){ trocas.push(f); }};
 })();

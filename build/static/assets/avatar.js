@@ -3,6 +3,7 @@
    corpo: 12 cores de pele, inteiro e sem pernas (usado com calça). cabeca: traço do rosto e da orelha que vem com cada cabelo.
    cabeca-pele: molde liso pintado com a cor da pele. cabelo, cabelo-tras e cabelo-chapeu (o que aparece embaixo de boné e capacete).
    rosto, partes (olhos, boca e nariz), barba, roupa, calca, acessorio e acessorio-pele. fundo e mascote servem para os dois.
+   O arquivo com -g no nome é a versão média (60%), usada em tudo que aparece grande no site; a inteira só serve para baixar imagem.
    O arquivo com -p no nome é a versão pequena, usada nas fotinhas da comunidade e nas miniaturas. */
 (function(root){
   var PT = typeof document === 'undefined' || (document.documentElement.lang || 'pt').indexOf('pt') === 0;
@@ -54,6 +55,9 @@
   var TABS = [{n: T('Corpo e pele', 'Body and skin'), k: ['sexo', 'pele']}, {n: T('Cabelo', 'Hair'), k: ['cabelo']}, {n: T('Rosto', 'Face'), k: ['rosto']}, {n: T('Barba', 'Beard'), k: ['barba']}, {n: T('Acessórios', 'Headwear'), k: ['acessorio']}];
   var DEF = {v: 6, sexo: 'M', pele: 'p2', cabelo: 'h36', rosto: 'r5', olhos: '', boca: '', barba: '', acessorio: '', roupa: 't2', calca: 'c2', nariz: '', fundo: '', mascote: ''};
   var OLDSKIN = {t1: 'p1', t2: 'p2', t3: 'p3', t4: 'p4', t5: 'p5', t6: 'p6', x_verde: 'p7', x_lilas: 'p9', x_azul: 'p10', x_ouro: 'p3'};
+  // peças desenhadas só para o corpo feminino: não aparecem no armário masculino. Quem já tinha uma salva fica com a peça livre do lado
+  var SOF = {roupa: {t3: 't2'}, calca: {c3: 'c2'}};
+  ['roupa', 'calca'].forEach(function(k){ CAT[k].byGender.M = CAT[k].byGender.M.filter(function(o){ return !SOF[k][o.id]; }); CAT[k].o = CAT[k].byGender.F; });
   function hash(s){ var h = 2166136261; String(s || 'x').split('').forEach(function(ch){ h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; }); return h; }
   function find(cat, id){ var C = CAT[cat]; if(!C || !C.o) return null; for(var i = 0; i < C.o.length; i++) if(C.o[i].id === id) return C.o[i]; return null; }
   function pick(v, pre, n){ var i = new RegExp('^' + pre + '\\d+$').test(v || '') ? +v.slice(1) : -1; return i >= 0 && i < n ? pre + i : ''; }
@@ -83,6 +87,7 @@
     c.fundo = cfg.v === 6 ? pick(cfg.fundo, 'f', FUN.length) : '';
     c.mascote = cfg.v === 6 ? pick(cfg.mascote, 'm', MAN.length) : '';
     c.roupa = ok && 'roupa' in cfg ? pick(cfg.roupa, 't', g.nt) : (g.nt ? 't0' : '');
+    if(c.sexo === 'M'){ c.roupa = SOF.roupa[c.roupa] || c.roupa; c.calca = SOF.calca[c.calca] || c.calca; }
     return c;
   }
   // onde cada mascote fica [centro x, centro y, tamanho]; o anel de esferas fica atrás do boneco
@@ -143,7 +148,7 @@
     if(w2 * 1.5 > h2){ h2 = w2 * 1.5; y2 = 1344 - h2; }
     return [W / 2 - w2 / 2, y2, w2, h2];
   }
-  function sheet(c, t, small){ return BASE + (t === 'mascote' || t === 'fundo' ? '' : c.sexo.toLowerCase() + '-') + t + (small ? '-p' : '') + '.webp?v=' + IMGV; }
+  function sheet(c, t, small){ return BASE + (t === 'mascote' || t === 'fundo' ? '' : c.sexo.toLowerCase() + '-') + t + (small === true ? '-p' : small || '') + '.webp?v=' + IMGV; }
   function pc(n){ return (+(n * 100).toFixed(3)) + '%'; }
   // recorte na folha (em unidades da tela) e lugar onde ele aparece
   function place(l, F){
@@ -170,17 +175,27 @@
   function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   // opt.rosto: aproxima no rosto, para as miniaturas de rosto, olhos, boca e barba
   // opt.bust: só a cabeça (quadrado). Sem bust: corpo inteiro (2:3). opt.mini usa as folhas pequenas; opt.big, as grandes
+  // o avatar de quem está na conta fica guardado pronto no navegador: uma imagem pequena no lugar de várias folhas em toda página
+  var MEU = {b: null, c: null}; try{ ['b', 'c'].forEach(function(k){ MEU[k] = JSON.parse(localStorage.getItem('pdh-fig-' + k) || 'null'); }); }catch(_){}
+  function marca(c){ return hash(JSON.stringify(c)).toString(36) + '.' + IMGV; }
   function svg(cfg, opt){
-    opt = opt || {}; var c = clean(cfg), head = opt.rosto ? 'rosto' : !!opt.bust, small = opt.mini || (head && !opt.big);
-    var lab = opt.label ? ' role="img" aria-label="' + esc(opt.label) + '"' : ' aria-hidden="true"';
-    return '<i class="pav4 ' + (head ? 'head' : 'full') + '"' + lab + '>' + html(c, head, small) + '</i>';
+    opt = opt || {}; var c = clean(cfg), head = opt.rosto ? 'rosto' : !!opt.bust, small = opt.mini || (head && !opt.big) ? true : '-g';
+    var lab = opt.label ? ' role="img" aria-label="' + esc(opt.label) + '"' : ' aria-hidden="true"', q = head === true ? MEU.b : head ? null : MEU.c;
+    return '<i class="pav4 ' + (head ? 'head' : 'full') + '"' + lab + '>' + (q && !opt.vivo && q.h === marca(c) ? '<img src="' + q.d + '" alt="" draggable="false">' : html(c, head, small)) + '</i>';
+  }
+  function guarda(cfg){
+    var c = clean(cfg), g = clean(cfg); g.fundo = '';
+    [['b', c, {bust: true, size: 200}], ['c', g, {size: 760}]].forEach(function(x){
+      var m = marca(x[1]); if(MEU[x[0]] && MEU[x[0]].h === m) return; x[2].noBg = true; x[2].folha = '-g';
+      render(x[1], x[2]).then(function(cv){ var o = {h: m, d: cv.toDataURL('image/webp', .9)}; MEU[x[0]] = o; try{ localStorage.setItem('pdh-fig-' + x[0], JSON.stringify(o)); }catch(_){} }, function(){});
+    });
   }
   var IMGS = {};
   function load(src){ if(!IMGS[src]) IMGS[src] = new Promise(function(res, rej){ var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function(){ res(i); }; i.onerror = rej; i.src = src; }); return IMGS[src]; }
   // imagem para baixar
   function render(cfg, opt){
     opt = opt || {}; var c = clean(cfg), head = !!opt.bust, V = view(c, head), F = G[c.sexo].f, L = layers(c), S = (opt.size || (head ? 512 : 900)) / V[3];
-    return Promise.all(L.map(function(l){ return load(sheet(c, l.t)); }).concat(c.fundo ? [load(sheet(c, 'fundo'))] : [])).then(function(im){
+    return Promise.all(L.map(function(l){ return load(sheet(c, l.t, opt.folha)); }).concat(c.fundo ? [load(sheet(c, 'fundo', opt.folha))] : [])).then(function(im){
       var cv = document.createElement('canvas'); cv.width = Math.round(V[2] * S); cv.height = Math.round(V[3] * S);
       var x = cv.getContext('2d'), w = cv.width, h = cv.height;
       if(!opt.noBg){ var g = x.createRadialGradient(w / 2, h * .4, 10, w / 2, h * .45, h * .7); g.addColorStop(0, '#2c4bb0'); g.addColorStop(1, '#0d1536'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
@@ -275,6 +290,6 @@
     var L = locked(cfg, quem); if(!L.length) return cfg;
     var c = clean(cfg), D = {cabelo: 'h36', rosto: 'r5', roupa: 't2', calca: 'c2'}; L.forEach(function(x){ c[x.cat] = D[x.cat] || ''; }); return clean(c);
   }
-  var API = {V: 6, seed: seed, svg: svg, clean: clean, layers: layers, CAT: CAT, TABS: TABS, DEF: DEF, SKIN: SKIN, G: G, find: find, sheet: sheet, view: view, LEVELS: LEVELS, LVNAME: LVNAME, req: req, canUse: canUse, reqLabel: reqLabel, locked: locked, strip: strip, REQ: REQ, SETS: SETS, vestir: vestir, render: render, hydrate: hydrate, random: random};
+  var API = {guarda: guarda, V: 6, seed: seed, svg: svg, clean: clean, layers: layers, CAT: CAT, TABS: TABS, DEF: DEF, SKIN: SKIN, G: G, find: find, sheet: sheet, view: view, LEVELS: LEVELS, LVNAME: LVNAME, req: req, canUse: canUse, reqLabel: reqLabel, locked: locked, strip: strip, REQ: REQ, SETS: SETS, vestir: vestir, render: render, hydrate: hydrate, random: random};
   if(typeof module !== 'undefined') module.exports = API; else root.PDHAV = API;
 })(this);

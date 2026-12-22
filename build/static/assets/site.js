@@ -28,14 +28,14 @@
     if(a.closest('.lang')){ e.preventDefault(); lingua(a); return; }
     if(SEMMOV) return;
     var sim = a.hasAttribute('data-sim'); if(sim) a.closest('dialog').close();
-    // três entradas: a esfera (padrão), a turma no balão de grito (comunidade) e as duas metades com a medalha (idioma)
+    // três entradas: a esfera (padrão), a mesma esfera em azul (comunidade) e as duas metades com a medalha (idioma)
     var cm = (window.PDH || {}).community, tp = sim || a.closest('.lang') ? 'lang' : cm && a.pathname.slice(-cm.length) === cm && location.pathname.slice(-cm.length) !== cm ? 'com' : '';
     ss('pdh-vt', Date.now() + '|' + tp); e.preventDefault(); H.classList.remove('abre', 'carrega', 'fecha', 't-com', 't-lang'); if(tp) H.classList.add('t-' + tp); H.classList.add('indo');
-    setTimeout(function(){ location.href = a.href; }, tp === 'lang' ? 720 : tp ? 640 : 330);
+    setTimeout(function(){ location.href = a.href; }, tp === 'lang' ? 720 : 330);
     var demora = setTimeout(function(){ H.classList.add('carrega'); }, 1300);   // página demorou: entra a tela de carregamento
     setTimeout(function(){ clearTimeout(demora); H.classList.remove('indo', 'carrega', 't-com', 't-lang'); }, 9000);
   });
-  addEventListener('pageshow', function(e){ if(e.persisted) H.classList.remove('indo', 'carrega', 'fecha', 'abre', 't-com', 't-lang'); });
+  addEventListener('pageshow', function(e){ if(e.persisted) H.classList.remove('indo', 'carrega', 'fecha', 'abre', 'cobre', 't-com', 't-lang'); });
   // inscrição no canal: abre a confirmação do YouTube em uma janelinha, sem tirar a pessoa do site
   document.addEventListener('click', function(e){
     var a = e.target.closest('a[data-inscreve]'); if(!a || !matchMedia('(hover:hover) and (pointer:fine)').matches || e.ctrlKey || e.metaKey) return;

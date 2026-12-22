@@ -343,3 +343,11 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Matéria: bloco "Teste o que você aprendeu" no fim. Cartões de notícia na cor da categoria.
 * Correções: texto das opções do bolão, que aparecia cortado, e estante do administrador com todas as peças.
 
+## Versão 45
+
+* Não precisa de SQL novo.
+* Nível de administrador, "Rei de Tudo": acima do Instinto Superior, sem depender de pontos, com palco roxo, cenário de galáxia, aura dourada, emblema de coroa e poder infinito. Vale para toda conta com admin ligado. A posição no ranking continua sendo a dos pontos de verdade. O nome fica em `NV`, no comunidade.js.
+* Armários separados: a Roupa 21 e a Saia com bota só aparecem no feminino (lista `SOF`, no avatar.js). Quem tinha uma delas no corpo masculino passa para a peça livre.
+* Leveza: folhas médias (`-g`) no lugar das inteiras, avatar de quem está na conta guardado pronto no navegador (`pdh-fig-b` e `pdh-fig-c`), aura como imagem pronta só deslocada, e a página nova espera montar antes de abrir (no máximo 0,9 segundo).
+* Transição da comunidade: a mesma esfera das outras, com o fundo azul. Troca de idioma: bandeiras de Portugal e dos Estados Unidos.
+

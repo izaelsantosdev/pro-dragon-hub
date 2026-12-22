@@ -29,7 +29,7 @@
   var CAPI = '<img class="capi" src="' + ROOT + 'assets/av/capsula-mini.webp" alt="" width="17" height="26">';
   var EQ = [
     {k: 'saiyajins', n: T('Saiyajins', 'Saiyans'), cor: '#ffb81c', a: {v: 6, sexo: 'M', pele: 'p2', cabelo: 'h27', rosto: 'r0', roupa: 't19', calca: 'c12'}},
-    {k: 'namek', n: T('Namekuseijins', 'Namekians'), cor: '#5fd35a', a: {v: 6, sexo: 'M', pele: 'p7', cabelo: 'h0', rosto: 'r3', roupa: 't3', calca: 'c12', acessorio: 'a33'}},
+    {k: 'namek', n: T('Namekuseijins', 'Namekians'), cor: '#5fd35a', a: {v: 6, sexo: 'M', pele: 'p7', cabelo: 'h0', rosto: 'r3', roupa: 't18', calca: 'c12', acessorio: 'a33'}},
     {k: 'deuses', n: T('Deuses', 'Gods'), cor: '#b98bff', a: {v: 6, sexo: 'F', pele: 'p10', cabelo: 'h9', rosto: 'r4', roupa: 't13', calca: 'c10', acessorio: 'a10'}},
     {k: 'androides', n: T('Androides', 'Androids'), cor: '#46c8ff', a: {v: 6, sexo: 'F', pele: 'p1', cabelo: 'h23', rosto: 'r1', roupa: 't17', calca: 'c5'}}
   ];
@@ -56,7 +56,7 @@
   }
   function eu(el){
     var p = C.prof(); el.hidden = !p; if(!p){ el.innerHTML = ''; return; } var f = C.faixa(p);
-    el.className = 'eu'; el.style.setProperty('--cor', f.cor);
+    el.className = 'eu n' + f.i; el.style.setProperty('--cor', f.cor);
     el.innerHTML = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="luta" aria-hidden="true"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + f.i + '.webp" alt="" width="1120" height="500"><span class="pfig" data-u="' + esc(p.id) + '">' + f.fig + '</span></div><div class="eu-t"><a href="' + ROOT + P.profile + '">' + esc(p.apelido) + '</a>' + f.selos + '<div class="feixe"><span style="--w:' + f.pct + '%"></span></div><p>' + f.falta + '</p></div>';
   }
   // na capa: o quiz primeiro, depois a batalha e o guerreiro do dia, com os pontos à vista
@@ -186,7 +186,7 @@
   // ---------- painel do dia na capa ----------
   // ---------- primeiros passos de quem criou a conta agora ----------
   function inicio(el){
-    var i = ME && ME.inicio; if(!i || ME.inicio_feito){ el.hidden = true; el.innerHTML = ''; return; }
+    var i = ME && ME.inicio; if(!i || ME.inicio_feito || C.prof().admin){ el.hidden = true; el.innerHTML = ''; return; }
     var L = [['avatar', T('Monte o seu avatar', 'Build your avatar'), ROOT + P.avatar], ['trilha', T('Passe a fase 1', 'Clear stage 1'), ROOT + P.quiz + '#trilha'], ['capsula', T('Abra uma cápsula', 'Open a capsule'), ROOT + P.arena + '#capsula'], ['equipe', T('Entre em uma equipe', 'Join a team'), ROOT + P.arena + '#equipes'], ['comentario', T('Faça um comentário', 'Post a comment'), ROOT + P.community]];
     var n = L.filter(function(x){ return i[x[0]]; }).length, prox = L.filter(function(x){ return !i[x[0]]; })[0]; el.hidden = false;
     el.innerHTML = '<div class="panel ini"><div><h2>' + T('Primeiros passos', 'First steps') + '</h2><p>' + (n === 5 ? T('Tudo pronto. Os 100 pontos são seus.', 'All done. The 100 points are yours.') : n + T(' de 5 feitos. Complete e ganhe 100 pontos.', ' of 5 done. Finish them for 100 points.')) + '</p></div><ol>' + L.map(function(x){ return '<li class="' + (i[x[0]] ? 'ok' : '') + '"><a href="' + x[2] + '"><i class="chk" aria-hidden="true"></i>' + x[1] + (i[x[0]] ? '<span class="vh"> ' + T('(feito)', '(done)') + '</span>' : '') + '</a></li>'; }).join('') + '</ol>' + (n === 5 ? '<button type="button" class="cta" data-ini>' + T('Resgatar 100 pontos', 'Claim 100 points') + '</button>' : '<a class="cta" href="' + prox[2] + '">' + prox[1] + '</a>') + '</div>';
@@ -269,7 +269,7 @@
       function placa(l, t, w, h, f, s){ x.fillStyle = f; x.strokeStyle = s; x.lineWidth = 5; x.beginPath(); x.roundRect(cx + l * cw, cy + t * ch, w * cw, h * ch, 16); x.fill(); x.stroke(); }
       if(role === 't2'){ placa(.145, .648, .71, .076, '#0f4857', '#4fd0e0'); placa(.186, .736, .628, .17, '#0d2b38', '#3fb9c9'); } if(role === 't3') placa(.206, .688, .588, .166, '#122b46', '#4f86ad');
       function texto(s, y, tam, cor, max, fonte){ do { x.font = tam + 'px ' + (fonte || 'Bangers'); tam -= 2; } while(x.measureText(s).width > max && tam > 16); x.fillStyle = cor; x.fillText(s, W / 2, y); }
-      texto(p.apelido, cy + k[3] * ch, 72, k[1], cw * .5); texto(nivel, cy + (role === 't2' ? .795 : role === 't3' ? .748 : .772) * ch, 54, k[2], cw * .48); texto(num(p.pontos) + ' ' + T('pontos', 'points'), cy + (role === 't2' ? .85 : role === 't3' ? .802 : .826) * ch, 34, k[2], cw * .48, '800 34px Archivo,Arial'.slice(9));
+      texto(p.apelido, cy + k[3] * ch, 72, k[1], cw * .5); texto(nivel, cy + (role === 't2' ? .795 : role === 't3' ? .748 : .772) * ch, 54, k[2], cw * .48); texto(p.admin ? T('Poder infinito', 'Infinite power') : num(p.pontos) + ' ' + T('pontos', 'points'), cy + (role === 't2' ? .85 : role === 't3' ? .802 : .826) * ch, 34, k[2], cw * .48, '800 34px Archivo,Arial'.slice(9));
       x.drawImage(r[2], W / 2 - 330, 1196, 300, 112); x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = '44px Bangers'; x.fillText(T('Monte o seu guerreiro', 'Build your own fighter'), W / 2, 1236); x.fillStyle = '#ffd23f'; x.font = '700 22px Archivo,Arial'; x.fillText((location.host + location.pathname.split('/' + P.lang + '/')[0]).replace(/\/$/, ''), W / 2, 1278);
       return new Promise(function(ok){ cv.toBlob(ok, 'image/png'); });
     }).then(function(b){

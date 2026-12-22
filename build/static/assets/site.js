@@ -3,10 +3,8 @@
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   function ss(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k); if(v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
 
-  // troca de página: a página velha apaga de leve, e a nova entra a partir do ponto do clique com um aro de energia. A chegada é só CSS (classe posta no topo do HTML), então nunca espera script nenhum
+  // troca de página: a esfera gira e o fundo amarelo fecha a página velha (aqui); a nova já nasce coberta e abre só com CSS (classe posta no topo do HTML), então nunca espera script nenhum
   var H = document.documentElement, SEMMOV = RM; try{ if(JSON.parse(localStorage.getItem('pdh-a11y') || '{}').motion) SEMMOV = true; }catch(e){}
-  if(H.classList.contains('chega')) setTimeout(function(){ H.classList.remove('chega'); }, 700);
-  function area(u){ return /\/(comunidade|forum)\.html/.test(u) ? 'ki' : /\/(quiz|quiz-relampago|quick-quiz|tier-list)[\/.]/.test(u) ? 'sc' : /\/ranking\.html/.test(u) ? 'rk' : /\/arena\.html/.test(u) ? 'ar' : 'tp'; }
   // pré-carrega a próxima página quando o mouse (ou o dedo) chega no link
   var pre = {};
   function prepara(e){
@@ -19,13 +17,13 @@
     var a = e.target.closest('a[href]');
     if(!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank' || a.origin !== location.origin || a.hasAttribute('data-video') || a.hasAttribute('download')) return;
     if(a.pathname === location.pathname && a.search === location.search) return;
-    var b = a.getBoundingClientRect(), x = e.clientX || b.left + b.width / 2, y = e.clientY || b.top + b.height / 2;
     if(SEMMOV) return;
-    ss('pdh-vt', [Math.round(x), Math.round(y), area(a.href), Date.now()].join());
-    e.preventDefault(); H.classList.remove('chega'); H.classList.add('indo');   // se a página demorar, aparece uma barra fina no topo
-    setTimeout(function(){ location.href = a.href; }, 110); setTimeout(function(){ H.classList.remove('indo'); }, 8000);
+    ss('pdh-vt', String(Date.now())); e.preventDefault(); H.classList.remove('abre', 'carrega', 'fecha'); H.classList.add('indo');
+    setTimeout(function(){ location.href = a.href; }, 330);
+    var demora = setTimeout(function(){ H.classList.add('carrega'); }, 1300);   // página demorou: entra a tela de carregamento
+    setTimeout(function(){ clearTimeout(demora); H.classList.remove('indo', 'carrega'); }, 9000);
   });
-  addEventListener('pageshow', function(){ H.classList.remove('indo'); });
+  addEventListener('pageshow', function(e){ if(e.persisted) H.classList.remove('indo', 'carrega', 'fecha', 'abre'); });
   // inscrição no canal: abre a confirmação do YouTube em uma janelinha, sem tirar a pessoa do site
   document.addEventListener('click', function(e){
     var a = e.target.closest('a[data-inscreve]'); if(!a || !matchMedia('(hover:hover) and (pointer:fine)').matches || e.ctrlKey || e.metaKey) return;

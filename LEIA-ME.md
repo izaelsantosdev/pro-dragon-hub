@@ -297,8 +297,14 @@ Versão 39 (Arena):
 * Fotos do Sobre: a do canal vem do YouTube e muda sozinha. A do Izael fica em build/data/equipe.json, campo "foto" (o Instagram não deixa outro site buscar a foto automaticamente).
 * O site pode ser instalado como aplicativo no celular (manifest.webmanifest e sw.js, criados pelo build.py).
 
-Versão 40 (teletransporte e cartão do canal):
-* Troca de página: a página nova entra a partir do ponto do clique, com um aro de energia por cima, em menos de meio segundo e sem tela de espera. Cada área tem cor e detalhe: comunidade (explosão de ki), quiz (mira medindo o poder), ranking (sete esferas), Arena (choque de energia). Funciona em qualquer navegador e é só CSS na chegada, então não espera script nenhum. Quem desliga animações não vê.
+Versão 40 (cartão do canal):
 * Cartão do canal na capa e na lateral: banner, foto, inscritos, último vídeo, inscrição e o que o membro ganha. O GitHub atualiza os números e o vídeo a cada 3 horas; se o YouTube não responder, valem os valores fixos de CANAIS no build.py.
 * Instagram do Izael no Sobre (build/data/equipe.json).
 * Não tem SQL novo nesta versão. O último é o atualizacao-v39.sql.
+
+Versão 41 (visual novo da Arena, esfera na troca de página e tela de carregamento):
+* Troca de página: voltou a esfera girando com o fundo amarelo. A página nova já nasce coberta e abre só com CSS, então não espera script.
+* Tela de carregamento: voo da esfera sobre um cânion em camadas (desenho próprio, em build/static/assets/av/canion0 a canion2). Aparece na primeira página de cada visita (cerca de 1,5 s na capa e 1 s nas outras) e quando a próxima página demora. Quem desliga animações não vê nenhuma das duas.
+* Arena, "Hoje na Arena" da capa, primeiros passos, equipes e cartão do canal redesenhados com os mesmos títulos, painéis e cartões das notícias. A cápsula virou um estojo 3D com sete lugares (estojo.webp, capsula1.webp e a dourada capsula2.webp).
+* Fotos de Número 17, Piccolo, Champa, Vados e Zamasu, tiradas de capas dos vídeos do canal (EXTRA_FOTO no chars_extra.py). O Merus não aparece em nenhuma capa, então segue com a letra.
+* Não tem SQL novo. O último é o atualizacao-v39.sql.

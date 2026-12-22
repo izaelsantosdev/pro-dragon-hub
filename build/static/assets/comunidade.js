@@ -191,8 +191,8 @@
 
   // botão de perfil no topo
   var hb = document.querySelector('[data-auth]'), menu = null;
-  // foguinho da ofensiva: dias seguidos com alguma atividade no site
-  function fogoTopo(){ var o = window.PDHArena && window.PDHArena.of; return o ? '<span class="hfogo' + (o.hoje ? ' on' : '') + '" title="' + (PT ? 'Ofensiva: dias seguidos no site' : 'Streak: days in a row') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.600 1.500c.8 3.600 5.900 5.700 5.900 12a6.700 6.700 0 0 1-13.400 0c0-3 1.600-4.700 2.700-6.700.7 1.200.9 2 1 3 2-1.800 3.400-4.600 3.800-8.300Z"/></svg><b>' + o.n + '</b><span class="vh">' + (PT ? ' dias seguidos' : ' days in a row') + '</span></span>' : ''; }
+  // cápsula dos dias seguidos: dias seguidos com alguma atividade no site
+  function fogoTopo(){ var o = window.PDHArena && window.PDHArena.of; return o ? '<span class="hfogo' + (o.hoje ? ' on' : '') + '" title="' + (PT ? 'Ofensiva: dias seguidos no site' : 'Streak: days in a row') + '"><img src="' + ROOT + 'assets/av/capsula-mini.webp" alt="" width="13" height="20"><b>' + o.n + '</b><span class="vh">' + (PT ? ' dias seguidos' : ' days in a row') + '</span></span>' : ''; }
   function header(){
     if(!hb) return;
     hb.hidden = false;

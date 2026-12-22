@@ -224,8 +224,8 @@ FLAG_US = ('<svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><defs><clip
   '<rect width="16" height="32" fill="#fff"/>' + ''.join(f'<rect y="{y}" width="16" height="2.4" fill="#c8102e"/>' for y in (2, 6.8, 11.6, 16.4, 21.2, 26)) + '<rect width="10" height="14" fill="#1b3f8f"/>' + ''.join(f'<circle cx="{x}" cy="{y}" r=".75" fill="#fff"/>' for x in (3, 7) for y in (4, 8, 12)) +
   '<g clip-path="url(#fc-uk)"><rect x="16" width="16" height="32" fill="#012169"/><path d="M16 4 32 28M32 4 16 28" stroke="#fff" stroke-width="4"/><path d="M16 4 32 28M32 4 16 28" stroke="#c8102e" stroke-width="1.4"/><path d="M24 0v32M16 16h16" stroke="#fff" stroke-width="5"/><path d="M24 0v32M16 16h16" stroke="#c8102e" stroke-width="3"/></g>'
   '</g>' + GLOSS + '</svg>')
-WARP = '<div class="vbar" aria-hidden="true"></div><div class="vanel" aria-hidden="true"></div><div class="vfx" aria-hidden="true"><i class="v-tp"></i><i class="v-ki"></i><i class="v-sc"><b></b></i><i class="v-rk">' + ''.join(f'<b style="--k:{k}">' + '★' * (k + 1) + '</b>' for k in range(7)) + '</i><i class="v-ar"></i></div>'
-def area_w(u): return 'ki' if re.search(r'(comunidade|forum)\.html', u) else 'sc' if re.search(r'/(quiz|quiz-relampago|quick-quiz|tier-list)[/.]', u) else 'rk' if u.endswith('ranking.html') else 'ar' if u.endswith('arena.html') else 'tp'
+# tela de carregamento (desenho próprio: cânion em camadas e a esfera voando) e a esfera que fecha e abre as páginas
+def WARP(L): return f'<div class="carga" aria-hidden="true"><i class="c0"></i><i class="c1"></i><span class="c-voo"><b></b>{BALL4}</span><i class="c2"></i><p>{"Carregando" if L == "pt" else "Loading"}</p></div><div class="warp" aria-hidden="true"><span class="disc"></span>{BALL4}</div>'
 
 SVGDEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="gb" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffb81c"/><stop offset="1" stop-color="#e06a00"/></radialGradient></defs></svg>'
 ARROW = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
@@ -281,12 +281,12 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <link rel="preconnect" href="https://i.ytimg.com"><link rel="preload" href="{r}assets/fonts/bangers-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r}assets/site.css">
 {extra_head}{crumbs_ld}{GA}
-<script>try{{(function(){{var d=document.documentElement,v=(sessionStorage.getItem('pdh-vt')||'').split(',');sessionStorage.removeItem('pdh-vt');if(v.length!==4||Date.now()-v[3]>12000)return;var x=Math.min(innerWidth,Math.max(0,+v[0])),y=Math.min(innerHeight,Math.max(0,+v[1]));d.style.setProperty('--vx',x+'px');d.style.setProperty('--vy',y+'px');d.style.setProperty('--vs',(Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))+40)/100);d.setAttribute('data-w',v[2]);d.classList.add('chega')}})()}}catch(e){{}}</script>
+<script>try{{(function(){{var d=document.documentElement,c=d.classList,S=sessionStorage,v=+S.getItem('pdh-vt'),n=!S.getItem('pdh-on'),i=Date.now(),x;S.removeItem('pdh-vt');S.setItem('pdh-on',1);if(matchMedia('(prefers-reduced-motion:reduce)').matches||JSON.parse(localStorage.getItem('pdh-a11y')||'{{}}').motion)return;function abre(){{c.add('abre');requestAnimationFrame(function(){{setTimeout(function(){{c.remove('abre')}},800)}})}}if(v&&i-v<15000)return abre();if(!n)return;c.add('carrega');for(var k=0;k<3;k++)new Image().src='{r}assets/av/canion'+k+'.webp';function fim(){{if(x)return;x=1;setTimeout(function(){{c.add('fecha');setTimeout(function(){{c.remove('carrega','fecha');abre()}},380)}},Math.max(0,{1500 if path == p['home'] else 1000}-(Date.now()-i)))}}document.addEventListener('readystatechange',fim);setTimeout(fim,2300)}})()}}catch(e){{}}</script>
 </head>
 <body>
 <a class="skip" href="#conteudo">{'Pular para o conteúdo' if L == 'pt' else 'Skip to content'}</a>
 {SVGDEFS}
-{WARP}
+{WARP(L)}
 <header class="mast">
  <div class="wrap brand">
   <a class="logo" href="{r}{p['home']}"><picture><source srcset="{r}assets/logo.webp" type="image/webp"><img src="{r}assets/logo.png" width="640" height="240" alt="PRO Dragon Hub"></picture></a>
@@ -471,6 +471,11 @@ def fandom_box(k, n, L):
     if k not in FANDOM_SLUG: return ''
     return f'<p class="notice fan" style="margin-top:30px">{"Quer ainda mais detalhes sobre " + e(n) + "? Veja a ficha completa na" if L == "pt" else "Want even more about " + e(n) + "? See the full entry on the"} <a href="{FANDOM}{FANDOM_SLUG[k]}" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">Dragon Ball Wiki Brasil (Fandom)</a>.</p>'
 
+def foto_extra(k, alt='', lazy=True):
+    vid, pos, *z = EXTRA_FOTO[k]; z = z[0].split() if z else None
+    st = f'object-position:{pos};--px:{pos.split()[0]}' + (f';--z:{z[0]};transform-origin:{z[1]} {z[2]}' if z else '')
+    return f'<img {"loading=lazy " if lazy else ""}class="{"zf" if z else ""}{hqcls(vid)}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="{e(alt)}" style="{st}">'
+
 def mono(n, color, cls='mono'):
     dig = re.findall(r'\d+', n)
     ini = dig[0] if dig else ''.join(w[0] for w in n.split()[:2]).upper()
@@ -543,8 +548,8 @@ def arruma(h):
     return h
 
 def TRILHA(L, al):
-    # fases da trilha, na ordem: [slug, página da fase, título]
-    return e(json.dumps([[a['slug'], P[L]['qquiz'].format(a['slug']), a[L]['titulo']] for a in sorted([a for a in al if a['slug'] in QM], key=lambda a: a['date'])], ensure_ascii=False))
+    # fases da trilha, na ordem: [slug, página da fase, título, imagem]
+    return e(json.dumps([[a['slug'], P[L]['qquiz'].format(a['slug']), a[L]['titulo'], thumb(imgid(a, L), 'hqdefault')] for a in sorted([a for a in al if a['slug'] in QM], key=lambda a: a['date'])], ensure_ascii=False))
 
 def ORBES():
     # páginas onde a esfera do dia pode se esconder: [caminho PT, caminho EN, onde fica PT, onde fica EN]
@@ -631,8 +636,7 @@ def build_lang(L):
     body = f'''<h1 class="vh">PRO Dragon Hub: {e(s['site_desc'])}</h1>
 <section>{sectitle(s['featured'])}{hero}</section>
 <section data-a-inicio hidden></section>
-<section data-a-trilha="{TRILHA(L, AL)}"></section>
-<section class="hoje" aria-labelledby="hoje-t" data-a-hoje><div class="hoje-t"><h2 id="hoje-t">{'Hoje na Arena' if L == 'pt' else 'Today in the Arena'}</h2><p class="hojes" data-hs></p></div><div class="hojeg">{''.join(f'<a class="hj h-{k}" data-h="{k}" data-t="{e(d)}" href="{r}{p["arena"]}#{h}"><b>{e(t)}</b><small>{e(d)}</small></a>' for k, h, t, d in ((('capsula', 'capsula', 'Cápsula diária', '10 a 80 pontos'), ('batalha', 'batalha', 'Batalha do dia', 'Vote em quem vence'), ('guerreiro', 'guerreiro', 'Quem é esse guerreiro?', 'Até 20 pontos'), ('esfera', 'esferas', 'Esfera do dia', 'Ache no site')) if L == 'pt' else (('capsula', 'capsula', 'Daily capsule', '10 to 80 points'), ('batalha', 'batalha', 'Battle of the day', 'Vote for the winner'), ('guerreiro', 'guerreiro', 'Who is this fighter?', 'Up to 20 points'), ('esfera', 'esferas', 'Ball of the day', 'Find it on the site'))))}</div></section>
+<section class="dia">{sectitle('Hoje na Arena' if L == 'pt' else 'Today in the Arena', (('Abrir a Arena' if L == 'pt' else 'Open the Arena'), r + p['arena']))}<div class="dia-g"><article class="post" data-a-duelo><div class="thumb"></div><div class="copy"><h3><a href="{r}{p['arena']}#batalha">{'Batalha do dia' if L == 'pt' else 'Battle of the day'}</a></h3></div></article><article class="post" data-a-trilha="{TRILHA(L, AL)}"><div class="thumb"></div><div class="copy"><h3><a href="{r}{p['quiz']}#trilha">{'Trilha do Guerreiro' if L == 'pt' else 'Fighter Path'}</a></h3></div></article><div class="panel" data-a-hoje></div></div></section>
 {ad(L, 'wide')}
 <section>{sectitle(s['latestnews'], (s['more_news'], r + p['news']))}<div class="cards">{cards}</div></section>
 {canal_card(L, r, an)}
@@ -768,8 +772,7 @@ def build_lang(L):
         card[k] = f'<a class="charcard" href="{r}{p["char"].format(k)}"><img loading="lazy" class="{hqcls(vid).strip()}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="" style="object-position:{POS.get(k, "50% 50%")}"><div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>'
     for k, n, dp, de, facts, rx, col, secs in EXTRA:
         if k in EXTRA_FOTO:
-            vid, pos = EXTRA_FOTO[k]
-            card[k] = f'<a class="charcard" href="{r}{p["char"].format(k)}"><img loading="lazy" class="{hqcls(vid).strip()}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="" style="object-position:{pos}"><div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>'
+            card[k] = f'<a class="charcard" href="{r}{p["char"].format(k)}">{foto_extra(k)}<div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>'
         else:
             card[k] = f'<a class="charcard nophoto" href="{r}{p["char"].format(k)}">{mono(n, col)}<div><b>{e(n)}</b><small>{e(dp if L=="pt" else de)}</small></div></a>'
     chips = ''.join(f'<a href="#{c}">{e(cp if L == "pt" else ce)} <span>{len([k for k in ks if k in card])}</span></a>' for c, cp, ce, ks in CATEGORIAS)
@@ -791,7 +794,7 @@ def build_lang(L):
         if m_fa: blk += f'<section style="margin-top:38px"{"" if m_an else " id=videos"}>{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n)}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in m_fa[:12])}</div></section>'
         if len(m_sh) >= 2: blk += f'<section style="margin-top:38px">{sectitle(s["shorts"])}<div class="shorts">{"".join(short_card(v, L) for v in m_sh[:6])}</div></section>'
         body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
-<div class="charhead">{(f'<img class="{hqcls(EXTRA_FOTO[k][0]).strip()}" src="{thumb(EXTRA_FOTO[k][0], "maxresdefault")}" data-hq="{thumb(EXTRA_FOTO[k][0], "hqdefault")}" alt="{e(n)}" style="object-position:{EXTRA_FOTO[k][1]}">' if k in EXTRA_FOTO else mono(n, col, 'mono big'))}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl></div></div>
+<div class="charhead">{('<div class="ff">' + foto_extra(k, n, False) + '</div>' if k in EXTRA_FOTO else mono(n, col, 'mono big'))}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl></div></div>
 {char_nav(L, True, False, bool(m_an or m_fa))}
 <div class="prose charbio" id="bio">{bioh}</div>{ad(L, 'wide')}
 {blk}
@@ -1070,7 +1073,7 @@ def build_lang(L):
     howh = ''.join(f'<li><b>{e(a_)}</b><span>{e(b_)}</span></li>' for a_, b_ in how)
     body = f"""<div class="pagehead">{sectitle("Ranking dos usuários" if pt else "User ranking")}<p>{"Quem mais participa da comunidade sobe no ranking. O ranking da semana zera toda segunda-feira." if pt else "The fans who take part the most climb the ranking. The weekly ranking resets every Monday."}</p></div>
 <div class="rkwrap"><div><div class="ctabs" role="tablist"><button type="button" role="tab" id="rk-s" aria-controls="rk-list" aria-selected="true" data-period="semana">{"Esta semana" if pt else "This week"}</button><button type="button" role="tab" id="rk-m" aria-controls="rk-list" aria-selected="false" tabindex="-1" data-period="mes">{"Este mês" if pt else "This month"}</button><button type="button" role="tab" id="rk-g" aria-controls="rk-list" aria-selected="false" tabindex="-1" data-period="geral">{"Geral" if pt else "All time"}</button></div>
-<div id="rk-list" role="tabpanel" aria-live="polite"><p class="count">{"Carregando o ranking..." if pt else "Loading the ranking..."}</p></div><section class="rkx"><h2>{"Equipes do mês" if pt else "Teams this month"}</h2><div data-a-equipes></div></section><section class="rkx"><h2>{"Campeões do mês" if pt else "Monthly champions"}</h2><div data-a-campeoes></div></section><section class="cmmission" data-rkmap></section></div>
+<div id="rk-list" role="tabpanel" aria-live="polite"><p class="count">{"Carregando o ranking..." if pt else "Loading the ranking..."}</p></div><section class="rkx">{sectitle("Equipes do mês" if pt else "Teams this month")}<div data-a-equipes></div></section><section class="rkx">{sectitle("Campeões do mês" if pt else "Monthly champions")}<div data-a-campeoes></div></section><section class="cmmission" data-rkmap></section></div>
 <aside class="rkside"><section class="rkme" data-rkme hidden></section><section class="ytcard" data-ytcard></section><section><h2>{"Como ganhar pontos" if pt else "How to earn points"}</h2><ul class="rkhow">{howh}</ul></section><section><h2>{"Molduras e emblemas" if pt else "Frames and emblems"}</h2><ul class="rkhow selohow"><li><span class="mold m-adm"><span class="cav"><i class="emb e-adm"></i></span></span><b>{"Administrador" if pt else "Admin"}</b><span>{"Quem cuida do site" if pt else "The people who run the site"}</span></li><li><span class="mold m-t1"><span class="cav"><i class="emb e-t1"></i></span></span><b>{"Top 1"}</b><span>{"1º lugar do ranking geral" if pt else "#1 in the all-time ranking"}</span></li><li><span class="mold m-t2"><span class="cav"><i class="emb e-t2"></i></span></span><b>{"Top 2"}</b><span>{"2º lugar do ranking geral" if pt else "#2 in the all-time ranking"}</span></li><li><span class="mold m-t3"><span class="cav"><i class="emb e-t3"></i></span></span><b>{"Top 3"}</b><span>{"3º lugar do ranking geral" if pt else "#3 in the all-time ranking"}</span></li><li><span class="mold m-apo"><span class="cav"><i class="emb e-apo"></i></span></span><b>{"Assinante" if pt else "Member"}</b><span>{"Membro do canal no YouTube" if pt else "YouTube channel member"}</span></li><li><span class="mold m-fan"><span class="cav"><i class="emb e-fan"></i></span></span><b>{"Guerreiro" if pt else "Fighter"}</b><span>{"Todo mundo que participa da comunidade" if pt else "Everyone who joins the community"}</span></li></ul></section></aside></div>{ad(L, "wide")}"""
     write(path, page(L, '', path, ("Ranking dos usuários" if pt else "User ranking"), ("Os usuários que mais participam da comunidade do PRO Dragon Hub, com pódio e mapa de níveis." if pt else "The most active users in the PRO Dragon Hub community, with a podium and level map."), body, po['ranking'], None))
 
@@ -1094,13 +1097,13 @@ def build_lang(L):
     body = f"""<div class="pagehead"><div class="sectiontitle"><h1>Arena</h1><span class="rule" aria-hidden="true"></span>{BALLS}</div><p>{"Jogos rápidos que mudam todo dia. Faça qualquer um deles para manter a sua ofensiva." if pt else "Quick games that change every day. Play any of them to keep your streak alive."}</p></div>
 <section data-a-inicio hidden></section>
 <div class="instala" data-instala hidden><span>{"Coloque o PRO Dragon Hub na tela inicial e abra como aplicativo." if pt else "Add PRO Dragon Hub to your home screen and open it like an app."}</span><button type="button" class="cta">{"Instalar" if pt else "Install"}</button></div>
-<section id="capsula" class="acx acap" data-a-capsula><p class="count">{"Carregando..." if pt else "Loading..."}</p></section>
-<section data-a-trilha="{TRILHA(L, AL)}"></section>
-<section id="batalha" class="acx"><h2>{"Batalha do dia" if pt else "Battle of the day"}</h2><div data-a-batalha></div></section>
-<div class="agrid"><section id="guerreiro" class="acx"><h2>{"Quem é esse guerreiro?" if pt else "Who is this fighter?"}</h2><div data-a-guerreiro></div></section>
-<section id="esferas" class="acx"><h2>{"Esferas da semana" if pt else "Balls of the week"}</h2><div data-a-esferas></div></section></div>
-<section id="torneio" data-a-torneio></section>
-<section id="equipes" class="acx"><h2>{"Equipes" if pt else "Teams"}</h2><div data-a-equipes></div></section>
+<section id="batalha" class="acx">{sectitle("Batalha do dia" if pt else "Battle of the day")}<div data-a-batalha><div class="panel btl-e"></div></div></section>
+<section id="capsula" class="acx">{sectitle("Cápsula diária" if pt else "Daily capsule")}<div data-a-capsula><div class="panel caps"><div class="caso"></div></div></div></section>
+<div class="agrid"><section id="guerreiro" class="acx">{sectitle("Quem é esse guerreiro?" if pt else "Who is this fighter?", ballz=False)}<div data-a-guerreiro></div></section>
+<section id="fase" class="acx">{sectitle("Trilha do Guerreiro" if pt else "Fighter Path", ("Ver a trilha" if pt else "See the path", r + p["quiz"] + "#trilha"))}<article class="post" data-a-trilha="{TRILHA(L, AL)}"></article><div class="panel prox" hidden></div></section></div>
+<section id="esferas" class="acx">{sectitle("Esferas da semana" if pt else "Balls of the week")}<div data-a-esferas></div></section>
+<section id="torneio" class="acx">{sectitle("Torneio do Poder" if pt else "Tournament of Power")}<div data-a-torneio></div></section>
+<section id="equipes" class="acx">{sectitle("Equipes" if pt else "Teams")}<div data-a-equipes></div></section>
 {ad(L, "wide")}
 <section class="community" data-community="{e(path[:-5])}" hidden><h2>{"Defenda o seu voto" if pt else "Defend your vote"}</h2></section>
 <noscript><p>{"Ative o JavaScript para jogar na Arena." if pt else "Turn on JavaScript to play in the Arena."}</p></noscript>"""

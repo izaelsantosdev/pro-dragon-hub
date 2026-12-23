@@ -321,6 +321,19 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
 
+## Versão 46: painel do administrador e comunidade mais viva
+
+**Antes de usar:** no Supabase, SQL Editor, cole `supabase/atualizacao-v46.sql` e clique em Run. Enquanto não rodar, o site continua funcionando como antes.
+
+- **Painel** (menu do seu avatar, só para administradores): visão geral com gráficos, contas (suspender, banir, dar selo, dar admin), denúncias, assinantes, semana, agenda, YouTube, parcerias, bonecos e registro. A trava de quem está suspenso fica no banco, não só na tela.
+- **Dono e administradores:** só o dono dá e tira a permissão de administrador.
+- **Código de assinante:** crie no painel, em Assinantes, e poste todo mês na aba de membros do canal. Vale 40 dias.
+- **Bonecos:** troque o guerreiro da abertura de cada seção pelo painel.
+- **Comunidade:** enquete, menção com arroba, reações, imagem (a partir de 50 pontos), denúncia com motivo e pergunta do dia (edite em `build/pergunta.py`).
+- **Capa:** guerreiro da semana e teoria da semana.
+- **Parcerias:** página nova no lugar de Anuncie; edite os formatos em `build/parceria.py`. As propostas chegam no painel.
+- **Não sou robô (Cloudflare Turnstile):** 1) crie o widget na Cloudflare; 2) cole a Site Key em `build/static/assets/config.js`; 3) publique; 4) só então ligue no Supabase, em Authentication, Attack Protection, com a Secret Key.
+
 ## Versão 43
 
 * **Rode o arquivo `supabase/atualizacao-v43.sql` no SQL Editor do Supabase.** Precisa da v39 já rodada. Pode rodar mais de uma vez. Enquanto não rodar, o site funciona com a regra antiga da cápsula e a parte do convite fica escondida.

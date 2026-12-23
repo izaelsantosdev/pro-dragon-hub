@@ -131,6 +131,7 @@
   }
   function embed(box, id, start){
     if(box._yt && box._ytid === id){ try{ box._yt.seekTo(start || 0, true); box._yt.playVideo(); return; }catch(_){} }
+    document.dispatchEvent(new CustomEvent('pdh-play', {detail: id}));
     destroyEmbed(box);
     var wrap = box.closest('.vwrap');
     if(!wrap){ wrap = document.createElement('div'); wrap.className = 'vwrap'; box.parentNode.insertBefore(wrap, box); wrap.appendChild(box); }
@@ -284,7 +285,8 @@
   // esferas acendem quando o título aparece
   if('IntersectionObserver' in window){
     var io = new IntersectionObserver(function(es){ es.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('lit'); io.unobserve(en.target); } }); }, {threshold:.6});
-    document.querySelectorAll('.sectiontitle').forEach(function(t){ io.observe(t); });
+    var quieto = matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.classList.contains('a11y-motion');
+    document.querySelectorAll('.sectiontitle').forEach(function(t){ if(!quieto && t.getBoundingClientRect().top > innerHeight) t.classList.add('esp'); io.observe(t); });
   } else document.querySelectorAll('.sectiontitle').forEach(function(t){ t.classList.add('lit'); });
 
   // prévia do vídeo ao passar o mouse (só no computador)
@@ -327,6 +329,7 @@
     var slides = sl.querySelectorAll('.slide'), dots = document.querySelectorAll('.slidenav button'), bar = sl.querySelector('.bar'), si = 0, tm;
     function show(n){
       si = (n + slides.length) % slides.length;
+      if(sl.dataset.ja) sl.classList.add('girou'); sl.dataset.ja = 1;
       slides.forEach(function(x, k){ x.classList.toggle('on', k === si); });
       dots.forEach(function(x, k){ x.classList.toggle('on', k === si); });
       bar.classList.remove('run'); void bar.offsetWidth; if(!RM) bar.classList.add('run');

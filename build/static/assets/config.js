@@ -21,3 +21,7 @@ window.SUPABASE_URL = 'https://vjtgrtnifmpqxedkkfsk.supabase.co';
 window.SUPABASE_KEY = 'sb_publishable_2es80JQ4-o56IzmUOXghwA_CEiVBi93';
 // Login com Google: troque para true depois de ligar o Google em Authentication > Sign In / Providers no Supabase.
 window.SUPABASE_GOOGLE = false;
+
+// NÃO SOU ROBÔ (Cloudflare Turnstile, grátis). Primeiro cole aqui a "Site Key" e publique o site.
+// Só depois ligue a proteção no Supabase (Authentication > Attack Protection), com a "Secret Key" colada lá, nunca aqui.
+window.TURNSTILE_SITEKEY = '';

@@ -1064,3 +1064,615 @@ do $$ declare f text; begin
   foreach f in array array['abrir_capsula()', 'votar_batalha(int)', 'jogar_guerreiro(int)', 'pegar_esfera(int)', 'meu_dia()', 'registrar_aparelho(text)', 'aceitar_convite(text, text)', 'meus_convites()'] loop
     execute format('revoke execute on function public.%s from public, anon', f); execute format('grant execute on function public.%s to authenticated', f); end loop;
 end $$;
+
+-- 24. v46: painel do administrador (contas, moderação, agenda, registro), suspensão e banimento travados no banco, guerreiro e teoria da semana
+create or replace function public.eh_admin() returns boolean
+language sql stable security definer set search_path = public as $$ select exists (select 1 from public.profiles where id = auth.uid() and admin) $$;
+revoke execute on function public.eh_admin() from public, anon;
+grant execute on function public.eh_admin() to authenticated;
+
+-- quem está suspenso (até uma data) ou banido (ate vazio). Ninguém lê esta tabela pelo site
+create table if not exists public.punicoes (
+  usuario uuid primary key references public.profiles(id) on delete cascade,
+  ate timestamptz,
+  motivo text check (char_length(motivo) <= 200),
+  por uuid references public.profiles(id) on delete set null,
+  criado_em timestamptz not null default now()
+);
+create table if not exists public.aparelhos_bloqueados (
+  aparelho text primary key,
+  usuario uuid references public.profiles(id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+create table if not exists public.admin_log (
+  id bigint generated always as identity primary key,
+  admin uuid references public.profiles(id) on delete set null,
+  acao text not null,
+  alvo uuid references public.profiles(id) on delete set null,
+  detalhe text,
+  criado_em timestamptz not null default now()
+);
+alter table public.punicoes enable row level security;
+alter table public.aparelhos_bloqueados enable row level security;
+alter table public.admin_log enable row level security;
+revoke all on public.punicoes, public.aparelhos_bloqueados, public.admin_log from anon, authenticated;
+alter table public.posts add column if not exists oculto_por text;
+alter table public.posts add column if not exists imagem text;
+alter table public.posts add column if not exists revisado boolean not null default false;
+
+create or replace function public.bloqueado(u uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from public.profiles where id = u and admin) and (
+    exists (select 1 from public.punicoes where usuario = u and (ate is null or ate > now()))
+    or exists (select 1 from public.aparelhos a join public.aparelhos_bloqueados b on b.aparelho = a.aparelho where a.usuario = u));
+$$;
+create or replace function public.banido(u uuid) returns boolean
+language sql stable security definer set search_path = public as $$ select exists (select 1 from public.punicoes where usuario = u and ate is null) $$;
+revoke execute on function public.bloqueado(uuid) from public, anon, authenticated;
+revoke execute on function public.banido(uuid) from public, anon, authenticated;
+
+-- a trava: conta bloqueada não publica, não vota, não joga e não muda o perfil, mesmo chamando o banco por fora do site
+create or replace function public.barrar_bloqueado() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is not null and public.bloqueado(auth.uid()) then raise exception 'Conta suspensa' using errcode = '42501'; end if;
+  return new;
+end $$;
+do $$ declare t text; begin
+  foreach t in array array['posts', 'votos', 'denuncias', 'quiz', 'quiz_materia', 'palpites', 'arena', 'convites'] loop
+    execute format('drop trigger if exists aa_barrar on public.%I', t);
+    execute format('create trigger aa_barrar before insert or update on public.%I for each row execute function public.barrar_bloqueado()', t);
+  end loop;
+  drop trigger if exists aa_barrar on public.profiles;
+  create trigger aa_barrar before update on public.profiles for each row execute function public.barrar_bloqueado();
+end $$;
+
+create or replace function public.minha_situacao() returns json
+language sql stable security definer set search_path = public as $$
+  select case when not public.bloqueado(auth.uid()) then null else
+    coalesce((select json_build_object('ate', ate, 'motivo', motivo) from public.punicoes where usuario = auth.uid() and (ate is null or ate > now())), json_build_object('ate', null, 'motivo', null)) end;
+$$;
+
+create or replace function public.so_admin() returns void
+language plpgsql stable security definer set search_path = public as $$ begin if not public.eh_admin() then raise exception 'Só administradores' using errcode = '42501'; end if; end $$;
+revoke execute on function public.so_admin() from public, anon, authenticated;
+
+-- dono do site: só ele dá e tira a permissão de administrador. Na primeira vez, é quem já era admin
+alter table public.profiles add column if not exists dono boolean not null default false;
+update public.profiles set dono = true where admin and not exists (select 1 from public.profiles where dono);
+create or replace function public.admin_cargo(u uuid, valor boolean) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.profiles where id = auth.uid() and admin and dono) then raise exception 'Só o dono do site' using errcode = '42501'; end if;
+  if exists (select 1 from public.profiles where id = u and dono) then raise exception 'O dono continua administrador'; end if;
+  update public.profiles set admin = coalesce(valor, false) where id = u; if not found then raise exception 'Conta não encontrada'; end if;
+  if valor then delete from public.punicoes where usuario = u; end if;
+  insert into public.admin_log (admin, acao, alvo) values (auth.uid(), case when valor then 'deu admin' else 'tirou admin' end, u);
+  return coalesce(valor, false);
+end $$;
+
+-- pedido de selo de assinante: a pessoa manda o canal dela e um print; o administrador confere na lista de membros do YouTube. O print some assim que o pedido é respondido
+create table if not exists public.pedidos_membro (
+  usuario uuid primary key references public.profiles(id) on delete cascade,
+  canal text not null check (canal ~ '^@[A-Za-z0-9._-]{3,30}$'),
+  prova text check (char_length(prova) < 420000 and prova ~ '^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$'),
+  situacao text not null default 'pendente' check (situacao in ('pendente', 'aprovado', 'negado')),
+  resposta text check (char_length(resposta) <= 200),
+  criado_em timestamptz not null default now(),
+  decidido_em timestamptz
+);
+create unique index if not exists canal_de_um_so on public.pedidos_membro (lower(canal)) where situacao = 'aprovado';
+alter table public.pedidos_membro enable row level security;
+revoke all on public.pedidos_membro from anon, authenticated;
+create or replace function public.pedir_membro(canal_ text, prova_ text) returns void
+language plpgsql security definer set search_path = public as $$
+declare c text := '@' || ltrim(trim(coalesce(canal_, '')), '@'); a record;
+begin
+  if auth.uid() is null or public.bloqueado(auth.uid()) then raise exception 'Conta suspensa' using errcode = '42501'; end if;
+  if prova_ is null then raise exception 'Falta o print'; end if;
+  select situacao, decidido_em into a from public.pedidos_membro where usuario = auth.uid();
+  if a.situacao = 'aprovado' and exists (select 1 from public.profiles where id = auth.uid() and apoiador) then raise exception 'Você já tem o selo'; end if;
+  if a.situacao = 'negado' and a.decidido_em > now() - interval '12 hours' then raise exception 'Espere 12 horas para mandar de novo'; end if;
+  if exists (select 1 from public.pedidos_membro p join public.profiles x on x.id = p.usuario and x.apoiador where lower(p.canal) = lower(c) and p.situacao = 'aprovado' and p.usuario <> auth.uid()) then raise exception 'Este canal já está em outra conta'; end if;
+  insert into public.pedidos_membro (usuario, canal, prova) values (auth.uid(), c, prova_)
+    on conflict (usuario) do update set canal = excluded.canal, prova = excluded.prova, situacao = 'pendente', resposta = null, criado_em = now(), decidido_em = null;
+end $$;
+create or replace function public.meu_pedido_membro() returns json
+language sql stable security definer set search_path = public as $$ select json_build_object('canal', canal, 'situacao', situacao, 'resposta', resposta, 'criado_em', criado_em, 'decidido_em', decidido_em) from public.pedidos_membro where usuario = auth.uid() $$;
+create or replace function public.admin_pedidos() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.so_admin();
+  return coalesce((select json_agg(json_build_object('id', p.id, 'apelido', p.apelido, 'avatar_cfg', p.avatar_cfg, 'admin', p.admin, 'apoiador', p.apoiador, 'itens', p.itens, 'pontos', p.pontos, 'lang', p.lang, 'canal', m.canal, 'prova', m.prova, 'criado_em', m.criado_em) order by m.criado_em)
+    from (select * from public.pedidos_membro where situacao = 'pendente' order by criado_em limit 20) m join public.profiles p on p.id = m.usuario), '[]'::json);
+end $$;
+create or replace function public.admin_decidir_membro(u uuid, aceitar boolean, resposta_ text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare c text;
+begin
+  perform public.so_admin();
+  select canal into c from public.pedidos_membro where usuario = u and situacao = 'pendente'; if c is null then raise exception 'Este pedido já foi respondido'; end if;
+  if aceitar then update public.pedidos_membro set situacao = 'negado', decidido_em = now() where lower(canal) = lower(c) and situacao = 'aprovado' and usuario <> u
+    and not exists (select 1 from public.profiles x where x.id = usuario and x.apoiador); end if;
+  update public.pedidos_membro set situacao = case when aceitar then 'aprovado' else 'negado' end, prova = null, resposta = nullif(left(trim(coalesce(resposta_, '')), 200), ''), decidido_em = now() where usuario = u;
+  if aceitar then update public.profiles set apoiador = true where id = u; end if;
+  insert into public.admin_log (admin, acao, alvo, detalhe) values (auth.uid(), case when aceitar then 'aprovou assinante' else 'recusou assinante' end, u, c);
+end $$;
+
+-- números do painel
+drop function if exists public.admin_resumo();
+create or replace function public.admin_resumo(dias int default 14) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare h date := public.hoje_br(); n int := least(greatest(coalesce(dias, 14), 7), 90);
+begin
+  perform public.so_admin();
+  return json_build_object('hoje', h,
+    'contas', (select count(*) from public.profiles), 'pt', (select count(*) from public.profiles where lang = 'pt'), 'en', (select count(*) from public.profiles where lang = 'en'),
+    'novas7', (select count(*) from public.profiles where criado_em >= public.inicio_dia(h - 6)), 'assinantes', (select count(*) from public.profiles where apoiador),
+    'ativas_hoje', (select count(distinct usuario) from public.pontos_log where criado_em >= public.inicio_dia(h)), 'ativas7', (select count(distinct usuario) from public.pontos_log where criado_em >= public.inicio_dia(h - 6)),
+    'posts7', (select count(*) from public.posts where criado_em >= public.inicio_dia(h - 6)), 'licoes_hoje', (select count(*) from public.arena where jogo = 'licao' and dia = h),
+    'bloqueadas', (select count(*) from public.punicoes where ate is null or ate > now()),
+    'denunciados', (select count(distinct post) from public.denuncias), 'ocultos', (select count(*) from public.posts p where p.oculto and p.oculto_por is null),
+    'pedidos', (select count(*) from public.pedidos_membro where situacao = 'pendente'),
+    'parcerias', (select count(*) from public.parcerias where situacao = 'nova'),
+    'teoria_pendente', (select coalesce(json_agg(x.l), '[]'::json) from unnest(array['pt', 'en']) x(l) where not exists (select 1 from public.teoria_semana t where t.semana = date_trunc('week', h)::date - 7 and t.lang = x.l) and exists (select 1 from public.teorias_da_semana(date_trunc('week', h)::date - 7, x.l, 1) z where z.votos > 0)),
+    'atividades', (select coalesce(json_agg(json_build_object('m', a.motivo, 'n', a.q) order by a.q desc), '[]'::json) from (select motivo, count(*) as q from public.pontos_log where criado_em >= public.inicio_dia(h - n + 1) group by motivo) a),
+    'niveis', (select json_agg((select count(*) from public.profiles p where not p.admin and p.pontos >= v.a and p.pontos < v.b) order by v.a) from (values (0, 500), (500, 2000), (2000, 6000), (6000, 12000), (12000, 25000), (25000, 2000000000)) v(a, b)),
+    'bolao_sem_resultado', (select count(*) from public.bolao where resposta is null and fecha_em <= now()), 'bolao_aberto', (select count(*) from public.bolao where resposta is null and fecha_em > now()),
+    'serie', (select json_agg(json_build_object('dia', d::date, 'novas', (select count(*) from public.profiles where criado_em >= public.inicio_dia(d::date) and criado_em < public.inicio_dia(d::date + 1)),
+        'ativas', (select count(distinct usuario) from public.pontos_log where criado_em >= public.inicio_dia(d::date) and criado_em < public.inicio_dia(d::date + 1))) order by d) from generate_series((h - n + 1)::timestamp, h::timestamp, interval '1 day') d));
+end $$;
+
+-- lista de contas: procura por apelido e filtra. 30 por página
+create or replace function public.admin_contas(busca text default null, filtro text default 'todas', pag int default 0) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare b text := nullif(trim(coalesce(busca, '')), '');
+begin
+  perform public.so_admin();
+  return (with c as (
+    select p.id, p.apelido, p.avatar_cfg, p.pontos, p.lang, p.criado_em, p.admin, p.dono, p.apoiador, p.itens, p.equipe,
+      (select max(l.criado_em) from public.pontos_log l where l.usuario = p.id) as ultima
+    from public.profiles p
+    where (b is null or position(lower(b) in lower(p.apelido)) > 0)
+      and case filtro when 'novas' then p.criado_em >= public.inicio_dia(public.hoje_br() - 6) when 'assinantes' then p.apoiador when 'admins' then p.admin
+                      when 'bloqueadas' then exists (select 1 from public.punicoes x where x.usuario = p.id and (x.ate is null or x.ate > now()))
+                      when 'denunciadas' then exists (select 1 from public.denuncias d join public.posts o on o.id = d.post where o.autor = p.id) else true end)
+    select json_build_object('total', (select count(*) from c), 'lista', coalesce((select json_agg(json_build_object('id', t.id, 'apelido', t.apelido, 'avatar_cfg', t.avatar_cfg, 'pontos', t.pontos, 'lang', t.lang, 'criado_em', t.criado_em,
+        'admin', t.admin, 'dono', t.dono, 'apoiador', t.apoiador, 'itens', t.itens, 'equipe', t.equipe, 'ultima', t.ultima, 'apoiador_ate', (select z.apoiador_ate from public.profiles z where z.id = t.id), 'canal', (select m.canal from public.pedidos_membro m where m.usuario = t.id and m.situacao = 'aprovado'), 'membro_em', (select m.decidido_em from public.pedidos_membro m where m.usuario = t.id and m.situacao = 'aprovado'),
+        'posts', (select count(*) from public.posts o where o.autor = t.id), 'denuncias', (select count(*) from public.denuncias d join public.posts o on o.id = d.post where o.autor = t.id),
+        'mesmo_aparelho', (select count(distinct y.usuario) from public.aparelhos x join public.aparelhos y on y.aparelho = x.aparelho and y.usuario <> x.usuario where x.usuario = t.id),
+        'punicao', (select json_build_object('ate', x.ate, 'motivo', x.motivo, 'em', x.criado_em) from public.punicoes x where x.usuario = t.id and (x.ate is null or x.ate > now()))) order by t.criado_em desc, t.id)
+      from (select * from c order by criado_em desc, id limit 30 offset greatest(coalesce(pag, 0), 0) * 30) t), '[]'::json)));
+end $$;
+
+-- suspender por dias (1 a 365) ou banir (dias vazio). Administrador não pode ser punido
+create or replace function public.admin_punir(u uuid, dias int, motivo_ text default null, esconder boolean default false, aparelho_ boolean default false) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.so_admin();
+  if not exists (select 1 from public.profiles where id = u) then raise exception 'Conta não encontrada'; end if;
+  if exists (select 1 from public.profiles where id = u and admin) then raise exception 'Administrador não pode ser bloqueado'; end if;
+  if dias is not null and dias not between 1 and 365 then raise exception 'Prazo inválido'; end if;
+  insert into public.punicoes (usuario, ate, motivo, por) values (u, case when dias is null then null else now() + make_interval(days => dias) end, nullif(left(trim(coalesce(motivo_, '')), 200), ''), auth.uid())
+    on conflict (usuario) do update set ate = excluded.ate, motivo = excluded.motivo, por = excluded.por, criado_em = now();
+  if esconder then update public.posts set oculto = true, oculto_por = 'punicao' where autor = u and not oculto; end if;
+  if aparelho_ then insert into public.aparelhos_bloqueados (aparelho, usuario) select a.aparelho, u from public.aparelhos a where a.usuario = u
+    and not exists (select 1 from public.aparelhos z join public.profiles p on p.id = z.usuario where z.aparelho = a.aparelho and p.admin) on conflict do nothing; end if;
+  insert into public.admin_log (admin, acao, alvo, detalhe) values (auth.uid(), case when dias is null then 'baniu' else 'suspendeu' end, u, concat_ws(' | ', case when dias is not null then dias || ' dias' end, nullif(trim(motivo_), ''), case when esconder then 'publicações escondidas' end, case when aparelho_ then 'aparelho bloqueado' end));
+end $$;
+create or replace function public.admin_liberar(u uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.so_admin();
+  delete from public.punicoes where usuario = u; delete from public.aparelhos_bloqueados where usuario = u;
+  update public.posts set oculto = false, oculto_por = null where autor = u and oculto_por = 'punicao';
+  insert into public.admin_log (admin, acao, alvo) values (auth.uid(), 'liberou', u);
+end $$;
+
+create or replace function public.admin_membro(u uuid, valor boolean) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.so_admin();
+  update public.profiles set apoiador = coalesce(valor, false) where id = u;
+  insert into public.admin_log (admin, acao, alvo) values (auth.uid(), case when valor then 'marcou assinante' else 'tirou assinante' end, u);
+  return coalesce(valor, false);
+end $$;
+
+-- publicações denunciadas ou escondidas pelas 3 denúncias
+create or replace function public.admin_moderacao() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.so_admin();
+  return coalesce((select json_agg(x order by x.n desc, x.criado_em desc) from (
+    select o.id, o.pagina, o.tipo, o.titulo, left(o.texto, 600) as texto, o.oculto, o.oculto_por, o.criado_em, o.resposta_a, to_jsonb(o)->>'imagem' as imagem, p.id as autor, p.apelido, p.avatar_cfg, p.admin, p.apoiador, p.itens, p.pontos,
+      (select count(*) from public.denuncias d where d.post = o.id) as n, (select json_agg(distinct d.motivo) filter (where d.motivo is not null) from public.denuncias d where d.post = o.id) as motivos,
+      (select count(*) from public.posts r where r.resposta_a = o.id) as respostas
+    from public.posts o join public.profiles p on p.id = o.autor where (o.oculto and o.oculto_por is distinct from 'punicao') or exists (select 1 from public.denuncias d where d.post = o.id) limit 100) x), '[]'::json);
+end $$;
+create or replace function public.admin_post(p bigint, acao_ text) returns void
+language plpgsql security definer set search_path = public as $$
+declare o record;
+begin
+  perform public.so_admin();
+  select autor, left(coalesce(titulo, texto), 80) as t into o from public.posts where id = p;
+  if not found then return; end if;
+  if acao_ = 'manter' then delete from public.denuncias where post = p; update public.posts set oculto = false, oculto_por = null, revisado = true where id = p;
+  elsif acao_ = 'ocultar' then delete from public.denuncias where post = p; update public.posts set oculto = true, oculto_por = 'admin' where id = p;
+  elsif acao_ = 'apagar' then delete from public.posts where id = p;
+  else raise exception 'Ação inválida'; end if;
+  insert into public.admin_log (admin, acao, alvo, detalhe) values (auth.uid(), case acao_ when 'manter' then 'manteve publicação' when 'ocultar' then 'escondeu publicação' else 'apagou publicação' end, o.autor, o.t);
+end $$;
+
+create or replace function public.admin_registro() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public.so_admin();
+  return coalesce((select json_agg(json_build_object('acao', l.acao, 'detalhe', l.detalhe, 'criado_em', l.criado_em, 'admin', a.apelido, 'alvo', b.apelido, 'alvo_id', l.alvo) order by l.criado_em desc) from (select * from public.admin_log order by criado_em desc limit 80) l left join public.profiles a on a.id = l.admin left join public.profiles b on b.id = l.alvo), '[]'::json);
+end $$;
+
+-- agenda da equipe: só administradores leem e escrevem
+create table if not exists public.agenda (
+  id bigint generated always as identity primary key,
+  titulo text not null check (char_length(titulo) between 2 and 140),
+  tipo text not null default 'video' check (tipo in ('video', 'short', 'live', 'materia', 'bolao', 'outro')),
+  canal text not null default 'pt' check (canal in ('pt', 'en', 'ambos')),
+  dia date,
+  situacao text not null default 'ideia' check (situacao in ('ideia', 'fazendo', 'pronto', 'publicado')),
+  nota text check (char_length(nota) <= 600),
+  criado_por uuid default auth.uid() references public.profiles(id) on delete set null,
+  criado_em timestamptz not null default now()
+);
+alter table public.agenda enable row level security;
+drop policy if exists "agenda da equipe" on public.agenda;
+create policy "agenda da equipe" on public.agenda for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+revoke all on public.agenda from anon;
+grant select, insert, update, delete on public.agenda to authenticated;
+
+-- guerreiro da semana e teoria da semana. A semana vai de segunda a domingo; vale o resultado da que terminou. Administrador não concorre
+create table if not exists public.teoria_semana (
+  semana date not null,
+  lang text not null check (lang in ('pt', 'en')),
+  post bigint not null references public.posts(id) on delete cascade,
+  video text check (video ~ '^https://(www\.youtube\.com/watch\?v=|youtu\.be/|www\.youtube\.com/shorts/)[A-Za-z0-9_-]{11}$'),
+  criado_em timestamptz not null default now(),
+  primary key (semana, lang)
+);
+alter table public.teoria_semana enable row level security;
+revoke all on public.teoria_semana from anon, authenticated;
+
+create or replace function public.teorias_da_semana(ini date, idioma text, lim int) returns table (post bigint, autor uuid, titulo text, texto text, pagina text, tipo text, votos bigint, criado_em timestamptz)
+language sql stable security definer set search_path = public as $$
+  select t.id, t.autor, t.titulo, left(t.texto, 260), t.pagina, t.tipo, coalesce(sum(v.valor) filter (where v.criado_em < public.inicio_dia(ini + 7) and v.usuario <> t.autor), 0)::bigint, t.criado_em
+    from public.posts t join public.profiles p on p.id = t.autor left join public.votos v on v.post = t.id
+   where (t.tipo = 'teoria' or (t.tipo = 'topico' and t.pagina = 'comunidade/teorias')) and t.lang = idioma and not t.oculto and not t.spoiler and not p.admin and not public.bloqueado(p.id)
+     and t.criado_em >= public.inicio_dia(ini) and t.criado_em < public.inicio_dia(ini + 7)
+   group by t.id order by 7 desc, t.criado_em limit lim;
+$$;
+revoke execute on function public.teorias_da_semana(date, text, int) from public, anon, authenticated;
+
+create or replace function public.semana_comunidade(idioma text) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare s date := date_trunc('week', public.hoje_br())::date; g record; w record; parcial boolean := false; tv text; conf boolean := false;
+begin
+  for i in 0..1 loop
+    select p.id, p.apelido, p.avatar_cfg, p.apoiador, p.admin, p.itens, p.equipe, p.pontos, sum(l.valor)::int as ganhos,
+      (select count(*) from public.arena a where a.usuario = p.id and a.jogo = 'licao' and a.dia >= s - 7 + i * 7 and a.dia < s + i * 7)::int as licoes,
+      (select count(*) from public.posts o where o.autor = p.id and not o.oculto and o.criado_em >= public.inicio_dia(s - 7 + i * 7) and o.criado_em < public.inicio_dia(s + i * 7))::int as publicacoes into g
+      from public.pontos_log l join public.profiles p on p.id = l.usuario
+     where p.lang = idioma and not p.admin and not public.bloqueado(p.id) and l.motivo not in ('membro', 'convidado', 'teoria_semana') and l.criado_em >= public.inicio_dia(s - 7 + i * 7) and l.criado_em < public.inicio_dia(s + i * 7)
+     group by p.id having sum(l.valor) >= 20 order by 9 desc, p.criado_em limit 1;
+    if found then parcial := i = 1; exit; end if;
+  end loop;
+  select true, x.video into conf, tv from public.teoria_semana x join public.posts o on o.id = x.post and not o.oculto where x.semana = s - 7 and x.lang = idioma;
+  if conf then select o.id as post, o.autor, o.titulo, left(o.texto, 260) as texto, o.pagina, o.tipo, coalesce((select sum(v.valor) from public.votos v where v.post = o.id and v.usuario <> o.autor and v.criado_em < public.inicio_dia(s)), 0) as votos into w
+      from public.teoria_semana x join public.posts o on o.id = x.post where x.semana = s - 7 and x.lang = idioma;
+  else select * into w from public.teorias_da_semana(s - 7, idioma, 1) where votos > 0; end if;
+  return json_build_object('semana', s, 'guerreiro', case when g.id is null then null else json_build_object('id', g.id, 'apelido', g.apelido, 'avatar_cfg', g.avatar_cfg, 'apoiador', g.apoiador, 'admin', g.admin, 'itens', g.itens, 'equipe', g.equipe, 'pontos', g.pontos, 'ganhos', g.ganhos, 'licoes', g.licoes, 'publicacoes', g.publicacoes, 'parcial', parcial) end,
+    'vencedora', case when w.post is null then null else (select json_build_object('post', w.post, 'titulo', w.titulo, 'texto', w.texto, 'pagina', w.pagina, 'tipo', w.tipo, 'votos', w.votos, 'video', tv, 'confirmada', coalesce(conf, false), 'id', p.id, 'apelido', p.apelido, 'avatar_cfg', p.avatar_cfg, 'apoiador', p.apoiador, 'admin', p.admin, 'itens', p.itens, 'equipe', p.equipe, 'pontos', p.pontos) from public.profiles p where p.id = w.autor) end,
+    'candidatas', coalesce((select json_agg(json_build_object('post', c.post, 'titulo', c.titulo, 'texto', c.texto, 'pagina', c.pagina, 'tipo', c.tipo, 'votos', c.votos, 'meu', (select valor from public.votos v where v.post = c.post and v.usuario = auth.uid()), 'id', p.id, 'apelido', p.apelido, 'avatar_cfg', p.avatar_cfg, 'apoiador', p.apoiador, 'admin', p.admin, 'itens', p.itens, 'pontos', p.pontos) order by c.votos desc, c.criado_em)
+      from public.teorias_da_semana(s, idioma, 3) c join public.profiles p on p.id = c.autor), '[]'::json));
+end $$;
+
+-- confirma a vencedora (100 pontos, uma vez) e guarda o vídeo em que ela foi comentada
+create or replace function public.admin_teoria(idioma text, post_ bigint, video_ text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare s date := date_trunc('week', public.hoje_br())::date - 7; n int; a uuid;
+begin
+  perform public.so_admin();
+  select autor into a from public.posts where id = post_ and lang = idioma; if a is null then raise exception 'Teoria não encontrada'; end if;
+  insert into public.teoria_semana (semana, lang, post, video) values (s, idioma, post_, nullif(trim(coalesce(video_, '')), '')) on conflict (semana, lang) do nothing;
+  get diagnostics n = row_count;
+  if n = 1 then perform public.dar_pontos(a, 'teoria_semana', 100, 1); insert into public.admin_log (admin, acao, alvo) values (auth.uid(), 'confirmou a teoria da semana', a);
+  else update public.teoria_semana set video = nullif(trim(coalesce(video_, '')), '') where semana = s and lang = idioma; end if;
+end $$;
+
+-- conta banida sai do ranking e do pódio
+create or replace function public.top_geral() returns table (id uuid, pos int)
+language sql stable security definer set search_path = public as $$
+  select p.id, (row_number() over (order by p.pontos desc, p.criado_em))::int from public.profiles p where p.pontos > 0 and not public.banido(p.id) order by p.pontos desc, p.criado_em limit 10;
+$$;
+create or replace function public.ranking(periodo text default 'geral', idioma text default null)
+returns table (id uuid, apelido text, avatar text, avatar_cfg jsonb, pontos bigint, total bigint, apoiador boolean, admin boolean, equipe text, itens text[])
+language sql stable security definer set search_path = public as $$
+  select p.id, p.apelido, p.avatar, p.avatar_cfg,
+         case when periodo in ('semana', 'mes') then coalesce((select sum(l.valor) from public.pontos_log l where l.usuario = p.id
+                and l.criado_em >= date_trunc(case periodo when 'mes' then 'month' else 'week' end, now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo'), 0)
+              else p.pontos end::bigint as pontos, p.pontos::bigint as total, p.apoiador, p.admin, p.equipe, p.itens
+    from public.profiles p where (idioma is null or p.lang = idioma) and not public.banido(p.id) order by 5 desc, p.criado_em limit 50;
+$$;
+
+do $$ declare f text; begin
+  foreach f in array array['semana_comunidade(text)', 'top_geral()', 'ranking(text, text)'] loop execute format('grant execute on function public.%s to anon, authenticated', f); end loop;
+  foreach f in array array['minha_situacao()', 'admin_resumo(int)', 'admin_cargo(uuid, boolean)', 'pedir_membro(text, text)', 'meu_pedido_membro()', 'admin_pedidos()', 'admin_decidir_membro(uuid, boolean, text)', 'admin_contas(text, text, int)', 'admin_punir(uuid, int, text, boolean, boolean)', 'admin_liberar(uuid)', 'admin_membro(uuid, boolean)', 'admin_moderacao()', 'admin_post(bigint, text)', 'admin_registro()', 'admin_teoria(text, bigint, text)'] loop
+    execute format('revoke execute on function public.%s from public, anon', f); execute format('grant execute on function public.%s to authenticated', f); end loop;
+end $$;
+
+-- 24b. selo de assinante pelo código do mês: o canal posta o código na aba só de membros. Vale 40 dias e cai sozinho
+alter table public.profiles add column if not exists apoiador_ate timestamptz;
+create table if not exists public.codigos_membro (
+  codigo text primary key check (codigo ~ '^[A-Z0-9]{5,20}$'),
+  canal text not null check (canal in ('pt', 'en')),
+  usos int not null default 0,
+  ativo boolean not null default true,
+  criado_em timestamptz not null default now()
+);
+create table if not exists public.tentativas_codigo (usuario uuid not null references public.profiles(id) on delete cascade, em timestamptz not null default now());
+create table if not exists public.codigos_usados (usuario uuid not null references public.profiles(id) on delete cascade, codigo text not null references public.codigos_membro(codigo) on delete cascade, em timestamptz not null default now(), primary key (usuario, codigo));
+alter table public.codigos_membro enable row level security; alter table public.tentativas_codigo enable row level security; alter table public.codigos_usados enable row level security;
+revoke all on public.codigos_membro, public.tentativas_codigo, public.codigos_usados from anon, authenticated;
+create or replace function public.usar_codigo(codigo_ text) returns json
+language plpgsql security definer set search_path = public as $$
+declare c text := upper(regexp_replace(coalesce(codigo_, ''), '[^A-Za-z0-9]', '', 'g')); u uuid := auth.uid(); k record;
+begin
+  if u is null or public.bloqueado(u) then raise exception 'Conta suspensa' using errcode = '42501'; end if;
+  perform 1 from public.profiles where id = u for update;
+  if (select count(*) from public.tentativas_codigo where usuario = u and em > now() - interval '1 day') >= 6 then return json_build_object('ok', false, 'erro', 'muitas'); end if;
+  insert into public.tentativas_codigo (usuario) values (u);
+  select * into k from public.codigos_membro where codigo = c and ativo and criado_em > now() - interval '40 days';
+  if k.codigo is null then return json_build_object('ok', false, 'erro', 'errado'); end if;
+  insert into public.codigos_usados (usuario, codigo) values (u, c) on conflict do nothing;
+  if not found then return json_build_object('ok', false, 'erro', 'usado'); end if;
+  update public.codigos_membro set usos = usos + 1 where codigo = c;
+  update public.profiles set apoiador = true, apoiador_ate = case when apoiador and apoiador_ate is null then null else greatest(coalesce(apoiador_ate, now()), k.criado_em + interval '40 days') end where id = u;
+  return json_build_object('ok', true, 'ate', (select apoiador_ate from public.profiles where id = u));
+end $$;
+create or replace function public.admin_codigo(canal_ text, codigo_ text) returns void
+language plpgsql security definer set search_path = public as $$
+declare c text := upper(regexp_replace(coalesce(codigo_, ''), '[^A-Za-z0-9]', '', 'g'));
+begin
+  perform public.so_admin();
+  update public.codigos_membro set ativo = false where canal = canal_ and ativo;
+  if c = '' then insert into public.admin_log (admin, acao, detalhe) values (auth.uid(), 'desligou o código de assinante', canal_); return; end if;
+  if char_length(c) not between 5 and 20 then raise exception 'Código inválido: use de 5 a 20 letras e números'; end if;
+  if exists (select 1 from public.codigos_membro where codigo = c) then raise exception 'Este código já foi usado. Invente outro (inválido)'; end if;
+  insert into public.codigos_membro (codigo, canal) values (c, canal_);
+  insert into public.admin_log (admin, acao, detalhe) values (auth.uid(), 'trocou o código de assinante', canal_);
+end $$;
+create or replace function public.admin_codigos() returns json
+language plpgsql stable security definer set search_path = public as $$
+begin perform public.so_admin(); return coalesce((select json_agg(json_build_object('codigo', codigo, 'canal', canal, 'usos', usos, 'criado_em', criado_em, 'vence', criado_em + interval '40 days') order by canal desc) from public.codigos_membro where ativo), '[]'::json); end $$;
+-- a primeira visita logada de cada dia também recolhe os selos vencidos
+create or replace function public.marcar_visita() returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then return; end if;
+  if not public.bloqueado(auth.uid()) then
+    update public.profiles set apoiador = false, apoiador_ate = null where apoiador and apoiador_ate < now();
+    delete from public.tentativas_codigo where em < now() - interval '2 days';
+    perform public.dar_pontos(auth.uid(), 'visita', 5, 1);
+  end if;
+end $$;
+-- selo dado na mão não vence; tirado na mão limpa o prazo
+create or replace function public.admin_membro(u uuid, valor boolean) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.so_admin();
+  update public.profiles set apoiador = coalesce(valor, false), apoiador_ate = null where id = u;
+  insert into public.admin_log (admin, acao, alvo) values (auth.uid(), case when valor then 'marcou assinante' else 'tirou assinante' end, u);
+  return coalesce(valor, false);
+end $$;
+
+-- 24c. retorno para o YouTube: só contagem por dia, sem guardar quem clicou
+create table if not exists public.cliques (
+  dia date not null, lang text not null, tipo text not null, origem text not null, n int not null default 0,
+  primary key (dia, lang, tipo, origem)
+);
+alter table public.cliques enable row level security;
+revoke all on public.cliques from anon, authenticated;
+create or replace function public.contar_clique(tipo_ text, origem_ text, idioma text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if tipo_ not in ('play', 'video', 'inscrever', 'membro', 'canal') or idioma not in ('pt', 'en') or origem_ not in ('capa', 'materia', 'videos', 'comunidade', 'perfil', 'beerus', 'quiz', 'secoes', 'outras') then return; end if;
+  insert into public.cliques values (public.hoje_br(), idioma, tipo_, origem_, 1) on conflict (dia, lang, tipo, origem) do update set n = cliques.n + 1;
+end $$;
+create or replace function public.admin_cliques(dias int default 14) returns json
+language plpgsql stable security definer set search_path = public as $$
+declare h date := public.hoje_br(); k int := least(greatest(coalesce(dias, 14), 7), 90);
+begin
+  perform public.so_admin();
+  return json_build_object(
+    'serie', (select json_agg(json_build_object('dia', d::date, 'plays', coalesce((select sum(n) from public.cliques where dia = d::date and tipo = 'play'), 0), 'cliques', coalesce((select sum(n) from public.cliques where dia = d::date and tipo <> 'play'), 0)) order by d) from generate_series((h - k + 1)::timestamp, h::timestamp, interval '1 day') d),
+    'tipos', (select coalesce(json_agg(json_build_object('m', tipo, 'n', q) order by q desc), '[]'::json) from (select tipo, sum(n) as q from public.cliques where dia > h - k group by tipo) a),
+    'origens', (select coalesce(json_agg(json_build_object('m', origem, 'n', q) order by q desc), '[]'::json) from (select origem, sum(n) as q from public.cliques where dia > h - k group by origem) a),
+    'canais', (select coalesce(json_agg(json_build_object('m', lang, 'n', q) order by q desc), '[]'::json) from (select lang, sum(n) as q from public.cliques where dia > h - k group by lang) a),
+    'antes', (select coalesce(sum(n), 0) from public.cliques where dia > h - 2 * k and dia <= h - k), 'agora', (select coalesce(sum(n), 0) from public.cliques where dia > h - k));
+end $$;
+
+-- 24d. boneco de cada seção, trocado pelo painel
+create table if not exists public.secoes (
+  secao text primary key check (secao in ('noticias', 'anime', 'manga', 'jogos', 'teorias', 'guias', 'sagas', 'enciclopedia', 'ranking', 'videos', 'calendario', 'arena', 'comunidade', 'personagens')),
+  cfg jsonb not null check (pg_column_size(cfg) < 3000),
+  img text not null check (char_length(img) < 300000 and img ~ '^data:image/(webp|png);base64,[A-Za-z0-9+/=]+$'),
+  em timestamptz not null default now()
+);
+alter table public.secoes enable row level security;
+drop policy if exists "ver bonecos" on public.secoes; create policy "ver bonecos" on public.secoes for select using (true);
+drop policy if exists "admin troca bonecos" on public.secoes; create policy "admin troca bonecos" on public.secoes for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+grant select on public.secoes to anon, authenticated; grant insert, update, delete on public.secoes to authenticated;
+
+-- 24e. marcas que querem fechar parceria
+create table if not exists public.parcerias (
+  id bigint generated always as identity primary key,
+  nome text not null check (char_length(nome) between 2 and 80),
+  marca text not null check (char_length(marca) between 2 and 80),
+  contato text not null check (char_length(contato) between 5 and 120),
+  formatos text[] not null default '{}' check (cardinality(formatos) <= 8 and char_length(array_to_string(formatos, ',')) <= 300),
+  mensagem text not null check (char_length(mensagem) between 10 and 1500),
+  lang text not null check (lang in ('pt', 'en')),
+  situacao text not null default 'nova' check (situacao in ('nova', 'conversando', 'fechada', 'recusada')),
+  criado_em timestamptz not null default now()
+);
+alter table public.parcerias enable row level security;
+revoke all on public.parcerias from anon, authenticated;
+drop policy if exists "admin cuida das parcerias" on public.parcerias; create policy "admin cuida das parcerias" on public.parcerias for all to authenticated using (public.eh_admin()) with check (public.eh_admin());
+grant select, update, delete on public.parcerias to authenticated;
+create or replace function public.pedir_parceria(nome_ text, marca_ text, contato_ text, formatos_ text[], mensagem_ text, idioma text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from public.parcerias where criado_em > now() - interval '1 day') >= 40 or (select count(*) from public.parcerias where lower(contato) = lower(trim(contato_)) and criado_em > now() - interval '1 day') >= 2 then return false; end if;
+  insert into public.parcerias (nome, marca, contato, formatos, mensagem, lang) values (trim(nome_), trim(marca_), trim(contato_), coalesce(formatos_, '{}'), trim(mensagem_), idioma);
+  return true;
+end $$;
+
+-- 24f. comunidade: enquete no post, menção com arroba, reações e pergunta do dia
+create table if not exists public.enquetes (
+  post bigint primary key references public.posts(id) on delete cascade,
+  opcoes text[] not null check (cardinality(opcoes) between 2 and 4 and char_length(array_to_string(opcoes, '')) between 2 and 240)
+);
+create table if not exists public.enquete_votos (
+  post bigint not null references public.enquetes(post) on delete cascade,
+  usuario uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  opcao int not null check (opcao between 0 and 3),
+  criado_em timestamptz not null default now(),
+  primary key (post, usuario)
+);
+alter table public.enquetes enable row level security; alter table public.enquete_votos enable row level security;
+drop policy if exists "ver enquetes" on public.enquetes; create policy "ver enquetes" on public.enquetes for select using (exists (select 1 from public.posts p where p.id = post));
+drop policy if exists "enquete no meu post novo" on public.enquetes; create policy "enquete no meu post novo" on public.enquetes for insert to authenticated with check (exists (select 1 from public.posts p where p.id = post and p.autor = auth.uid() and p.tipo = 'topico' and p.criado_em > now() - interval '10 minutes'));
+drop policy if exists "meu voto na enquete" on public.enquete_votos; create policy "meu voto na enquete" on public.enquete_votos for select using (usuario = auth.uid());
+drop policy if exists "votar na enquete" on public.enquete_votos; create policy "votar na enquete" on public.enquete_votos for insert to authenticated with check (usuario = auth.uid() and exists (select 1 from public.enquetes e where e.post = enquete_votos.post and opcao < cardinality(e.opcoes)));
+revoke all on public.enquetes, public.enquete_votos from anon, authenticated; grant select on public.enquetes to anon, authenticated; grant insert on public.enquetes to authenticated; grant select, insert on public.enquete_votos to authenticated;
+
+create table if not exists public.reacoes (
+  post bigint not null references public.posts(id) on delete cascade,
+  usuario uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  tipo text not null check (tipo in ('kame', 'folego', 'risada')),
+  criado_em timestamptz not null default now(),
+  primary key (post, usuario)
+);
+alter table public.reacoes enable row level security;
+drop policy if exists "ver minha reacao" on public.reacoes; create policy "ver minha reacao" on public.reacoes for select using (usuario = auth.uid());
+drop policy if exists "reagir" on public.reacoes; create policy "reagir" on public.reacoes for insert to authenticated with check (usuario = auth.uid());
+drop policy if exists "trocar reacao" on public.reacoes; create policy "trocar reacao" on public.reacoes for update to authenticated using (usuario = auth.uid()) with check (usuario = auth.uid());
+drop policy if exists "tirar reacao" on public.reacoes; create policy "tirar reacao" on public.reacoes for delete to authenticated using (usuario = auth.uid());
+revoke all on public.reacoes from anon, authenticated; grant select, insert, update, delete on public.reacoes to authenticated;
+
+-- enquetes e reações de vários posts numa chamada só
+create or replace function public.extras_posts(ids bigint[]) returns json
+language sql stable security definer set search_path = public as $$
+  select coalesce(json_object_agg(p.id, json_build_object(
+    'r', (select json_object_agg(x.tipo, x.n) from (select tipo, count(*) as n from public.reacoes where post = p.id group by tipo) x), 'mr', (select tipo from public.reacoes where post = p.id and usuario = auth.uid()),
+    'i', p.imagem, 'e', (select e.opcoes from public.enquetes e where e.post = p.id), 'me', (select opcao from public.enquete_votos where post = p.id and usuario = auth.uid()),
+    'v', (select json_object_agg(x.opcao, x.n) from (select opcao, count(*) as n from public.enquete_votos where post = p.id group by opcao) x))), '{}'::json)
+  from public.posts p where p.id = any(ids[1:300]) and not p.oculto;
+$$;
+
+create table if not exists public.mencoes (
+  post bigint not null references public.posts(id) on delete cascade,
+  usuario uuid not null references public.profiles(id) on delete cascade,
+  primary key (post, usuario)
+);
+alter table public.mencoes enable row level security; revoke all on public.mencoes from anon, authenticated;
+-- arroba seguido do apelido, com sublinhado no lugar do espaço. No máximo 5 por post
+create or replace function public.achar_mencoes() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.mencoes (post, usuario)
+    select new.id, p.id from (select distinct lower(m[1]) as a from regexp_matches(new.texto, '@([[:alnum:]_.\-]{3,24})', 'g') m limit 5) x
+    join public.profiles p on lower(replace(p.apelido, ' ', '_')) in (x.a, rtrim(x.a, '.-')) and p.id <> new.autor limit 5 on conflict do nothing;
+  return new;
+end $$;
+drop trigger if exists ao_mencionar on public.posts;
+create trigger ao_mencionar after insert on public.posts for each row execute function public.achar_mencoes();
+
+create or replace function public.avisos() returns table (tipo text, post bigint, pagina text, raiz bigint, apelido text, texto text, n bigint, quando timestamptz, novo boolean)
+language sql stable security definer set search_path = public as $$
+  with eu as (select id, avisos_vistos from public.profiles where id = auth.uid())
+  select * from (
+    select 'resposta'::text, r.id, r.pagina, coalesce(r.resposta_a, r.id), p.apelido, left(r.texto, 120), 1::bigint, r.criado_em, r.criado_em > eu.avisos_vistos
+      from eu join public.posts m on m.autor = eu.id join public.posts r on r.resposta_a = m.id and r.autor <> eu.id and not r.oculto join public.profiles p on p.id = r.autor
+     where r.criado_em > now() - interval '30 days'
+    union all
+    select 'mencao', r.id, r.pagina, coalesce(r.resposta_a, r.id), p.apelido, left(r.texto, 120), 1::bigint, r.criado_em, r.criado_em > eu.avisos_vistos
+      from eu join public.mencoes c on c.usuario = eu.id join public.posts r on r.id = c.post and not r.oculto join public.profiles p on p.id = r.autor
+     where r.criado_em > now() - interval '30 days' and not exists (select 1 from public.posts m where m.id = r.resposta_a and m.autor = eu.id)
+    union all
+    select 'voto', m.id, m.pagina, coalesce(m.resposta_a, m.id), null, left(coalesce(m.titulo, m.texto), 120), count(*), max(v.criado_em), max(v.criado_em) > max(eu.avisos_vistos)
+      from eu join public.posts m on m.autor = eu.id join public.votos v on v.post = m.id and v.valor = 1 and v.usuario <> eu.id
+     where v.criado_em > now() - interval '30 days' group by m.id
+  ) t order by 8 desc limit 20;
+$$;
+
+-- pergunta do dia: a primeira resposta de hoje vale 15 pontos; o resto conta como comentário comum
+create or replace function public.pontos_post() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.tipo = 'teoria' then perform public.dar_pontos(new.autor, 'teoria', 30, 2);
+  elsif new.tipo = 'topico' then perform public.dar_pontos(new.autor, 'topico', 20, 3);
+  elsif new.pagina = 'comunidade/pergunta/' || public.hoje_br()::text and not exists (select 1 from public.pontos_log where usuario = new.autor and motivo = 'pergunta' and criado_em >= public.inicio_dia(public.hoje_br())) then perform public.dar_pontos(new.autor, 'pergunta', 15, 1);
+  else perform public.dar_pontos(new.autor, 'comentario', 10, 10); end if;
+  return new;
+end $$;
+
+do $$ declare t text; begin
+  foreach t in array array['enquetes', 'enquete_votos', 'reacoes'] loop
+    execute format('drop trigger if exists aa_barrar on public.%I', t);
+    execute format('create trigger aa_barrar before insert or update on public.%I for each row execute function public.barrar_bloqueado()', t);
+  end loop;
+end $$;
+do $$ declare f text; begin
+  foreach f in array array['contar_clique(text, text, text)', 'pedir_parceria(text, text, text, text[], text, text)', 'extras_posts(bigint[])'] loop execute format('revoke execute on function public.%s from public', f); execute format('grant execute on function public.%s to anon, authenticated', f); end loop;
+  foreach f in array array['usar_codigo(text)', 'admin_codigo(text, text)', 'admin_codigos()', 'admin_cliques(int)', 'marcar_visita()', 'avisos()'] loop
+    execute format('revoke execute on function public.%s from public, anon', f); execute format('grant execute on function public.%s to authenticated', f); end loop;
+end $$;
+
+-- 24g. imagem no post: até 600 KB, só para quem já tem 50 pontos. Post com imagem some na primeira denúncia até alguém revisar
+create or replace function public.conferir_imagem() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.revisado := false; new.oculto_por := null;
+  if new.imagem is null then return new; end if;
+  if new.tipo <> 'topico' or new.imagem !~ ('^' || new.autor::text || '/[0-9a-f-]{36}\.(webp|jpg)$') then raise exception 'Imagem inválida'; end if;
+  if not exists (select 1 from public.profiles where id = new.autor and (pontos >= 50 or admin)) then raise exception 'Faltam pontos para postar imagem'; end if;
+  return new;
+end $$;
+drop trigger if exists ab_imagem on public.posts;
+create trigger ab_imagem before insert on public.posts for each row execute function public.conferir_imagem();
+create or replace function public.contar_denuncias() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.posts set oculto = true where id = new.post and not oculto and not revisado
+    and (select count(*) from public.denuncias where post = new.post) >= case when imagem is not null and exists (select 1 from public.profiles where id = new.usuario and pontos >= 20) then 1 else 3 end;
+  return new;
+end $$;
+create or replace function public.pode_imagem() returns boolean
+language plpgsql stable security definer set search_path = public as $$
+declare n int;
+begin
+  if public.bloqueado(auth.uid()) or not exists (select 1 from public.profiles where id = auth.uid() and (pontos >= 50 or admin)) then return false; end if;
+  execute 'select count(*) from storage.objects where bucket_id = ''posts'' and name like $1 and created_at > now() - interval ''1 day''' into n using auth.uid()::text || '/%';
+  return n < 8;
+end $$;
+revoke execute on function public.pode_imagem() from public, anon; grant execute on function public.pode_imagem() to authenticated;
+do $$ begin
+  if exists (select 1 from pg_namespace where nspname = 'storage') then
+    insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('posts', 'posts', true, 614400, array['image/webp', 'image/jpeg'])
+      on conflict (id) do update set public = true, file_size_limit = 614400, allowed_mime_types = array['image/webp', 'image/jpeg'];
+    drop policy if exists "pdh manda imagem" on storage.objects;
+    create policy "pdh manda imagem" on storage.objects for insert to authenticated with check (bucket_id = 'posts' and name ~ ('^' || auth.uid()::text || '/[0-9a-f-]{36}\.(webp|jpg)$') and public.pode_imagem());
+    drop policy if exists "pdh ve a sua imagem" on storage.objects;
+    create policy "pdh ve a sua imagem" on storage.objects for select to authenticated using (bucket_id = 'posts' and (name like auth.uid()::text || '/%' or public.eh_admin()));
+    drop policy if exists "pdh apaga imagem" on storage.objects;
+    create policy "pdh apaga imagem" on storage.objects for delete to authenticated using (bucket_id = 'posts' and (name like auth.uid()::text || '/%' or public.eh_admin()));
+  end if;
+end $$;

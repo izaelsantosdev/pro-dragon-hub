@@ -987,13 +987,25 @@
     } else cm.remove();
   }
 
-  // AdSense: liga sozinho quando houver código em assets/config.js
-  if(window.ADSENSE_CLIENT){
-    var sc = document.createElement('script');
-    sc.async = true; sc.crossOrigin = 'anonymous';
-    sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + window.ADSENSE_CLIENT;
-    document.head.appendChild(sc);
+  // AdSense: liga sozinho quando houver código em assets/config.js, e só depois da escolha de cookies.
+  // Na Europa e no Reino Unido quem pergunta é a mensagem do próprio Google (AdSense > Privacidade e mensagens), que é a exigida lá
+  function ligaAds(pers){
+    if(window.__ads) return; window.__ads = 1; if(!pers) (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
+    var sc = document.createElement('script'); sc.async = true; sc.crossOrigin = 'anonymous'; sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + window.ADSENSE_CLIENT; document.head.appendChild(sc);
     document.querySelectorAll('.ad:not([data-lazy-ad])').forEach(fillAd);
+  }
+  function perguntaCk(){
+    var v = document.querySelector('.ckb'); if(v) v.remove(); var pt = L === 'pt', d = document.createElement('section'); d.className = 'ckb'; d.setAttribute('aria-label', pt ? 'Escolha de cookies' : 'Cookie choice');
+    d.innerHTML = '<div><b>' + (pt ? 'Posso usar cookies de anúncio?' : 'May we use ad cookies?') + '</b><p>' + (pt ? 'Os anúncios mantêm o site de graça. Com cookies, eles combinam mais com você. Sem cookies, aparecem do mesmo jeito, só que genéricos.' : 'Ads keep the site free. With cookies they fit you better. Without them, ads still show but are generic.') + ' <a href="' + (window.PDH || {}).root + (window.PDH || {}).privacy + '">' + (pt ? 'Como funciona' : 'How it works') + '</a></p></div><div class="ckb-a"><button type="button" class="cta ghost" data-c="nao">' + (pt ? 'Sem cookies' : 'No cookies') + '</button><button type="button" class="cta ghost" data-c="sim">' + (pt ? 'Pode usar' : 'That is fine') + '</button></div>';
+    d.addEventListener('click', function(e){ var b = e.target.closest('[data-c]'); if(!b) return; try{ localStorage.setItem('pdh-ck', b.dataset.c); }catch(_){} d.remove(); if(window.__ads) location.reload(); else ligaAds(b.dataset.c === 'sim'); });
+    document.body.appendChild(d);
+  }
+  if(window.ADSENSE_CLIENT){
+    var fuso = ''; try{ fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(_){}
+    var ck = null; try{ ck = localStorage.getItem('pdh-ck'); }catch(_){}
+    if(/^(Europe\/|Atlantic\/(Canary|Madeira|Azores|Reykjavik|Faroe))/.test(fuso)) ligaAds(true); else if(ck) ligaAds(ck === 'sim'); else perguntaCk();
+    document.querySelectorAll('[data-ck-botao]').forEach(function(x){ x.hidden = false; });
+    document.addEventListener('click', function(e){ if(e.target.closest('[data-ck]')) perguntaCk(); });
   }
 
   // ---- páginas de hub: pergunta do dia, filtros, curiosidades, buscador de produtos ----

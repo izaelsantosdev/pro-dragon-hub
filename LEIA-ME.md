@@ -321,6 +321,17 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
 
+## Versão 47: vitrine do perfil e institucional completo
+
+**Antes de usar:** rode `supabase/atualizacao-v46.sql` e depois `supabase/atualizacao-v47.sql` no SQL Editor do Supabase.
+
+- **Vitrine:** cada pessoa escolhe até 6 conquistas, peças, equipe ou personagem para mostrar no perfil. O perfil também conta visitas.
+- **Apagar minha conta:** fica em Perfil, Configurações. O dono do site não apaga por ali.
+- **Institucional:** textos em `build/institucional.py` (privacidade, política editorial, termos, direitos autorais, história e assuntos do contato). Mudou um texto legal? Troque também a data em `REVISAO`.
+- **Contato:** as mensagens caem no painel, na aba Mensagens.
+- **Mídia kit:** `build/static/assets/midia-kit-pro-dragon-hub.pdf` e `media-kit-pro-dragon-hub.pdf`. Os números são de dezembro de 2026.
+- **Cookies:** o aviso só aparece quando houver código do AdSense em `config.js`. Para a Europa e o Reino Unido, ligue a mensagem do Google em AdSense, Privacidade e mensagens.
+
 ## Versão 46: painel do administrador e comunidade mais viva
 
 **Antes de usar:** no Supabase, SQL Editor, cole `supabase/atualizacao-v46.sql` e clique em Run. Enquanto não rodar, o site continua funcionando como antes.

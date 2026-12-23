@@ -24,4 +24,4 @@ window.SUPABASE_GOOGLE = false;
 
 // NÃO SOU ROBÔ (Cloudflare Turnstile, grátis). Primeiro cole aqui a "Site Key" e publique o site.
 // Só depois ligue a proteção no Supabase (Authentication > Attack Protection), com a "Secret Key" colada lá, nunca aqui.
-window.TURNSTILE_SITEKEY = '';
+window.TURNSTILE_SITEKEY = '0x4AAAAAAG9VulgJvwtQj5KA';

@@ -281,6 +281,7 @@
   function fogoTopo(){ var o = window.PDHArena && window.PDHArena.of; return o ? '<span class="hfogo' + (o.hoje ? ' on' : '') + '" title="' + (PT ? 'Ofensiva: dias seguidos no site' : 'Streak: days in a row') + '"><img src="' + ROOT + 'assets/av/capsula-mini.webp" alt="" width="13" height="20"><b>' + o.n + '</b><span class="vh">' + (PT ? ' dias seguidos' : ' days in a row') + '</span></span>' : ''; }
   function header(){
     if(!hb) return;
+    document.documentElement.classList.toggle('conta', !!myProf); if(myProf) document.documentElement.classList.remove('abre-capa');
     hb.hidden = false;
     if(myProf){
       var lv = level(poder(myProf));
@@ -578,7 +579,8 @@
   // destaques da comunidade na página inicial (só aparece quando já tem gente participando)
   var hm = document.querySelector('[data-cm-home]');
   if(hm){
-    onReady(function(){
+    var perto = function(el, f){ if(!el || !('IntersectionObserver' in window)) return f(); var o = new IntersectionObserver(function(l){ if(l.some(function(x){ return x.isIntersecting; })){ o.disconnect(); f(); } }, {rootMargin: '900px 0px'}); o.observe(el); };
+    perto(hm.previousElementSibling, function(){ onReady(function(){
       function semana(){
         return sb.rpc('semana_comunidade', {idioma: L}).then(function(r){
           if(r.error || !r.data) return false; var w = r.data, gu = w.guerreiro, v = w.vencedora, cs = w.candidatas || [];
@@ -607,7 +609,7 @@
         if(th) html += '<div class="cmhcard"><h3>' + TX.toptheory + '</h3><p class="cmeta">' + avatar(th, 'sm') + '<a href="' + profUrl(th.usuario) + '"><b>' + esc(th.apelido) + '</b></a>' + selos(th) + '<span>' + num(th.votos) + ' ' + TX.likes + '</span></p><h4>' + esc(th.titulo || TX.th) + '</h4><p class="ctext">' + esc((th.texto || '').slice(0, 220)) + ((th.texto || '').length > 220 ? '…' : '') + '</p><a class="cta ghost" href="' + ROOT + esc(th.pagina) + '.html">' + TX.readit + '</a></div>';
         hm.querySelector('.cmhgrid').innerHTML = html; hm.hidden = false;
       }); });
-    });
+    }); });
   }
 
   // ao vivo: confere de tempos em tempos (e sempre que a pessoa volta para a aba) quem aparece na página e troca só o que mudou
@@ -1179,7 +1181,7 @@
     var A = window.PDHAV, DKEY = 'pdh-avatar-rascunho7', cfg = null, dirty = false, tabI = 0, fromDraft = false, view = 'full';
     try{ localStorage.removeItem('pdh-avatar-rascunho6'); var dr = JSON.parse(localStorage.getItem(DKEY) || 'null'); if(dr && dr.c && dr.c.v === 6 && Date.now() - dr.t < 7 * 864e5){ cfg = A.clean(dr.c); fromDraft = true; dirty = true; } }catch(_){}
     if(!cfg) cfg = A.clean(A.DEF);
-    var SEC = (location.search.match(/[?&]secao=([a-z]+)/) || [])[1], BN = null; if(SEC){ fromDraft = false; dirty = false; }
+    var SEC = (location.search.match(/[?&]secao=([a-z]+)/) || [])[1], BN = null, DOIS = null, LADO = /[?&]lado=d/.test(location.search) ? 'd' : 'e'; if(SEC){ fromDraft = false; dirty = false; }
     var TABS4 = [PT ? 'Corpo e pele' : 'Body and skin', PT ? 'Cabelo' : 'Hair', PT ? 'Rosto' : 'Face', PT ? 'Olhos' : 'Eyes', PT ? 'Nariz' : 'Nose', PT ? 'Boca' : 'Mouth', PT ? 'Barba' : 'Beard', PT ? 'Roupa' : 'Top', PT ? 'Calças' : 'Pants', PT ? 'Acessórios' : 'Headwear', PT ? 'Fundo' : 'Background', PT ? 'Mascote' : 'Mascot', PT ? 'Emblema' : 'Emblem', PT ? 'Conjuntos' : 'Full sets'], TABK = [null, 'cabelo', 'rosto', 'olhos', 'nariz', 'boca', 'barba', 'roupa', 'calca', 'acessorio', 'fundo', 'mascote', 'emb', 'conj'];
     ab.innerHTML = '<div class="abwrap v4 palc"><div class="abstage"><div class="abview" role="group" aria-label="' + (PT ? 'Visualização' : 'View') + '"><button type="button" data-view="full" aria-pressed="true">' + (PT ? 'Corpo inteiro' : 'Full body') + '</button><button type="button" data-view="head" aria-pressed="false">' + (PT ? 'Foto de perfil' : 'Profile picture') + '</button></div><div class="abprev v4"></div><div class="abmini">' + ['big" data-mini', '" data-mini2', 'sm" data-mini3'].map(function(x){ return '<span class="mold m-fan"><span class="cav pavw ' + x + '></span></span>'; }).join('') + '</div><div class="ablist" data-trava hidden></div>' +
       '<div class="abacts"><button type="button" class="cta" data-save>' + TX2.abSave + '</button><button type="button" class="cta ghost" data-rand>' + TX2.abRandom + '</button><button type="button" class="cta ghost" data-reset>' + TX2.abReset + '</button><button type="button" class="cta ghost" data-dl>' + TX2.abDownload + '</button></div><p class="cmsg" role="status"></p></div>' +
@@ -1271,7 +1273,7 @@
       t.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if(!d) return; e.preventDefault(); var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); });
     });
     ab.querySelector('[data-rand]').addEventListener('click', function(){ var em0 = cfg.emb; cfg = A.random(); if(em0) cfg.emb = em0; dirty = true; draw(); panel(); });
-    ab.querySelector('[data-reset]').addEventListener('click', function(){ if(SEC && BN){ cfg = A.clean(Object.assign({v: 6}, BN[SEC].c)); dirty = true; draw(); panel(); return; } cfg = A.clean(myProf && myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : A.DEF); dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} status(msg, ''); draw(); panel(); });
+    ab.querySelector('[data-reset]').addEventListener('click', function(){ if(SEC && BN){ cfg = A.clean(Object.assign({v: 6}, (DOIS && LADO === 'd' ? BN[SEC].d : BN[SEC]).c)); dirty = true; draw(); panel(); return; } cfg = A.clean(myProf && myProf.avatar_cfg && myProf.avatar_cfg.v >= 4 ? myProf.avatar_cfg : A.DEF); dirty = false; try{ localStorage.removeItem(DKEY); }catch(_){} status(msg, ''); draw(); panel(); });
     ab.querySelector('[data-dl]').addEventListener('click', function(){
       A.render(cfg, {size: 1200, bust: view === 'head'}).then(function(cv){ cv.toBlob(function(b){ var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'meu-avatar-pro-dragon-hub.png'; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, 'image/png'); });
     });
@@ -1281,7 +1283,8 @@
       if(trava().length){ status(msg, TX2.abNeedApo, 'err'); return; }
       var b = this; b.disabled = true;
       if(SEC && BN && myProf.admin){ status(msg, PT ? 'Montando a imagem...' : 'Building the image...');
-        monta(SEC, cfg).then(function(im){ return sb.from('secoes').upsert({secao: SEC, cfg: A.clean(cfg), img: im, em: new Date().toISOString()}); }).then(function(r){ if(r.error) throw r.error; b.disabled = false; dirty = false; window.PDHC.limpaBonecos(); status(msg, PT ? 'Pronto! O boneco novo já está no site.' : 'Done! The new fighter is live.', 'ok'); msg.insertAdjacentHTML('beforeend', ' <a class="cta" href="' + ROOT + CFG.painel + '#bonecos">' + (PT ? 'Voltar ao painel' : 'Back to the panel') + '</a>'); }).catch(function(){ b.disabled = false; status(msg, TX2.abErr, 'err'); }); return; }
+        if(DOIS) DOIS[LADO] = A.clean(cfg); var g1 = DOIS ? DOIS.e : A.clean(cfg);
+        monta(SEC, g1, DOIS && DOIS.d).then(function(im){ return sb.from('secoes').upsert({secao: SEC, cfg: DOIS ? Object.assign({}, g1, {dir: DOIS.d}) : g1, img: im, em: new Date().toISOString()}); }).then(function(r){ if(r.error) throw r.error; b.disabled = false; dirty = false; window.PDHC.limpaBonecos(); status(msg, PT ? 'Pronto! O boneco novo já está no site.' : 'Done! The new fighter is live.', 'ok'); msg.insertAdjacentHTML('beforeend', ' <a class="cta" href="' + ROOT + CFG.painel + '#bonecos">' + (PT ? 'Voltar ao painel' : 'Back to the panel') + '</a>'); }).catch(function(){ b.disabled = false; status(msg, TX2.abErr, 'err'); }); return; }
       sb.from('profiles').update({avatar_cfg: A.clean(cfg)}).eq('id', myProf.id).then(function(r){
         b.disabled = false;
         if(r.error){ status(msg, TX2.abErr, 'err'); return; }
@@ -1295,18 +1298,26 @@
     if(SEC) onReady(function(){
       if(!myProf || !myProf.admin){ SEC = null; return; }
       Promise.all([fetch(ROOT + 'assets/bonecos.json?v=' + CFG.v).then(function(r){ return r.json(); }), sb.from('secoes').select('cfg').eq('secao', SEC).maybeSingle()]).then(function(r){
-        BN = r[0]; if(!BN[SEC]){ SEC = null; return; } cfg = A.clean(Object.assign({v: 6}, (r[1].data && r[1].data.cfg) || BN[SEC].c)); dirty = false; view = 'full'; ab.querySelector('[data-save]').textContent = PT ? 'Salvar no site' : 'Save to the site'; ab.querySelector('[data-reset]').textContent = PT ? 'Voltar ao original' : 'Back to the original'; ab.classList.add('dasec');
+        BN = r[0]; if(!BN[SEC]){ SEC = null; return; } var gv = r[1].data && r[1].data.cfg; cfg = A.clean(Object.assign({v: 6}, gv || BN[SEC].c)); dirty = false; view = 'full';
+        if(BN[SEC].d){   // seção com dois guerreiros: um botão para cada lado, e salvar grava os dois
+          DOIS = {e: cfg, d: A.clean(Object.assign({v: 6}, (gv && gv.dir) || BN[SEC].d.c))}; cfg = DOIS[LADO];
+          var ld = document.createElement('div'); ld.className = 'abview ablado'; ld.setAttribute('role', 'group'); ld.setAttribute('aria-label', PT ? 'Qual guerreiro' : 'Which fighter');
+          ld.innerHTML = [['e', PT ? 'Guerreiro da esquerda' : 'Left fighter'], ['d', PT ? 'Guerreiro da direita' : 'Right fighter']].map(function(x){ return '<button type="button" data-lado="' + x[0] + '" aria-pressed="' + (LADO === x[0]) + '">' + x[1] + '</button>'; }).join(''); ab.parentNode.insertBefore(ld, ab);
+          ld.addEventListener('click', function(ev){ var b = ev.target.closest('[data-lado]'); if(!b || b.dataset.lado === LADO) return; DOIS[LADO] = A.clean(cfg); LADO = b.dataset.lado; cfg = DOIS[LADO]; ld.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); draw(); panel(); });
+        } ab.querySelector('[data-save]').textContent = PT ? 'Salvar no site' : 'Save to the site'; ab.querySelector('[data-reset]').textContent = PT ? 'Voltar ao original' : 'Back to the original'; ab.classList.add('dasec');
         var h = document.querySelector('.pagehead h1,.pagehead h2'); if(h) h.textContent = (PT ? 'Boneco da seção: ' : 'Section fighter: ') + SEC.charAt(0).toUpperCase() + SEC.slice(1); draw(); panel();
       });
     });
   }
   // palco da seção (assets/av/pb-*.webp) com o boneco novo em cima, no mesmo tamanho e lugar do original
-  function monta(k, cfg){
-    var B = BN[k].p, A = window.PDHAV, g = A.clean(cfg); g.fundo = '';
-    return Promise.all([new Promise(function(ok, nao){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = nao; i.src = ROOT + 'assets/av/pb-' + k + '.webp'; }), A.render(g, {size: 900, noBg: true})]).then(function(r){
-      var f = r[1], d = f.getContext('2d').getImageData(0, 0, f.width, f.height).data, x0 = f.width, y0 = f.height, x1 = 0, y1 = 0; for(var y = 0; y < f.height; y += 2) for(var x = 0; x < f.width; x += 2) if(d[(y * f.width + x) * 4 + 3] > 16){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
-      var w = x1 - x0 + 2, h = y1 - y0 + 2, cv = document.createElement('canvas'), q; cv.width = B[3]; cv.height = B[4]; q = cv.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(r[0], 0, 0, B[3], B[4]);
-      var a = Math.min(B[2], B[1]), l = w * a / h; q.drawImage(f, x0, y0, w, h, B[0] - l / 2, B[1] - a, l, a);
+  function monta(k, cfg, dir){
+    var S = BN[k], T = S.p, A = window.PDHAV, L = [[cfg, S.p, false]]; if(S.d && dir) L.push([dir, S.d.p, true]);
+    return Promise.all([new Promise(function(ok, nao){ var i = new Image(); i.onload = function(){ ok(i); }; i.onerror = nao; i.src = ROOT + 'assets/av/pb-' + (S.palco || k) + '.webp'; })].concat(L.map(function(x){ var g = A.clean(x[0]); g.fundo = ''; return A.render(g, {size: 900, noBg: true}); }))).then(function(r){
+      var cv = document.createElement('canvas'), q; cv.width = T[3]; cv.height = T[4]; q = cv.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(r[0], 0, 0, T[3], T[4]);
+      L.forEach(function(it, n){
+        var B = it[1], f = r[n + 1], d = f.getContext('2d').getImageData(0, 0, f.width, f.height).data, x0 = f.width, y0 = f.height, x1 = 0, y1 = 0; for(var y = 0; y < f.height; y += 2) for(var x = 0; x < f.width; x += 2) if(d[(y * f.width + x) * 4 + 3] > 16){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+        var w = x1 - x0 + 2, h = y1 - y0 + 2, a = Math.min(B[2], B[1]), l = w * a / h; q.save(); q.translate(B[0], B[1] - a); if(it[2]) q.scale(-1, 1); q.drawImage(f, x0, y0, w, h, -l / 2, 0, l, a); q.restore();   // o da direita olha para o da esquerda
+      });
       for(var z = .88; z > .3; z -= .12){ var u = cv.toDataURL('image/webp', z); if(u.length < 290000) return u; } throw Error('grande');
     });
   }

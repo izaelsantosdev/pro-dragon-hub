@@ -31,7 +31,7 @@
     // três entradas: a esfera (padrão), a mesma esfera em azul (comunidade) e as duas metades com a medalha (idioma)
     var cm = (window.PDH || {}).community, tp = sim || a.closest('.lang') ? 'lang' : cm && a.pathname.slice(-cm.length) === cm && location.pathname.slice(-cm.length) !== cm ? 'com' : '';
     ss('pdh-vt', Date.now() + '|' + tp); e.preventDefault(); H.classList.remove('abre', 'carrega', 'fecha', 't-com', 't-lang'); if(tp) H.classList.add('t-' + tp); H.classList.add('indo');
-    setTimeout(function(){ location.href = a.href; }, tp === 'lang' ? 720 : 330);
+    setTimeout(function(){ location.href = a.href; }, tp === 'lang' ? 720 : 270);
     var demora = setTimeout(function(){ H.classList.add('carrega'); }, 1300);   // página demorou: entra a tela de carregamento
     setTimeout(function(){ clearTimeout(demora); H.classList.remove('indo', 'carrega', 't-com', 't-lang'); }, 9000);
   });
@@ -341,12 +341,13 @@
   if(sl){
     var slides = sl.querySelectorAll('.slide'), dots = document.querySelectorAll('.slidenav button'), bar = sl.querySelector('.bar'), si = 0, tm;
     function show(n){
-      si = (n + slides.length) % slides.length;
+      var foi = slides[si]; si = (n + slides.length) % slides.length; slides.forEach(function(x){ x.classList.remove('saindo'); });
+      if(sl.dataset.ja && foi !== slides[si]){ foi.classList.add('saindo'); clearTimeout(tm); tm = setTimeout(function(){ foi.classList.remove('saindo'); }, 900); }
       if(sl.dataset.ja) sl.classList.add('girou'); sl.dataset.ja = 1;
       slides.forEach(function(x, k){ x.classList.toggle('on', k === si); });
       dots.forEach(function(x, k){ x.classList.toggle('on', k === si); });
       bar.classList.remove('run'); void bar.offsetWidth; if(!RM) bar.classList.add('run');
-      clearTimeout(tm); if(!RM && !document.documentElement.classList.contains('a11y-nm')) tm = setTimeout(function(){ show(si + 1); }, 7000);
+      
     }
     dots.forEach(function(d){ d.addEventListener('click', function(){ show(+d.dataset.go); }); });
     sl.querySelectorAll('[data-step]').forEach(function(b){ b.addEventListener('click', function(){ show(si + (+b.dataset.step)); }); });
@@ -354,8 +355,9 @@
     var sx = null;
     sl.addEventListener('touchstart', function(e){ sx = e.touches[0].clientX; }, {passive:true});
     sl.addEventListener('touchend', function(e){ if(sx === null) return; var dx = e.changedTouches[0].clientX - sx; if(Math.abs(dx) > 45) show(si + (dx < 0 ? 1 : -1)); sx = null; }, {passive:true});
-    sl.addEventListener('mouseenter', function(){ clearTimeout(tm); bar.style.animationPlayState = 'paused'; });
-    sl.addEventListener('mouseleave', function(){ bar.style.animationPlayState = ''; show(si); });
+    bar.addEventListener('animationend', function(){ show(si + 1); });
+    sl.addEventListener('mouseenter', function(){ sl.classList.add('espera'); });
+    sl.addEventListener('mouseleave', function(){ sl.classList.remove('espera'); });
     show(0);
   }
 

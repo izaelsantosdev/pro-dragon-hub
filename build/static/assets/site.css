@@ -2052,3 +2052,5 @@ html.a11y-motion .slide.on .art{animation:none}
 .dsc-l{margin:14px 0 0;color:var(--sub)}.dsc-l a{color:var(--gold);font-weight:700}
 @media(max-width:1023px){.dsc{grid-template-columns:minmax(0,1fr) auto}.dsc-e{display:none}}
 @media(max-width:640px){.dsc{grid-template-columns:minmax(0,1fr)}.dsc-e{display:grid;max-width:300px}}
+
+.pagehead .dsc-l{margin:8px 0 0}.count .linkbtn{font-weight:700}

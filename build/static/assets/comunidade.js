@@ -64,7 +64,7 @@
   };
   var LEVELS = [[0, 'Saibaman', 'Saibaman'], [500, 'Guerreiro Z', 'Z Fighter'], [2000, 'Super Saiyajin', 'Super Saiyan'], [6000, 'Super Saiyajin Deus', 'Super Saiyan God'], [12000, 'Super Saiyajin Blue', 'Super Saiyan Blue'], [25000, 'Instinto Superior', 'Ultra Instinct']];
   var COLORS = ['#ff6b00', '#5fb8ff', '#b46cff', '#7ee07a', '#ffb81c', '#ff5d8f', '#4dd6c4'];
-  var BAD = /\b(porra|caralho|buceta|puta|puto|viad[oa]|fdp|arrombad[oa]|desgra[cç]ad[oa]|vagabund[oa]|cuz[aã]o|fuck|shit|bitch|cunt|nigg|fag|retard)/i;
+  var BAD = /\b(porra|caralho|buceta|puta|puto|viad[oa]|fdp|arrombad[oa]|desgra[cç]ad[oa]|vagabund[oa]|cuz[aã]o|fuck|shit|bitch|cunt|nigg|fag(?:s|got\w*)?\b|retardad|retards?\b)/i;
 
   function esc(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   // administrador: nível próprio, acima dos seis, sem depender de pontos. 1e9 é só a marca interna
@@ -200,17 +200,36 @@
     function fim(){ d.close(); d.remove(); } d.addEventListener('cancel', function(){ setTimeout(function(){ d.remove(); }); }); d.addEventListener('click', function(e){ if(e.target === d) fim(); }); d.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); fim(); });
     d.querySelector('[data-vai]').addEventListener('click', function(){ fim(); sb.auth.signOut(); }); d.showModal();
   }
+  // o banco explica por que recusou; aqui vira frase
+  function motivo(e){
+    var m = (e && e.message) || '';
+    if(/texto_proibido/.test(m)) return TX.badword;
+    if(/muito_rapido/.test(m)) return PT ? 'Calma, guerreiro! Você publicou muita coisa em pouco tempo. Espere um minuto e tente de novo.' : 'Easy, fighter! That was a lot in a short time. Wait a minute and try again.';
+    if(/post_repetido/.test(m)) return PT ? 'Você acabou de publicar esse mesmo texto aqui.' : 'You just posted that same text here.';
+    if(/apelido_reservado/.test(m)) return PT ? 'Esse apelido é reservado para a equipe do site. Escolha outro.' : 'That nickname is reserved for the site team. Pick another one.';
+    if(/apelido_simbolo/.test(m)) return PT ? 'Use só letras, números, espaço, ponto, traço e sublinhado no apelido.' : 'Use only letters, numbers, spaces, dots, dashes and underscores in your nickname.';
+    if(e && e.code === '23505') return TX.nicktaken;
+    return TX.error;
+  }
   function goLogin(){ location.href = loginUrl(); }
   function onReady(f){ if(sb) f(); else ready.push(f); }
   var sc = document.createElement('script');
-  sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+  function semBanco(){
+    if(sb && ready.ok) return;
+    document.querySelectorAll('.count').forEach(function(x){ if(!/^(Carregando|Loading)/.test(x.textContent.trim())) return;
+      x.innerHTML = (PT ? 'Não deu para carregar agora. Pode ser a sua internet ou uma pausa no servidor. ' : 'Could not load right now. It may be your connection or a server break. ') + '<button type="button" class="linkbtn" data-denovo>' + (PT ? 'Tentar de novo' : 'Try again') + '</button>'; });
+  }
+  document.addEventListener('click', function(e){ if(e.target.closest('[data-denovo]')) location.reload(); });
+  setTimeout(semBanco, 15000);
+  sc.src = ROOT + 'assets/supabase.js?v=2.121.0';
+  sc.onerror = function(){ var s2 = document.createElement('script'); s2.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'; s2.onload = sc.onload; s2.onerror = semBanco; document.head.appendChild(s2); };
   sc.onload = function(){
     try{ sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}}); }catch(_){ return; }
     sb.auth.onAuthStateChange(function(ev, sess){ if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; } var was = me && me.id; me = sess ? sess.user : null; if((me && me.id) !== was){ loadMe().then(refreshAll); } });
     sb.auth.getSession().then(function(r){ me = r.data && r.data.session ? r.data.session.user : null; return Promise.all([loadMe(), loadTop()]); }).then(function(){
       if(location.hash.indexOf('access_token') >= 0 || location.hash.indexOf('error') >= 0) history.replaceState(null, '', location.pathname + location.search);
-      ready.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
-    });
+      ready.ok = true; ready.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
+    }).catch(semBanco);
   };
   document.head.appendChild(sc);
   function loadMe(){
@@ -329,7 +348,7 @@
       b.disabled = true; b.textContent = TX.posting;
       sb.from('posts').insert({pagina: PAGE, lang: L, tipo: parent ? 'comentario' : tab, titulo: title || null, texto: x, spoiler: !!(sp && sp.checked), resposta_a: parent}).then(function(r){
         b.disabled = false; b.textContent = TX.post;
-        if(r.error){ status(msg, TX.error, 'err'); return; }
+        if(r.error){ status(msg, motivo(r.error), 'err'); return; }
         form.reset(); status(msg, ''); load(); loadMe().then(header);
       });
     }
@@ -547,7 +566,7 @@
         if(BAD.test(n) || BAD.test(bio)){ status(msg, TX.badword, 'err'); return; }
         var upd = {apelido: n};
         sb.from('profiles').update(Object.assign(upd, {bio: bio || null, favorito: f.querySelector('#pe-f').value || null, lang: f.querySelector('#pe-l').value})).eq('id', p.id).then(function(r){
-          if(r.error){ status(msg, r.error.code === '23505' ? TX.nicktaken : TX.error, 'err'); return; }
+          if(r.error){ status(msg, motivo(r.error), 'err'); return; }
           status(msg, TX.saved, 'ok'); loadMe().then(function(){ header(); });
         });
       });
@@ -881,7 +900,7 @@
         bx.innerHTML = '<h2>' + (PT ? 'Pergunta do dia' : 'Question of the day') + '</h2><p class="pg-q">' + esc(PQ) + '</p>' + (meu ? '<p class="pg-ok">' + (PT ? 'Você já respondeu hoje. Amanhã tem outra.' : 'You already answered today. A new one comes tomorrow.') + '</p>' : myProf ? '<form novalidate><label class="vh" for="pg-x">' + (PT ? 'A sua resposta' : 'Your answer') + '</label><textarea id="pg-x" rows="2" maxlength="500" placeholder="' + (PT ? 'A sua resposta vale 15 pontos' : 'Your answer is worth 15 points') + '">' + esc(ras) + '</textarea><button type="submit" class="cta">' + (PT ? 'Responder' : 'Answer') + '</button><p class="cmsg" role="status"></p></form>' : '<p class="crow"><button type="button" class="cta" data-login>' + (PT ? 'Entrar para responder' : 'Sign in to answer') + '</button></p>') +
           (vis.length ? '<ul>' + vis.map(function(x){ var q = x.profiles || {id: x.autor, apelido: '?'}; return '<li>' + avatar(q, 'sm') + '<div><p><a href="' + profUrl(q.id) + '"><b>' + esc(q.apelido) + '</b></a> <time datetime="' + esc(x.criado_em) + '">' + ago(x.criado_em) + '</time></p><p class="ctext">' + txt(x.texto) + '</p></div>' + (me && x.autor !== me.id ? '<button type="button" class="pg-d" data-fden="' + x.id + '">' + TX.report + '</button>' : '') + '</li>'; }).join('') + '</ul>' : '') + (l.length > 2 ? '<button type="button" class="pg-m" aria-expanded="' + pAberta + '">' + (pAberta ? (PT ? 'Mostrar menos' : 'Show less') : (PT ? 'Ver as ' + l.length + ' respostas' : 'See all ' + l.length + ' answers')) + '</button>' : ''); bx.hidden = false;
         var f = bx.querySelector('form'), mm = bx.querySelector('.pg-m'); if(mm) mm.addEventListener('click', function(){ pAberta = !pAberta; pergunta(); });
-        if(f) f.addEventListener('submit', function(e){ e.preventDefault(); var x = f.querySelector('textarea').value.trim(), m = f.querySelector('.cmsg'), bt = f.querySelector('button'); if(x.length < 2){ status(m, TX.tooshort, 'err'); return; } if(BAD.test(x)){ status(m, TX.badword, 'err'); return; } bt.disabled = true; sb.from('posts').insert({pagina: PKEY, lang: L, tipo: 'comentario', texto: x}).then(function(q){ bt.disabled = false; if(q.error){ status(m, TX.error, 'err'); return; } f.querySelector('textarea').value = ''; loadMe().then(header); pergunta(); }); });
+        if(f) f.addEventListener('submit', function(e){ e.preventDefault(); var x = f.querySelector('textarea').value.trim(), m = f.querySelector('.cmsg'), bt = f.querySelector('button'); if(x.length < 2){ status(m, TX.tooshort, 'err'); return; } if(BAD.test(x)){ status(m, TX.badword, 'err'); return; } bt.disabled = true; sb.from('posts').insert({pagina: PKEY, lang: L, tipo: 'comentario', texto: x}).then(function(q){ bt.disabled = false; if(q.error){ status(m, motivo(q.error), 'err'); return; } f.querySelector('textarea').value = ''; loadMe().then(header); pergunta(); }); });
       });
     }
     function ic(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
@@ -929,7 +948,7 @@
           return sb.from('posts').insert(linha).select('id').then(function(r){ if(r.error && cam) sb.storage.from('posts').remove([cam]); if(r.error || !ops || !r.data || !r.data[0]) return r; return sb.from('enquetes').insert({post: r.data[0].id, opcoes: ops}).then(function(){ return r; }); });
         }).then(function(r){
           b.disabled = false;
-          if(r.error){ status(m, r.foto ? (PT ? 'A imagem não subiu. São até 8 por dia. Tente de novo ou poste sem ela.' : 'The image did not upload. You can post up to 8 a day. Try again or post without it.') : TX.error, 'err'); return; }
+          if(r.error){ status(m, r.foto ? (PT ? 'A imagem não subiu. São até 8 por dia. Tente de novo ou poste sem ela.' : 'The image did not upload. You can post up to 8 a day. Try again or post without it.') : motivo(r.error), 'err'); return; }
           c.innerHTML = ''; loadMe().then(header);
           if(r.data && r.data[0]) location.hash = 'p=' + r.data[0].id; else feed();
         });
@@ -990,7 +1009,7 @@
           var x = fm.querySelector('textarea').value.trim(), m = fm.querySelector('.cmsg');
           if(x.length < 2){ status(m, TX.tooshort, 'err'); return; }
           if(BAD.test(x)){ status(m, TX.badword, 'err'); return; }
-          sb.from('posts').insert({pagina: kind === 'v' ? PAGE : root.pagina, lang: L, tipo: 'comentario', texto: x, resposta_a: kind === 'v' ? null : root.id}).then(function(r){ if(r.error){ status(m, TX.error, 'err'); return; } loadMe().then(header); load(); });
+          sb.from('posts').insert({pagina: kind === 'v' ? PAGE : root.pagina, lang: L, tipo: 'comentario', texto: x, resposta_a: kind === 'v' ? null : root.id}).then(function(r){ if(r.error){ status(m, motivo(r.error), 'err'); return; } loadMe().then(header); load(); });
         });
       }
       function load(){

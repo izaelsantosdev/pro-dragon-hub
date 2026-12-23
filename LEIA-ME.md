@@ -321,6 +321,16 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
 
+## Versão 50: proteção da Comunidade
+
+1. No Supabase, rode `supabase/atualizacao-v50.sql` (depois da v49).
+2. A data de post e voto é a do banco. Cada pessoa publica até 5 vezes por minuto e 100 por dia, sem repetir o mesmo texto.
+3. O filtro de palavras vale no site (`BAD`, em `comunidade.js`) e no banco (`texto_ruim`). Mudou um, mude o outro.
+4. Curtida paga uma vez por pessoa e post. Quem apaga o próprio post devolve os pontos. O teste de Dragon Ball vale 10 pontos por dia.
+5. Apelidos da equipe (Rafa PRO, PRO English, Izael, admin) são reservados. Para o Rafael usar o dele: ele cria a conta com outro apelido, um administrador dá o cargo a ele no site e aí ele troca.
+6. A biblioteca do Supabase fica em `assets/supabase.js` (versão 2.121.0).
+7. Para trocar um título de vídeo só no site, use `TITULO_NO_SITE`, no `build.py`.
+
 ## Ajustes de 23/12
 
 - Não precisa de SQL novo.

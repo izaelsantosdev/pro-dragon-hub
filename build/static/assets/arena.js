@@ -321,7 +321,7 @@
   var VEIO = {};
   function traz(n){
     return VEIO[n] = VEIO[n] || new Promise(function(ok, no){
-      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/' + n + '.css?v=' + P.v; var css = new Promise(function(z){ l.onload = l.onerror = z; }); document.head.appendChild(l);
+      var ja = document.querySelector('link[href*="assets/' + n + '.css"]'), l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/' + n + '.css?v=' + P.v; var css = ja ? Promise.resolve() : new Promise(function(z){ l.onload = l.onerror = z; }); if(!ja) document.head.appendChild(l);
       var s = document.createElement('script'); s.src = ROOT + 'assets/' + n + '.js?v=' + P.v; s.onload = function(){ css.then(ok); }; s.onerror = no; document.head.appendChild(s);
     });
   }

@@ -193,6 +193,12 @@
     d.showModal();
   }
   function diz(t, ruim){ var x = document.querySelector('.toasts') || document.body.appendChild(Object.assign(document.createElement('div'), {className: 'toasts'})); x.setAttribute('role', 'status'); var d = document.createElement('div'); d.className = 'toast' + (ruim ? ' ruim' : ''); d.textContent = t; x.appendChild(d); setTimeout(function(){ d.remove(); }, 4600); }
+  function sair(){
+    var d = document.body.appendChild(document.createElement('dialog')); d.className = 'denj sairj'; d.setAttribute('aria-labelledby', 'sairj-t');
+    d.innerHTML = '<form method="dialog">' + (myProf ? '<div class="sairj-f" aria-hidden="true">' + avatar(myProf, 'big') + '</div>' : '') + '<h2 id="sairj-t">' + (PT ? 'Quer mesmo sair?' : 'Sign out?') + '</h2><p>' + (PT ? 'Os seus pontos e o seu guerreiro ficam guardados. Para jogar e comentar, é só entrar de novo.' : 'Your points and your fighter stay saved. To play and comment, just sign in again.') + '</p><div class="crow"><button type="button" class="cta ghost" data-vai>' + (PT ? 'Sair da conta' : 'Sign out') + '</button><button type="submit" class="cta" autofocus>' + (PT ? 'Continuar aqui' : 'Stay here') + '</button></div></form>';
+    function fim(){ d.close(); d.remove(); } d.addEventListener('cancel', function(){ setTimeout(function(){ d.remove(); }); }); d.addEventListener('click', function(e){ if(e.target === d) fim(); }); d.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); fim(); });
+    d.querySelector('[data-vai]').addEventListener('click', function(){ fim(); sb.auth.signOut(); }); d.showModal();
+  }
   function goLogin(){ location.href = loginUrl(); }
   function onReady(f){ if(sb) f(); else ready.push(f); }
   var sc = document.createElement('script');
@@ -280,7 +286,7 @@
       var bx = menu.offsetParent.getBoundingClientRect(), rb = hb.getBoundingClientRect(), dir = Math.min(bx.right - rb.right, bx.right - 8 - menu.offsetWidth);   // abre alinhado com o botão, sem sair da tela
       menu.style.right = Math.max(bx.right - innerWidth + 8, dir) + 'px'; menu.style.top = rb.bottom - bx.top + 10 + 'px';
       menu.querySelector('a').focus();
-      menu.querySelector('[data-out]').addEventListener('click', function(){ closeMenu(); sb.auth.signOut(); });
+      menu.querySelector('[data-out]').addEventListener('click', function(){ closeMenu(); sair(); });
     });
     document.addEventListener('click', function(e){ if(menu && !menu.contains(e.target)) closeMenu(); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && menu){ closeMenu(); hb.focus(); } });
@@ -496,7 +502,7 @@
         sb.auth.updateUser({password: a1}).then(function(r){ if(r.error){ status(m2, TX.error + ' (' + r.error.message + ')', 'err'); return; } pwf.reset(); status(m2, TX.pwok, 'ok'); });
       });
       var f = pf.querySelector('.cmedit form'), msg = f.querySelector('.cmsg');
-      f.querySelector('[data-out]').addEventListener('click', function(){ sb.auth.signOut(); });
+      f.querySelector('[data-out]').addEventListener('click', function(){ sair(); });
       f.addEventListener('submit', function(e){
         e.preventDefault();
         var n = f.querySelector('#pe-n').value.trim(), bio = f.querySelector('#pe-b').value.trim();
@@ -592,8 +598,9 @@
         var rows = (r.data || []).filter(function(x){ return x.pontos > 0; });
         if(!rows.length){ rk.innerHTML = '<p class="count">' + TX.rkempty + '</p>'; return; }
         var podium = rows.slice(0, 3), others = rows.slice(3);
-        var order = podium.length === 3 ? [1, 0, 2] : podium.map(function(_, i){ return i; });
-        var ph = '<h2 class="vh">' + (period === 'geral' ? TX2.podiumg : period === 'mes' ? (PT ? 'Pódio do mês' : 'This month\'s podium') : TX2.podium) + '</h2><ol class="palco n' + podium.length + '">' + order.map(function(i){ var x = podium[i], eu = me && x.id === me.id;
+        var order = [1, 0, 2];
+        var ph = '<h2 class="vh">' + (period === 'geral' ? TX2.podiumg : period === 'mes' ? (PT ? 'Pódio do mês' : 'This month\'s podium') : TX2.podium) + '</h2><ol class="palco n3">' + order.map(function(i){ var x = podium[i], eu = me && x && x.id === me.id;
+          if(!x) return '<li class="l' + (i + 1) + ' vaga"><div><span class="pbl"><img src="' + ROOT + 'assets/av/podio' + (i + 1) + '.webp" alt="" width="430" height="' + [539, 440, 369][i] + '"><span class="pfr"><i aria-hidden="true">' + (i + 1) + '</i><b style="--n:10">' + (PT ? 'Vaga aberta' : 'Open spot') + '</b></span></span><span class="vh">' + (i + 1) + (PT ? 'º lugar' : ' place') + '</span></div><p class="selos">' + (PT ? 'Participe e suba aqui' : 'Take part and claim it') + '</p></li>';
           return '<li class="l' + (i + 1) + (eu ? ' me' : '') + '"><a href="' + profUrl(x.id) + '"><span class="pfig" data-u="' + esc(x.id) + '" aria-hidden="true">' + inteiro(x) + '</span><span class="pbl"><img src="' + ROOT + 'assets/av/podio' + (i + 1) + '.webp" alt="" width="430" height="' + [539, 440, 369][i] + '"><span class="pfr"><i aria-hidden="true">' + (i + 1) + '</i><b style="--n:' + Math.max(7, x.apelido.length) + '">' + esc(x.apelido) + '</b><small>' + num(x.pontos) + '<span> ' + TX.points + '</span></small></span></span><span class="vh">' + (i + 1) + (PT ? 'º lugar' : ' place') + '</span></a>' + selos(x) + '</li>'; }).join('') + '</ol>';
         var mi = me ? rows.map(function(x){ return x.id; }).indexOf(me.id) : -1, mbox = document.querySelector('[data-rkme]');
         if(mbox){ mbox.hidden = !myProf; if(myProf) mbox.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><b>' + esc(myProf.apelido) + '</b>' + selos(myProf) + '<p class="rkmepos">' + (mi >= 0 ? (mi + 1) + (PT ? '<small>º</small> lugar ' : ' place ') + (period === 'geral' ? (PT ? 'no geral' : 'all time') : period === 'mes' ? (PT ? 'no mês' : 'this month') : (PT ? 'na semana' : 'this week')) : (PT ? 'Ainda fora do ranking ' + (period === 'geral' ? 'geral' : 'da semana') : 'Not ranked yet')) + '</p><p class="count">' + num(mi >= 0 ? rows[mi].pontos : 0) + ' ' + TX.points + '</p></div></div>'; }
@@ -680,7 +687,7 @@
       }
       if(myProf){
         au.innerHTML = '<section class="authcard"><div class="cmprof">' + avatar(myProf, 'big') + '<div><p class="count">' + TX.already + '</p><h1>' + esc(myProf.apelido) + '</h1></div></div><div class="crow"><a class="cta" href="' + ROOT + CFG.profile + '">' + TX.goprof + '</a>' + (volta ? '<a class="cta ghost" href="' + esc(volta) + '">' + TX.goback + '</a>' : '') + '<button type="button" class="cta ghost" data-out>' + TX.signout + '</button></div></section>';
-        au.querySelector('[data-out]').addEventListener('click', function(){ sb.auth.signOut(); });
+        au.querySelector('[data-out]').addEventListener('click', function(){ sair(); });
         return;
       }
       au.innerHTML = '<section class="authcard"><div class="ctabs" role="tablist"><button type="button" role="tab" id="at-in" aria-controls="ap-in" aria-selected="true">' + TX.tlogin + '</button><button type="button" role="tab" id="at-up" aria-controls="ap-up" aria-selected="false" tabindex="-1">' + TX.tsignup + '</button></div>' +

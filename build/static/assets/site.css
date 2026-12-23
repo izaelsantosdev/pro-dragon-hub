@@ -2024,3 +2024,6 @@ html.a11y-motion .slide.on .art{animation:none}
 
 .dl-esp{min-height:430px}.atalhos{margin:0 0 30px}#batalha{margin-top:0}
 @media(max-width:700px){.dl-esp{min-height:760px}.atalhos{flex-wrap:nowrap;overflow-x:auto;margin-inline:-10px;padding:0 10px 4px;scrollbar-width:none}.atalhos a{flex:none}}
+
+.person.com{grid-template-columns:148px minmax(0,1fr);align-items:center}.pmold{margin:26px;display:block;width:96px;height:96px}.pmold img,.pmold .mono{display:block;width:96px;height:96px;border:0;border-radius:50%}.person .pfoto{margin:0;display:block}.person .pnome{margin:0;color:inherit;font-weight:inherit;text-decoration:none}.person .pnome:hover{color:var(--gold)}
+@media(max-width:600px){.person.com{grid-template-columns:minmax(0,1fr);justify-items:start}.pmold{margin:24px 24px 18px}}

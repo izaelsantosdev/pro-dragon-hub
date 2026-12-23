@@ -2021,3 +2021,6 @@ html.a11y-motion .slide.on .art{animation:none}
 .ckb{position:fixed;z-index:300;left:16px;right:16px;bottom:16px;max-width:900px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:14px 26px;padding:16px 20px;background:var(--tile2);border:2px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}.ckb b{font-size:17px}.ckb p{margin:4px 0 0;color:var(--sub);font-size:15px;line-height:1.5}.ckb a{color:var(--gold);text-decoration:underline}.ckb-a{display:flex;gap:10px}.ckb .cta{margin:0}
 @media(max-width:767px){.dado{grid-template-columns:minmax(0,1fr);padding:22px 18px 0}.dado-f{justify-self:center}.dado-t{padding-bottom:6px}.cont{padding:20px 16px}.cont-a{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hist ol{grid-template-columns:minmax(0,1fr);gap:30px}.ckb{grid-template-columns:minmax(0,1fr)}.snum div{padding:14px}}@media(max-width:480px){.dado-c{grid-template-columns:minmax(0,1fr)}.snum{grid-auto-flow:row}.snum div+div{border-left:0;border-top:1px solid var(--thin)}}
 .ffoot{flex-wrap:wrap;gap:2px 16px}
+
+.dl-esp{min-height:430px}.atalhos{margin:0 0 30px}#batalha{margin-top:0}
+@media(max-width:700px){.dl-esp{min-height:760px}.atalhos{flex-wrap:nowrap;overflow-x:auto;margin-inline:-10px;padding:0 10px 4px;scrollbar-width:none}.atalhos a{flex:none}}

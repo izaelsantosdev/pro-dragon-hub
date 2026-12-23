@@ -321,6 +321,14 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
 
+## Versão 48: duelo de energia
+
+1. No Supabase, rode `supabase/atualizacao-v48.sql` (depois da v47).
+2. O duelo fica na Arena: contra 7 bots, contra outra pessoa (sorteio ou desafio pelo apelido) e em equipe.
+3. São 5 golpes de 0 a 100. O banco sorteia o adversário, confere a luta e paga os pontos: 5 a 35 na primeira vitória de cada bot, 10 por vitória contra outra pessoa (até 3 por dia) e 10 para quem lutou pela equipe vencedora do dia.
+4. Sem o SQL rodado, o site continua funcionando e o duelo fica só no treino com os bots, sem pontos.
+5. Arquivos: `assets/duelo.js` e `assets/duelo.css`, carregados só na Arena.
+
 ## Versão 47: vitrine do perfil e institucional completo
 
 **Antes de usar:** rode `supabase/atualizacao-v46.sql` e depois `supabase/atualizacao-v47.sql` no SQL Editor do Supabase.

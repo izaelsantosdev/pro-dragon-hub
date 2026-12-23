@@ -327,6 +327,7 @@ Versão 42 (perfil, ranking, emblemas e capa):
 - Busca: acha páginas de mangá por arco, salas de episódio e recursos do site. Para incluir outro recurso, edite a lista `RECS` no `build.py`.
 - Salas "Procuro parceiro" e "Mostre sua estante" com ícone, cor e descrição.
 - Atalhos no topo do Quiz e coluna "Participe" no rodapé.
+- Convite do Discord no rodapé, na Comunidade, no Duelo e na busca. Para trocar o link, mude a variável `DISCORD` no começo do `build.py`.
 
 ## Versão 49: amigos, quiz contra o relógio e opiniões dos fãs
 

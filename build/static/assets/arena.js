@@ -244,11 +244,42 @@
   // ---------- avisos ----------
   var AV = [];
   function marcaAvisos(){ var n = AV.filter(function(x){ return x.novo; }).length, hb = $('[data-auth]'); if(hb) hb.classList.toggle('tem', n > 0); document.querySelectorAll('[data-avn]').forEach(function(b){ b.textContent = n || ''; b.hidden = !n; }); }
+  // matéria nova sobre personagem que a pessoa segue: sai do próprio site, sem passar pelo banco
+  function novidades(){
+    var S = []; try{ S = JSON.parse(localStorage.getItem('pdh-segue') || '[]'); }catch(_){} if(!S.length || !C.prof()) return;
+    fetch(ROOT + 'assets/novidades-' + (PT ? 'pt' : 'en') + '.json?v=' + P.v).then(function(r){ return r.json(); }).then(function(N){
+      var visto = guarda('pdh-seg-visto') || '', lim = new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10), ja = {}, l = [];
+      S.forEach(function(k){ (N.v[k] || []).forEach(function(x){ if(x[0] < lim || ja[x[2]]) return; ja[x[2]] = 1; l.push({tipo: 'novidade', apelido: N.n[k], texto: x[1], pagina: x[2], quando: x[0], novo: x[0] > visto}); }); });
+      if(!visto){ guarda('pdh-seg-visto', new Date(Date.now() - 864e5).toISOString().slice(0, 10)); l.forEach(function(x){ x.novo = false; }); }
+      AV = AV.filter(function(x){ return x.tipo !== 'novidade'; }).concat(l.sort(function(a, b){ return a.quando < b.quando ? 1 : -1; }).slice(0, 6)); marcaAvisos();
+    }).catch(function(){});
+  }
+  var GRUPOS = [[T('Esperando você', 'Waiting for you'), ['duelo', 'quiz', 'amizade']], [T('Conversas', 'Conversations'), ['resposta', 'mencao']], [T('Resultados', 'Results'), ['duelo_fim', 'quiz_fim', 'amizade_ok']], [T('Personagens que você segue', 'Characters you follow'), ['novidade']], [T('Votos nos seus posts', 'Votes on your posts'), ['voto']]];
+  function umAviso(x){
+    var nm = '<b>' + esc(x.apelido || '') + '</b> ', res = +x.texto > 0 ? T('Você venceu!', 'You won!') : +x.texto < 0 ? T('Dessa vez você perdeu.', 'You lost this one.') : T('Deu empate.', 'It was a tie.');
+    var u = x.pagina.indexOf('comunidade/') === 0 ? P.community + '#p=' + x.raiz : x.pagina + '.html', t, s = esc(x.texto);
+    if(x.tipo === 'duelo'){ u = P.arena + '#duelo'; t = nm + T('desafiou você para um duelo', 'challenged you to a duel'); s = T('Você tem 7 dias para lutar.', 'You have 7 days to fight.'); }
+    else if(x.tipo === 'duelo_fim'){ u = P.arena + '#duelo'; t = nm + T('respondeu o seu duelo', 'answered your duel'); s = res; }
+    else if(x.tipo === 'quiz'){ u = P.quiz + '#desafio'; t = nm + T('desafiou você no quiz', 'challenged you to a quiz'); s = T('São 10 perguntas. Você tem 7 dias.', '10 questions. You have 7 days.'); }
+    else if(x.tipo === 'quiz_fim'){ u = P.quiz + '#desafio'; t = nm + T('respondeu o seu desafio no quiz', 'answered your quiz challenge'); s = res; }
+    else if(x.tipo === 'amizade'){ u = P.profile + '#amigos'; t = nm + T('quer ser seu amigo', 'wants to be your friend'); s = T('Aceite para jogar em dupla.', 'Accept to play together.'); }
+    else if(x.tipo === 'amizade_ok'){ u = P.profile + '#amigos'; t = nm + T('aceitou a sua amizade', 'accepted your friend request'); s = T('A ofensiva em dupla já conta.', 'Your joint streak is on.'); }
+    else if(x.tipo === 'novidade'){ u = x.pagina; t = T('Matéria nova sobre ', 'New story about ') + '<b>' + esc(x.apelido) + '</b>'; }
+    else if(x.tipo === 'mencao') t = nm + T('mencionou você', 'mentioned you'); else if(x.tipo === 'resposta') t = nm + T('respondeu você', 'replied to you');
+    else t = '<b>' + num(x.n) + (x.n == 1 ? T(' voto', ' upvote') : T(' votos', ' upvotes')) + '</b> ' + T('em um post seu', 'on your post');
+    return '<li class="' + (x.novo ? 'novo' : '') + '"><a href="' + ROOT + esc(u) + '"><p>' + t + (x.novo ? '<span class="vh">' + T(', novo', ', new') + '</span>' : '') + '</p><span>' + s + '</span></a></li>';
+  }
   function avisosAbre(){
     var d = $('#avisos') || document.body.appendChild(Object.assign(document.createElement('dialog'), {id: 'avisos', className: 'avd'}));
-    d.innerHTML = '<div class="dhead"><span>' + T('Avisos', 'Notifications') + '</span><button class="close" type="button" aria-label="' + T('Fechar', 'Close') + '">×</button></div>' + (AV.length ? '<ul>' + AV.map(function(x){ if(/^duelo/.test(x.tipo)) return '<li class="' + (x.novo ? 'novo' : '') + '"><a href="' + ROOT + P.arena + '#duelo" data-aduelo><p><b>' + esc(x.apelido) + '</b> ' + (x.tipo === 'duelo' ? T('desafiou você para um duelo', 'challenged you to a duel') : T('respondeu o seu desafio', 'answered your challenge')) + '</p><span>' + (x.tipo === 'duelo' ? T('Você tem 7 dias para lutar.', 'You have 7 days to fight.') : +x.texto > 0 ? T('Você venceu!', 'You won!') : +x.texto < 0 ? T('Dessa vez você perdeu.', 'You lost this one.') : T('Deu empate.', 'It was a tie.')) + '</span></a></li>'; var forum = x.pagina.indexOf('comunidade/') === 0 || x.pagina.indexOf('arena') === 0; var u = x.pagina.indexOf('comunidade/') === 0 ? ROOT + P.community + '#p=' + x.raiz : ROOT + x.pagina + '.html'; return '<li class="' + (x.novo ? 'novo' : '') + '"><a href="' + esc(u) + '"><p>' + (x.tipo === 'resposta' || x.tipo === 'mencao' ? '<b>' + esc(x.apelido) + '</b> ' + (x.tipo === 'mencao' ? T('mencionou você', 'mentioned you') : T('respondeu você', 'replied to you')) : '<b>' + num(x.n) + (x.n == 1 ? T(' voto', ' upvote') : T(' votos', ' upvotes')) + '</b> ' + T('em um post seu', 'on your post')) + '</p><span>' + esc(x.texto) + '</span></a></li>'; }).join('') + '</ul>' : '<p class="anota">' + T('Nada por aqui ainda. Quando alguém responder ou votar em você, aparece nesta lista.', 'Nothing here yet. Replies and upvotes will show up in this list.') + '</p>');
-    d.showModal(); d.querySelectorAll('[data-aduelo]').forEach(function(x){ x.addEventListener('click', function(){ d.close(); }); }); $('.close', d).addEventListener('click', function(){ d.close(); }); d.addEventListener('click', function(e){ if(e.target === d) d.close(); });
-    if(AV.some(function(x){ return x.novo; })) rpc('ver_avisos').then(function(){ AV.forEach(function(x){ x.novo = false; }); marcaAvisos(); }, function(){});
+    function pinta(){
+      var n = AV.filter(function(x){ return x.novo; }).length;
+      d.innerHTML = '<div class="dhead"><span>' + T('Avisos', 'Notifications') + '</span><button class="close" type="button" aria-label="' + T('Fechar', 'Close') + '">×</button></div>' +
+        (n ? '<div class="av-t"><span>' + (n === 1 ? T('1 aviso novo', '1 new notification') : n + T(' avisos novos', ' new notifications')) + '</span><button type="button" data-lidos>' + T('Marcar tudo como lido', 'Mark all as read') + '</button></div>' : '') +
+        (AV.length ? GRUPOS.map(function(g){ var l = AV.filter(function(x){ return g[1].indexOf(x.tipo) >= 0; }); return l.length ? '<h3 class="av-g">' + g[0] + '</h3><ul>' + l.map(umAviso).join('') + '</ul>' : ''; }).join('') : '<p class="anota">' + T('Nada por aqui ainda. Respostas, desafios e pedidos de amizade aparecem nesta lista.', 'Nothing here yet. Replies, challenges and friend requests show up in this list.') + '</p>');
+      $('.close', d).addEventListener('click', function(){ d.close(); }); d.querySelectorAll('a').forEach(function(x){ x.addEventListener('click', function(){ d.close(); }); });
+      var b = $('[data-lidos]', d); if(b) b.addEventListener('click', function(){ b.disabled = true; rpc('ver_avisos').then(function(){ guarda('pdh-seg-visto', new Date().toISOString().slice(0, 10)); AV.forEach(function(x){ x.novo = false; }); marcaAvisos(); pinta(); $('.close', d).focus(); }, falhou); });
+    }
+    pinta(); if(!d.dataset.ok){ d.dataset.ok = 1; d.addEventListener('click', function(e){ if(e.target === d) d.close(); }); } d.showModal();
   }
   document.addEventListener('click', function(e){ if(e.target.closest('[data-avisos]')) avisosAbre(); });
 
@@ -287,20 +318,25 @@
   document.addEventListener('click', function(e){ if(e.target.closest('[data-instala] button') && INST){ INST.prompt(); INST = null; } });
 
   // ---------- duelo: arquivo próprio, carregado só onde a seção existe ----------
-  function duelo(el){
-    if(window.PDHDuelo) return window.PDHDuelo.recarrega(); if(el.dataset.vai) return; el.dataset.vai = 1;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/duelo.css?v=' + P.v; var css = new Promise(function(ok){ l.onload = l.onerror = ok; }); document.head.appendChild(l);
-    var s = document.createElement('script'); s.src = ROOT + 'assets/duelo.js?v=' + P.v; s.onload = function(){ css.then(function(){ if(window.PDHDuelo) window.PDHDuelo.abre(el); }); }; s.onerror = function(){ el.closest('section').hidden = true; }; document.head.appendChild(s);
+  var VEIO = {};
+  function traz(n){
+    return VEIO[n] = VEIO[n] || new Promise(function(ok, no){
+      var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/' + n + '.css?v=' + P.v; var css = new Promise(function(z){ l.onload = l.onerror = z; }); document.head.appendChild(l);
+      var s = document.createElement('script'); s.src = ROOT + 'assets/' + n + '.js?v=' + P.v; s.onload = function(){ css.then(ok); }; s.onerror = no; document.head.appendChild(s);
+    });
   }
+  function vem(n, g, f){ return function(el){ traz(n).then(function(){ if(window[g] && document.contains(el)) window[g][f](el); }, function(){ (el.closest('section') || el).hidden = true; }); }; }
+  function duelo(el){ if(window.PDHDuelo) window.PDHDuelo.recarrega(); else vem('duelo', 'PDHDuelo', 'abre')(el); }
 
   // ---------- liga tudo ----------
-  var LIGA = {duelo: duelo, capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, jogos: jogos, convite: convite, eu: eu};
+  var LIGA = {fas: vem('fas', 'PDHFas', 'abre'), duelo: duelo, relogio: vem('relogio', 'PDHRelogio', 'abre'), amigos: vem('social', 'PDHSocial', 'amigos'), capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, jogos: jogos, convite: convite, eu: eu};
   function desenha(){ Object.keys(LIGA).forEach(function(k){ document.querySelectorAll('[data-a-' + k + ']').forEach(function(el){ try{ LIGA[k](el); }catch(e){ console.error(e); } }); }); escondida(); fogo(); var tx = $('[data-a-batalha]') ? $('[data-community] textarea') : null; if(tx && ALVO){ var du = dupla(DIA); tx.placeholder = du[0].n + T(' ou ', ' or ') + du[1].n + T('? Conte por quê.', '? Tell us why.'); } }
   function tudo(){ return carrega().then(function(){ desenha(); return C.atualiza(); }).then(function(){ marcaAvisos(); document.querySelectorAll('[data-a-eu]').forEach(eu); }); }
-  window.PDHArena = {d: {rpc: rpc, aviso: aviso, precisa: precisa, eq: eq}, peca: figPeca, nome: nomePeca, foto: foto, eq: eq, desenha: function(){ return carrega().then(desenha); }, cartao: cartao, equipe: eqIcone, of: null, avisos: marcaAvisos};
+  window.PDHArena = {traz: traz, d: {rpc: rpc, aviso: aviso, precisa: precisa, eq: eq}, peca: figPeca, nome: nomePeca, foto: foto, eq: eq, desenha: function(){ return carrega().then(desenha); }, cartao: cartao, equipe: eqIcone, of: null, avisos: marcaAvisos};
   C.onReady(function(){
     carrega().then(desenha); conferirConvite();
-    if(C.prof()) rpc('avisos').then(function(l){ AV = l || []; marcaAvisos(); }, function(){});
+    if(C.prof()) rpc('avisos').then(function(l){ AV = (l || []).concat(AV.filter(function(x){ return x.tipo === 'novidade'; })); marcaAvisos(); }, function(){});
+    novidades();
   });
   C.aoTrocar(function(){ carrega().then(desenha); });
 })();

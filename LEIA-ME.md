@@ -321,6 +321,15 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
 
+## Versão 49: amigos, quiz contra o relógio e opiniões dos fãs
+
+1. No Supabase, rode `supabase/atualizacao-v49.sql` (depois da v48). Sem ele o site funciona, mas amigos, votos e desafio no quiz ficam escondidos ou fechados.
+2. Personagens, sagas e votos usam a mesma tabela (`opinioes`). Ninguém vê o voto de ninguém, só os totais.
+3. Quando sair o capítulo 105 do mangá, mude o texto de situação em `build/build.py` (procure por "capítulos publicados") e acrescente o arco em `build/fas.py`, na lista `ARCOS`.
+4. Jogos e plataformas ficam em `build/fas.py`, na lista `JOGOS`. As datas de jogos vêm de `build/calendario.py`.
+5. As salas de episódio são criadas sozinhas para todo episódio com data na lista `EPS`.
+6. Login com Discord (opcional): crie um aplicativo em https://discord.com/developers/applications, ligue o Discord no Supabase (Authentication > Sign In / Providers) e troque `SUPABASE_DISCORD` para `true` em `assets/config.js`. A chave secreta do Discord vai só no Supabase.
+
 ## Versão 48: duelo de energia
 
 1. No Supabase, rode `supabase/atualizacao-v48.sql` (depois da v47).

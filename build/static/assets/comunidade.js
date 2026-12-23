@@ -301,7 +301,7 @@
   // comentários e teorias nas matérias
   var box = document.querySelector('[data-community]');
   if(box){
-    var PAGE = box.dataset.community, tab = 'comentario', order = 'top', posts = [], votes = {}, mine = {};
+    var PAGE = box.dataset.community, PH = box.dataset.ph, tab = 'comentario', order = 'top', posts = [], votes = {}, mine = {};
     box.hidden = false;
     box.insertAdjacentHTML('beforeend',
       '<div class="ctabs" role="tablist"><button type="button" role="tab" id="ct-c" aria-controls="cp" aria-selected="true" data-tab="comentario">' + TX.comments + ' <span data-n="comentario"></span></button>' +
@@ -318,7 +318,7 @@
       var th = tab === 'teoria';
       comp.innerHTML = '<form class="cform" novalidate><div class="cwho">' + avatar(myProf, 'sm') + '<b>' + esc(myProf.apelido) + '</b></div>' +
         (th ? '<label class="vh" for="cf-t">' + TX.thtitle + '</label><input id="cf-t" maxlength="120" placeholder="' + TX.thtitle + '">' : '') +
-        '<label class="vh" for="cf-x">' + (th ? TX.writeth : TX.write) + '</label><textarea id="cf-x" rows="3" maxlength="2000" placeholder="' + (th ? TX.writeth : TX.write) + '"></textarea>' +
+        '<label class="vh" for="cf-x">' + (th ? TX.writeth : PH || TX.write) + '</label><textarea id="cf-x" rows="3" maxlength="2000" placeholder="' + (th ? TX.writeth : PH || TX.write) + '"></textarea>' +
         '<div class="crow"><label class="ldchk"><input type="checkbox" data-sp> ' + TX.spoiler + '</label><button type="submit" class="cta">' + TX.post + '</button></div><p class="cmsg" role="status"></p></form>';
       comp.querySelector('form').addEventListener('submit', function(e){ e.preventDefault(); send(comp.querySelector('form'), null); });
     }
@@ -423,7 +423,7 @@
             '<div class="mpan" aria-hidden="true"><span class="mlv">' + lvIcon(li) + '<b>' + esc(lv.name) + '</b></span><span class="mpt">' + (p.admin ? INF : num(p.pontos) + ' ' + TX.points) + '</span><span class="mbar"><i style="width:' + prog + '%"></i></span></div></div>';
         }
         var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [PT ? 'Dias seguidos' : 'Best streak', num(p.ofensiva_max)], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
-        var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['mis', PT ? 'Missões' : 'Missions'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
+        var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], ['mis', PT ? 'Missões' : 'Missions'], ['amigos', PT ? 'Amigos' : 'Friends'], ['cfg', PT ? 'Configurações' : 'Settings']] : null;
         // vitrine: a pessoa escolhe até 6 coisas entre tudo o que já conquistou. Só aparece o que ela tem de verdade
         var PEC = A && A.REQ ? Object.keys(A.REQ).filter(function(k){ return A.REQ[k] === 'c' || A.REQ[k] === 'e'; }).filter(function(k){ return p.admin || (p.itens || []).indexOf(k) >= 0; }) : [], favA = fav && fav.g && AR.foto ? fav : null, eqp = p.equipe && AR.eq ? AR.eq(p.equipe) : null, VT = [];
         function vit(k, ic, n, s, g){ VT.push({k: k, i: ic, n: n, s: s, g: g}); }
@@ -437,7 +437,7 @@
         if(favA) vit('fav', AR.foto(favA), favA.n, PT ? 'Personagem favorito' : 'Favorite character', 2);
         function vitrine(){ var q = (p.vitrine || []).map(function(k){ return VT.filter(function(x){ return x.k === k; })[0]; }).filter(Boolean); return q.length ? q : ['cargo', 'nv', 'eq', 'fav', 'of', 'curt', 'b7', 'b4', 'b6', 'b5', 'b3', 'b2', 'b1'].map(function(k){ return VT.filter(function(x){ return x.k === k; })[0]; }).concat(VT.filter(function(x){ return x.g === 1; })).filter(Boolean).slice(0, 6); }
         function vitHtml(){ var q = vitrine(), v = own ? Math.max(0, Math.min(6, Math.ceil(q.length / 3) * 3) - q.length) : 0; return q.map(function(x){ return '<li' + (x.k === 'fav' ? ' class="ft"' : '') + '><span class="vt-i" aria-hidden="true">' + x.i + '</span><b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></li>'; }).join('') + new Array(v + 1).join('<li class="vago"><span class="vt-i" aria-hidden="true"></span><small>' + (PT ? 'Espaço livre' : 'Free spot') + '</small></li>'); }
-        var botoes = (own ? '' : '<a class="cta" href="' + ROOT + (window.PDH || {}).arena + '#duelo=' + esc(p.id) + '">' + (PT ? 'Desafiar para um duelo' : 'Challenge to a duel') + '</a>') + '<button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button>';
+        var botoes = (own ? '' : '<button type="button" class="cta ghost" data-amizade hidden></button><a class="cta" href="' + ROOT + (window.PDH || {}).arena + '#duelo=' + esc(p.id) + '">' + (PT ? 'Desafiar para um duelo' : 'Challenge to a duel') + '</a>') + '<button type="button" class="cta ghost" data-share>' + (PT ? 'Compartilhar perfil' : 'Share profile') + '</button>';
         pf.innerHTML = '<section class="cena n' + li + '" style="--cor:' + S.cor + (nx ? ';--prox:' + nx.cor : '') + '"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div>' +
           '<div class="luta" role="img" aria-label="' + esc(TX2.abAlt.replace('{n}', p.apelido)) + '"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + li + '.webp" alt="" width="1120" height="500"><span class="pfig" data-u="' + esc(p.id) + '" aria-hidden="true">' + inteiro(p) + '</span></div>' +
           '<div class="ficha"><h2 style="--n:' + p.apelido.length + '">' + esc(p.apelido) + '</h2>' + selos(p, true) + (p.bio ? '<p class="cbio">' + esc(p.bio) + '</p>' : '') + (p.visitas ? '<p class="pvis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/></svg>' + num(p.visitas) + (p.visitas === 1 ? (PT ? ' visita ao perfil' : ' profile visit') : (PT ? ' visitas ao perfil' : ' profile visits')) + '</p>' : '') +
@@ -453,9 +453,10 @@
           '<section class="psec"><div class="sectiontitle"><h2>' + TX.badges + '</h2><span class="rule" aria-hidden="true"></span><span class="pq">' + bd.filter(function(b){ return b[2]; }).length + (PT ? ' de 7' : ' of 7') + '</span></div><ul class="conq panel">' + bd.map(function(b, i){ return '<li class="' + (b[2] ? 'got' : '') + '"><span aria-hidden="true">' + esfera(i + 1) + '</span><b>' + esc(b[1]) + '</b>' + (b[2] ? '' : '<span class="vh">' + (PT ? 'ainda não' : 'not yet') + '</span>') + '</li>'; }).join('') + '</ul></section>' +
           '<section class="psec"><div class="sectiontitle"><h2>' + TX.recentp + '</h2><span class="rule" aria-hidden="true"></span></div>' + (rec.length ? '<ul class="partic panel">' + rec.map(function(x){ var forum = x.pagina.indexOf('comunidade/') === 0, href = forum ? ROOT + CFG.community + '#' + (x.pagina.indexOf('comunidade/video/') === 0 ? 'v=' + x.pagina.split('/').pop() : 'p=' + (x.tipo === 'topico' ? x.id : x.resposta_a || x.id)) : ROOT + x.pagina + '.html'; return '<li><span class="tag' + (x.tipo === 'topico' ? '' : x.tipo === 'teoria' ? ' t-teoria' : ' t-serie') + '">' + (x.tipo === 'topico' ? (PT ? 'Post' : 'Post') : x.tipo === 'teoria' ? TX.th : (PT ? 'Comentário' : 'Comment')) + '</span><a href="' + esc(href) + '">' + (x.titulo ? '<b>' + esc(x.titulo) + '</b> ' : '') + esc(x.texto.slice(0, 140)) + (x.texto.length > 140 ? '…' : '') + '</a><time>' + ago(x.criado_em) + '</time></li>'; }).join('') + '</ul>' : '<p class="count">' + TX.nonep + '</p>') + '</section>' +
           '<section class="cmmission" data-lmap></section></div>' +
-          (own ? '<div class="ppanel" id="pp-mis" role="tabpanel" aria-labelledby="pt-mis" hidden><section class="cmmission" data-mission></section><section class="cmmission" data-a-convite hidden></section><section class="cmmission ytcard" data-ytcard></section></div><div class="ppanel" id="pp-cfg" role="tabpanel" aria-labelledby="pt-cfg" hidden>' + editForm(p) + '</div>' : '');
+          (own ? '<div class="ppanel" id="pp-mis" role="tabpanel" aria-labelledby="pt-mis" hidden><section class="cmmission" data-mission></section><section class="cmmission" data-a-convite hidden></section><section class="cmmission ytcard" data-ytcard></section></div><div class="ppanel" id="pp-amigos" role="tabpanel" aria-labelledby="pt-amigos" hidden><div data-a-amigos><p class="count">' + (PT ? 'Carregando...' : 'Loading...') + '</p></div></div><div class="ppanel" id="pp-cfg" role="tabpanel" aria-labelledby="pt-cfg" hidden>' + editForm(p) + '</div>' : '');
         conta(pf.querySelector('[data-conta]'));
         if(!own && myProf){ var kv = 'pdh-vis-' + p.id + '-' + new Date().toISOString().slice(0, 10); try{ if(!sessionStorage.getItem(kv)){ sessionStorage.setItem(kv, 1); sb.rpc('visitar_perfil', {u: p.id}).then(function(){}, function(){}); } }catch(_){} }
+        var am0 = pf.querySelector('[data-amizade]'); if(am0 && myProf && AR.traz) AR.traz('social').then(function(){ window.PDHSocial.botao(am0, p.id, p.apelido); }, function(){});
         var vb0 = pf.querySelector('[data-vit]');
         if(vb0) vb0.addEventListener('click', function(){
           var sel = vitrine().map(function(x){ return x.k; }), G = [PT ? 'Conquistas' : 'Achievements', PT ? 'Peças raras' : 'Rare items', PT ? 'Equipe e personagem' : 'Team and character'], d = document.body.appendChild(document.createElement('dialog')); d.className = 'denj vitj'; d.setAttribute('aria-labelledby', 'vitj-t');
@@ -484,7 +485,7 @@
         var bc = pf.querySelector('[data-cartao]'); if(bc) bc.addEventListener('click', function(){ if(window.PDHArena) window.PDHArena.cartao(p, cfgDe(p), role, lv.name, bc); });
         var sh = pf.querySelector('[data-share]');
         if(sh) sh.addEventListener('click', function(){ var u = location.origin + location.pathname + '?u=' + encodeURIComponent(p.id); if(navigator.share) navigator.share({title: p.apelido + ' · PRO Dragon Hub', url: u}).catch(function(){}); else { try{ navigator.clipboard.writeText(u); }catch(_){} sh.textContent = PT ? 'Link copiado!' : 'Link copied!'; } });
-        if(own && /^#(mis|cfg)$/.test(location.hash)) ptab(location.hash.slice(1));
+        if(own && /^#(mis|cfg|amigos)$/.test(location.hash)) ptab(location.hash.slice(1));
         levelMap(pf.querySelector('[data-lmap]'), p.pontos || 0, p); if(own){ bindEdit(p); mission(); pf.querySelectorAll('[data-ytcard]').forEach(channelCard); }
         if(own && AR.desenha) AR.desenha();
       });
@@ -630,8 +631,9 @@
   if(rk){
     var period = 'semana';
     function showRank(){
-      sb.rpc('ranking', {periodo: period, idioma: L}).then(function(r){
-        var rows = (r.data || []).filter(function(x){ return x.pontos > 0; });
+      var AR = window.PDHArena; if(period === 'amigos'){ if(!AR || !AR.traz){ setTimeout(showRank, 300); return; } AR.traz('social').then(function(){ if(period === 'amigos') window.PDHSocial.ranking(rk); }, function(){}); return; }
+      var per0 = period; sb.rpc('ranking', {periodo: period, idioma: L}).then(function(r){
+        if(per0 !== period) return; var rows = (r.data || []).filter(function(x){ return x.pontos > 0; });
         if(!rows.length){ rk.innerHTML = '<p class="count">' + TX.rkempty + '</p>'; return; }
         var podium = rows.slice(0, 3), others = rows.slice(3);
         var order = [1, 0, 2];
@@ -655,7 +657,16 @@
   // formulário de criar conta: serve para a página Entrar e para a janela da chegada
     function field(id, label, type, ac, extra){ return '<label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + type + '" autocomplete="' + ac + '"' + (extra || '') + '>'; }
     function consent(id){ return '<label class="ldchk"><input type="checkbox" id="' + id + '"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>'; }
-    function google(){ return window.SUPABASE_GOOGLE ? '<button type="button" class="cta ghost ldg" data-google>' + TX.google + '</button><p class="ldor">' + TX.or + '</p>' : ''; }
+    function google(){ return window.SUPABASE_GOOGLE ? '<button type="button" class="cta ghost ldg" data-google>' + TX.google + '</button>' + disc() + '<p class="ldor">' + TX.or + '</p>' : window.SUPABASE_DISCORD ? disc() + '<p class="ldor">' + TX.or + '</p>' : ''; }
+    function disc(){ return window.SUPABASE_DISCORD ? '<button type="button" class="cta ghost ldg" data-discord>' + (PT ? 'Entrar com o Discord' : 'Sign in with Discord') + '</button>' : ''; }
+    document.addEventListener('click', function(e){ if(!e.target.closest('[data-discord]') || !sb) return; sb.auth.signInWithOAuth({provider: 'discord', options: {redirectTo: new URL(ROOT + CFG.profile, location.href).href}}); });
+    // quem já montou o guerreiro sem conta vê o próprio guerreiro no palco
+    (function(){
+      var pq = document.querySelector('[data-guerreiro]'); if(!pq || !window.PDHAV) return; var ra = null; try{ ra = JSON.parse(localStorage.getItem('pdh-avatar-rascunho7') || 'null'); }catch(_){}
+      if(!ra || !ra.c || Date.now() - ra.t > 7 * 864e5) return; var g0 = {}; for(var k0 in ra.c) g0[k0] = ra.c[k0]; g0.fundo = '';
+      pq.innerHTML = '<span class="pq-m"><img class="chao" src="' + ROOT + 'assets/av/arena1.webp" alt="" width="1120" height="500"><span class="pfig">' + window.PDHAV.svg(g0, {big: true}) + '</span></span>';
+      document.querySelector('[data-antes]').textContent = PT ? 'Mudar o meu guerreiro' : 'Change my fighter'; document.querySelector('.pq-t p').textContent = PT ? 'O seu guerreiro já está pronto. Crie a conta e ele vai junto.' : 'Your fighter is ready. Create your account and it comes along.';
+    })();
   function cadastro(fu, depois){
       var mu = fu.querySelector('.cmsg');
       fu.addEventListener('submit', function(e){
@@ -1030,7 +1041,8 @@
     });
     fmain.addEventListener('click', function(e){ var b = e.target.closest('[data-ford]'); if(!b || b.getAttribute('aria-pressed') === 'true') return; fs.ordem = b.dataset.ford; fmain.querySelectorAll('[data-ford]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); }); feed(); });
     function route(){
-      var h = location.hash.replace(/^#/, ''), m = h.match(/^(p|v)=([\w-]+)$/);
+      var h = location.hash.replace(/^#/, ''), m = h.match(/^(p|v)=([\w-]+)$/), cr = h.match(/^criar=([a-z]+)(?:&t=(.*))?$/);
+      if(cr && SALAS.some(function(x){ return x.k === cr[1]; })){ history.replaceState(null, '', location.pathname); fs.sala = cr[1]; shell(); feed(); if(myProf){ composerF(); var ti = ''; try{ ti = decodeURIComponent(cr[2] || ''); }catch(_){} var f0 = fmain.querySelector('#fn-t'); if(f0 && ti){ f0.value = ti.slice(0, 120); fmain.querySelector('#fn-x').focus(); } fmain.querySelector('.fcomp').scrollIntoView({block: 'center'}); } else goLogin(); return; }
       if(m){ thread(m[1], m[2]); window.scrollTo(0, fw.offsetTop - 80); return; }
       shell(); feed();
       if(h === 'teoria'){ history.replaceState(null, '', location.pathname); fs.sala = 'teorias'; shell(); feed(); if(myProf) composerF(); else fmain.scrollIntoView(); }

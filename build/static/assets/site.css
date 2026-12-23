@@ -2309,3 +2309,14 @@ main:has(>.inst:not(.atalhos)):not(:has(.pk-h)){width:100%;max-width:940px;margi
 
 /* letras animadas nunca recebem o clique: o alvo é sempre o botão ou o link */
 .lt,.lt *{pointer-events:none}
+
+/* troca de idioma: uma bandeira por língua, no escuro do site */
+.flag{border-radius:50%;overflow:hidden}
+.ling{border-radius:30px;border:1.5px solid #ffffff2b;background:radial-gradient(80% 60% at 72% 0,#ff7a1a3d,transparent 70%),linear-gradient(180deg,#1b1e2b,#0f1119);box-shadow:0 50px 120px #000d,0 0 90px #ff7a1a26,inset 0 1.5px 0 #ffffff2b}.ling::backdrop{background:#050507d9;backdrop-filter:blur(8px)}
+.ling-m,html[lang=en] .ling-m{gap:22px;padding:38px 0 6px;background:none;border:0}.ling-m .flag{width:104px;height:104px;filter:none;box-shadow:0 0 0 4px #0c0e15,0 0 0 6px #ffb45c,0 0 60px #ff7a1a80,0 24px 40px #000a}.ling-m .flag:first-child{width:74px;height:74px;opacity:.6;filter:saturate(.75);box-shadow:0 0 0 3px #0c0e15,0 0 0 4.5px #ffffff3d}.ling-s{width:32px;height:32px;stroke:#ffb45c;stroke-width:2.400}
+.ling h2{margin-top:26px;font-size:clamp(28px,5vw,38px)}
+html.t-lang .warp .disc{display:block;--ki:255,122,18}.w-lang i,.w-lang::before{display:none!important}html.t-lang.cobre{background:#050507}
+.moeda{width:clamp(130px,20vmin,190px)}.moeda svg{border-radius:50%;filter:none;box-shadow:0 0 0 5px #0c0e15,0 0 0 8px #ffb45c,0 0 90px #ff7a1a99}.w-lang b{-webkit-text-stroke:0;font-size:clamp(30px,6vmin,52px);font-weight:700;letter-spacing:-.03em;top:calc(46% + clamp(96px,15vmin,136px))}
+@media(max-width:480px){.ling-m .flag{width:88px;height:88px}.ling-m .flag:first-child{width:62px;height:62px}}
+/* pilha de acessibilidade: Libras acima do botão de ajustes, voltar ao topo por último */
+html.tem-libras .totop{bottom:138px}@media(max-width:840px){html.tem-libras .totop{bottom:224px!important}html.tem-libras.reader-on .totop{bottom:316px!important}}

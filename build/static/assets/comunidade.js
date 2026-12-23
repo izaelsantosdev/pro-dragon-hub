@@ -612,6 +612,15 @@
     }); });
   }
 
+  // capa: as três conversas mais quentes da comunidade
+  var CH = document.querySelector('[data-comh]');
+  if(CH) onReady(function(){
+    var ur = ROOT + CFG.community, pinta = function(l){
+      CH.querySelector('ul').innerHTML = l.map(function(p){ var pr = {id: p.autor, apelido: p.apelido, avatar_cfg: p.avatar_cfg, pontos: p.pontos, apoiador: p.apoiador, admin: p.admin}; return '<li><a href="' + ur + '#p=' + p.id + '">' + avatar(pr, 'sm') + '<span><b>' + esc(p.titulo || String(p.texto || '').slice(0, 80)) + '</b><small>' + esc(p.apelido) + ', ' + ago(p.criado_em) + '</small></span><em>' + num(p.respostas) + '<i>' + (PT ? (p.respostas === 1 ? 'resposta' : 'respostas') : (p.respostas === 1 ? 'reply' : 'replies')) + '</i></em></a></li>'; }).join('') + (l.length < 3 ? '<li class="comh-v"><a href="' + ur + '"><span><b>' + (PT ? 'Comece a próxima conversa' : 'Start the next conversation') + '</b><small>' + (PT ? 'Criar um post vale 20 pontos' : 'A post is worth 20 points') + '</small></span></a></li>' : '');
+    }, vai = function(){ if(!sb) return pinta([]); sb.rpc('feed_comunidade', {idioma: L, sala: null, ordem: 'alta', lim: 3}).then(function(r){ pinta((r.data || []).slice(0, 3)); }, function(){ pinta([]); }); };
+    if('IntersectionObserver' in window){ var ob = new IntersectionObserver(function(x){ if(x.some(function(y){ return y.isIntersecting; })){ ob.disconnect(); vai(); } }, {rootMargin: '500px'}); ob.observe(CH); } else vai();
+  });
+
   // ao vivo: confere de tempos em tempos (e sempre que a pessoa volta para a aba) quem aparece na página e troca só o que mudou
   var vivoEm = 0, vivoOn = false;
   function vivo(){

@@ -321,6 +321,13 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
 
+## Ajustes de 23/12
+
+- Não precisa de SQL novo.
+- Busca: acha páginas de mangá por arco, salas de episódio e recursos do site. Para incluir outro recurso, edite a lista `RECS` no `build.py`.
+- Salas "Procuro parceiro" e "Mostre sua estante" com ícone, cor e descrição.
+- Atalhos no topo do Quiz e coluna "Participe" no rodapé.
+
 ## Versão 49: amigos, quiz contra o relógio e opiniões dos fãs
 
 1. No Supabase, rode `supabase/atualizacao-v49.sql` (depois da v48). Sem ele o site funciona, mas amigos, votos e desafio no quiz ficam escondidos ou fechados.

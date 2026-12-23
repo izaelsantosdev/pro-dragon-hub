@@ -889,10 +889,11 @@
       geral: ic('M4 5h16v10H9l-5 4z M8 9h8 M8 12h5'), teorias: ic('M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z'),
       anime: ic('M3 6h18v12H3z M10 9.5v5l4.5-2.5z'), manga: ic('M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z M12 6v13'),
       jogos: ic('M6 8h12a3 3 0 0 1 3 3v3a3 3 0 0 1-5.2 2L14 14h-4l-1.8 2A3 3 0 0 1 3 14v-3a3 3 0 0 1 3-3z M7.5 11v3 M6 12.5h3 M15.5 12h.01 M17.5 13.5h.01'), duvidas: ic('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6 M12 17h.01'),
+      parceiros: ic('M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6 M18.500 8v6 M15.500 11h6'), estante: ic('M4 3v18 M20 3v18 M4 11h16 M4 19h16 M8 11V6h3v5 M14 11V8h3v3 M8 19v-4h3v4 M14 19v-5h3v5'),
       hot: ic('M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z'), fresh: ic('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2'), top: ic('M12 4l7 8h-4v8H9v-8H5z')
     };
-    var ROOMD = PT ? {geral: 'Papo livre sobre tudo de Dragon Ball', teorias: 'Suas ideias sobre o que vem por aí', anime: 'Episódios, filmes e animação', manga: 'Capítulos e vazamentos (marque spoiler)', jogos: 'Sparking Zero, Dokkan, FighterZ e mais', duvidas: 'Pergunte e a comunidade responde'}
-                   : {geral: 'Open chat about all things Dragon Ball', teorias: 'Your ideas about what comes next', anime: 'Episodes, movies and animation', manga: 'Chapters and leaks (mark spoilers)', jogos: 'Sparking Zero, Dokkan, FighterZ and more', duvidas: 'Ask and the community answers'};
+    var ROOMD = PT ? {geral: 'Papo livre sobre tudo de Dragon Ball', teorias: 'Suas ideias sobre o que vem por aí', anime: 'Episódios, filmes e animação', manga: 'Capítulos e vazamentos (marque spoiler)', jogos: 'Sparking Zero, Dokkan, FighterZ e mais', duvidas: 'Pergunte e a comunidade responde', parceiros: 'Chame alguém para jogar junto', estante: 'Fotos da sua coleção'}
+                   : {geral: 'Open chat about all things Dragon Ball', teorias: 'Your ideas about what comes next', anime: 'Episodes, movies and animation', manga: 'Chapters and leaks (mark spoilers)', jogos: 'Sparking Zero, Dokkan, FighterZ and more', duvidas: 'Ask and the community answers', parceiros: 'Find someone to play with', estante: 'Photos of your collection'};
     function salaName(k){ for(var i = 0; i < SALAS.length; i++) if(SALAS[i].k === k) return SALAS[i].n; return k === 'pergunta' ? (PT ? 'Pergunta do dia' : 'Question of the day') : k; }
     function vidUrl(id){ return 'https://www.youtube.com/watch?v=' + encodeURIComponent(id); }
     function shell(){

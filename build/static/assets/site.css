@@ -236,7 +236,7 @@ dialog .dfoot h3{font-size:24px;flex:1 1 300px}
 
 /* rodapé */
 footer{margin-top:52px;border-top:2px solid var(--ink);background:#101833;padding:28px 0 34px}
-footer .foot{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
+footer .foot{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:28px}
 footer nav{display:grid;gap:8px;align-content:start;font-size:14px}
 footer nav a{color:#c7d3eb}footer nav a:hover{color:var(--gold)}
 footer b{display:block;font:400 22px var(--disp);letter-spacing:.04em;margin-bottom:6px}
@@ -1255,7 +1255,7 @@ img.hq43{object-view-box:inset(12.5% 0 12.5% 0)}
 .fprompt{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 12px;border:2px solid #34477a;background:#0b1331;color:var(--sub);font:inherit;text-align:left;cursor:pointer}
 .fprompt:hover{border-color:var(--orange)}
 .fprompt span{flex:1}.fprompt b{color:var(--orange);font-weight:800}
-.froom.r-teorias{background:#b46cff;color:#10142a}.froom.r-anime{background:#5fb8ff}.froom.r-manga{background:#ff5d8f}.froom.r-jogos{background:#7ee07a}.froom.r-duvidas{background:#4dd6c4}.froom.r-geral{background:#ffb81c}
+.froom.r-teorias{background:#b46cff;color:#10142a}.froom.r-anime{background:#5fb8ff}.froom.r-manga{background:#ff5d8f}.froom.r-jogos{background:#7ee07a}.froom.r-duvidas{background:#4dd6c4}.froom.r-geral{background:#ffb81c}.froom.r-parceiros{background:#ff9a52}.froom.r-estante{background:#e0b184}
 .ffoot{display:flex;gap:16px;align-items:center}
 .ffoot button{background:none;border:0;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;padding:4px 0}
 .ffoot button:hover{color:#fff;text-decoration:underline}
@@ -1349,7 +1349,7 @@ img.hq43{object-view-box:inset(12.5% 0 12.5% 0)}
 .froomc:has(input:checked){border-color:var(--rc);background:color-mix(in srgb,var(--rc) 16%,#0d1536);box-shadow:4px 4px 0 var(--rc)}
 .froomc:has(input:checked) .fri{background:var(--rc);color:#10142a}
 .froomc:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
-.froomc.r-teorias{--rc:#b46cff}.froomc.r-anime{--rc:#5fb8ff}.froomc.r-manga{--rc:#ff5d8f}.froomc.r-jogos{--rc:#7ee07a}.froomc.r-duvidas{--rc:#4dd6c4}.froomc.r-geral{--rc:#ffb81c}
+.froomc.r-teorias{--rc:#b46cff}.froomc.r-anime{--rc:#5fb8ff}.froomc.r-manga{--rc:#ff5d8f}.froomc.r-jogos{--rc:#7ee07a}.froomc.r-duvidas{--rc:#4dd6c4}.froomc.r-geral{--rc:#ffb81c}.froomc.r-parceiros{--rc:#ff9a52}.froomc.r-estante{--rc:#e0b184}
 .fnew input#fn-t{font-size:17px;font-weight:700}
 .fspsw{display:inline-flex!important;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;margin:0!important;position:relative}
 .fspsw input{position:absolute;opacity:0}
@@ -2043,3 +2043,5 @@ html.a11y-motion .slide.on .art{animation:none}
 @media(max-width:860px){.pq-c{height:280px}.pq-g{width:290px}}@media(max-width:420px){.authside.palq ul{grid-template-columns:minmax(0,1fr)}.authside.palq li{border:0!important;border-top:1px solid var(--thin)!important}}
 .article .r30 ul{margin:0}
 @media(max-width:400px){.rkwrap .ctabs button{padding:10px 9px;font-size:14px}}
+
+.ftop li{min-width:0}.ftop li>a{flex:1 1 0}.ftop .rsc{flex:none}

@@ -321,6 +321,14 @@ Versão 42 (perfil, ranking, emblemas e capa):
 * Montador: no celular o boneco fica visível no topo enquanto a pessoa escolhe as peças.
 * Não tem SQL novo. O último é o atualizacao-v39.sql.
 
+## Versão 51: prêmio do Discord, menu Universo e capa
+
+1. No Supabase, rode `supabase/atualizacao-v51.sql` (depois da v50).
+2. O código do prêmio é criado e trocado no painel do site, na aba Assinantes. Ele não fica neste repositório porque o repositório é público. Trocou no painel, troque a mensagem no canal de avatares do Discord.
+3. Quem digita o código em Monte seu avatar ganha o fundo Explosão de cores.
+4. Pop-up do Discord: `popDc`, em `comunidade.js`. Aparece num canto, depois de 45 segundos ou na segunda página, e volta só depois de 14 dias.
+5. Menu Universo: lista `UNIVERSO`, no `build.py`. A capa abre com o próximo episódio (`slide_ep`).
+
 ## Versão 50: proteção da Comunidade
 
 1. No Supabase, rode `supabase/atualizacao-v50.sql` (depois da v49).

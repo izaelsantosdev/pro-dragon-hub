@@ -384,7 +384,7 @@
         var d = esc4(JSON.stringify({id:it.id, t:it.n || it.t, s:it.s, k:it.k, c:it.c, f:it.f}));
         return '<button type="button" class="hit vid' + (it.f === 'short' ? ' isshort' : '') + '" data-video="' + d + '"><img loading="lazy" src="https://i.ytimg.com/vi/' + it.id + '/mqdefault.jpg" alt=""><span><b>' + e3(it.n || it.t) + '</b><small>' + (it.f === 'short' ? 'Short' : e3(it.s)) + '</small></span></button>';
       }
-      var pic = it.i ? '<img loading="lazy" src="https://i.ytimg.com/vi/' + it.i + '/mqdefault.jpg" alt="">' : ((it.y === 'w' || it.y === 's') && ballSvg ? '<span class="hb">' + ballSvg.outerHTML + '</span>' : '<span class="hb"></span>');
+      var pic = it.i ? '<img loading="lazy" src="' + (/^dbs_/.test(it.i) ? ((window.PDH || {}).root || '') + 'assets/pers/' + it.i.slice(4).replace(/_+$/, '') + '-s.webp' : 'https://i.ytimg.com/vi/' + it.i + '/mqdefault.jpg') + '" alt="">' : ((it.y === 'w' || it.y === 's') && ballSvg ? '<span class="hb">' + ballSvg.outerHTML + '</span>' : '<span class="hb"></span>');
       return '<a class="hit" href="' + e3(it.u) + '">' + pic + '<span><b>' + e3(it.n) + '</b>' + (it.d ? '<small>' + e3(it.d) + '</small>' : '') + '</span></a>';
     }
     function esc4(x){ return x.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }

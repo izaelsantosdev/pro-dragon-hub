@@ -152,3 +152,7 @@ BIO.update({
     'Shenlong não realiza pedidos acima do poder de quem o criou. Por isso existem outros dragões, como Porunga, em Namekusei, e Super Shenlong, das Super Esferas do Dragão.',
     'Shenron can\'t grant wishes beyond the power of his creator. That is why there are other dragons, like Porunga on Namek and Super Shenron of the Super Dragon Balls.')], tf=[]),
 })
+
+BIO['zeno']['sec'].append(('Os guardas de Zeno', 'Zeno\'s guards',
+ 'Zeno quase nunca anda sozinho. Dois guardas altos, de casaco de gola fechada, ficam um de cada lado dele e só deixam os olhos à mostra.\n\nEles falam pouco e não precisam mostrar força: estar ao lado do Rei de Tudo já basta para deixar qualquer deus nervoso.',
+ 'Zeno is almost never alone. Two tall guards in high-collared coats stand on either side of him, with only their eyes showing.\n\nThey say little and have no need to show off: standing next to the King of All is enough to make any god nervous.', 'guarda', 'Guarda de Zeno no palácio do Rei de Tudo', 'One of Zeno\'s guards in the palace of the King of All'))

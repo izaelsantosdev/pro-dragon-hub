@@ -2370,6 +2370,9 @@ html.tem-libras .totop{bottom:138px}@media(max-width:840px){html.tem-libras .tot
 .schip.s-dono{background:linear-gradient(90deg,#4d0a14,#b8231c);border-color:#ffc53a;color:#ffe9b0;box-shadow:0 0 12px #ff5a2a66}
 .tcan{display:flex;flex-wrap:wrap;gap:8px;margin:0}.tcan a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:99px;border:1.5px solid #ffc53a80;background:#14161fcc;color:#fff;font:600 15.5px/1 var(--disp);text-decoration:none;transition:border-color .2s,background .2s}.tcan a svg{width:18px;height:18px;color:#ff8a1e}.tcan a:hover{border-color:#ffc53a;background:#2a1a12}.tcan.so{color:#cfe8ff;font:500 16px/1.4 var(--head)}
 
+/* artes dos personagens */
+.cred-ia{margin:14px 0 0;color:var(--sub);font-size:14px;line-height:1.4}.figb{margin:22px 0 6px;max-width:780px}.figb img{display:block;width:100%;height:auto;border-radius:var(--rd);border:1.5px solid var(--lin)}.figb figcaption{margin-top:8px;color:var(--sub);font-size:14px}
+
 /* ===== guia de primeiro acesso: cinco cartas que abrem, a da vez fica acesa ===== */
 .gui[hidden]{display:none}html.conta .gui.vis{display:none}
 .gui-h{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px 32px;margin-bottom:20px}

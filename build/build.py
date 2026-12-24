@@ -17,7 +17,7 @@ from calendario import EVENTOS, CATS
 from pergunta import PERGUNTAS
 from parceria import FORMATOS
 import institucional as INS
-from chars_extra import EXTRA, FANDOM, FANDOM_SLUG, EXTRA_FOTO, CATEGORIAS
+from chars_extra import FOTO_DBS, EXTRA, FANDOM, FANDOM_SLUG, EXTRA_FOTO, CATEGORIAS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, '..', 'dist')
@@ -137,6 +137,20 @@ CHARS = [
  ('gomah', 'Gomah', 'dmC864HfbY4', 'O Rei Demônio Supremo e grande vilão de Dragon Ball Daima.', 'The Supreme Demon King and main villain of Dragon Ball Daima.', [('Cargo', 'Role', 'Rei Demônio Supremo', 'Supreme Demon King'), ('Mundo', 'World', 'Reino Demoníaco', 'Demon Realm'), ('Estreia', 'Debut', 'Dragon Ball Daima (2024)', 'Dragon Ball Daima (2024)')]),
  ('shenlong', 'Shenlong', 'ruEeizVtMt8', 'O Dragão Eterno que aparece quando as sete esferas se juntam.', 'The Eternal Dragon who appears when the seven balls are gathered.', [('Tipo', 'Type', 'Dragão Eterno', 'Eternal Dragon'), ('Criador', 'Creator', 'Kami, depois Dende', 'Kami, later Dende'), ('Estreia', 'Debut', 'Saga do Imperador Pilaf', 'Emperor Pilaf saga')]),
 ]
+
+CHARS = [(k_, n_, FOTO_DBS[k_][0] if k_ in FOTO_DBS else v_, *z_) for k_, n_, v_, *z_ in CHARS]
+CRED_IA = {'pt': 'Arte de fã criada com IA pela equipe do canal.', 'en': 'Fan art made with AI by the channel team.'}
+def ia(vid, L): return f'<p class="cred-ia">{CRED_IA[L]}</p>' if str(vid).startswith('dbs_') else ''
+def figb(sec, L, r):
+    if len(sec) < 6: return ''
+    return f'<figure class="figb"><img loading="lazy" src="{r}assets/pers/{sec[4]}.webp" srcset="{r}assets/pers/{sec[4]}-s.webp 640w, {r}assets/pers/{sec[4]}.webp 1280w" sizes="(max-width:840px) 92vw, 780px" width="1280" height="720" alt="{e(sec[5] if L == "pt" else sec[6])}"><figcaption>{CRED_IA[L]}</figcaption></figure>'
+def arte_dbs(path, c):
+    """As artes próprias usam um código no lugar do vídeo (dbs_goku___). Aqui o código vira o arquivo do site."""
+    if 'vi/dbs_' not in c: return c
+    base = (DOMAIN or 'https://izaelsantosdev.github.io/pro-dragon-hub') + '/'
+    c = re.sub(r'content="https://i\.ytimg\.com/vi/dbs_([a-z]+)_*/\w+\.jpg"', lambda m: f'content="{base}assets/pers/{m[1]}.jpg"', c)
+    raiz = '../' * path.count('/') if path.endswith('.html') else '@@'
+    return re.sub(r'https://i\.ytimg\.com/vi/dbs_([a-z]+)_*/(\w+)\.jpg', lambda m: f'{raiz}assets/pers/{m[1]}{"" if m[2] == "maxresdefault" else "-s"}.webp', c)
 
 EP_START = datetime.datetime(2026, 10, 11, 16, 0)   # 13h de Brasília (16h UTC)
 EPS = []
@@ -759,7 +773,7 @@ def do_canal(path, c):
         c = c.replace(f'/vi/{v}/maxresdefault', f'/vi/{n}/{q}').replace(f'/vi/{v}/', f'/vi/{n}/')
     return c.replace('assets/avatares.js', 'assets/avatares-en.js') if L == 'en' else c
 def write(path, content):
-    content = do_canal(path, content)
+    content = arte_dbs(path, do_canal(path, content))
     fp = os.path.join(OUT, path); os.makedirs(os.path.dirname(fp), exist_ok=True)
     if path.endswith('.html'): content = arruma(dedupe_cards(content))
     if path.endswith('.html'):   # força o navegador a pegar a versão nova de CSS e JS
@@ -1008,19 +1022,19 @@ def build_lang(L):
         m_an = [v for v in mine if v['k'] == 'analise_ou_noticia']; m_fa = [v for v in mine if v['k'] == 'historia_de_fa']
         m_sh = [v for v in SHORTS[L] if rxc.search(v['t'])]
         fl = ''.join(f'<dt>{e(f[0] if L=="pt" else f[1])}</dt><dd>{e(f[2] if L=="pt" else f[3])}</dd>' for f in facts)
-        bioh = ''.join(f'<h2>{e(sec[0] if L == "pt" else sec[1])}</h2>' + ''.join(f'<p>{e(x)}</p>' for x in (sec[2] if L == 'pt' else sec[3]).split('\n\n')) for sec in secs)
+        bioh = ''.join(f'<h2>{e(sec[0] if L == "pt" else sec[1])}</h2>' + ''.join(f'<p>{e(x)}</p>' for x in (sec[2] if L == 'pt' else sec[3]).split('\n\n')) + figb(sec, L, r) for sec in secs)
         blk = ''
         if m_an: blk += f'<section style="margin-top:38px" id="videos">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in m_an[:12])}</div></section>'
         if m_fa: blk += f'<section style="margin-top:38px"{"" if m_an else " id=videos"}>{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n)}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in m_fa[:12])}</div></section>'
         if len(m_sh) >= 2: blk += f'<section style="margin-top:38px">{sectitle(s["shorts"])}<div class="shorts">{"".join(short_card(v, L) for v in m_sh[:6])}</div></section>'
         body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
-<div class="charhead">{('<div class="ff">' + foto_extra(k, n, False) + '</div>' if k in EXTRA_FOTO else mono(n, col, 'mono big'))}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl><div class="sgx" data-a-fas="seguir" data-alvo="{k}" data-nome="{e(n)}"></div></div></div>
+<div class="charhead">{('<div class="ff">' + foto_extra(k, n, False) + '</div>' if k in EXTRA_FOTO else mono(n, col, 'mono big'))}<div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl>{ia(EXTRA_FOTO.get(k, [''])[0], L)}<div class="sgx" data-a-fas="seguir" data-alvo="{k}" data-nome="{e(n)}"></div></div></div>
 {char_nav(L, True, False, bool(m_an or m_fa))}
 <div class="prose charbio" id="bio">{bioh}</div><div data-a-fas="carta" data-alvo="{k}" data-album="{p['wiki']}"></div>{ad(L, 'wide')}
 {blk}
 {char_shop(L, k, n, r)}
 {fandom_box(k, n, L)}'''
-        write(path, page(L, 'chars', path, (f'Quem é {n}' if L == 'pt' else f'Who is {n}'), dp if L == 'pt' else de, body, po['char'].format(k), None))
+        write(path, page(L, 'chars', path, (f'Quem é {n}' if L == 'pt' else f'Who is {n}'), dp if L == 'pt' else de, body, po['char'].format(k), None, og_img=thumb(EXTRA_FOTO[k][0], 'maxresdefault') if EXTRA_FOTO.get(k, [''])[0].startswith('dbs_') else None))
     for k, n, vid, dp, de, facts in CHARS:
         path = p['char'].format(k); r = r_of(path)
         mine = [v for v in vids if k in v['c'] or (k == 'freeza' and 'black-freeza' in v['c'])]
@@ -1029,7 +1043,7 @@ def build_lang(L):
         bio = BIO.get(k, {})
         biohtml = ''
         for sec in bio.get('sec', []):
-            biohtml += f'<h2>{e(sec[0] if L == "pt" else sec[1])}</h2>' + ''.join(f'<p>{e(x)}</p>' for x in (sec[2] if L == 'pt' else sec[3]).split('\n\n'))
+            biohtml += f'<h2>{e(sec[0] if L == "pt" else sec[1])}</h2>' + ''.join(f'<p>{e(x)}</p>' for x in (sec[2] if L == 'pt' else sec[3]).split('\n\n')) + figb(sec, L, r)
         if bio.get('tf'):
             rows_tf = ''.join(f'<tr><td>{e(t[0] if L == "pt" else t[1])}</td><td>{e(t[2] if L == "pt" else t[3])}</td></tr>' for t in bio['tf'])
             biohtml += f'<h2>{"Transformações" if L == "pt" else "Transformations"}</h2><table class="eps tftable"><thead><tr><th>{"Forma" if L == "pt" else "Form"}</th><th>{"Primeira aparição" if L == "pt" else "First appearance"}</th></tr></thead><tbody>{rows_tf}</tbody></table>'
@@ -1045,7 +1059,7 @@ def build_lang(L):
         if mine_an: fanblk += f'<section style="margin-top:38px" id="videos">{sectitle(("Análises e notícias com " if L == "pt" else "Analysis and news featuring ") + n)}<div class="cards four">{"".join(vid_card(v, L) for v in mine_an[:12])}</div></section>'
         if mine_fa: fanblk += f'<section style="margin-top:38px"{"" if mine_an else " id=videos"}>{sectitle(("Histórias de fãs com " if L == "pt" else "Fan stories featuring ") + n, ((s["seeall"]), r + p["videos"] + "?personagem=" + k))}<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in mine_fa[:12])}</div></section>'
         body = f'''<p class="crumbs"><a href="{r}{p['home']}">{e(s['home'])}</a> / <a href="{r}{p['chars']}">{e(s['chars'])}</a></p>
-<div class="charhead"><img class="{hqcls(vid).strip()}" src="{thumb(vid, 'maxresdefault')}" data-hq="{thumb(vid, 'hqdefault')}" alt="{e(n)}" style="object-position:{POS.get(k, '50% 50%')}"><div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl><a class="cta" href="{r}{p['videos']}?personagem={k}">{e(s['seeall'])}{ARROW}</a><div class="sgx" data-a-fas="seguir" data-alvo="{k}" data-nome="{e(n)}"></div></div></div>
+<div class="charhead"><img class="{hqcls(vid).strip()}" src="{thumb(vid, 'maxresdefault')}" data-hq="{thumb(vid, 'hqdefault')}" alt="{e(n)}" style="object-position:{POS.get(k, '50% 50%')}"><div><h1>{e(n)}</h1><p class="dek" style="font:400 20px/1.5 var(--head);color:#dce4f6">{e(dp if L=="pt" else de)}</p><dl class="facts">{fl}</dl><a class="cta" href="{r}{p['videos']}?personagem={k}">{e(s['seeall'])}{ARROW}</a><div class="sgx" data-a-fas="seguir" data-alvo="{k}" data-nome="{e(n)}"></div>{ia(vid, L)}</div></div>
 {char_nav(L, has_bio, bool(arts), bool(mine))}
 {biohtml}
 {f'<section id="materias">{sectitle(s["news_of"] + " " + n)}<div class="cards">{"".join(art_card(a, L, r) for a in arts[:6])}</div></section>' if arts else ''}
@@ -1302,7 +1316,7 @@ def build_lang(L):
                  x=' '.join((sec[0] + ' ' + sec[2]) if L == 'pt' else (sec[1] + ' ' + sec[3]) for sec in w['secoes'])) for w in WIKI]
     idx += [dict(y='w', n=x['nome'], d=x[L]['dek'], u=r + p['serie'].format(x['slug']), b=k + 1, x=x[L]['texto']) for k, x in enumerate(SERIES)]
     idx += [dict(y='c', n=n, d=(dp if L == 'pt' else de), u=r + p['char'].format(k), i=vid) for k, n, vid, dp, de, _ in CHARS]
-    idx += [dict(y='c', n=n, d=(dp if L == 'pt' else de), u=r + p['char'].format(k), x=' '.join(sec[2] if L == 'pt' else sec[3] for sec in secs)) for k, n, dp, de, facts, rx, col, secs in EXTRA]
+    idx += [dict(y='c', n=n, d=(dp if L == 'pt' else de), u=r + p['char'].format(k), **({'i': EXTRA_FOTO[k][0]} if EXTRA_FOTO.get(k, [''])[0].startswith('dbs_') else {}), x=' '.join(sec[2] if L == 'pt' else sec[3] for sec in secs)) for k, n, dp, de, facts, rx, col, secs in EXTRA]
     idx += [dict(y='s', n=('Calendário de lançamentos' if L == 'pt' else 'Release calendar'), d=('Próximas datas de Dragon Ball' if L == 'pt' else 'Upcoming Dragon Ball dates'), u=r + p['cal'])]
     idx += [dict(y='s', n=s['nav'][k], d='', u=r + p[k]) for k in ('news', 'anime', 'manga', 'games', 'shop', 'theories', 'guides', 'chars', 'sagas', 'wiki', 'videos', 'beerus') if k in s['nav']]
     idx += [dict(y='s', n='Dragon Ball Super: Beerus', d=s['epguide'], u=r + p['beerus'])]
@@ -1423,7 +1437,7 @@ def build_lang(L):
 <noscript><p>{"Ative o JavaScript para montar seu avatar." if pt else "Turn on JavaScript to build your avatar."}</p></noscript>{ad(L, "wide")}"""
     write(path, page(L, '', path, ("Monte seu avatar" if pt else "Build your avatar"), ("Monte seu avatar de guerreiro com roupas, cabelos, calçados e auras no PRO Dragon Hub." if pt else "Build your fighter avatar with outfits, hairstyles, shoes and auras on PRO Dragon Hub."), body, po['avatar'], None))
 
-    AVJS = 'window.AVATARES=' + json.dumps([dict(k=k, n=n, img=thumb(vid, 'mqdefault'), g=thumb(vid, 'maxresdefault'), pos=POS.get(k, '50% 50%'), d=[dp, de], f=[list(x) for x in facts], u=[P['pt']['char'].format(k), P['en']['char'].format(k)]) for k, n, vid, dp, de, facts in CHARS], ensure_ascii=False) + ';\nwindow.PDH_ORB=' + json.dumps(ORBES(), ensure_ascii=False) + ';'
+    AVJS = 'window.AVATARES=' + json.dumps([dict(k=k, n=n, img=thumb(vid, 'mqdefault'), g=thumb(vid, 'maxresdefault'), pos=POS.get(k, '50% 50%'), d=[dp, de], f=[list(x) for x in facts], u=[P['pt']['char'].format(k), P['en']['char'].format(k)]) for k, n, vid, dp, de, facts in CHARS], ensure_ascii=False) + ';\nwindow.PDH_ORB=' + json.dumps(ORBES(), ensure_ascii=False) + ';\nAVATARES.forEach(function(x){ var r = (window.PDH || {}).root || ""; x.img = x.img.replace("@@", r); x.g = x.g.replace("@@", r); });'
     write('assets/avatares.js', avatares(AVJS, IMG_PT))
     write('assets/avatares-en.js', avatares(AVJS, IMG_EN))
     def ext_g(x):
@@ -1597,6 +1611,7 @@ def build_lang(L):
         write(path, page(L, 'about' if key == 'about' else '', path, title, title, f'<div class="pagehead">{sectitle(title, ballz=False)}</div>{inav}{sobre}<div class="prose">{content}</div>{hist}{extra}', po[key]))
 
 POS = {'goku': '74% 40%', 'vegeta': '80% 40%', 'beerus': '88% 45%', 'whis': '52% 40%', 'freeza': '55% 40%', 'zeno': '68% 40%', 'daishinkan': '30% 40%', 'gohan': '40% 30%', 'gogeta': '22% 40%', 'caulifla': '35% 40%', 'vegetto': '22% 45%', 'broly': '18% 40%', 'majin-boo': '42% 30%', 'gomah': '62% 30%', 'shenlong': '82% 40%'}
+POS.update({k_: v_[1] for k_, v_ in FOTO_DBS.items()})
 
 INFO = {
  'pt': [
@@ -1606,7 +1621,7 @@ INFO = {
   ('ads', 'Parcerias', '<p>O PRO Dragon Hub fala com o público dos canais Rafa PRO (cerca de 470 mil inscritos, em português) e PRO English (cerca de 171 mil, em inglês): fãs de Dragon Ball, anime, mangá e games.</p><h2>Formatos</h2><ul><li>Matéria patrocinada, sempre com o selo "Publi"</li><li>Banner no portal</li><li>Menção em vídeo dos canais</li><li>Pacotes que juntam site e vídeo</li></ul><p>Fale com a gente pelo e-mail comercial na aba Sobre do <a href="https://www.youtube.com/@rafapro1/about">canal Rafa PRO</a>.</p>'),
   ('editorial', 'Política editorial', '<p>O PRO Dragon Hub é feito pela equipe dos canais Rafa PRO e PRO English, que falam de Dragon Ball todos os dias no YouTube. Esta página explica como escolhemos, checamos e corrigimos o que publicamos.</p><h2>De onde vêm as notícias</h2><p>Notícias saem de fontes oficiais, como a Toei Animation, a Shueisha, a V Jump, a Bandai Namco e o site oficial de Dragon Ball, ou de veículos especializados que citam essas fontes. Toda notícia traz os links das fontes no fim da matéria.</p><h2>Confirmado, vazamento e teoria</h2><p>Separamos sempre o que é oficial do que não é. Vazamentos aparecem como vazamento, teorias aparecem com o selo de teoria e histórias criadas por fãs aparecem com o aviso de história de fã. Nada disso é apresentado como fato.</p><h2>Matérias feitas a partir dos vídeos</h2><p>Muitas matérias resumem análises dos nossos vídeos. Elas mostram o vídeo completo, os momentos principais e o que é opinião do canal.</p><h2>Correções</h2><p>Se encontrarmos um erro, corrigimos a matéria e, quando a correção muda o sentido do texto, avisamos no próprio texto. Viu algo errado? Use a página de contato.</p><h2>Publicidade e afiliados</h2><p>O site pode exibir anúncios e links de afiliado, sempre identificados. Anunciantes não decidem o que publicamos.</p>'),
   ('terms', 'Termos de uso', '<p>O conteúdo do PRO Dragon Hub é informativo e feito por fãs. Opiniões e teorias são dos canais e aparecem marcadas como tal.</p><p>Os textos do portal podem ser citados com link para a matéria original. Vídeos são exibidos pelo player oficial do YouTube.</p><p>Podemos atualizar estes termos a qualquer momento. A versão em vigor é sempre a publicada nesta página.</p>'),
-  ('copyright', 'Direitos autorais', '<p>Dragon Ball, Dragon Ball Z, GT, Super, Daima e todos os personagens pertencem a Bird Studio/Shueisha e Toei Animation. Os jogos pertencem à Bandai Namco.</p><p>As imagens das matérias são as capas dos vídeos dos próprios canais ou material oficial de divulgação, sempre com crédito. Se você é dono de algum conteúdo e quer que ele seja removido, escreva pelo e-mail da página de contato que retiramos rapidamente.</p>'),
+  ('copyright', 'Direitos autorais', '<p>Dragon Ball, Dragon Ball Z, GT, Super, Daima e todos os personagens pertencem a Bird Studio/Shueisha e Toei Animation. Os jogos pertencem à Bandai Namco.</p><p>As imagens das matérias são as capas dos vídeos dos próprios canais ou material oficial de divulgação, sempre com crédito. Algumas fichas de personagem usam artes de fã criadas com IA pela equipe do canal, e isso aparece escrito na página. Se você é dono de algum conteúdo e quer que ele seja removido, escreva pelo e-mail da página de contato que retiramos rapidamente.</p>'),
  ],
  'en': [
   ('about', 'About PRO Dragon Hub', '<p>PRO Dragon Hub is the fan site of the <a href="https://www.youtube.com/@proenglish1">PRO English</a> and <a href="https://www.youtube.com/@rafapro1">Rafa PRO</a> channels, with over 640K subscribers combined talking Dragon Ball every day.</p><p>Every video becomes a written story here, with a summary, the key moments and the full video to watch. Anime, manga and game news always come with a source. Theories are always labeled as theories, and fan-made stories are always labeled as fan stories.</p><h2>Independent</h2><p>We are not affiliated with Toei Animation, Shueisha, Bird Studio or Bandai Namco. Dragon Ball and its characters belong to their owners.</p>'),
@@ -1615,7 +1630,7 @@ INFO = {
   ('ads', 'Partnerships', '<p>PRO Dragon Hub reaches the audience of PRO English (about 171K subscribers, in English) and Rafa PRO (about 470K, in Portuguese): fans of Dragon Ball, anime, manga and games.</p><h2>Formats</h2><ul><li>Sponsored stories, always labeled "Sponsored"</li><li>Site banners</li><li>Mentions in channel videos</li><li>Packages that combine site and video</li></ul><p>Reach us through the business email on the About tab of the <a href="https://www.youtube.com/@proenglish1/about">PRO English channel</a>.</p>'),
   ('editorial', 'Editorial policy', '<p>PRO Dragon Hub is made by the team behind the PRO English and Rafa PRO channels, who talk Dragon Ball every day on YouTube. This page explains how we choose, check and correct what we publish.</p><h2>Where the news comes from</h2><p>News comes from official sources such as Toei Animation, Shueisha, V Jump, Bandai Namco and the official Dragon Ball site, or from specialist outlets that cite those sources. Every news story lists its sources at the end.</p><h2>Confirmed, leak or theory</h2><p>We always separate what is official from what is not. Leaks are labeled as leaks, theories carry the theory label and fan-made stories carry the fan story notice. None of it is presented as fact.</p><h2>Stories based on our videos</h2><p>Many stories summarize analyses from our videos. They show the full video when it is in English, the key moments and what is the channel\'s opinion.</p><h2>Corrections</h2><p>If we find a mistake, we fix the story and, when the fix changes the meaning, we say so in the text. Spotted something wrong? Use the contact page.</p><h2>Ads and affiliates</h2><p>The site may show ads and affiliate links, always labeled. Advertisers do not decide what we publish.</p>'),
   ('terms', 'Terms of use', '<p>PRO Dragon Hub content is informational and fan-made. Opinions and theories belong to the channels and are labeled as such.</p><p>Our texts can be quoted with a link to the original story. Videos are shown through the official YouTube player.</p><p>We may update these terms at any time. The version in force is always the one on this page.</p>'),
-  ('copyright', 'Copyright', '<p>Dragon Ball, Dragon Ball Z, GT, Super, Daima and all characters belong to Bird Studio/Shueisha and Toei Animation. The games belong to Bandai Namco.</p><p>Story images are thumbnails from the channels’ own videos or official promotional material, always credited. If you own any content and want it removed, write to the email on the contact page and we’ll take it down quickly.</p>'),
+  ('copyright', 'Copyright', '<p>Dragon Ball, Dragon Ball Z, GT, Super, Daima and all characters belong to Bird Studio/Shueisha and Toei Animation. The games belong to Bandai Namco.</p><p>Story images are thumbnails from the channels’ own videos or official promotional material, always credited. Some character pages use fan art made with AI by the channel team, and the page says so. If you own any content and want it removed, write to the email on the contact page and we’ll take it down quickly.</p>'),
  ],
 }
 

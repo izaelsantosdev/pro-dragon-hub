@@ -77,3 +77,32 @@ CATEGORIAS = [
  ('viloes', 'Vilões', 'Villains', ['freeza', 'majin-boo', 'gomah', 'zamasu']),
  ('aliados', 'Aliados, rivais e o dragão', 'Allies, rivals and the dragon', ['piccolo', 'numero-17', 'jiren', 'shenlong']),
 ]
+
+# fichas novas (Bulma e Sorbet) e as artes de cada personagem
+FOTO_DBS = {'goku': ('dbs_goku___', '50% 30%'), 'vegeta': ('dbs_vegeta_', '61% 30%'), 'beerus': ('dbs_beerus_', '36% 20%'), 'whis': ('dbs_whis___', '50% 20%'), 'freeza': ('dbs_freeza_', '53% 20%'),
+            'zeno': ('dbs_zeno___', '53% 30%'), 'daishinkan': ('dbs_daishin', '5% 30%'), 'gohan': ('dbs_gohan__', '50% 30%'), 'broly': ('dbs_broly__', '50% 20%'), 'shenlong': ('dbs_shenron', '74% 40%')}
+EXTRA += [
+ ('bulma', 'Bulma', 'Cientista da Corporação Cápsula e inventora do Radar do Dragão.', 'Capsule Corporation scientist and inventor of the Dragon Radar.',
+  [('Raça', 'Race', 'Humana', 'Human'), ('Família', 'Family', 'Esposa de Vegeta, mãe de Trunks e Bra', 'Wife of Vegeta, mother of Trunks and Bulla'), ('Estreia', 'Debut', 'Dragon Ball, capítulo 1 (1984)', 'Dragon Ball, chapter 1 (1984)')],
+  r'bulma', '#1f8fc4', [
+   ('Quem é Bulma', 'Who is Bulma',
+    'É com Bulma que Dragon Ball começa. Ela encontra Goku na montanha enquanto procura as Esferas do Dragão com o radar que ela mesma construiu, e os dois saem em viagem pelo mundo.\n\nFilha do dono da Corporação Cápsula, ela resolve com tecnologia o que os outros resolvem na luta: naves, radares e consertos passam pelas mãos dela. Em Z, forma família com Vegeta e tem Trunks. Bra, a caçula, nasce em Super.',
+    'Dragon Ball starts with Bulma. She runs into Goku in the mountains while hunting for the Dragon Balls with a radar she built herself, and the two set off around the world.\n\nThe daughter of Capsule Corporation\'s owner, she solves with technology what everyone else solves by fighting: ships, radars and repairs all go through her hands. In Z she starts a family with Vegeta and has Trunks. Bulla, the youngest, is born in Super.'),
+   ('A festa de Beerus', 'Beerus at the party',
+    'É no aniversário dela, a bordo de um navio, que Beerus aparece para conhecer os guerreiros da Terra. A festa vai bem enquanto há comida nova para provar, até uma briga por pudim estragar tudo.\n\nMesmo sem poder de luta, Bulma enfrenta o Deus da Destruição e dá um tapa nele. Beerus revida, e é aí que Vegeta perde a cabeça.',
+    'Her birthday, held on a ship, is where Beerus shows up to meet Earth\'s fighters. The party goes well as long as there is new food to try, until a fight over pudding ruins it.\n\nWith no fighting power at all, Bulma stands up to the God of Destruction and slaps him. Beerus hits back, and that is when Vegeta snaps.', 'bulma2', 'Bulma confere o Radar do Dragão no laboratório', 'Bulma checks the Dragon Radar in her lab')]),
+ ('sorbet', 'Sorbet', 'Comandante que assumiu o exército de Freeza depois da morte do imperador.', 'The commander who took over Frieza\'s army after the emperor\'s death.',
+  [('Cargo', 'Role', 'Comandante do exército de Freeza', 'Commander of the Frieza Force'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'O Renascimento de Freeza (2015)', 'Resurrection \'F\' (2015)')],
+  r'sorbet', '#3f5fb5', [
+   ('Quem é Sorbet', 'Who is Sorbet',
+    'Antes de comandar tudo, Sorbet era um oficial de uma das regiões do império. Com Freeza morto, herdou um exército que perdia força a cada ano e decidiu que só a volta do chefe resolveria.\n\nPor isso ele vem à Terra com o soldado Tagoma, atrás das Esferas do Dragão. O pedido dele a Shenlong é o que traz Freeza de volta.',
+    'Before he ran everything, Sorbet was an officer in one of the empire\'s regions. With Frieza dead, he inherited an army that got weaker every year and decided only the boss\'s return could fix it.\n\nSo he comes to Earth with the soldier Tagoma, looking for the Dragon Balls. His wish to Shenron is what brings Frieza back.'),
+   ('O tiro do anel', 'The ring shot',
+    'Sorbet não luta na linha de frente. A arma dele é um anel que dispara um feixe de energia.\n\nFoi com esse anel que ele virou a luta entre Goku e Freeza: escondido, esperou o Saiyajin baixar a guarda e acertou o peito dele.',
+    'Sorbet does not fight on the front line. His weapon is a ring that fires an energy beam.\n\nThat ring turned the fight between Goku and Frieza around: from hiding, he waited for the Saiyan to drop his guard and hit him in the chest.')]),
+]
+FANDOM_SLUG['bulma'] = 'Bulma'
+EXTRA_FOTO.update({'bulma': ('dbs_bulma__', '34% 20%'), 'sorbet': ('dbs_sorbet_', '47% 30%')})
+for c_ in CATEGORIAS:
+    if c_[0] == 'aliados': c_[3].insert(0, 'bulma')
+    if c_[0] == 'viloes': c_[3].append('sorbet')

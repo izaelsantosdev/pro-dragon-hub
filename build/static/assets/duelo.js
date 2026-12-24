@@ -1,4 +1,4 @@
-/* PRO Dragon Hub: duelo de energia. Só carrega na Arena. Contra o bot, contra outra pessoa e em equipe.
+/* PRO Dragon Hub: duelo. Só carrega na Arena. Contra o bot, contra outra pessoa e em equipe.
    O banco sorteia o adversário, confere a luta e decide os pontos; aqui fica o jogo. Sem conta, dá para treinar com os bots. */
 (function(){
   var C = window.PDHC, X = window.PDHArena, P = window.PDH || {}; if(!C || !X || !X.d) return;
@@ -15,11 +15,11 @@
     {n: 'Kuskuz', cor: '#4a8dff', au: 4, f: T('Veterana de sete torneios', 'Veteran of seven tournaments'), a: {sexo: 'F', pele: 'p2', cabelo: 'h27', rosto: 'r7', roupa: 't7', calca: 'c13'}},
     {n: T('Rei Kakau', 'King Kakau'), cor: '#ffc62e', au: 5, f: T('Ninguém tirou a coroa dele', 'Nobody has taken his crown'), a: {sexo: 'M', pele: 'p2', cabelo: 'h26', rosto: 'r7', roupa: 't6', calca: 'c6', acessorio: 'a28'}}
   ];
-  // o bot de cada nível: a energia de um golpe (só para quem treina sem conta), o tempo da barra e o tamanho da faixa dourada
-  var FORCA = [38, 48, 58, 67, 75, 82, 88], VAR = [30, 28, 25, 22, 18, 15, 11], PASSO = [2000, 1800, 1600, 1400, 1250, 1100, 950], FAIXA = [.30, .27, .24, .21, .18, .16, .14];
+  // a força de cada golpe do bot, por nível (só para quem treina sem conta)
+  var FORCA = [38, 48, 58, 67, 75, 82, 88], VAR = [30, 28, 25, 22, 18, 15, 11];
   var ED = null, ABA = 'bot', SEL = -1, ALVO = null, LK = 'pdh-duelo';
   function local(n){ try{ if(n !== undefined) localStorage.setItem(LK, n); return +localStorage.getItem(LK) || 0; }catch(_){ return 0; } }
-  function figura(cfg, muda){ var c = {}; for(var k in cfg) c[k] = cfg[k]; c.v = 6; for(k in muda || {}) c[k] = muda[k]; c.fundo = ''; return A.svg(c, {big: true}); }
+  function figura(cfg, muda){ var c = {}; for(var k in cfg) c[k] = cfg[k]; c.v = 6; for(k in muda || {}) c[k] = muda[k]; c.fundo = ''; return A.svg(c, {big: true, vivo: !!muda}); }
   function pessoa(p){ var f = C.faixa(p); return {n: p.apelido, cor: f.cor, au: Math.min(6, f.i), html: f.fig, p: p}; }
   function eu(){ var p = C.prof(); return p ? pessoa(p) : {n: T('Você', 'You'), cor: '#ffb81c', au: 1, a: {sexo: 'M', pele: 'p2', cabelo: 'h16', rosto: 'r16', roupa: 't19', calca: 'c12'}}; }
   function bot(i){ var b = BOTS[i]; return {n: b.n, cor: b.cor, au: b.au, a: b.a}; }
@@ -29,90 +29,16 @@
   var EN = {'Já foram muitas lutas hoje': 'That is a lot of fights for today. More tomorrow.', 'Ainda falta vencer': 'Beat the previous level first.', 'Já tem um desafio aberto': 'There is already an open challenge between you two.', 'Ainda não dá para desafiar': 'You cannot challenge this person again yet.', 'Já foram 10 desafios': 'You already sent 10 challenges today. More tomorrow.', 'Faça parte': 'Join a team first.', 'Você já lutou': 'You already fought for your team today.', 'Já não dá': 'That challenge is no longer open.', 'suspensa': 'Your account is suspended for now.'};
   function erro(e){ var m = e && e.message || '', k = Object.keys(EN).filter(function(x){ return m.indexOf(x) >= 0; })[0]; D.aviso(k ? (PT ? (k === 'suspensa' ? 'A sua conta está suspensa por enquanto.' : m + '.') : EN[k]) : T('Não deu certo agora. Tente de novo em um minuto.', 'That did not work. Try again in a minute.'), true); }
 
-  // ---------- a luta ----------
-  var AU = null;
-  function lutar(o){   // o: {eu, ele, contra: [5] ou null, passo, faixa, cega, titulo, fim(golpes) -> Promise<{titulo, texto, pontos, botoes}>}
-    if(AU) AU();
-    var d = document.createElement('dialog'), leve = calmo(), viva = true, G = [], fase = 'intro', quadro = 0, tm = 0, desde = 0, zona = .5, pos = 0, clash = .5, vai = .5, tensao = 0, brilho = 0, fag = [], fim = null;
-    d.className = 'duel' + (leve ? ' leve' : ''); d.setAttribute('aria-label', o.titulo);
-    function lado(l, k){ return '<div class="dl-l ' + k + '" style="--cor:' + l.cor + '"><span class="dl-au" style="background-image:url(' + ROOT + 'assets/av/aura' + l.au + '.webp)"></span><span class="dl-fig">' + corpo(l) + '</span></div>'; }
-    function placa(l, k){ return '<div class="dl-p ' + k + '"><b>' + esc(l.n) + '</b><span data-f="' + k + '">0</span></div>'; }
-    d.innerHTML = '<div class="dl-topo">' + placa(o.eu, 'a') + '<ol class="dl-r" aria-hidden="true">' + '<li></li>'.repeat(5) + '</ol>' + placa(o.ele, 'b') + '<button type="button" class="close" aria-label="' + T('Sair da luta', 'Leave the fight') + '">×</button></div>' +
-      '<div class="dl-cena"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div>' + lado(o.eu, 'a') + lado(o.ele, 'b') + '<canvas aria-hidden="true"></canvas><p class="dl-grito" aria-hidden="true"></p></div>' +
-      '<div class="dl-base"><p class="dl-dica">' + T('Solte a energia quando o marcador passar pela faixa dourada.', 'Release your energy when the marker crosses the gold zone.') + '</p><div class="dl-barra"><i class="dl-z"></i><i class="dl-m"></i></div><button type="button" class="cta dl-go">' + T('Soltar energia', 'Release energy') + '</button></div><p class="vh" role="status"></p>';
-    document.body.appendChild(d); d.showModal();
-    var cv = $('canvas', d), cx = cv.getContext('2d'), cena = $('.dl-cena', d), barra = $('.dl-barra', d), mk = $('.dl-m', d), zn = $('.dl-z', d), go = $('.dl-go', d), grito = $('.dl-grito', d), diz = $('[role=status]', d), W = 0, H = 0, LB = 0;
-    function mede(){ var r = cena.getBoundingClientRect(), q = Math.min(2, window.devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * q; cv.height = H * q; cx.setTransform(q, 0, 0, q, 0, 0); LB = barra.clientWidth; }
-    mede(); window.addEventListener('resize', mede);
-    function espera(ms, f){ clearTimeout(tm); tm = setTimeout(function(){ if(viva) f(); }, ms); }
-    function fala(t, cls){ grito.className = 'dl-grito'; void grito.offsetWidth; grito.textContent = t; grito.className = 'dl-grito vai ' + (cls || ''); }
-    function mostra(k, n){ $('[data-f=' + k + ']', d).textContent = n; }
-    // um golpe: o marcador vai e volta; quanto mais perto do centro da faixa, mais energia
-    function ritmo(){ return o.passo * (1 - .06 * G.length); }
-    function onde(t){ var u = (t / ritmo()) % 2; return u < 1 ? u : 2 - u; }
-    function valor(p){ var h = o.faixa / 2, k = Math.abs(p - zona); if(k <= h * .18) return 100; if(k <= h) return Math.round(100 - 30 * (k - h * .18) / (h * .82)); return Math.max(0, Math.round(70 - 70 * (k - h) / (h * 2.4))); }
-    function rodada(){
-      fase = 'mira'; zona = .2 + Math.random() * .6; zn.style.left = (zona - o.faixa / 2) * 100 + '%'; zn.style.width = o.faixa * 100 + '%'; barra.classList.add('on'); mk.classList.remove('parou'); go.disabled = false; $$('.dl-r li', d)[G.length].className = 'agora'; desde = performance.now(); go.focus({preventScroll: true});
-      diz.textContent = T('Golpe ', 'Hit ') + (G.length + 1) + T(' de 5', ' of 5');
-    }
-    function solta(quando, tarde){
-      if(fase !== 'mira') return; fase = 'golpe'; go.disabled = true; var p = onde(Math.max(0, quando - desde)), v = tarde ? 0 : valor(p); mk.style.transform = 'translateX(' + p * LB + 'px)'; mk.classList.add('parou'); G.push(v);
-      var i = G.length - 1, c = o.contra ? o.contra[i] : null, ma = soma(G), mb = o.contra ? soma(o.contra.slice(0, G.length)) : 0;
-      mostra('a', ma); if(o.contra) mostra('b', mb); $$('.dl-r li', d)[i].className = c === null ? 'foi' : v > c ? 'meu' : v < c ? 'dele' : 'foi';
-      fala(tarde ? T('Demorou!', 'Too slow!') : v === 100 ? T('Perfeito!', 'Perfect!') : v >= 85 ? T('Que golpe!', 'Great hit!') : v >= 70 ? T('Forte!', 'Strong!') : v >= 40 ? T('Quase!', 'Close!') : T('Passou longe', 'Way off'), v >= 70 ? 'bom' : '');
-      vai = Math.max(.16, Math.min(.84, .5 + (o.contra ? (ma - mb) / 330 : (v - 50) / 260))); tensao = 1; brilho = v / 100; if(!leve && v >= 85) { cena.classList.remove('treme'); void cena.offsetWidth; cena.classList.add('treme'); }
-      diz.textContent = T('Você: ', 'You: ') + v + (c === null ? '' : '. ' + o.ele.n + ': ' + c) + '.';
-      espera(G.length < 5 ? 1250 : 1500, G.length < 5 ? rodada : acaba);
-    }
-    function acaba(){
-      fase = 'fim'; barra.classList.remove('on'); var a = soma(G), b = o.contra ? soma(o.contra) : null, v = b === null ? null : a > b ? 1 : a < b ? -1 : 0;
-      if(v !== null){ vai = v > 0 ? .93 : v < 0 ? .07 : .5; if(v){ var perde = v > 0 ? 'b' : 'a', L = v > 0 ? o.ele : o.eu, V = v > 0 ? o.eu : o.ele; espera(420, function(){ tensao = 0; $('.dl-l.' + perde, d).classList.add('caiu'); $('.dl-l.' + (v > 0 ? 'a' : 'b'), d).classList.add('venceu'); $('.dl-l.' + perde + ' .dl-fig', d).innerHTML = corpo(L, {rosto: 'r13'}); $('.dl-l.' + (v > 0 ? 'a' : 'b') + ' .dl-fig', d).innerHTML = corpo(V, {rosto: 'r5'}); fecha(v); }); return; } }
-      espera(300, function(){ tensao = 0; fecha(v); });
-    }
-    function fecha(v){
-      var base = $('.dl-base', d); base.innerHTML = '<div class="dl-fim"><h2>' + (v === null ? T('Luta gravada', 'Fight recorded') : v > 0 ? T('Você venceu!', 'You won!') : v < 0 ? T('Não foi dessa vez', 'Not this time') : T('Empate!', 'It is a tie!')) + '</h2><p class="dl-msg">' + T('Conferindo a luta...', 'Checking the fight...') + '</p>' + tabela() + '<p class="crow"></p></div>';
-      Promise.resolve(o.fim(G, v)).then(function(r){ if(viva) pronto(r); }, function(e){ erro(e); if(viva) pronto({texto: T('A luta não pôde ser salva agora.', 'The fight could not be saved right now.'), botoes: []}); });
-    }
-    function tabela(){ return '<ol class="dl-tab">' + G.map(function(g, i){ var c = o.contra ? o.contra[i] : null; return '<li><span class="vh">' + T('Golpe ', 'Hit ') + (i + 1) + ': </span><b class="' + (c !== null && g > c ? 'g' : '') + '">' + g + '</b>' + (c === null ? '' : '<i' + (c > g ? ' class="g"' : '') + '>' + c + '</i>') + '</li>'; }).join('') + '</ol>'; }
-    function pronto(r){
-      if(r.titulo) $('.dl-fim h2', d).textContent = r.titulo; $('.dl-msg', d).innerHTML = r.texto + (r.pontos ? ' <b class="dl-pts">+' + r.pontos + T(' pontos', ' points') + '</b>' : '');
-      var c = $('.dl-fim .crow', d), B = (r.botoes || []).concat([[T('Fechar', 'Close'), null]]); c.innerHTML = B.map(function(b, i){ return '<button type="button" class="cta' + (i ? ' ghost' : '') + '" data-i="' + i + '">' + b[0] + '</button>'; }).join('');
-      $$('button', c).forEach(function(b){ b.addEventListener('click', function(){ var f = B[+b.dataset.i][1]; some(); if(f) f(); }); }); fim = r; $('button', c).focus({preventScroll: true}); diz.textContent = $('.dl-fim h2', d).textContent + ' ' + $('.dl-msg', d).textContent;
-    }
-    // ---------- o choque de energia ----------
-    function feixe(x0, x1, y, cor, g){
-      if(Math.abs(x1 - x0) < 2 || g < .5) return; var s = x1 > x0 ? 1 : -1, L = Math.abs(x1 - x0), t = leve ? 0 : performance.now() / 90, n = Math.max(6, Math.round(L / 16));
-      [[g, cor, .34], [g * .62, cor, .75], [g * .3, '#ffffff', .95]].forEach(function(k, z){
-        cx.beginPath(); for(var i = 0; i <= n; i++){ var u = i / n, r = k[0] * Math.min(1, .35 + u * 1.9) * (1 + .13 * Math.sin(t * (1.3 + z * .3) - u * 15 * (1 + z * .2))); cx.lineTo(x0 + s * L * u, y - r); }
-        for(i = n; i >= 0; i--){ u = i / n; r = k[0] * Math.min(1, .35 + u * 1.9) * (1 + .13 * Math.sin(t * (1.1 + z * .3) - u * 13 + 2)); cx.lineTo(x0 + s * L * u, y + r); }
-        cx.closePath(); cx.globalAlpha = k[2]; cx.fillStyle = k[1]; cx.fill();
-      }); cx.globalAlpha = 1;
-    }
-    var forca = 0, antes = performance.now();
-    function pinta(t){
-      if(!viva) return; quadro = requestAnimationFrame(pinta); var dt = Math.min(50, t - antes); antes = t;
-      if(fase === 'mira'){ var e = t - desde; if(e > ritmo() * 6) solta(t, true); else mk.style.transform = 'translateX(' + onde(Math.max(0, e)) * LB + 'px)'; }
-      var alvo = tensao ? (fase === 'mira' ? .55 : 1) : 0; forca += (alvo - forca) * Math.min(1, dt / 130); clash += (vai - clash) * Math.min(1, dt / (fase === 'fim' ? 130 : 260)); brilho *= .985;
-      cx.clearRect(0, 0, W, H); if(forca < .02) return;
-      var y = H * .6, a = W * .2, b = W * .8, x = a + (b - a) * clash, g = Math.min(W * .055, H * .11) * forca * (1 + brilho * .35);
-      feixe(a, x, y, o.eu.cor, g); feixe(b, x, y, o.contra ? o.ele.cor : '#7f8bb5', o.contra ? g : g * .5);
-      var R = g * (2.1 + (leve ? 0 : .22 * Math.sin(t / 60))), gr = cx.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, '#fff'); gr.addColorStop(.42, '#fff'); gr.addColorStop(.6, vai >= .5 ? o.eu.cor : o.ele.cor); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(x, y, R, 0, 7); cx.fill();
-      if(!leve){ if(fag.length < 46 && fase !== 'mira') for(var i = 0; i < 2; i++){ var an = Math.random() * 6.3, v = 1.5 + Math.random() * 4; fag.push({x: x, y: y, u: Math.cos(an) * v, w: Math.sin(an) * v - 1, l: 1, r: 2 + Math.random() * 3.5}); }
-        fag = fag.filter(function(q){ q.x += q.u; q.y += q.w; q.w += .09; q.l -= .028; if(q.l <= 0) return false; cx.globalAlpha = q.l; cx.fillStyle = q.r > 4 ? '#fff' : o.eu.cor; cx.save(); cx.translate(q.x, q.y); cx.rotate(Math.atan2(q.w, q.u)); cx.fillRect(-q.r * 2, -q.r / 2, q.r * 4, q.r); cx.restore(); return true; }); cx.globalAlpha = 1; }
-    }
-    quadro = requestAnimationFrame(pinta);
-    function some(){ if(!viva) return; viva = false; AU = null; cancelAnimationFrame(quadro); clearTimeout(tm); window.removeEventListener('resize', mede); document.removeEventListener('visibilitychange', volta); if(d.open) d.close(); d.remove(); if(o.volta) o.volta(); }
-    // sair no meio de uma luta que vale: os golpes que faltam contam zero, senão bastava fechar quando estivesse perdendo
-    function sai(){ if(!fim && fase !== 'fim' && o.vale && !confirm(T('Se você sair agora, os golpes que faltam valem zero. Quer sair?', 'If you leave now, the remaining hits count as zero. Leave?'))) return; if(!fim && fase !== 'fim' && o.vale){ var g = G.slice(); while(g.length < 5) g.push(0); Promise.resolve(o.fim(g, null, true)).catch(function(){}); } some(); }
-    function volta(){ if(document.hidden) return; if(fase === 'mira') desde = performance.now(); antes = performance.now(); mede(); }
-    document.addEventListener('visibilitychange', volta); AU = some;
-    $('.close', d).addEventListener('click', sai); d.addEventListener('cancel', function(e){ e.preventDefault(); sai(); });
-    go.addEventListener('pointerdown', function(e){ e.preventDefault(); solta(e.timeStamp || performance.now()); }); go.addEventListener('click', function(e){ solta(performance.now()); });
-    cena.addEventListener('pointerdown', function(e){ solta(e.timeStamp || performance.now()); }); barra.addEventListener('pointerdown', function(e){ solta(e.timeStamp || performance.now()); });
-    d.addEventListener('keydown', function(e){ if((e.key === ' ' || e.key === 'Enter') && fase === 'mira' && !e.target.closest('.close')){ e.preventDefault(); if(!e.repeat) solta(e.timeStamp || performance.now()); } });
-    go.disabled = true; fala(T('Preparar!', 'Get ready!')); espera(1300, rodada);
-    d.pdh = {zona: function(){ return zona; }, solta: function(p){ var k = p === undefined ? zona : p; desde = performance.now() - k * ritmo(); solta(performance.now()); }, fase: function(){ return fase; }};   // usado nos testes
+  // ---------- a luta: arquivo próprio, que só vem quando alguém chega perto do duelo ----------
+  var MB = null;
+  function motor(){
+    if(window.PDHBatalha) return Promise.resolve(); if(MB) return MB;
+    return MB = new Promise(function(ok, nao){
+      var l = document.createElement('link'), s = document.createElement('script'), n = 0, foi = function(){ if(++n === 2) ok(); }; l.rel = 'stylesheet'; l.href = ROOT + 'assets/batalha.css?v=' + P.v; l.onload = l.onerror = foi; document.head.appendChild(l);
+      s.src = ROOT + 'assets/batalha.js?v=' + P.v; s.onload = foi; s.onerror = function(){ MB = null; nao(); }; document.head.appendChild(s);
+    });
   }
+  function lutar(o){ o.liberado = Math.max(local(), ED && ED.nivel || 0); motor().then(function(){ window.PDHBatalha.lutar(o, {corpo: corpo, erro: erro, calmo: calmo, lenta: lenta}); }, erro); }
 
   // ---------- começar cada modo ----------
   var ocupado = false;
@@ -121,10 +47,10 @@
   function serve(){ return C.prof() && ED && !ED.sem; }
   function contraBot(i){
     function vai(id, c){
-      lutar({titulo: T('Duelo contra ', 'Duel against ') + BOTS[i].n, eu: eu(), ele: bot(i), contra: c, passo: PASSO[i] * (lenta() ? 1.6 : 1), faixa: FAIXA[i], volta: recarrega, fim: function(g, v){
+      lutar({titulo: T('Duelo contra ', 'Duel against ') + BOTS[i].n, eu: eu(), ele: bot(i), contra: c, nivel: i + 1, palco: i + 1, volta: recarrega, fim: function(g, v){
         var ult = i === 6, seg = ult ? [] : [[T('Enfrentar ', 'Fight ') + BOTS[i + 1].n, function(){ SEL = i + 1; contraBot(i + 1); }]], bis = [T('Lutar de novo', 'Fight again'), function(){ contraBot(i); }];
         function monta(p){ if(v > 0){ local(Math.max(local(), i + 1)); if(ED) ED.nivel = Math.max(ED.nivel || 0, i + 1); }
-          return {pontos: p, texto: v > 0 ? (ult ? T('A coroa é sua. Não sobrou bot para vencer.', 'The crown is yours. No bots left to beat.') : esc(BOTS[i].n) + T(' caiu, e o próximo nível abriu.', ' is down, and the next level is open.')) + (id ? '' : ' ' + T('Entre na sua conta para as vitórias valerem pontos.', 'Sign in so your wins earn points.')) : v < 0 ? T('Mire no centro da faixa: ali o golpe vale 100.', 'Aim for the center of the zone: that hit is worth 100.') : T('Mesma energia dos dois lados.', 'Same energy on both sides.'), botoes: v > 0 ? seg.concat([bis]).slice(0, 2) : [bis]}; }
+          return {pontos: p, texto: v > 0 ? (ult ? T('A coroa é sua. Não sobrou bot para vencer.', 'The crown is yours. No bots left to beat.') : esc(BOTS[i].n) + T(' caiu, e o próximo nível abriu.', ' is down, and the next level is open.')) + (id ? '' : ' ' + T('Entre na sua conta para as vitórias valerem pontos.', 'Sign in so your wins earn points.')) : v < 0 ? T('Use o tipo que vence o do rival e defenda quando vier golpe forte.', 'Use the type that beats your rival, and guard when a strong attack is coming.') : T('Mesma energia dos dois lados.', 'Same energy on both sides.'), botoes: v > 0 ? seg.concat([bis]).slice(0, 2) : [bis]}; }
         return id ? termina(id)(g).then(function(r){ return monta(r.pontos); }) : monta(0);
       }});
     }
@@ -132,7 +58,7 @@
     else vai(null, [0, 0, 0, 0, 0].map(function(){ return Math.max(8, Math.min(100, Math.round(FORCA[i] + (Math.random() + Math.random() - 1) * VAR[i]))); }));
   }
   function lenta(){ try{ return localStorage.getItem(LK + '-lenta') === '1'; }catch(_){ return false; } }
-  function igual(o){ o.passo = 1400; o.faixa = .21; o.vale = true; o.eu = eu(); o.volta = recarrega; lutar(o); }   // entre pessoas, a barra é a mesma para todo mundo
+  function igual(o){ o.vale = true; o.eu = eu(); o.palco = 1 + String(o.ele.n).length % 8; o.volta = recarrega; lutar(o); }
   function sorteia(){
     if(D.precisa()) return;
     pede('comecar_duelo', {modo_: 'gente'}, function(r){ var q = r.rival ? pessoa(r.rival) : Object.assign(bot(2), {n: T('Ainda sem rival', 'No rival yet')});
@@ -168,7 +94,7 @@
   function telaBot(){
     var nv = Math.min(7, ED.nivel || 0); if(SEL < 0 || SEL > nv || SEL > 6) SEL = Math.min(6, nv); var b = BOTS[SEL];
     return '<div class="dl-esc"><div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><ol>' + BOTS.map(function(x, i){ var tr = i > nv, ok = i < nv; return '<li class="' + (i === SEL ? 'sel' : '') + (tr ? ' tr' : '') + (ok ? ' ok' : '') + '" style="--i:' + i + ';--cor:' + x.cor + '"><button type="button" data-k="b' + i + '" data-b="' + i + '"' + (tr ? ' disabled' : '') + ' aria-pressed="' + (i === SEL) + '"><span class="dl-pe">' + figura(x.a) + '</span><span class="dl-de"><b>' + (i + 1) + '</b><i>' + esc(x.n) + '</i></span><span class="vh">' + (tr ? T('fechado', 'locked') : ok ? T('vencido', 'beaten') : T('aberto', 'open')) + '</span></button></li>'; }).join('') + '</ol></div>' +
-      '<div class="dl-info"><p class="dl-nv">' + T('Nível ', 'Level ') + (SEL + 1) + T(' de 7', ' of 7') + '</p><h3>' + esc(b.n) + '</h3><p>' + b.f + '.</p><p>' + (SEL < nv ? T('Você já venceu. Lute de novo quando quiser.', 'Already beaten. Fight again whenever you like.') : T('A primeira vitória vale ', 'Your first win is worth ') + '<b>' + (SEL + 1) * 5 + T(' pontos', ' points') + '</b>.') + '</p><button type="button" class="cta" data-lutar data-k="lutar">' + T('Lutar com ', 'Fight ') + esc(b.n) + '</button><label class="dl-len"><input type="checkbox" data-lenta data-k="lenta"' + (lenta() ? ' checked' : '') + '> ' + T('Barra mais lenta', 'Slower bar') + '</label></div>';
+      '<div class="dl-info"><p class="dl-nv">' + T('Nível ', 'Level ') + (SEL + 1) + T(' de 7', ' of 7') + '</p><h3>' + esc(b.n) + '</h3><p>' + b.f + '.</p><p>' + (SEL < nv ? T('Você já venceu. Lute de novo quando quiser.', 'Already beaten. Fight again whenever you like.') : T('A primeira vitória vale ', 'Your first win is worth ') + '<b>' + (SEL + 1) * 5 + T(' pontos', ' points') + '</b>.') + '</p><button type="button" class="cta" data-lutar data-k="lutar">' + T('Lutar com ', 'Fight ') + esc(b.n) + '</button><label class="dl-len"><input type="checkbox" data-lenta data-k="lenta"' + (lenta() ? ' checked' : '') + '> ' + T('Mira mais lenta', 'Slower aim') + '</label></div>';
   }
   function linha(p, dir, extra){ return '<li>' + C.avatar(p, 'sm') + '<a href="' + C.perfil(p.id) + '">' + esc(p.apelido) + '</a>' + (extra || '') + dir + '</li>'; }
   function telaGente(){
@@ -195,6 +121,7 @@
       var L = (r.data || []).filter(function(x){ return !C.prof() || x.id !== C.prof().id; }); if(!document.contains(ul)) return; ul.innerHTML = L.length ? L.map(function(x){ return linha(x, '<button type="button" class="cta" data-quem="' + x.id + '">' + T('Desafiar', 'Challenge') + '</button>'); }).join('') : '<li class="vz">' + T('Ninguém com esse apelido.', 'Nobody with that nickname.') + '</li>'; ul.L = L; }); }, 250);
   }
   function abre(el){
+    el.addEventListener('pointerover', function(){ motor().catch(function(){}); }, {once: true, passive: true});
     if(EL === el) return desenha(); EL = el;
     el.addEventListener('click', function(e){
       var b = e.target.closest('button'); if(!b) return; var s = b.dataset;

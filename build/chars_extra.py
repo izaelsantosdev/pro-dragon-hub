@@ -80,17 +80,36 @@ CATEGORIAS = [
 
 # fichas novas (Bulma e Sorbet) e as artes de cada personagem
 FOTO_DBS = {'goku': ('dbs_goku___', '50% 30%'), 'vegeta': ('dbs_vegeta_', '61% 30%'), 'beerus': ('dbs_beerus_', '36% 20%'), 'whis': ('dbs_whis___', '50% 20%'), 'freeza': ('dbs_freeza_', '53% 20%'),
-            'zeno': ('dbs_zeno___', '53% 30%'), 'daishinkan': ('dbs_daishin', '5% 30%'), 'gohan': ('dbs_gohan__', '50% 30%'), 'broly': ('dbs_broly__', '50% 20%'), 'shenlong': ('dbs_shenron', '74% 40%')}
+            'zeno': ('dbs_zeno___', '53% 30%'), 'daishinkan': ('dbs_daishin', '5% 30%'), 'gohan': ('dbs_gohan__', '50% 30%'), 'broly': ('dbs_broly__', '50% 20%'), 'shenlong': ('dbs_shenron', '74% 40%'),
+            'vegetto': ('dbs_vegetto', '52% 20%'), 'caulifla': ('dbs_caulif_', '55% 40%'), 'majin-boo': ('dbs_boo____', '55% 15%'), 'gomah': ('dbs_gomah__', '53% 25%')}
 EXTRA += [
  ('bulma', 'Bulma', 'Cientista da Corporação Cápsula e inventora do Radar do Dragão.', 'Capsule Corporation scientist and inventor of the Dragon Radar.',
   [('Raça', 'Race', 'Humana', 'Human'), ('Família', 'Family', 'Esposa de Vegeta, mãe de Trunks e Bra', 'Wife of Vegeta, mother of Trunks and Bulla'), ('Estreia', 'Debut', 'Dragon Ball, capítulo 1 (1984)', 'Dragon Ball, chapter 1 (1984)')],
   r'bulma', '#1f8fc4', [
    ('Quem é Bulma', 'Who is Bulma',
     'É com Bulma que Dragon Ball começa. Ela encontra Goku na montanha enquanto procura as Esferas do Dragão com o radar que ela mesma construiu, e os dois saem em viagem pelo mundo.\n\nFilha do dono da Corporação Cápsula, ela resolve com tecnologia o que os outros resolvem na luta: naves, radares e consertos passam pelas mãos dela. Em Z, forma família com Vegeta e tem Trunks. Bra, a caçula, nasce em Super.',
-    'Dragon Ball starts with Bulma. She runs into Goku in the mountains while hunting for the Dragon Balls with a radar she built herself, and the two set off around the world.\n\nThe daughter of Capsule Corporation\'s owner, she solves with technology what everyone else solves by fighting: ships, radars and repairs all go through her hands. In Z she starts a family with Vegeta and has Trunks. Bulla, the youngest, is born in Super.'),
+    'Dragon Ball starts with Bulma. She runs into Goku in the mountains while hunting for the Dragon Balls with a radar she built herself, and the two set off around the world.\n\nThe daughter of Capsule Corporation\'s owner, she solves with technology what everyone else solves by fighting: ships, radars and repairs all go through her hands. In Z she starts a family with Vegeta and has Trunks. Bulla, the youngest, is born in Super.', 'bulma2', 'Bulma confere o Radar do Dragão no laboratório', 'Bulma checks the Dragon Radar in her lab'),
    ('A festa de Beerus', 'Beerus at the party',
     'É no aniversário dela, a bordo de um navio, que Beerus aparece para conhecer os guerreiros da Terra. A festa vai bem enquanto há comida nova para provar, até uma briga por pudim estragar tudo.\n\nMesmo sem poder de luta, Bulma enfrenta o Deus da Destruição e dá um tapa nele. Beerus revida, e é aí que Vegeta perde a cabeça.',
-    'Her birthday, held on a ship, is where Beerus shows up to meet Earth\'s fighters. The party goes well as long as there is new food to try, until a fight over pudding ruins it.\n\nWith no fighting power at all, Bulma stands up to the God of Destruction and slaps him. Beerus hits back, and that is when Vegeta snaps.', 'bulma2', 'Bulma confere o Radar do Dragão no laboratório', 'Bulma checks the Dragon Radar in her lab')]),
+    'Her birthday, held on a ship, is where Beerus shows up to meet Earth\'s fighters. The party goes well as long as there is new food to try, until a fight over pudding ruins it.\n\nWith no fighting power at all, Bulma stands up to the God of Destruction and slaps him. Beerus hits back, and that is when Vegeta snaps.')]),
+ ('pan', 'Pan', 'Filha de Gohan e Videl, treinada por Piccolo desde pequena.', 'Gohan and Videl\'s daughter, trained by Piccolo from a very young age.',
+  [('Raça', 'Race', 'Humana com sangue Saiyajin', 'Human with Saiyan blood'), ('Família', 'Family', 'Filha de Gohan e Videl, neta de Goku e de Mr. Satan', 'Daughter of Gohan and Videl, granddaughter of Goku and Mr. Satan'), ('Estreia', 'Debut', 'Dragon Ball, capítulo 518 (1995)', 'Dragon Ball, chapter 518 (1995)')],
+  r'\bpan\b', '#d8343c', [
+   ('Quem é Pan', 'Who is Pan',
+    'Pan une duas famílias famosas da Terra: por um lado é neta de Goku, por outro é neta de Mr. Satan. Ela aparece pela primeira vez nos últimos capítulos do mangá, já pronta para lutar em um torneio.\n\nEm Super a gente acompanha o começo de tudo. Ainda na barriga de Videl, ela ajuda Goku a virar Super Saiyajin Deus. Em GT, já mais velha, embarca na viagem pelo espaço ao lado do avô.',
+    'Pan brings together two famous families on Earth: Goku is one grandfather and Mr. Satan is the other. She first shows up in the manga\'s final chapters, already set to fight in a tournament.\n\nSuper shows how it all began. Before she is even born, she helps Goku become a Super Saiyan God. In GT, now older, she joins her grandfather on his trip through space.'),
+   ('Aluna de Piccolo', 'Piccolo\'s student',
+    'No filme Super Hero, Pan tem 3 anos e treina artes marciais com Piccolo, que também busca a menina na escola quando os pais estão ocupados. O que mais incomoda a pequena é ainda não conseguir voar.\n\nPiccolo combina com ela um falso sequestro na base da Red Ribbon para acordar a força de Gohan. O plano funciona, e no meio da luta contra Cell Max ela finalmente sai do chão.',
+    'In the film Super Hero, Pan is 3 and studies martial arts with Piccolo, who also picks her up from school when her parents are busy. What bothers her most is not being able to fly yet.\n\nPiccolo sets up a fake kidnapping with her at the Red Ribbon base to wake up Gohan\'s strength. The plan works, and in the middle of the fight against Cell Max she finally leaves the ground.')]),
+ ('marcarita', 'Marcarita', 'Anja do Universo 11, guia de Belmod.', 'Angel of Universe 11 and Belmod\'s guide.',
+  [('Cargo', 'Role', 'Anjo', 'Angel'), ('Universo', 'Universe', '11', '11'), ('Família', 'Family', 'Filha do Grande Sacerdote', 'Daughter of the Grand Priest'), ('Estreia', 'Debut', 'Dragon Ball Super, episódio 78 (2017)', 'Dragon Ball Super, episode 78 (2017)')],
+  r'mar[ck]arita', '#3b3fd0', [
+   ('Quem é Marcarita', 'Who is Marcarita',
+    'Marcarita é a anja do Universo 11, o universo de Jiren e da Tropa do Orgulho. Ela acompanha e treina Belmod, o Deus da Destruição de lá, e é irmã de Whis, Vados e dos outros anjos.\n\nDiferente do jeito provocador dos irmãos, ela dá conselhos sem rodeio. As duas marias-chiquinhas e o cajado cor-de-rosa ajudam a reconhecer a anja no meio da família.',
+    'Marcarita is the angel of Universe 11, home of Jiren and the Pride Troopers. She serves and trains Belmod, that universe\'s God of Destruction, and is a sister of Whis, Vados and the other angels.\n\nWhere her siblings like to tease, she gives advice straight. Her twin tails and pink staff make her easy to spot in the family.'),
+   ('No Torneio do Poder', 'In the Tournament of Power',
+    'É ela quem leva a Tropa do Orgulho até a arena, e depois assiste a tudo da arquibancada.\n\nNo mangá, Marcarita também entende o que move Jiren. Quando Belmod tenta convencer o guerreiro a lutar, ela aposta nas Super Esferas do Dragão como o argumento que vai funcionar.',
+    'She is the one who takes the Pride Troopers to the arena, then watches it all from the stands.\n\nIn the manga, Marcarita also understands what drives Jiren. When Belmod tries to talk the warrior into fighting, she bets on the Super Dragon Balls as the argument that will work.')]),
  ('sorbet', 'Sorbet', 'Comandante que assumiu o exército de Freeza depois da morte do imperador.', 'The commander who took over Frieza\'s army after the emperor\'s death.',
   [('Cargo', 'Role', 'Comandante do exército de Freeza', 'Commander of the Frieza Force'), ('Universo', 'Universe', '7', '7'), ('Estreia', 'Debut', 'O Renascimento de Freeza (2015)', 'Resurrection \'F\' (2015)')],
   r'sorbet', '#3f5fb5', [
@@ -101,8 +120,12 @@ EXTRA += [
     'Sorbet não luta na linha de frente. A arma dele é um anel que dispara um feixe de energia.\n\nFoi com esse anel que ele virou a luta entre Goku e Freeza: escondido, esperou o Saiyajin baixar a guarda e acertou o peito dele.',
     'Sorbet does not fight on the front line. His weapon is a ring that fires an energy beam.\n\nThat ring turned the fight between Goku and Frieza around: from hiding, he waited for the Saiyan to drop his guard and hit him in the chest.')]),
 ]
-FANDOM_SLUG['bulma'] = 'Bulma'
-EXTRA_FOTO.update({'bulma': ('dbs_bulma__', '34% 20%'), 'sorbet': ('dbs_sorbet_', '47% 30%')})
+FANDOM_SLUG['bulma'] = 'Bulma'; FANDOM_SLUG['pan'] = 'Pan'; FANDOM_SLUG['marcarita'] = 'Marcarita'
+EXTRA_FOTO.update({'bulma': ('dbs_bulma__', '34% 20%'), 'sorbet': ('dbs_sorbet_', '46% 34%'), 'pan': ('dbs_pan____', '56% 22%'), 'marcarita': ('dbs_marca__', '54% 15%'),
+ 'bardock': ('dbs_bardock', '74% 25%'), 'champa': ('dbs_champa_', '53% 20%'), 'zamasu': ('dbs_zamasu_', '68% 20%'), 'vados': ('dbs_vados__', '50% 20%'), 'jiren': ('dbs_jiren__', '86% 20%'),
+ 'piccolo': ('dbs_piccolo', '46% 10%'), 'zalama': ('dbs_zalama_', '40% 20%'), 'numero-17': ('dbs_desset_', '36% 30%'), 'merus': ('dbs_merus__', '53% 15%')})
 for c_ in CATEGORIAS:
     if c_[0] == 'aliados': c_[3].insert(0, 'bulma')
+    if c_[0] == 'saiyajins': c_[3].insert(c_[3].index('gohan') + 1, 'pan')
+    if c_[0] == 'deuses': c_[3].insert(c_[3].index('vados') + 1, 'marcarita')
     if c_[0] == 'viloes': c_[3].append('sorbet')

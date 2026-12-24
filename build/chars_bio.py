@@ -155,4 +155,22 @@ BIO.update({
 
 BIO['zeno']['sec'].append(('Os guardas de Zeno', 'Zeno\'s guards',
  'Zeno quase nunca anda sozinho. Dois guardas altos, de casaco de gola fechada, ficam um de cada lado dele e só deixam os olhos à mostra.\n\nEles falam pouco e não precisam mostrar força: estar ao lado do Rei de Tudo já basta para deixar qualquer deus nervoso.',
- 'Zeno is almost never alone. Two tall guards in high-collared coats stand on either side of him, with only their eyes showing.\n\nThey say little and have no need to show off: standing next to the King of All is enough to make any god nervous.', 'guarda', 'Guarda de Zeno no palácio do Rei de Tudo', 'One of Zeno\'s guards in the palace of the King of All'))
+ 'Zeno is almost never alone. Two tall guards in high-collared coats stand on either side of him, with only their eyes showing.\n\nThey say little and have no need to show off: standing next to the King of All is enough to make any god nervous.', 'guarda', 'Guarda de Zeno barra a passagem no palácio do Rei de Tudo', 'One of Zeno\'s guards blocks the way in the palace of the King of All'))
+
+# segunda arte de cada ficha: (parte da ficha, arquivo, descrição em português, descrição em inglês)
+ACAO = {
+ 'goku': (1, 'goku2', 'Goku com o Instinto Superior, sentado sobre a água do planeta de Beerus', 'Goku in Ultra Instinct, sitting above the water on Beerus’s planet'),
+ 'vegeta': (1, 'vegeta2', 'Vegeta no Ultra Ego, quebrando a pedra com um soco', 'Vegeta in Ultra Ego, breaking the rock with a punch'),
+ 'gohan': (1, 'gohan2', 'Gohan Beast parte para o ataque na base da Red Ribbon', 'Gohan Beast attacks at the Red Ribbon base'),
+ 'broly': (1, 'broly2', 'Broly protege os olhos do sol no meio da neve', 'Broly shields his eyes from the sun in the snow'),
+ 'beerus': (2, 'beerus2', 'Beerus com uma esfera de energia na ponta do dedo, no navio ao pôr do sol', 'Beerus with an energy sphere on his fingertip, on the ship at sunset'),
+ 'whis': (1, 'whis2', 'Whis corre sobre a água com o cajado na mão', 'Whis runs across the water with his staff in hand'),
+ 'zeno': (1, 'zeno2', 'Zeno segura uma galáxia nas mãos ao lado do trono', 'Zeno holds a galaxy in his hands next to his throne'),
+ 'daishinkan': (0, 'daishin2', 'Daishinkan abre um portal com dois dedos', 'The Grand Minister opens a portal with two fingers'),
+ 'majin-boo': (0, 'bookid', 'Boo puro agachado em uma ilha do planeta sagrado, com uma esfera de energia na mão', 'Kid Buu crouching on a floating rock with an energy sphere in his hand'),
+ 'shenlong': (1, 'shenron2', 'Shenlong sobre a Corporação Cápsula no meio dos raios', 'Shenron above Capsule Corporation surrounded by lightning'),
+}
+for k_, v_ in ACAO.items(): BIO[k_]['sec'][v_[0]] = tuple(BIO[k_]['sec'][v_[0]][:4]) + v_[1:]
+BIO['majin-boo']['sec'].insert(1, ('O Boo magro', 'The thin Buu',
+ 'Quando dois bandidos atiram no cachorrinho e em Mr. Satan, a raiva do Boo gordo é tanta que sai pela cabeça dele em forma de fumaça. Dessa fumaça nasce um segundo Boo, cinza, magro e só com a parte má.\n\nOs dois lutam, e o magro devolve o ataque que transformaria ele em chocolate. Depois de comer o rival, vira o Super Boo.',
+ 'When two thugs shoot the puppy and Mr. Satan, the fat Buu gets so angry that the rage leaves his head as smoke. Out of it comes a second Buu, gray, thin and purely evil.\n\nThey fight, and the thin one bounces back the attack meant to turn him into chocolate. After eating his rival he becomes Super Buu.', 'booevil', 'Boo magro soltando fumaça pela cabeça no deserto', 'Thin gray Buu with smoke coming out of his head in the desert'))

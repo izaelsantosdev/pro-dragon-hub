@@ -2303,7 +2303,7 @@ html:not(.a11y-hc) :is(.post:hover h3 a,.row:hover h3 a,.nlin:hover h3 a,.nmed:h
 @media(prefers-reduced-motion:reduce){:is(.cab,.pagehead,.article,.charhead,.wikihero) :is(h1,p){animation:none!important}}
 
 /* medida única: topo, conteúdo e rodapé na mesma grade, menu no centro exato da página */
-@media(min-width:1240px){.topo .tw{width:min(1240px,100% - 48px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}.topo .tw>*{grid-row:1;order:0}.topo .logo{grid-column:1;justify-self:start}.topo .mainnav{grid-column:2;min-width:0}.topo .hright{grid-column:3;justify-self:end;gap:7px}.topo .navlinks>a,.topo .uni-t{padding:0 clamp(8.5px,.72vw,11px);font-size:15.2px}.topo .hauth{padding:0 15px}.topo .hauth .hauth-t{display:none}}
+@media(min-width:1240px){.topo .tw{width:min(1240px,100% - 48px);display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);gap:20px}.topo .tw>*{grid-row:1;order:0}.topo .logo{grid-column:1;justify-self:start}.topo .mainnav{grid-column:2;min-width:0}.topo .hright{grid-column:3;justify-self:end;gap:7px}.topo .navlinks>a,.topo .uni-t{padding:0 clamp(8.5px,.66vw,10px);font-size:15.2px}.topo .hauth{padding:0 14px}.topo .hauth .hauth-t{display:none}}
 .article,.wiki{max-width:none}.article .body>:is(p,ul,ol,h2,h3,blockquote){max-width:780px}
 main:has(>.inst:not(.atalhos)):not(:has(.pk-h)){width:100%;max-width:940px;margin-inline:auto}main:has(>.inst:not(.atalhos)):not(:has(.pk-h)) :is(.team,.cont){max-width:none}
 
@@ -2361,8 +2361,14 @@ html.tem-libras .totop{bottom:138px}@media(max-width:840px){html.tem-libras .tot
 
 /* bandeiras: uma no português, duas no inglês (Estados Unidos e Reino Unido) */
 .bd{display:inline-flex;flex:none}.bd .flag{flex:none}.duo .flag+.flag{margin-left:-20%}
-.topo .lang .bd{display:none}@media(min-width:900px){.topo .lang a{min-width:42px;padding:0 9px}.topo .lang .bd{display:inline-flex}.topo .lang .flag{display:block;width:22px;height:22px;margin:0}.topo .lang .duo .flag+.flag{margin-left:-8px;box-shadow:0 0 0 2px #15171f}.topo .lang .sg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.topo .lang a:not([aria-current]) .bd{opacity:.75}.topo .lang a:hover .bd{opacity:1}}
+.topo .lang .bd{display:none}@media(min-width:900px){.topo .lang a{min-width:42px;padding:0 7px}.topo .lang .bd{display:inline-flex}.topo .lang .flag{display:block;width:22px;height:22px;margin:0}.topo .lang .duo .flag+.flag{margin-left:-8px;box-shadow:0 0 0 2px #15171f}.topo .lang .sg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.topo .lang a:not([aria-current]) .bd{opacity:.75}.topo .lang a:hover .bd{opacity:1}}
 .topo .hauth{white-space:nowrap}
+
+/* selos de título: desenvolvedor do site e dono dos canais */
+.emb.e-dev,.emb.e-dono{background:center/contain no-repeat url(av/emb-dev.webp?v=1)}.emb.e-dono{background-image:url(av/emb-dono.webp?v=1)}
+.schip.s-dev{background:linear-gradient(90deg,#0c1d52,#1553c4);border-color:#6fd0ff;color:#d9f4ff;box-shadow:0 0 12px #2f86ff66}
+.schip.s-dono{background:linear-gradient(90deg,#4d0a14,#b8231c);border-color:#ffc53a;color:#ffe9b0;box-shadow:0 0 12px #ff5a2a66}
+.tcan{display:flex;flex-wrap:wrap;gap:8px;margin:0}.tcan a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:99px;border:1.5px solid #ffc53a80;background:#14161fcc;color:#fff;font:600 15.5px/1 var(--disp);text-decoration:none;transition:border-color .2s,background .2s}.tcan a svg{width:18px;height:18px;color:#ff8a1e}.tcan a:hover{border-color:#ffc53a;background:#2a1a12}.tcan.so{color:#cfe8ff;font:500 16px/1.4 var(--head)}
 
 /* ===== guia de primeiro acesso: cinco cartas que abrem, a da vez fica acesa ===== */
 .gui[hidden]{display:none}html.conta .gui.vis{display:none}

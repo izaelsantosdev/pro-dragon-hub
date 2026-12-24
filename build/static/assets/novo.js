@@ -63,14 +63,18 @@
   if(matchMedia('(hover:hover)').matches){
     var TIT = '.cab h1,.pagehead h1,.article>h1,.charhead h1,.wikihero h1,.sectiontitle h1,.sectiontitle h2,.epx h2,.dsc h2,.hct h2,.canal h2,.caps h3,.eu-t>a', BOT = '.navlinks>a,.uni-t,.cta,.chips button,.fchip,.inst a,.charnav a,.inscr';
     var parte = function(el){
-      var L = [], N = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+      var L = [], N = [], K = [], T = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
       while((n = w.nextNode())) if(n.data.trim() && !n.parentNode.closest('svg')) N.push(n);
+      var BR = [].slice.call(el.querySelectorAll('br')), ult = null, ws = el.style.whiteSpace; 
       N.forEach(function(t){
-        var f = document.createDocumentFragment(), fim = [];
-        t.data.split(/(\s+)/).forEach(function(p){ if(!p) return; if(/^\s+$/.test(p)){ var e = document.createTextNode(p); f.appendChild(e); fim.push(e); return; } var s = document.createElement('span'); s.className = 'lt'; Array.from(p).forEach(function(c){ var i = document.createElement('i'); i.textContent = c; s.appendChild(i); L.push(i); }); f.appendChild(s); fim.push(s); });
-        var pai = t.parentNode; pai.insertBefore(f, t); pai.removeChild(t); t._f = fim;
+        var f = document.createDocumentFragment(), fim = [], rg = document.createRange(), pos = 0;
+        t.data.split(/(\s+)/).forEach(function(p){ if(!p) return; if(/^\s+$/.test(p)){ pos += p.length; var e = document.createTextNode(p); f.appendChild(e); fim.push(e); return; } var s = document.createElement('span'); s.className = 'lt'; rg.setStart(t, pos); rg.setEnd(t, pos + 1); var x0 = rg.getBoundingClientRect(); if(ult && x0.left < ult.x - 1 && !BR.some(function(q){ return ult.t.compareDocumentPosition(q) & 4 && q.compareDocumentPosition(t) & 4; })){ var qb = document.createElement('br'); f.appendChild(qb); fim.push(qb); } ult = {x: x0.left, t: t}; var ant = null; Array.from(p).forEach(function(c){ var i = document.createElement('i'), x; i.textContent = c; rg.setStart(t, pos); rg.setEnd(t, pos + c.length); x = rg.getBoundingClientRect(); pos += c.length; if(ant && Math.abs(x.top - ant.t) < 2) K.push([ant.i, x.left - ant.x]); ant = {i: i, x: x.left, t: x.top}; s.appendChild(i); L.push(i); }); f.appendChild(s); fim.push(s); });
+        var pai = t.parentNode; if(/flex|grid/.test(getComputedStyle(pai).display)){ var cx = document.createElement('span'); cx.appendChild(f); f = cx; fim = [cx]; } T.push([t, pai, f, fim]);
       });
-      return {l: L, volta: function(){ N.forEach(function(t){ var a = t._f[0]; if(a && a.parentNode) a.parentNode.insertBefore(t, a); t._f.forEach(function(x){ x.remove(); }); }); }};
+      T.forEach(function(q){ q[1].insertBefore(q[2], q[0]); q[1].removeChild(q[0]); q[0]._f = q[3]; }); el.style.whiteSpace = 'nowrap';
+      // cada letra vira um bloco e perderia o encaixe com a vizinha: devolve a distância exata que o texto tinha
+      var ES = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1; K.map(function(k){ return (k[1] - k[0].getBoundingClientRect().width) / ES; }).forEach(function(d, j){ if(Math.abs(d) > .01) K[j][0].style.marginRight = d.toFixed(3) + 'px'; });
+      return {l: L, volta: function(){ el.style.whiteSpace = ws; N.forEach(function(t){ var a = t._f[0]; if(a && a.parentNode) a.parentNode.insertBefore(t, a); t._f.forEach(function(x){ x.remove(); }); }); }};
     };
     document.addEventListener('pointerover', function(e){
       if(e.pointerType === 'touch' || !e.target.closest || calmo()) return;

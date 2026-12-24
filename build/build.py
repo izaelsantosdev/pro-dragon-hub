@@ -165,7 +165,7 @@ S = {
    k_an='Análises e notícias', k_fa='Histórias de fãs', loadmore='Ver mais vídeos', back='Voltar ao início', videos_of='Vídeos com', news_of='Matérias com', seeall='Ver todos os vídeos',
    footer_who='Quem faz o portal', footer_txt='O PRO Dragon Hub é o portal de Dragon Ball do canal <a href="https://www.youtube.com/@rafapro1" target="_blank" rel="noopener">Rafa PRO</a>, com notícias, análises e teorias feitas a partir dos vídeos.',
    legal='Portal independente de fãs, sem ligação com a Toei Animation, a Shueisha, a Bird Studio ou a Bandai Namco. Dragon Ball e seus personagens pertencem aos seus donos.',
-   site_desc='Notícias, análises e teorias de Dragon Ball feitas pelos canais Rafa PRO e PRO English.',
+   site_desc='Notícias, análises e teorias de Dragon Ball feitas pelo canal Rafa PRO.',
    shorts='Shorts do canal', shorts_note='Cortes curtos com histórias criadas por fãs. Não é conteúdo oficial de Dragon Ball.', tab_videos='Vídeos', tab_shorts='Shorts',
    prev='Destaque anterior', next='Próximo destaque', searchbtn='Buscar no site', searchtitle='Buscar', searchph='Goku, Ultra Ego, esferas...', comments='Comentários',
    wiki_intro='Sete verbetes, um para cada esfera: transformações, esferas do dragão, deuses, técnicas e a história por trás da série.', wiki_videos='Vídeos do canal sobre o tema', wiki_more='Outros verbetes'),
@@ -179,7 +179,7 @@ S = {
    k_an='Analysis and news', k_fa='Fan stories', loadmore='Load more videos', back='Back to home', videos_of='Videos featuring', news_of='Stories featuring', seeall='See all videos',
    footer_who='Who makes this site', footer_txt='PRO Dragon Hub is the Dragon Ball portal of the <a href="https://www.youtube.com/@proenglish1" target="_blank" rel="noopener">PRO English</a> channel, with news, analysis and theories built from the videos.',
    legal='Independent fan site, not affiliated with Toei Animation, Shueisha, Bird Studio or Bandai Namco. Dragon Ball and its characters belong to their owners.',
-   site_desc='Dragon Ball news, analysis and theories from the PRO English and Rafa PRO channels.',
+   site_desc='Dragon Ball news, analysis and theories from the PRO English channel.',
    shorts='Channel shorts', shorts_note='Short clips with fan-made stories. Not official Dragon Ball content.', tab_videos='Videos', tab_shorts='Shorts',
    prev='Previous story', next='Next story', searchbtn='Search the site', searchtitle='Search', searchph='Goku, Ultra Ego, Dragon Balls...', comments='Comments',
    wiki_intro='Seven entries, one for each Dragon Ball: transformations, the balls themselves, the gods, the techniques and the story behind the series.', wiki_videos='Channel videos on this topic', wiki_more='More entries'),
@@ -196,7 +196,7 @@ def fdate(iso, L):
     return f'{d} {mo} {y}' if L == 'pt' else f'{mo} {d}, {y}'
 TKC = {'análise': 'analise', 'teoria': 'teoria', 'notícia': 'noticia', 'guia': 'guia'}
 def ytid(a, L): return (a['yt_en'] or a['yt']) if L == 'en' else a['yt']
-def imgid(a, L): return a.get('img') or ytid(a, L)
+def imgid(a, L): return (CAPA_EN.get(a['slug']) if L == 'en' else None) or a.get('img') or ytid(a, L)
 QUAL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'qualidade.json'), encoding='utf-8'))
 def best(i): return {'s': 'sddefault', 'h': 'hqdefault'}.get(QUAL.get(i), 'maxresdefault')
 def hqcls(i): return ' hq43' if QUAL.get(i) == 'h' else ''
@@ -228,7 +228,8 @@ GLOSS = '<circle cx="16" cy="16" r="14.5" fill="none" stroke="#030717" stroke-wi
 FLAG_BR = '<svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><path fill="#009739" d="M0 0h32v32H0z"/><path d="M16 5.200 29.600 16 16 26.800 2.400 16Z" fill="#fedd00"/><circle cx="16" cy="16" r="5.900" fill="#012169"/><path d="M10.300 14.900c4.100-.9 8.300.2 11.200 3.200" fill="none" stroke="#fff" stroke-width="1.300"/><path fill="#fff" d="M13.20 17.50 13.34 17.91 13.77 17.91 13.43 18.17 13.55 18.59 13.20 18.34 12.85 18.59 12.97 18.17 12.63 17.91 13.06 17.91ZM15.40 18.90 15.56 19.37 16.07 19.38 15.67 19.69 15.81 20.17 15.40 19.88 14.99 20.17 15.13 19.69 14.73 19.38 15.24 19.37ZM17.70 19.35 17.83 19.72 18.22 19.73 17.91 19.97 18.02 20.34 17.70 20.12 17.38 20.34 17.49 19.97 17.18 19.73 17.57 19.72ZM17.90 12.60 18.04 13.01 18.47 13.01 18.13 13.27 18.25 13.69 17.90 13.44 17.55 13.69 17.67 13.27 17.33 13.01 17.76 13.01ZM15.60 17.15 15.71 17.45 16.03 17.46 15.77 17.66 15.86 17.96 15.60 17.78 15.34 17.96 15.43 17.66 15.17 17.46 15.49 17.45Z"/><path d="M3 11C5 4.500 10.500 1.500 16 1.500S27 4.500 29 11C25 7.800 21 6.600 16 6.600S7 7.800 3 11Z" fill="#fff" opacity=".2"/></svg>'
 FLAG_US = '<svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M0 0h32v32H0z"/><path fill="#b31942" d="M0 0.00h32v2.46H0zM0 4.92h32v2.46H0zM0 9.85h32v2.46H0zM0 14.77h32v2.46H0zM0 19.69h32v2.46H0zM0 24.62h32v2.46H0zM0 29.54h32v2.46H0z"/><path fill="#0a3161" d="M0 0h18v17.230H0z"/><path fill="#fff" d="M2.60 1.60 2.84 2.28 3.55 2.29 2.98 2.72 3.19 3.41 2.60 3.00 2.01 3.41 2.22 2.72 1.65 2.29 2.36 2.28ZM5.90 1.60 6.14 2.28 6.85 2.29 6.28 2.72 6.49 3.41 5.90 3.00 5.31 3.41 5.52 2.72 4.95 2.29 5.66 2.28ZM9.20 1.60 9.44 2.28 10.15 2.29 9.58 2.72 9.79 3.41 9.20 3.00 8.61 3.41 8.82 2.72 8.25 2.29 8.96 2.28ZM12.50 1.60 12.74 2.28 13.45 2.29 12.88 2.72 13.09 3.41 12.50 3.00 11.91 3.41 12.12 2.72 11.55 2.29 12.26 2.28ZM15.80 1.60 16.04 2.28 16.75 2.29 16.18 2.72 16.39 3.41 15.80 3.00 15.21 3.41 15.42 2.72 14.85 2.29 15.56 2.28ZM4.25 4.60 4.49 5.28 5.20 5.29 4.63 5.72 4.84 6.41 4.25 6.00 3.66 6.41 3.87 5.72 3.30 5.29 4.01 5.28ZM7.55 4.60 7.79 5.28 8.50 5.29 7.93 5.72 8.14 6.41 7.55 6.00 6.96 6.41 7.17 5.72 6.60 5.29 7.31 5.28ZM10.85 4.60 11.09 5.28 11.80 5.29 11.23 5.72 11.44 6.41 10.85 6.00 10.26 6.41 10.47 5.72 9.90 5.29 10.61 5.28ZM14.15 4.60 14.39 5.28 15.10 5.29 14.53 5.72 14.74 6.41 14.15 6.00 13.56 6.41 13.77 5.72 13.20 5.29 13.91 5.28ZM2.60 7.60 2.84 8.28 3.55 8.29 2.98 8.72 3.19 9.41 2.60 9.00 2.01 9.41 2.22 8.72 1.65 8.29 2.36 8.28ZM5.90 7.60 6.14 8.28 6.85 8.29 6.28 8.72 6.49 9.41 5.90 9.00 5.31 9.41 5.52 8.72 4.95 8.29 5.66 8.28ZM9.20 7.60 9.44 8.28 10.15 8.29 9.58 8.72 9.79 9.41 9.20 9.00 8.61 9.41 8.82 8.72 8.25 8.29 8.96 8.28ZM12.50 7.60 12.74 8.28 13.45 8.29 12.88 8.72 13.09 9.41 12.50 9.00 11.91 9.41 12.12 8.72 11.55 8.29 12.26 8.28ZM15.80 7.60 16.04 8.28 16.75 8.29 16.18 8.72 16.39 9.41 15.80 9.00 15.21 9.41 15.42 8.72 14.85 8.29 15.56 8.28ZM4.25 10.60 4.49 11.28 5.20 11.29 4.63 11.72 4.84 12.41 4.25 12.00 3.66 12.41 3.87 11.72 3.30 11.29 4.01 11.28ZM7.55 10.60 7.79 11.28 8.50 11.29 7.93 11.72 8.14 12.41 7.55 12.00 6.96 12.41 7.17 11.72 6.60 11.29 7.31 11.28ZM10.85 10.60 11.09 11.28 11.80 11.29 11.23 11.72 11.44 12.41 10.85 12.00 10.26 12.41 10.47 11.72 9.90 11.29 10.61 11.28ZM14.15 10.60 14.39 11.28 15.10 11.29 14.53 11.72 14.74 12.41 14.15 12.00 13.56 12.41 13.77 11.72 13.20 11.29 13.91 11.28ZM2.60 13.60 2.84 14.28 3.55 14.29 2.98 14.72 3.19 15.41 2.60 15.00 2.01 15.41 2.22 14.72 1.65 14.29 2.36 14.28ZM5.90 13.60 6.14 14.28 6.85 14.29 6.28 14.72 6.49 15.41 5.90 15.00 5.31 15.41 5.52 14.72 4.95 14.29 5.66 14.28ZM9.20 13.60 9.44 14.28 10.15 14.29 9.58 14.72 9.79 15.41 9.20 15.00 8.61 15.41 8.82 14.72 8.25 14.29 8.96 14.28ZM12.50 13.60 12.74 14.28 13.45 14.29 12.88 14.72 13.09 15.41 12.50 15.00 11.91 15.41 12.12 14.72 11.55 14.29 12.26 14.28ZM15.80 13.60 16.04 14.28 16.75 14.29 16.18 14.72 16.39 15.41 15.80 15.00 15.21 15.41 15.42 14.72 14.85 14.29 15.56 14.28Z"/><path d="M3 11C5 4.500 10.500 1.500 16 1.500S27 4.500 29 11C25 7.800 21 6.600 16 6.600S7 7.800 3 11Z" fill="#fff" opacity=".2"/></svg>'
 # tela de carregamento (desenho próprio: cânion em camadas e a esfera voando) e a esfera que fecha e abre as páginas
-FLAG_PT, FLAG_EUA = FLAG_BR, FLAG_US
+FLAG_UK = '<svg class="flag" viewBox="0 0 32 32" aria-hidden="true"><path fill="#012169" d="M0 0h32v32H0z"/><path d="M0 0 32 32M32 0 0 32" stroke="#fff" stroke-width="6.4"/><path d="M-1.100 1.100 14.900 17.100M33.100 30.900 17.100 14.900M30.900-1.100 14.900 14.900M1.100 33.100 17.100 17.100" stroke="#c8102e" stroke-width="2.2"/><path d="M16 0v32M0 16h32" stroke="#fff" stroke-width="10.6"/><path d="M16 0v32M0 16h32" stroke="#c8102e" stroke-width="6.4"/></svg>'
+FLAG_PT, FLAG_EUA = f'<span class="bd">{FLAG_BR}</span>', f'<span class="bd duo">{FLAG_US}{FLAG_UK}</span>'
 def WLANG(L):
     eu, ou = (FLAG_PT, FLAG_EUA) if L == 'pt' else (FLAG_EUA, FLAG_PT); nm = ('Português', 'English') if L == 'pt' else ('English', 'Português')
     return f'<span class="w-lang"><i></i><i></i><span class="moeda">{eu}{ou}</span><b>{nm[0]}</b><b>{nm[1]}</b></span>'
@@ -329,7 +330,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <header class="topo"><div class="tw"><a class="logo" href="{r}{p['home']}"><img src="{r}assets/capa/logo3d-p.webp" width="400" height="106" alt="PRO Dragon Hub"></a>
 <nav class="mainnav" id="menu" aria-label="Menu"><div class="navlinks">{navh}{so_m}</div></nav>
 <div class="hright"><button type="button" class="hauth" data-auth hidden aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>{'Entrar' if L == 'pt' else 'Sign in'}</span></button><a class="hsearch" href="{r}{p['search']}" aria-label="{e(s['searchbtn'])}" title="{e(s['searchbtn'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
-  <nav class="lang" aria-label="Idioma / Language"><a href="{r}{path if L == 'pt' else alt_path}" hreflang="pt-BR" title="Português"{' aria-current="true"' if L == 'pt' else ''}>{FLAG_BR}<span>PT</span></a><a href="{r}{alt_path if L == 'pt' else path}" hreflang="en" title="English"{' aria-current="true"' if L == 'en' else ''}>{FLAG_US}<span>EN</span></a></nav></div></div></header>
+  <nav class="lang" aria-label="Idioma / Language"><a href="{r}{path if L == 'pt' else alt_path}" hreflang="pt-BR" title="Português"{' aria-current="true"' if L == 'pt' else ''}>{FLAG_PT}<span class="sg">PT</span></a><a href="{r}{alt_path if L == 'pt' else path}" hreflang="en" title="English"{' aria-current="true"' if L == 'en' else ''}>{FLAG_EUA}<span class="sg">EN</span></a></nav></div></div></header>
 <nav class="baixo" aria-label="{'Atalhos' if L == 'pt' else 'Shortcuts'}">{baixo}</nav>
 <div class="ticker" role="region" aria-label="{e(s['latest'])}"><div class="wrap"><strong>{BOLT}{e(s['latest'])}</strong><div class="tickwin"><div class="ticktrack">{tickhtml}{tickhtml}</div></div></div></div>
 {layout}
@@ -444,7 +445,7 @@ def upcoming(L):
     for n, dt in EPS:
         if dt and dt.date() >= TODAY:
             out.append(dict(d=dt.strftime('%Y-%m-%d'), cat='anime', quando=fdate(dt.strftime('%Y-%m-%d'), L), qc=shortdate(dt, L), ts=(f'Super: Beerus, ep. {n}'), t=(f'Dragon Ball Super: Beerus, episódio {n}' if L == 'pt' else f'Dragon Ball Super: Beerus, episode {n}'),
-                            x=('Na Crunchyroll às 13h, horário de Brasília.' if L == 'pt' else 'On Crunchyroll, same day as Japan.'), src=None, art=None, ep=True))
+                            x=('Na Crunchyroll às 13h, horário de Brasília.' if L == 'pt' else 'On Crunchyroll at 11 a.m. ET, 4 p.m. in the UK.'), src=None, art=None, ep=True))
     for ev in EVENTOS:
         if ev.get('pt_only') and L == 'en': continue
         if (ev.get('fim') or ev['d']) < TODAY.isoformat(): continue
@@ -661,7 +662,103 @@ def canal_img(L, r, px, alt='', vivo=False):
     if vivo: f.insert(0, 'https://unavatar.io/youtube/' + ('rafapro1' if L == 'pt' else 'proenglish1') + '?fallback=false')
     return f'<img src="{f[0]}" alt="{e(alt)}" width="{px}" height="{px}" referrerpolicy="no-referrer" data-f="{e(" ".join(f[1:]))}" onerror="var f=this.dataset.f.split(&quot; &quot;),n=f.shift();this.dataset.f=f.join(&quot; &quot;);if(n)this.src=n">'
 GABARITO = []
+# ---- conteúdo do próprio canal em cada idioma
+# cada versão do site com o conteúdo do próprio canal: Rafa PRO em português, PRO English em inglês
+# imagem do outro canal -> (imagem do próprio canal, enquadramento)
+IMG_EN = {
+ 'Klso8yrGq1w': ('79H2jnwUEsc', '50% 40%'),
+ '2BJ_rGBrWXs': ('TdVLnJqOsK4', '50% 40%'),
+ 'pA8-urgh1UA': ('rDiUyyvnzh8', '28% 40%'),
+ 'tgI2Dl66kUA': ('qvI5KaxzOeI', '24% 40%'),
+ 'Xc9MdwObwDY': ('dRhDn0qeYjU', '78% 30%'),
+ 'CzcP3L9acWE': ('7WIhorhNTxM', '20% 40%'),
+ 'B_RRW81Bja4': ('f5K72SOE8NI', '74% 30%'),
+ 'BRt9s9DHZu4': ('XTUOw_NrJgk', '36% 40%'),
+ 'KNP1akZoEBQ': ('vwA7TVE33b8', '66% 40%'),
+ 'YuUjJ-GzWRM': ('CnZkFN5RCRM', '22% 40%'),
+ 'sLbx8h48nr4': ('baYYuep7_Vc', '60% 40%'),
+ 't8F4t-PHLeY': ('3egeGRt3axk', '50% 40%'),
+ 'iay4AGcv5WI': ('Ax-M6PXJMxk', '62% 40%'),
+ '8QIQBB9j60M': ('lJfdK4dfkrk', '45% 40%'),
+ 'TMNOZJ_z3vs': ('-s5uNxRKzJw', '50% 40%'),
+ 'GaxaTdLWkJ8': ('QNBvaB79q7w', '22% 40%'),
+ 'kfUm3h_lcxM': ('lsCMH6ZfoZk', '82% 40%'),
+ 'rbeGMeGhWEA': ('ZmpziLMqfk0', '25% 40%'),
+ 'xFymEKnKtPE': ('WLmTTAPcCTM', '50% 40%'),
+ 'unSSHh-Xup0': ('mHlR8xuuBMc', '30% 40%'),
+ 'dH7WgB5q2QE': ('7SNnY9sXI68', '60% 40%'),
+ 'iP348J-n6Jw': ('4zXl3oPn-_Y', '30% 40%'),
+ 'Ld8twYy9HnY': ('3vXGyMHnn5s', '28% 40%'),
+ 'OExslYY7RXo': ('6pfZxt3wEL0', '88% 40%'),
+ 'REO74gELu68': ('NBhocff36Ss', '42% 20%'),
+ 'VqrT51FV-r8': ('swBg1bj8NwA', '50% 40%'),
+ '5LsYrIXE-3Q': ('2LrpWm3lBwg', '25% 40%'),
+ 'dmC864HfbY4': ('Aqc8h_g-wWY', '68% 30%'),
+ '6mYcQ0WfivI': ('kuVf5Xb2CFM', '50% 40%'),
+ 'RA3k_YNeXjQ': ('_hpb7ckBZRY', '28% 40%'),
+ 'YyAEGDHBPdA': ('o38UCN1M8SU', '66% 40%'),
+ 'YaXBiG0w6Yk': ('9h2szCmagtg', '55% 40%'),
+ '8epGMrH5lKQ': ('4hNiAcHh1wI', '50% 40%'),
+ 'Fe81sGwV0hc': ('mA-hFXcnfpo', '40% 40%'),
+ 'wWDojX2YKTs': ('8K4aWpZ5A04', '50% 40%'),
+ 'hIEsEgJBY3Y': ('wkFf8mh_tLE', '50% 40%'),
+ 'GI6Ytom7JqU': ('7_Ybnb96bzs', '50% 40%'),
+ 'gEOu25cF6yI': ('lJfdK4dfkrk', '45% 40%'),
+ 'HM7h4DpxE6Y': ('BfK0ir7zl4k', '50% 40%'),
+ 'xyBc_5-HmpM': ('j8_BwIocyNQ', '50% 40%'),
+ 'vWiH5MEYIZs': ('WMeReNnj3_w', '50% 40%'),
+ 'bAQnsnYfzCU': ('YFWaw8yJXeM', '50% 40%'),
+ 'Rw7F9pBPlck': ('ZdYSsRkpWfg', '50% 40%'),
+}
+IMG_PT = {'cZIgIVmL5ik': ('wWDojX2YKTs', '16% 40%'), 'vpCEEwyZ5bo': ('cHBEHEy--Bo', '50% 40%'), 'eXoKRe2l3L0': ('I8iynnrz72M', '8% 40%'), 'ruEeizVtMt8': ('ON1iWwkkRFM', '96% 30%'), 'kHNFHvAI9x0': ('REO74gELu68', '80% 40%'), 'KODTBOdzTHs': ('ON1iWwkkRFM', '70% 40%')}
+# matérias em inglês: capa de um vídeo do PRO English
+CAPA_EN = {
+ 'segredo-de-goku-fim-de-gt': '9gq-KK9MZN8',
+ 'beerus-x-black-freeza': 'wkFf8mh_tLE',
+ 'freeza-plano-reinar-acima-de-zeno': 'AJzDnVSRY_k',
+ 'passado-de-beerus-o-que-se-sabe': '3zIo9RSaUco',
+ 'teoria-verdadeira-forma-de-zeno': 'iL7UIOJsILA',
+ 'calendario-beerus-patrulha-galactica': 'Ax-M6PXJMxk',
+ 'dbs-beerus-calendario-dezembro': 'baYYuep7_Vc',
+ 'dragon-ball-fora-jump-festa-2027': '3egeGRt3axk',
+ 'xenoverse-3-tudo-que-se-sabe': 'ZmpziLMqfk0',
+ 'dbs-beerus-sucesso-streaming': 'lJfdK4dfkrk',
+ 'xenoverse-2-ps-plus-dezembro': 'mHlR8xuuBMc',
+ 'guia-ordem-para-assistir-dragon-ball': 'TdVLnJqOsK4',
+}
+def _img(m, M):
+    t = m[0]; ids = [x for x in dict.fromkeys(re.findall(r'/vi/([\w-]{11})/', t)) if x in M]
+    for v in ids:
+        n, pos = M[v]; q = QUAL.get(n)
+        t = re.sub(r'/vi/' + re.escape(v) + r'/maxresdefault', f'/vi/{n}/' + {'h': 'hqdefault', 's': 'sddefault'}.get(q, 'maxresdefault'), t)
+        if q: t = re.sub(r' srcset="[^"]*"', '', t)
+        if 'hq43' in t and q != 'h': t = t.replace(' hq43', '').replace('hq43', ''); t = re.sub(r'src="([^"]*/vi/)' + re.escape(v) + r'/hqdefault', lambda k: f'src="{k[1]}{v}/' + ('sddefault' if q == 's' else 'maxresdefault'), t, count=1)
+        elif q == 'h' and '/hqdefault' in t.split('data-hq')[0] and 'hq43' not in t: t = re.sub(r'class="', 'class="hq43 ', t, count=1) if 'class="' in t else t.replace('<img', '<img class="hq43"', 1)
+        t = t.replace(f'/vi/{v}/', f'/vi/{n}/')
+        t = re.sub(r'object-position:[^;"]*', 'object-position:' + pos, t); t = re.sub(r'--px:[^;"]*', '--px:' + pos.split()[0], t); t = re.sub(r';?--z:[^;"]*', '', t); t = re.sub(r';?transform-origin:[^;"]*', '', t)
+    return t
+def avatares(js, M):
+    l, fim = json.JSONDecoder().raw_decode(js[len('window.AVATARES='):]); resto = js[len('window.AVATARES=') + fim:]
+    for x in l:
+        v = re.search(r'/vi/([\w-]{11})/', x.get('img') or ''); v = v and v[1]
+        if v in M:
+            n, x['pos'] = M[v]; x['img'] = thumb(n, 'mqdefault'); x['g'] = thumb(n, 'maxresdefault')
+            for k in ('z', 'o'): x.pop(k, None)
+    return 'window.AVATARES=' + json.dumps(l, ensure_ascii=False, separators=(',', ':')) + re.sub(r'/vi/([\w-]{11})/(\w+)', lambda k: thumb(M[k[1]][0], k[2]).replace('https://i.ytimg.com', '') [:-4] if k[1] in M else k[0], resto)
+def do_canal(path, c):
+    L = 'en' if path.startswith('en/') or path.endswith('-en.js') else 'pt' if path.startswith('pt/') or path.endswith('-pt.js') else None
+    if not L or 'videos-' in path: return c
+    M = IMG_EN if L == 'en' else IMG_PT
+    if path.endswith('.js'):
+        for v, (n, _) in M.items(): c = c.replace(f'"i":"{v}"', f'"i":"{n}"').replace(f'"i": "{v}"', f'"i": "{n}"')
+        return c
+    c = re.sub(r'<img\b[^>]*>', lambda m: _img(m, M), c)
+    for v, (n, _) in M.items():
+        q = {'h': 'hqdefault', 's': 'sddefault'}.get(QUAL.get(n), 'maxresdefault')
+        c = c.replace(f'/vi/{v}/maxresdefault', f'/vi/{n}/{q}').replace(f'/vi/{v}/', f'/vi/{n}/')
+    return c.replace('assets/avatares.js', 'assets/avatares-en.js') if L == 'en' else c
 def write(path, content):
+    content = do_canal(path, content)
     fp = os.path.join(OUT, path); os.makedirs(os.path.dirname(fp), exist_ok=True)
     if path.endswith('.html'): content = arruma(dedupe_cards(content))
     if path.endswith('.html'):   # força o navegador a pegar a versão nova de CSS e JS
@@ -737,7 +834,7 @@ def build_lang(L):
     clock = f'<div class="clock" data-countdown="{iso(nxt[1])}" data-schedule="{e(json.dumps(sched))}">' + ''.join(f'<div><b>00</b><small>{s[k]}</small></div>' for k in 'dhms') + '</div>'
     sala = T_('pt/episodios/beerus-ep-%d.html', 'en/episodes/beerus-ep-%d.html') % nxt[0]
     datas = ''.join(f'<li title="{e(x["quando"])}: {e(x["t"])}"><span class="evd">{e(x["qc"])}</span><b>{e(x["ts"])}</b></li>' for x in upcoming(L)[:3])
-    epx = f'''<section class="epx" aria-labelledby="epx-t"><div class="panel epx-p">{img_max('BRt9s9DHZu4', 'epx-i')}<div class="epx-t"><span class="olho">{T_('Próximo episódio, 13h de Brasília', 'Next episode, same day as Japan')}</span><h2 id="epx-t"><span data-epnum>{T_('Episódio', 'Episode')} {nxt[0]}</span> {T_('de', 'of')} Dragon&nbsp;Ball&nbsp;Super: Beerus</h2><p class="crow"><a class="cta" href="{r}{sala}">{T_('Entrar na sala do episódio', 'Enter the episode room')}</a><a class="cta ghost" href="#palpite" data-palpite-b hidden>{T_('Dar meu palpite', 'Make my pick')}</a></p></div>{clock}</div><div class="panel epx-d"><h3>{T_('Próximas datas', 'Coming up')}</h3><ul class="evmini">{datas}</ul><a class="more" href="{r}{p['cal']}">{T_('Calendário completo', 'Full calendar')}</a></div></section>'''
+    epx = f'''<section class="epx" aria-labelledby="epx-t"><div class="panel epx-p">{img_max('BRt9s9DHZu4', 'epx-i')}<div class="epx-t"><span class="olho">{T_('Próximo episódio, 13h de Brasília', 'Next episode, 11 a.m. ET and 4 p.m. UK')}</span><h2 id="epx-t"><span data-epnum>{T_('Episódio', 'Episode')} {nxt[0]}</span> {T_('de', 'of')} Dragon&nbsp;Ball&nbsp;Super: Beerus</h2><p class="crow"><a class="cta" href="{r}{sala}">{T_('Entrar na sala do episódio', 'Enter the episode room')}</a><a class="cta ghost" href="#palpite" data-palpite-b hidden>{T_('Dar meu palpite', 'Make my pick')}</a></p></div>{clock}</div><div class="panel epx-d"><h3>{T_('Próximas datas', 'Coming up')}</h3><ul class="evmini">{datas}</ul><a class="more" href="{r}{p['cal']}">{T_('Calendário completo', 'Full calendar')}</a></div></section>'''
     abas = [(T_('Do canal', 'From the channel'), f'<div class="cards four">{"".join(vid_card(v, L) for v in an[:40])}</div>')]
     if SHORTS[L]: abas.append(('Shorts', f'<p class="notice fan">{e(s["shorts_note"])}</p><div class="shorts">{"".join(short_card(v, L) for v in SHORTS[L][:6])}</div>'))
     if fa: abas.append((T_('Histórias de fã', 'Fan stories'), f'<p class="notice fan">{e(s["fan"])}</p><div class="cards four">{"".join(vid_card(v, L) for v in fa[:14])}</div>'))
@@ -1325,7 +1422,9 @@ def build_lang(L):
 <noscript><p>{"Ative o JavaScript para montar seu avatar." if pt else "Turn on JavaScript to build your avatar."}</p></noscript>{ad(L, "wide")}"""
     write(path, page(L, '', path, ("Monte seu avatar" if pt else "Build your avatar"), ("Monte seu avatar de guerreiro com roupas, cabelos, calçados e auras no PRO Dragon Hub." if pt else "Build your fighter avatar with outfits, hairstyles, shoes and auras on PRO Dragon Hub."), body, po['avatar'], None))
 
-    write('assets/avatares.js', 'window.AVATARES=' + json.dumps([dict(k=k, n=n, img=thumb(vid, 'mqdefault'), g=thumb(vid, 'maxresdefault'), pos=POS.get(k, '50% 50%'), d=[dp, de], f=[list(x) for x in facts], u=[P['pt']['char'].format(k), P['en']['char'].format(k)]) for k, n, vid, dp, de, facts in CHARS], ensure_ascii=False) + ';\nwindow.PDH_ORB=' + json.dumps(ORBES(), ensure_ascii=False) + ';')
+    AVJS = 'window.AVATARES=' + json.dumps([dict(k=k, n=n, img=thumb(vid, 'mqdefault'), g=thumb(vid, 'maxresdefault'), pos=POS.get(k, '50% 50%'), d=[dp, de], f=[list(x) for x in facts], u=[P['pt']['char'].format(k), P['en']['char'].format(k)]) for k, n, vid, dp, de, facts in CHARS], ensure_ascii=False) + ';\nwindow.PDH_ORB=' + json.dumps(ORBES(), ensure_ascii=False) + ';'
+    write('assets/avatares.js', avatares(AVJS, IMG_PT))
+    write('assets/avatares-en.js', avatares(AVJS, IMG_EN))
     def ext_g(x):
         k, f_ = x[0], EXTRA_FOTO.get(x[0]); z_ = f_[2].split() if f_ and len(f_) > 2 else None
         return dict(k=k, n=x[1], img=thumb(f_[0], 'mqdefault') if f_ else '', g=thumb(f_[0], 'maxresdefault') if f_ else '', pos=f_[1] if f_ else '50% 50%', z=z_, f=[list(y) for y in x[4]], u=[P['pt']['char'].format(k), P['en']['char'].format(k)])
@@ -1337,7 +1436,7 @@ def build_lang(L):
     for n_, a in enumerate(LESSONS):
         qs = QM.get(a['slug'])
         nxt = LESSONS[n_ + 1] if n_ + 1 < len(LESSONS) else None
-        vid_ = ytid(a, L)
+        vid_ = None if L == 'en' and not a['yt_en'] and not a.get('oficial') else ytid(a, L)
         path = p['qquiz'].format(a['slug']); r = r_of(path); art = p['art'].format(a['slug'])
         GABARITO.extend((art[:-5], k, x[3]) for k, x in enumerate(QM_GABARITO.get(a['slug'], [])))
         data = [dict(q=x[i], o=[o[i] for o in x[2]]) for x in qs]

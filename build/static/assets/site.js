@@ -15,7 +15,7 @@
   document.addEventListener('mouseover', prepara); document.addEventListener('touchstart', prepara, {passive: true});
   // trocar de idioma pede confirmação, nos dois idiomas, porque quem clica pode não ler o da página
   function lingua(a){
-    var en = a.hreflang === 'en', F = document.querySelectorAll('.lang a svg'), d = document.createElement('dialog'); d.className = 'ling'; d.setAttribute('aria-labelledby', 'ling-t');
+    var en = a.hreflang === 'en', F = document.querySelectorAll('.lang a .bd'), d = document.createElement('dialog'); d.className = 'ling'; d.setAttribute('aria-labelledby', 'ling-t');
     d.innerHTML = '<div class="ling-m" aria-hidden="true">' + F[en ? 0 : 1].outerHTML + '<svg class="ling-s" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg>' + F[en ? 1 : 0].outerHTML + '</div><h2 id="ling-t" lang="' + (en ? 'en' : 'pt-BR') + '">' + (en ? 'Switch to English?' : 'Mudar para o português?') + '</h2>' +
       '<p>' + (en ? 'Tem certeza que quer mudar o site para o inglês? As notícias e os vídeos passam a ser os do canal PRO English.' : 'Are you sure you want the site in Portuguese? Stories and videos will come from the Rafa PRO channel.') + '</p>' +
       '<div class="ling-b"><a class="cta" data-sim href="' + a.getAttribute('href') + '" lang="' + (en ? 'en' : 'pt-BR') + '">' + (en ? 'Yes, English' : 'Sim, português') + '</a><button type="button" class="cta ghost">' + (en ? 'Ficar no português' : 'Stay in English') + '</button></div>';

@@ -105,4 +105,22 @@
     new MutationObserver(veste).observe(D.body, {childList: true}); veste(); [600, 1500, 3500, 8000].forEach(function(t){ setTimeout(veste, t); });
     addEventListener('resize', function(){ ['#vlibras-access-wrapper', '#vlibras-app-root'].forEach(function(q){ var e = $(q); if(e) e.style.setProperty('--pdh-b', base() + 'px'); }); });
   }
+
+  // contador de visitas: só soma um na página. Não manda quem é, não segue ninguém e respeita quem pediu para não ser contado
+  (function(){
+    var C = window.PDH || {}, U = window.SUPABASE_URL, K = window.SUPABASE_KEY, h = location.hostname;
+    if(!U || !K || !window.fetch || /^(localhost|127\.|$)/.test(h) && !window.PDH_CONTA || navigator.webdriver && !window.PDH_CONTA || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+    var m = location.pathname.match(/\/(pt|en)\/(.*)$/); if(!m) return;
+    var pg = m[1] + '/' + (m[2].replace(/\.html$/, '').replace(/\/$/, '') || 'index'); if(/(painel|panel|entrar|sign-in)$/.test(pg)) return;
+    var foi = 0, t0 = 0, hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
+    function origem(){ var u = /[?&]utm_source=([\w-]+)/.exec(location.search), d = u ? u[1].toLowerCase() : '';
+      if(!d){ try{ d = document.referrer ? new URL(document.referrer).hostname : ''; }catch(e){} } if(!d || d === h) return 'direto';
+      var L = [['google', /google|bing|duckduckgo|yahoo/], ['youtube', /youtu/], ['discord', /discord/], ['instagram', /instagram/], ['reddit', /reddit/], ['whatsapp', /whatsapp|wa\.me/], ['facebook', /facebook|fb\./], ['tiktok', /tiktok/], ['x', /^(t\.co|x|x\.com|twitter)|twitter/]];
+      for(var i = 0; i < L.length; i++) if(L[i][1].test(d)) return L[i][0]; return 'outros'; }
+    function conta(){ if(foi) return; foi = 1; var nova = false; try{ nova = localStorage.getItem('pdh-dia') !== hoje; if(nova) localStorage.setItem('pdh-dia', hoje); }catch(e){}
+      fetch(U + '/rest/v1/rpc/contar_visita', {method: 'POST', keepalive: true, headers: {apikey: K, 'Content-Type': 'application/json'}, body: JSON.stringify({pagina_: pg.toLowerCase(), nova_: nova, origem_: origem()})}).catch(function(){}); }
+    // conta depois de 2 segundos com a página na tela, assim aba aberta sem querer e robô não entram
+    function vigia(){ clearTimeout(t0); if(!document.hidden) t0 = setTimeout(conta, 2000); }
+    document.addEventListener('visibilitychange', vigia); vigia();
+  })();
 })();

@@ -1644,8 +1644,29 @@ if __name__ == '__main__':
     urls = sorted(os.path.relpath(os.path.join(dp, f), OUT).replace(os.sep, '/') for dp, _, fs in os.walk(OUT) for f in fs
                   if f.endswith('.html') and f not in ('404.html', 'busca.html', 'search.html', 'perfil.html', 'profile.html', 'entrar.html', 'sign-in.html', 'painel.html', 'panel.html') and dp != OUT and 'quiz-relampago' not in dp and 'quick-quiz' not in dp)
     base = DOMAIN or 'https://SEU-DOMINIO.com'
-    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{base}/{u}</loc><lastmod>{TODAY.isoformat()}</lastmod></url>' for u in urls) + '</urlset>')
-    write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
+    # data de verdade: a matéria usa a data dela; as outras páginas só entram com data quando mudam todo dia
+    DT = {}
+    for a_ in ART:
+        for l_ in ('pt', 'en'): DT[P[l_]['art'].format(a_['slug'])] = (a_['date'], a_, l_)
+    def url_(u):
+        d_ = DT.get(u); dt_ = d_[0] if d_ else (TODAY.isoformat() if u in ('pt/index.html', 'en/index.html') else '')
+        im_ = f'<image:image><image:loc>{e(thumb(imgid(d_[1], d_[2]), "maxresdefault"))}</image:loc></image:image>' if d_ else ''
+        return f'<url><loc>{base}/{u}</loc>' + (f'<lastmod>{dt_[:10]}</lastmod>' if dt_ else '') + im_ + '</url>'
+    write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + ''.join(url_(u) for u in urls) + '</urlset>')
+    # mapa de notícias do Google: só vale para matéria dos últimos 2 dias; se não houver nenhuma, ele não é criado
+    rec_ = [(u, *DT[u]) for u in urls if u in DT and DT[u][1]['tipo'] != 'guia' and 0 <= (TODAY - datetime.date.fromisoformat(DT[u][0][:10])).days <= 2]
+    if rec_:
+        write('sitemap-noticias.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' + ''.join(f'<url><loc>{base}/{u}</loc><news:news><news:publication><news:name>PRO Dragon Hub</news:name><news:language>{l_}</news:language></news:publication><news:publication_date>{d_[:10]}</news:publication_date><news:title>{e(a_[l_]["titulo"])}</news:title></news:news></url>' for u, d_, a_, l_ in rec_) + '</urlset>')
+    write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n' + (f'Sitemap: {base}/sitemap-noticias.xml\n' if rec_ else ''))
+    # pergunta do dia em RSS, a mesma da comunidade. O bot do Discord lê e posta depois das 9h de Brasília
+    ag_ = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))); u_ = ag_.date() if ag_.hour >= 9 else ag_.date() - datetime.timedelta(days=1)
+    for l_ in ('pt', 'en'):
+        it_ = []
+        for k_ in range(3):
+            d_ = u_ - datetime.timedelta(days=k_); q_ = PERGUNTAS[(d_ - datetime.date(1970, 1, 1)).days % len(PERGUNTAS)][0 if l_ == 'pt' else 1]
+            lk_ = f'{base}/{P[l_]["community"]}?utm_source=discord&amp;dia={d_.isoformat()}#pergunta'
+            it_.append(f'<item><title>{e(q_)}</title><link>{lk_}</link><guid isPermaLink="false">pergunta-{l_}-{d_.isoformat()}</guid><pubDate>{d_.strftime("%a, %d %b %Y")} 12:00:00 GMT</pubDate><description>{"Responda aqui no canal. No site a resposta vale pontos no ranking." if l_ == "pt" else "Answer here in the channel. On the site your answer earns ranking points."}</description></item>')
+        write(f'pergunta-{l_}.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{"Pergunta do dia" if l_ == "pt" else "Question of the day"}</title><link>{base}/{P[l_]["community"]}</link><description>PRO Dragon Hub</description><language>{"pt-br" if l_ == "pt" else "en"}</language>' + ''.join(it_) + '</channel></rss>')
     # gabarito da trilha para colar no SQL Editor do Supabase
     if GABARITO:
       with open(os.path.join(ROOT, '..', 'privado', 'quiz-gabarito.sql'), 'w', encoding='utf-8') as fh:

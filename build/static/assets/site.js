@@ -68,17 +68,17 @@
   if(tog) tog.addEventListener('click', function(){ var o = nav.classList.toggle('open'); tog.setAttribute('aria-expanded', o); });
 
   // menu Universo: abre no clique, no toque e ao passar o mouse; fecha no Esc ou fora dele
-  var ut = document.querySelector('.uni-t'), up = document.getElementById('uni-p');
-  if(ut && up){
-    var largo = matchMedia('(min-width:841px) and (hover:hover)'), pass = false, uf;
-    var uni = function(o){ up.hidden = !o; ut.setAttribute('aria-expanded', o); if(!o) pass = false; };
+  var largo = matchMedia('(min-width:841px) and (hover:hover)'), UN = [];
+  document.querySelectorAll('.uni').forEach(function(g){
+    var ut = g.querySelector('.uni-t'), up = g.querySelector('.uni-p'), pass = false, uf;
+    var uni = function(o){ if(o) UN.forEach(function(f){ if(f !== uni) f(false); }); clearTimeout(uf); up.hidden = !o; ut.setAttribute('aria-expanded', o); if(!o) pass = false; }; UN.push(uni);
     ut.addEventListener('click', function(){ if(pass){ pass = false; return; } uni(up.hidden); });
-    ut.parentNode.addEventListener('mouseenter', function(){ clearTimeout(uf); if(largo.matches && up.hidden){ uni(true); pass = true; } });
-    ut.parentNode.addEventListener('mouseleave', function(){ if(largo.matches) uf = setTimeout(function(){ uni(false); }, 220); });
-    document.addEventListener('click', function(e){ if(!up.hidden && !e.target.closest('.uni')) uni(false); });
+    g.addEventListener('mouseenter', function(){ clearTimeout(uf); if(largo.matches && up.hidden){ uni(true); pass = true; } });
+    g.addEventListener('mouseleave', function(){ if(largo.matches) uf = setTimeout(function(){ uni(false); }, 200); });
+    document.addEventListener('click', function(e){ if(!up.hidden && !g.contains(e.target)) uni(false); });
     document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !up.hidden){ uni(false); ut.focus(); } });
-    ut.parentNode.addEventListener('focusout', function(e){ if(largo.matches && e.relatedTarget && !e.relatedTarget.closest('.uni')) uni(false); });
-  }
+    g.addEventListener('focusout', function(e){ if(largo.matches && e.relatedTarget && !g.contains(e.relatedTarget)) uni(false); });
+  });
 
   // contagem regressiva
   document.querySelectorAll('[data-countdown]').forEach(function(el){

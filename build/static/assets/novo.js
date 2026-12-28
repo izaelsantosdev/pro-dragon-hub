@@ -18,6 +18,28 @@
     addEventListener('resize', function(){ poe(on); }); if(D.fonts) D.fonts.ready.then(function(){ poe(on); });
   } else try{ sessionStorage.removeItem('pdh-aba'); }catch(_){}
 
+  /* v64: páginas longas em abas. Sem script, tudo aparece em sequência como antes */
+  (function(){
+    var nav = $('.inst.atalhos'), main = D.getElementById('conteudo'); if(!nav || !main) return;
+    var L = $$('a[href^="#"]', nav).map(function(a){ return {a: a, id: a.getAttribute('href').slice(1), el: D.getElementById(a.getAttribute('href').slice(1))}; }).filter(function(x){ return x.el; }); if(L.length < 2) return;
+    var topo = [].slice.call(main.children), i0 = topo.indexOf(nav), G = [], atual = [L[0]];
+    if(i0 < 0) return;
+    topo.slice(i0 + 1).forEach(function(c){ var d = L.filter(function(x){ return c === x.el || c.contains(x.el); }); if(d.length) atual = d; G.push([c, atual]); });
+    nav.classList.add('abas'); main.classList.add('em-abas');
+    function dono(h){ if(!h) return null; var x = L.filter(function(y){ return y.id === h; })[0]; if(x) return x; var el = D.getElementById(h); if(!el) return null; x = L.filter(function(y){ return y.el.contains(el); })[0]; if(x) return x; var g = G.filter(function(q){ return q[0].contains(el); })[0]; return g && g[1] ? g[1][0] : null; }
+    function abre(x, rola){
+      G.forEach(function(g){ g[0].classList.toggle('aba-off', !(g[1] && g[1].indexOf(x) >= 0)); if(g[1] && g[1].length > 1) g[1].forEach(function(y){ if(y.el !== g[0]) y.el.classList.toggle('aba-off', y !== x); }); });
+      L.forEach(function(y){ if(y === x) y.a.setAttribute('aria-current', 'true'); else y.a.removeAttribute('aria-current'); });
+      nav.scrollTo({left: x.a.offsetLeft - nav.clientWidth / 2 + x.a.offsetWidth / 2, behavior: 'auto'});
+      if(rola){ var t = nav.getBoundingClientRect().top + scrollY - 92; if(scrollY > t) scrollTo({top: t, behavior: 'auto'}); }
+      dispatchEvent(new Event('resize'));
+    }
+    var pega = function(){ var h = ''; try{ h = decodeURIComponent(location.hash.slice(1)); }catch(_){} return dono(h); };
+    nav.addEventListener('click', function(e){ var a = e.target.closest('a'), x = a && L.filter(function(y){ return y.a === a; })[0]; if(!x) return; e.preventDefault(); e.stopPropagation(); history.replaceState(null, '', '#' + x.id); abre(x, true); });
+    addEventListener('hashchange', function(){ var x = pega(); if(x) abre(x, true); });
+    D.addEventListener('click', function(e){ var a = e.target.closest('a[href^="#"]'); if(!a || nav.contains(a)) return; var x = dono(a.getAttribute('href').slice(1)); if(x) abre(x); }, true);
+    abre(pega() || L[0]);
+  })();
   // menu de baixo, no celular
   var mb = $('[data-menu]'), mn = $('.topo .mainnav');
   function menu(o){ if(!mb) return; mn.classList.toggle('open', o); mb.setAttribute('aria-expanded', o); H.style.overflow = o ? 'hidden' : ''; }
@@ -57,6 +79,7 @@
   }
   if(cp){ if(H.classList.contains('abre-capa')){ if(calmo() || cn.saveData || /2g|3g/.test(cn.effectiveType || '')) H.classList.remove('abre-capa'); else abertura(); } }
   // o mural só corre enquanto a capa está na tela
+  var fd = $('.fd'); if(fd && 'IntersectionObserver' in window) new IntersectionObserver(function(l){ fd.classList.toggle('para', !l[l.length - 1].isIntersecting); }).observe(fd);
   if(cp && 'IntersectionObserver' in window) new IntersectionObserver(function(l){ cp.classList.toggle('para', !l[l.length - 1].isIntersecting); }).observe(cp);
 
   // texto vivo: nos títulos as letras sobem perto do mouse; em menu e botões passa uma onda. As letras só existem durante o movimento

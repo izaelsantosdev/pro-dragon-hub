@@ -22,7 +22,7 @@ window.SUPABASE_KEY = 'sb_publishable_2es80JQ4-o56IzmUOXghwA_CEiVBi93';
 // Login com Google: troque para true depois de ligar o Google em Authentication > Sign In / Providers no Supabase.
 window.SUPABASE_GOOGLE = true;
 // Login com Discord: troque para true depois de ligar o Discord no mesmo lugar do Supabase.
-window.SUPABASE_DISCORD = false;
+window.SUPABASE_DISCORD = true;
 
 // NÃO SOU ROBÔ (Cloudflare Turnstile, grátis). Primeiro cole aqui a "Site Key" e publique o site.
 // Só depois ligue a proteção no Supabase (Authentication > Attack Protection), com a "Secret Key" colada lá, nunca aqui.

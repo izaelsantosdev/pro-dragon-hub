@@ -2779,3 +2779,37 @@ html:is(.a11y-motion,.a11y-nm) :is(.tg-i img,.tgh-c>.il){animation:none}@media(p
 .tg-k li{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:start;padding:16px 14px}
 }
 .jchar .pav4.full{margin-bottom:-2px}
+
+/* loja com um objeto 3D por categoria */
+.shoptile.com3d{padding:14px 20px 22px;gap:5px;background:radial-gradient(80% 60% at 50% 26%,#ffffff14,transparent),linear-gradient(180deg,#191d2b,#0f121b);border-radius:26px;align-content:start}
+.shoptile.com3d img{justify-self:center;width:min(168px,82%);height:auto;margin:0 0 6px;transition:transform .3s}
+.shoptile.com3d:hover img{transform:translateY(-5px)}
+.shoptile.com3d em{align-self:end}
+/* plataformas: o nome fica embaixo da base, sem cobrir */
+.plg img{width:min(176px,88%);top:12px}.plg a{min-height:296px;background:linear-gradient(180deg,transparent 60%,#0c0f18 84%),radial-gradient(90% 60% at 50% 40%,color-mix(in srgb,var(--c) 34%,transparent),transparent),#10131c}
+/* respiros e colunas */
+.panel.sit{margin-bottom:36px}
+.fside{align-items:start}
+.pq-c{height:486px}
+@media(max-width:900px){.plg a{min-height:240px}.plg img{width:136px}}
+@media(min-width:600px) and (max-width:1023px){
+footer .foot{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fside .fme{height:auto}
+.wikigrid.wk .wikitile.arte,.wikigrid.wk .wikitile.arte:nth-child(n+5){grid-column:span 6!important}
+.wikigrid.wk .wikitile.arte:last-child:nth-child(odd){grid-column:span 12!important}
+}
+@media(min-width:600px) and (max-width:900px){
+.plg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;overflow:visible;margin-inline:0;padding:0}
+.plg a{flex:none;min-height:218px;padding:12px 6px 16px}.plg img{width:min(124px,92%);top:10px}.plg b{font-size:17px;text-align:center}
+}
+@media(max-width:599px){
+.shopgrid{grid-template-columns:1fr}
+.shoptile.com3d{grid-template-columns:104px minmax(0,1fr);column-gap:16px;padding:14px 18px 14px 10px;align-content:center;align-items:center}
+.shoptile.com3d img{grid-row:1/4;width:104px;margin:0}
+}
+@media(max-width:1023px){.pq-c{height:366px}}
+@media(min-width:600px) and (max-width:1023px){.authside.palq ul{grid-template-columns:repeat(4,minmax(0,1fr));grid-column:1/-1}.authside.palq{grid-column:1/-1}}
+@media(max-width:480px){.eqs li{padding-block:12px}.eqf{margin-block:0}.eqx b{font-size:17px}.eqn b{font-size:21px}.eqx{min-width:0}}
+/* título nasce branco: a cor só corre quando a pessoa passa o mouse */
+@media(hover:hover) and (forced-colors:none){html:not(.a11y-hc) :is(.post:not(:hover) h3 a,.row:not(:hover) h3 a,.nlin:not(:hover) h3 a,.nmed:not(:hover) h3 a,.slide h3 a:not(:hover),.fpost h3 a:not(:hover),.wikitile:not(:hover) b,.rosto:not(:hover) b,.entry:not(:hover) b,.evmini li:not(:hover) b,.foot a:not(:hover),.sagas li:not(:hover) b,.more:not(:hover)){transition:none}}
+.jstop .jchar .pav4.full{translate:0 -11px;scale:.9;transform-origin:50% 98%}

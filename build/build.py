@@ -496,6 +496,10 @@ def art_card(a, L, r, wide=False):
     tk = 't-' + TKC[a['tipo']]
     return f'''<article class="post{' wide' if wide else ''}"><div class="thumb">{img_sd(i)}</div><div class="copy"><div class="tagrow"><span class="tag {tk}">{e(s['tipo'][a['tipo']])}</span><span>{e(a['serie'])}</span></div><h3><a href="{r}{P[L]['art'].format(a['slug'])}">{e(a[L]['titulo'])}</a></h3><small><span>{fdate(a['date'], L)}</span><span>{readmin(a, L)} {s['min']}</span></small></div></article>'''
 
+# objeto 3D de cada categoria da loja, escolhido pela busca
+def loja3d(q, r):
+    q = q.lower(); k = next((v for ks, v in ((('artbook', 'manga', 'mangá'), 'manga'), (('blu-ray',), 'disco'), (('camiseta', 'shirt', 'hoodie'), 'camiseta'), (('poster',), 'poster'), (('chaveiro', 'keychain', 'pelucia', 'plush'), 'chaveiro'), (('card game',), 'pergunta'), (('esferas do', 'replica'), 'estojo'), (('banpresto', 'estatua'), 'colecionaveis'), (('figure', 'figuarts', 'funko', 'figura'), 'figura')) if any(x in q for x in ks)), 'jogos')
+    return f'<img src="{r}assets/av/ic-{k}.webp" alt="" loading="lazy" width="320" height="320">'
 SECSHOP = {
  'manga': [('Mangá Dragon Ball Super', 'Dragon Ball Super manga', 'Volumes do mangá de Toyotarou', 'Toyotarou\'s manga volumes', 'dragon ball super manga'),
            ('Dragon Ball clássico', 'Classic Dragon Ball manga', 'Edições do mangá de Toriyama', 'Toriyama\'s original manga', 'dragon ball manga toriyama'),
@@ -516,7 +520,7 @@ SECSHOP = {
 }
 def shop_strip(L, key, r):
     base = 'https://www.amazon.com.br/s?k=' if L == 'pt' else 'https://www.amazon.com/s?k='
-    tiles = ''.join(f'<a class="shoptile aff" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, q in SECSHOP[key])
+    tiles = ''.join(f'<a class="shoptile aff com3d" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener">{loja3d(q, r)}<b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, q in SECSHOP[key])
     note = 'Links de afiliado da Amazon: o portal pode ganhar uma comissão, sem custo extra para você.' if L == 'pt' else 'Amazon affiliate links: the site may earn a commission at no extra cost to you.'
     return f'<section style="margin-top:38px">{sectitle(("Colecionáveis" if L == "pt" else "Collectibles"), (("Ver a loja" if L == "pt" else "See the shop"), r + P[L]["shop"]))}<p class="count">{e(note)}</p><div class="shopgrid">{tiles}</div></section>'
 
@@ -527,7 +531,7 @@ def char_shop(L, k, n, r):
              ('Funko Pop', 'Funko Pop', f'A versão Funko de {n}', f'The Funko version of {n}', f'funko pop {q} dragon ball'),
              ('Camisetas e moletons', 'T-shirts and hoodies', f'Roupas com estampa de {n}', f'Apparel featuring {n}', (f'camiseta {q} dragon ball' if L == 'pt' else f'{q} dragon ball t-shirt')),
              ('Chaveiros, cards e pôsteres', 'Keychains, cards and posters', f'Lembranças menores de {n}', f'Smaller {n} keepsakes', f'{q} dragon ball chaveiro' if L == 'pt' else f'{q} dragon ball keychain')]
-    tiles = ''.join(f'<a class="shoptile aff" href="{base}{qq.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, qq in items)
+    tiles = ''.join(f'<a class="shoptile aff com3d" href="{base}{qq.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener">{loja3d(qq, r)}<b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for tp, te, dp, de, qq in items)
     note = 'Links de afiliado da Amazon: o portal pode ganhar uma comissão, sem custo extra para você.' if L == 'pt' else 'Amazon affiliate links: the site may earn a commission at no extra cost to you.'
     return f'<section style="margin-top:38px" id="colecionaveis">{sectitle((f"Colecionáveis de {n}" if L == "pt" else f"{n} collectibles"), (("Ver a loja" if L == "pt" else "See the shop"), r + P[L]["shop"]))}<p class="count">{e(note)}</p><div class="shopgrid">{tiles}</div></section>'
 
@@ -1322,7 +1326,7 @@ def build_lang(L):
     path = p['shop']; r = r_of(path)
     base = 'https://www.amazon.com.br/s?k=' if L == 'pt' else 'https://www.amazon.com/s?k='
     SHOPCAT = ['fig', 'fig', 'ler', 'jogo', 'roupa', 'jogo', 'casa', 'casa']
-    tiles = ''.join(f'<a class="shoptile aff" data-cat="{SHOPCAT[i_]}" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener"><b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for i_, (tp, te, dp, de, q) in enumerate(SHOP))
+    tiles = ''.join(f'<a class="shoptile aff com3d" data-cat="{SHOPCAT[i_]}" href="{base}{q.replace(" ", "+")}" target="_blank" rel="sponsored nofollow noopener">{loja3d(q, r)}<b>{e(tp if L == "pt" else te)}</b><small>{e(dp if L == "pt" else de)}</small><em>{"Ver ofertas" if L == "pt" else "See deals"}</em></a>' for i_, (tp, te, dp, de, q) in enumerate(SHOP))
     intro = 'Figuras, mangás, jogos e presentes de Dragon Ball para a sua coleção.' if L == 'pt' else 'Dragon Ball figures, manga, games and gifts for your collection.'
     disc = 'Links de afiliado: o PRO Dragon Hub pode ganhar uma comissão quando você compra, sem custo extra para você.' if L == 'pt' else 'Affiliate links: PRO Dragon Hub may earn a commission when you buy, at no extra cost to you.'
     pt = L == 'pt'

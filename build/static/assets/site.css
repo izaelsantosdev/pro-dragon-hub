@@ -2686,3 +2686,26 @@ html:is(.a11y-motion,.a11y-nm) :is(.tg-i img,.tgh-c>.il){animation:none}@media(p
 .topo .uni-p a:hover img{transform:translateY(-4px)}
 @media(min-width:841px){.topo .navlinks{position:relative}.topo .navlinks .uni{position:static}.topo .uni-p a{min-height:158px;padding:8px 8px 14px}}
 @media(max-width:840px){.topo .navlinks .uni-p a{align-items:center;text-align:center;min-height:132px;padding:6px 8px 13px}.topo .uni-p img{width:96px}}
+
+/* celular: imagem das notícias inteira em 16:9, sem corte e sem zoom, com o texto embaixo */
+@media(max-width:840px){
+.rows>.row:first-child:not([hidden]),.rows>.row:is(:nth-child(2),:nth-child(3)):not([hidden]){display:block;min-height:0;aspect-ratio:auto}
+.rows>.row:first-child>img,.rows>.row:is(:nth-child(2),:nth-child(3))>img{position:static;width:100%;height:auto;aspect-ratio:16/9;margin:0;border-radius:0}
+.rows>.row:first-child .copy,.rows>.row:is(:nth-child(2),:nth-child(3)) .copy{position:static;padding:14px 18px 18px;background:none}
+.rows>.row:first-child h3{font-size:23px;line-height:1.16}
+.rows>.row:is(:nth-child(2),:nth-child(3)) h3{font-size:20px}
+.row{grid-template-columns:142px minmax(0,1fr);align-items:start}
+.row>img{width:130px;height:auto;min-height:0;aspect-ratio:16/9;margin:14px 0 14px 12px;border-radius:12px}
+.row .copy{padding:12px 14px 14px;justify-content:flex-start}
+.nmed{display:block;aspect-ratio:auto}
+.nmed::before{display:none}
+.nmed>img{position:static;height:auto;aspect-ratio:16/9}
+.nmed>div{padding:14px 18px 18px}
+.nmed:hover>img{transform:none}
+.k-home .slide.on .art,.k-home .slide.saindo .art,.k-home .slide.on:nth-child(even) .art,.k-home .slide.saindo:nth-child(even) .art{animation:none;transform:none}
+.rows>.row:not(:nth-child(-n+3)) .tagrow{gap:4px 9px;font-size:13px}
+.rows>.row:not(:nth-child(-n+3)) .tagrow>span:nth-child(2){display:none}
+.rows>.row:not(:nth-child(-n+3)) .tagrow .tag{padding:4px 9px;font-size:12px}
+.k-home .feature.slider{align-items:start}
+}
+@media(max-width:760px){.ad.casa{padding-top:16px}.ad.casa small{position:static;grid-column:1/-1;grid-row:1;justify-self:end}}

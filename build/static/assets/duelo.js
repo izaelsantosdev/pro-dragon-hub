@@ -17,7 +17,7 @@
   ];
   // a força de cada golpe do bot, por nível (só para quem treina sem conta)
   var FORCA = [38, 48, 58, 67, 75, 82, 88], VAR = [30, 28, 25, 22, 18, 15, 11];
-  var ED = null, ABA = 'bot', SEL = -1, ALVO = null, LK = 'pdh-duelo';
+  var ED = null, ABA = 'vivo', SEL = -1, ALVO = null, LK = 'pdh-duelo';
   function local(n){ try{ if(n !== undefined) localStorage.setItem(LK, n); return +localStorage.getItem(LK) || 0; }catch(_){ return 0; } }
   function figura(cfg, muda){ var c = {}; for(var k in cfg) c[k] = cfg[k]; c.v = 6; for(k in muda || {}) c[k] = muda[k]; c.fundo = ''; return A.svg(c, {big: true, vivo: !!muda}); }
   function pessoa(p){ var f = C.faixa(p); return {n: p.apelido, cor: f.cor, au: Math.min(6, f.i), html: f.fig, p: p}; }
@@ -82,15 +82,135 @@
       igual({titulo: T('Duelo de equipe', 'Team duel'), ele: q, contra: r.contra, fim: function(g){ return termina(r.id)(g).then(function(){ return {titulo: soma(g) + T(' de energia para a equipe', ' energy for your team'), texto: T('As 5 melhores lutas do dia contam. Se a sua equipe vencer, você ganha 10 pontos amanhã.', 'The 5 best fights of the day count. If your team wins, you get 10 points tomorrow.'), botoes: []}; }); }}); });
   }
 
-  // ---------- a seção na Arena ----------
   var EL = null;
+  // ---------- ao vivo: quem está na arena, achar rival, chamar amigo e revanche ----------
+  // A lista de quem está aqui e as mensagens da luta passam pelo canal ao vivo do Supabase. Nada disso fica gravado; só o resultado, quando os dois têm conta.
+  var VV = {ch: null, st: 'olha', L: [], de: 0, sala: null, pn: null, on: false, erro: false, msg: '', calou: {}, pede: null}, LOT = 6;
+  var RID = function(n){ var a = 'abcdefghjkmnpqrstuvwxyz23456789', s = ''; for(var i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+  var ABA_ID = RID(6);
+  function convidado(){ var k = 'pdh-visita', v = null; try{ v = sessionStorage.getItem(k); if(!v) sessionStorage.setItem(k, v = RID(8)); }catch(_){ v = VV.vis = VV.vis || RID(8); } return v; }
+  function meuVV(){
+    var p = C.prof(), l = eu(), v; if(p) return {id: p.id, n: String(p.apelido).slice(0, 24), c: l.cor, a: enxuta(cfgDe(l)), g: 0};
+    v = convidado(); var s = 0; for(var i = 0; i < v.length; i++) s = (s * 31 + v.charCodeAt(i)) % 9000; return {id: 'v-' + v, n: T('Visitante ', 'Guest ') + (1000 + s), c: '#ffb81c', a: enxuta(A.clean(A.seed(v))), g: 1};
+  }
+  function enxuta(c){ var o = {}; for(var k in c) if(c[k] !== '' && c[k] !== null && typeof c[k] !== 'object' && k !== 'fundo') o[k] = c[k]; return o; }
+  // tudo o que vem de fora é conferido antes de aparecer na tela
+  function limpaVV(x){
+    if(!x || typeof x !== 'object' || !/^(v-[a-z0-9]{4,12}|[0-9a-f-]{8,36}|u\d+)$/.test(x.id)) return null; var a = {}, b = x.a && typeof x.a === 'object' ? x.a : {}, n = 0; for(var k in b) if(n < 40 && /^[a-zA-Z_]{1,14}$/.test(k) && (typeof b[k] === 'number' || /^[#a-zA-Z0-9_-]{0,16}$/.test(b[k]))){ a[k] = b[k]; n++; }
+    return {id: x.id, n: String(x.n || '?').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e<>]/g, '').trim().slice(0, 24) || '?', c: /^#[0-9a-f]{6}$/i.test(x.c) ? x.c : '#8fc7ff', a: a.sexo ? A.clean(a) : A.clean(A.seed(x.id)), g: x.g ? 1 : 0, s: /^(olha|procura|par|luta)$/.test(x.s) ? x.s : 'olha', t: +x.t || 0, p: typeof x.p === 'string' ? x.p : '', r: /^[a-z0-9]{6,24}$/.test(x.r) ? x.r : ''};
+  }
+  function lutVV(x){ return {n: x.n, cor: x.c, au: 2, a: x.a}; }
+  function eMeu(x){ return x.id === VV.eu.id; }
+  function mostraEu(){ if(VV.ch && VV.on){ var m = Object.assign({}, VV.eu, {s: VV.st, t: VV.de, p: VV.par || '', r: VV.st === 'par' || VV.st === 'luta' ? VV.sala || '' : ''}); VV.ch.track(m); } }
+  function estado(s){ if(VV.st === s) return; VV.st = s; if(s === 'procura') VV.de = Date.now(); mostraEu(); pintaVV(); }
+
+  function ligaVV(){
+    if(VV.ch || !C.sb() || !C.sb().channel) return; VV.eu = meuVV(); VV.erro = false; var ch = VV.ch = C.sb().channel('arena-vivo', {config: {presence: {key: VV.eu.id + '.' + ABA_ID}, broadcast: {self: false}}});
+    ch.on('presence', {event: 'sync'}, function(){ var s = ch.presenceState(), M = {}, k; for(k in s) (s[k] || []).forEach(function(x){ var y = limpaVV(x), o = {olha: 0, par: 1, procura: 2, luta: 3}; if(y && (!M[y.id] || o[y.s] > o[M[y.id].s])) M[y.id] = y; }); VV.L = Object.keys(M).map(function(k){ return M[k]; }); casaVV(); pintaVV(); });
+    ch.on('broadcast', {event: 'conv'}, function(m){ var x = m.payload || {}, d = limpaVV(x.de); if(x.para === VV.eu.id && d && /^[a-z0-9]{6,24}$/.test(x.sala)) chamado(d, x.sala); });
+    ch.on('broadcast', {event: 'nao'}, function(m){ var x = m.payload || {}; if(x.para === VV.eu.id && VV.pn && x.sala === VV.sala && VV.pn.espera){ largaSala(); VV.msg = T('Agora não deu. Tente outra pessoa ou procure um rival.', 'Not this time. Try someone else or look for a rival.'); pintaVV(); } });
+    ch.subscribe(function(s){ if(s === 'SUBSCRIBED'){ VV.on = true; VV.erro = false; mostraEu(); pintaVV(); } else if(s === 'CHANNEL_ERROR' || s === 'TIMED_OUT'){ VV.on = false; VV.erro = true; pintaVV(); } else if(s === 'CLOSED') VV.on = false; });
+  }
+  function religa(){ var c = VV.ch; VV.ch = null; VV.on = false; if(c) C.sb().removeChannel(c); ligaVV(); pintaVV(); }
+
+  // quem procura é ordenado pela hora de chegada e forma par com o vizinho: os dois lados chegam à mesma conta sozinhos
+  function casaVV(){
+    if(VV.st !== 'procura' || VV.pn) return; var me = VV.eu.id, ele = VV.L.filter(function(x){ return x.p === me && (x.s === 'par' || x.s === 'luta') && x.r; })[0]; if(ele && !(VV.falhou === ele.r)) return abreSala(ele.r, false, ele, true);
+    if(VV.L.filter(function(x){ return x.s === 'luta'; }).length / 2 >= LOT) return; var Q = VV.L.filter(function(x){ return x.s === 'procura' && !(VV.calou[x.id] > Date.now()); }).sort(function(a, b){ return a.t - b.t || (a.id < b.id ? -1 : 1); }), i = Q.map(function(x){ return x.id; }).indexOf(me), par = Q[i ^ 1]; if(i < 0 || !par) return;
+    var a = i % 2 ? par : Q[i], b = i % 2 ? Q[i] : par, h = 5381, s = a.id + a.t + b.id + b.t; for(var j = 0; j < s.length; j++) h = (h * 33 + s.charCodeAt(j)) >>> 0; abreSala('q' + h.toString(36) + (a.t % 46656).toString(36).padStart(3, '0'), !(i % 2), par, true);
+  }
+  function abreSala(sala, dono, ele, auto, espera){ // o canal só dos dois
+    largaSala(true); VV.sala = sala; VV.par = ele ? ele.id : ''; VV.msg = ''; var pn = VV.pn = {dono: dono, ele: ele && !auto ? null : null, auto: auto, espera: espera || 0, n: 0, f: null, rev: 0, quer: 0, foi: 0, chama: ele || null}, ch = pn.ch = C.sb().channel('luta-' + sala, {config: {broadcast: {self: false}}});
+    pn.manda = function(o){ ch.send({type: 'broadcast', event: 'j', payload: o}); }; var oi = function(r){ pn.manda({k: 'oi', eu: VV.eu, r: r ? 1 : 0, d: dono ? 1 : 0}); };
+    ch.on('broadcast', {event: 'j'}, function(m){ var x = m.payload; if(!x || VV.pn !== pn) return;
+      if(x.k === 'oi'){ var y = limpaVV(x.eu); if(!y || y.id === VV.eu.id || !!x.d === dono) return; if(pn.ele && pn.ele.id !== y.id) return pn.manda({k: 'cheia', para: y.id}); if(!x.r) oi(true); if(!pn.ele){ pn.ele = y; VV.par = y.id; clearTimeout(pn.to); clearInterval(pn.rep); setTimeout(function(){ if(VV.pn === pn) comecaVV(); }, 350); } return; }
+      if(x.k === 'cheia'){ if(x.para === VV.eu.id){ largaSala(); VV.msg = T('Essa sala já está com dois lutadores.', 'That room already has two fighters.'); pintaVV(); } return; }
+      if(x.k === 'rev'){ pn.rev = 1; if(pn.quer) comecaVV(); else { var b = $('.dl-fim .crow [data-i="0"]'); if(b) b.textContent = T('Aceitar a revanche', 'Accept the rematch'); pintaVV(); } return; }
+      if(x.k === 'sai' && !pn.lutando){ pn.foi = 1; var z = $('.dl-fim .crow [data-i="0"]'); if(z){ z.disabled = true; z.textContent = pn.ele ? pn.ele.n + T(' já saiu', ' has left') : ''; } if(pn.quer){ largaSala(); VV.msg = T('O rival já saiu. Procure outro.', 'Your rival has left. Look for another one.'); pintaVV(); } return; }
+      if(pn.f) pn.f(x); });
+    ch.subscribe(function(s){ if(VV.pn !== pn) return; pn.on = s === 'SUBSCRIBED'; if(pn.on && !pn.ele){ oi(); clearInterval(pn.rep); pn.rep = setInterval(function(){ if(VV.pn === pn && !pn.ele) oi(); else clearInterval(pn.rep); }, 1500); } });
+    if(!pn.livre) pn.to = setTimeout(function(){ if(VV.pn !== pn || pn.ele) return; if(espera === 'link') return; VV.falhou = sala; largaSala(); if(auto){ VV.st = 'olha'; estado('procura'); } else { VV.msg = T('Ninguém respondeu. Tente outra pessoa ou procure um rival.', 'No answer. Try someone else or look for a rival.'); pintaVV(); } }, auto ? 8000 : 26000);
+    estado('par'); mostraEu(); pintaVV();
+  }
+  function largaSala(quieto){ var pn = VV.pn; if(!pn) return; VV.pn = null; VV.sala = null; VV.par = ''; clearTimeout(pn.to); clearInterval(pn.rep); if(pn.ele) pn.manda({k: 'sai'}); setTimeout(function(){ try{ C.sb().removeChannel(pn.ch); }catch(_){} }, 400); if(!quieto) estado('olha'); }
+  function comecaVV(){
+    var pn = VV.pn, ele = pn.ele, n = ++pn.n; pn.rev = pn.quer = 0; pn.lutando = true; fechaConv(); estado('luta'); document.title = TIT; var h = 0, s = VV.sala + n; for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 9973;
+    motor().then(function(){
+      if(VV.pn !== pn) return; if(!window.PDHPalco || !window.PDHPalco.tem()){ largaSala(); return D.aviso(T('Este aparelho não consegue abrir a luta ao vivo. O duelo contra o bot funciona.', 'This device cannot open live fights. Bot duels still work.'), true); }
+      var sala = VV.sala + (n > 1 ? '-' + n : ''), R = {host: pn.dono, manda: pn.manda, ouve: function(f){ pn.f = f; }, sai: function(){ pn.manda({k: 'sai'}); pn.foi = 1; }, viva: function(){ return pn.on !== false && navigator.onLine !== false; }};
+      window.PDHBatalha.lutar({titulo: T('Luta ao vivo contra ', 'Live fight against ') + ele.n, eu: lutVV(VV.eu), ele: lutVV(ele), palco: h % 8 + 1, vale: true, liberado: 9, rede: R,
+        faltou: function(){ D.aviso(esc(ele.n) + T(' saiu antes de a luta começar.', ' left before the fight started.'), true); if(pn.auto) setTimeout(procuraVV, 300); },
+        volta: function(){ pn.lutando = false; setTimeout(function(){ if(VV.pn === pn && !pn.quer) largaSala(); pintaVV(); recarrega(); }, 0); },
+        fim: function(g, v, wo){ pn.lutando = false; if(v < 0 && wo === true){ registra(sala, ele, -1, 1); return Promise.resolve({texto: ''}); }
+          return registra(sala, ele, wo === 'eu' ? null : v, v > 0 ? 4 : 1).then(function(r){ var dois = !VV.eu.g && !ele.g, no = esc(ele.n);
+            return {titulo: wo === 'eu' ? T('Luta interrompida', 'Fight interrupted') : wo ? T('Vitória por abandono', 'Win by forfeit') : '', pontos: r.pontos || 0,
+              texto: wo === 'eu' ? T('A sua conexão caiu no meio da luta. Ela não conta para ninguém.', 'Your connection dropped mid fight. It does not count for anyone.') : wo ? no + T(' saiu antes do fim.', ' left before the end.') : v > 0 ? T('Você venceu ', 'You beat ') + no + T(' ao vivo.', ' live.') + (VIVO && !dois ? ' ' + (VV.eu.g ? T('Entre na sua conta para as vitórias ao vivo valerem pontos.', 'Sign in so your live wins earn points.') : T('Contra visitante a luta não vale pontos.', 'Fights against guests do not earn points.')) : VIVO && !r.pontos && r.fechou ? ' ' + T('Essa não somou pontos: valem cinco vitórias por dia, duas contra a mesma pessoa.', 'This one earned no points: five wins a day count, two against the same person.') : '') : v < 0 ? no + T(' levou essa. Peça a revanche.', ' took this one. Ask for a rematch.') : T('Ninguém levou essa. Resolva na revanche.', 'Nobody took this one. Settle it in a rematch.'),
+              botoes: (pn.foi || wo ? [] : [[pn.rev ? T('Aceitar a revanche', 'Accept the rematch') : T('Revanche', 'Rematch'), function(){ if(VV.pn !== pn) return; pn.quer = 1; pn.manda({k: 'rev'}); if(pn.rev) comecaVV(); else { ABA = 'vivo'; estado('par'); desenha(); clearTimeout(pn.to); pn.to = setTimeout(function(){ if(VV.pn === pn && pn.quer){ largaSala(); VV.msg = T('A revanche não veio. Procure outro rival.', 'The rematch did not happen. Look for another rival.'); pintaVV(); } }, 25000); } }]]).concat([[T('Procurar outro rival', 'Find another rival'), function(){ largaSala(); setTimeout(procuraVV, 60); }]])}; }); }
+      }, {corpo: corpo, cfg: cfgDe, erro: erro, calmo: calmo, lenta: lenta});
+    }, function(e){ largaSala(); erro(e); });
+  }
+  // os dois lados contam o resultado e o banco só fecha quando eles batem
+  function registra(sala, ele, v, vezes){ if(v === null || !VIVO || VV.eu.g || ele.g) return Promise.resolve({}); return D.rpc('luta_vivo', {sala_: sala, rival_: ele.id, v_: v}).then(function(r){ r = r || {}; if(r.fechou || vezes <= 1) return r; return new Promise(function(ok){ setTimeout(ok, 1300); }).then(function(){ return registra(sala, ele, v, vezes - 1); }); }, function(){ return {}; }); }
+  var VIVO = null, TIT = document.title;
+  function painelVV(){ if(!C.sb()) return Promise.resolve(); return D.rpc('painel_vivo').then(function(r){ VIVO = r && r.ok ? r : null; }, function(){ VIVO = null; }).then(pintaVV); }
+
+  function procuraVV(){ if(!VV.ch) ligaVV(); ABA = 'vivo'; if(VV.pn) largaSala(true); VV.msg = ''; VV.st = 'olha'; VV.falhou = null; estado('procura'); desenha(); casaVV(); motor().catch(function(){}); }
+  function chamaVV(id){ var x = VV.L.filter(function(y){ return y.id === id; })[0]; if(!x || !VV.on) return; var s = 'c' + RID(9); abreSala(s, true, x, false, 'gente'); VV.pn.espera = 'gente'; VV.ch.send({type: 'broadcast', event: 'conv', payload: {para: id, de: VV.eu, sala: s}}); motor().catch(function(){}); }
+  function salaVV(){ var s = 'l' + RID(7); abreSala(s, true, null, false, 'link'); motor().catch(function(){}); copiaVV(); }
+  function linkVV(){ return location.origin + location.pathname + '?sala=' + VV.sala + '#duelo'; }
+  function copiaVV(){ var t = linkVV(), ok = function(){ D.aviso(T('Link copiado. Mande para o seu amigo.', 'Link copied. Send it to your friend.')); }; try{ navigator.clipboard.writeText(t).then(ok, function(){}); }catch(_){} }
+  function mandaVV(){ var t = linkVV(), f = T('Vem lutar comigo ao vivo na Arena do PRO Dragon Hub: ', 'Come fight me live in the PRO Dragon Hub Arena: '); if(navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({title: 'PRO Dragon Hub', text: f, url: t}).catch(function(){}); else window.open('https://wa.me/?text=' + encodeURIComponent(f + t), '_blank', 'noopener'); }
+
+  // alguém chamou você: aparece por cima de tudo, até no meio de uma luta com o bot
+  function chamado(d, sala){
+    var nao = function(){ if(VV.ch) VV.ch.send({type: 'broadcast', event: 'nao', payload: {para: d.id, sala: sala}}); }; if(VV.st === 'luta' || VV.st === 'par' || VV.conv || VV.calou[d.id] > Date.now()) return nao();
+    var b = document.createElement('div'); b.className = 'vv-conv'; b.setAttribute('role', 'alertdialog'); b.setAttribute('aria-label', T('Convite para lutar', 'Fight invitation')); b.innerHTML = '<span class="vv-r" aria-hidden="true">' + figura(d.a) + '</span><p><b>' + esc(d.n) + '</b> ' + T('chamou você para lutar ao vivo', 'is calling you to a live fight') + '</p><button type="button" class="cta" data-ac>' + T('Lutar', 'Fight') + '</button><button type="button" class="cta ghost" data-na>' + T('Agora não', 'Not now') + '</button>';
+    (document.querySelector('dialog[open]') || document.body).appendChild(b); VV.conv = b; titulo(T('Chamaram você para lutar!', 'Someone called you to fight!')); b.to = setTimeout(function(){ fechaConv(); nao(); }, 20000);
+    b.addEventListener('click', function(e){ e.stopPropagation(); var t = e.target.closest('button'); if(!t) return; fechaConv(); if('ac' in t.dataset){ ABA = 'vivo'; abreSala(sala, false, d, false, 'gente'); desenha(); } else { VV.calou[d.id] = Date.now() + 9e4; nao(); } });
+  }
+  function fechaConv(){ if(VV.conv){ clearTimeout(VV.conv.to); VV.conv.remove(); VV.conv = null; } document.title = TIT; }
+  function titulo(t){ if(document.hidden) document.title = t; }
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) document.title = TIT; });
+
+  // Hora da Arena: um horário combinado todo dia, para ter gente de sobra ao mesmo tempo
+  function hora(){ var n = new Date(), m = (n.getUTCHours() * 60 + n.getUTCMinutes() - 180 + 1440) % 1440, f = 1200, on = m >= f && m < f + 60, d = new Date(n.getTime() + ((f - m + 1440) % 1440) * 6e4), l = function(x){ return x.toLocaleTimeString(PT ? 'pt-BR' : 'en-US', {hour: 'numeric', minute: '2-digit'}).replace(':00', PT ? 'h' : ''); }; return {on: on, as: l(d), fim: l(new Date(n.getTime() + (f + 60 - m) * 6e4)), falta: (f - m + 1440) % 1440}; }
+  function faltaTxt(m){ var h = Math.floor(m / 60); return (h ? h + ' h ' : '') + (m % 60) + ' min'; }
+
+  function telaVivo(){ return '<div class="vv" id="vv">' + dentroVV() + '</div>'; }
+  function dentroVV(){
+    if(!VV.eu) VV.eu = meuVV(); var L = VV.L, n = Math.max(L.length, VV.on ? 1 : 0), lu = L.filter(function(x){ return x.s === 'luta'; }).length, me = VV.eu, h = hora(), pn = VV.pn, alvo = pn && (pn.ele || pn.chama), st = VV.st, cheia = lu / 2 >= LOT, outros = L.filter(function(x){ return !eMeu(x); }).sort(function(a, b){ var o = {procura: 0, olha: 1, par: 2, luta: 3}; return o[a.s] - o[b.s] || (a.n < b.n ? -1 : 1); });
+    var tit, sub, bt; if(VV.erro){ tit = T('A arena ao vivo não respondeu', 'The live arena did not answer'); sub = T('Pode ser a sua internet. Tente de novo.', 'It may be your connection. Try again.'); bt = '<button type="button" class="cta" data-k="vvr" data-vv="religa">' + T('Tentar de novo', 'Try again') + '</button>'; }
+    else if(pn && pn.quer){ tit = T('Esperando ', 'Waiting for ') + esc(pn.ele.n); sub = T('A revanche começa assim que ele aceitar.', 'The rematch starts as soon as they accept.'); bt = '<button type="button" class="cta ghost" data-k="vvc" data-vv="cancela">' + T('Desistir da revanche', 'Drop the rematch') + '</button>'; }
+    else if(pn && pn.espera === 'link'){ tit = T('Sua sala está aberta', 'Your room is open'); sub = T('Mande o link. A luta começa quando a pessoa entrar.', 'Send the link. The fight starts when they join.'); bt = '<input class="vv-lk" readonly aria-label="' + T('Link da sala', 'Room link') + '" value="' + esc(linkVV()) + '"><button type="button" class="cta" data-k="vvm" data-vv="manda">' + T('Mandar para um amigo', 'Send to a friend') + '</button><button type="button" class="cta ghost" data-k="vvl" data-vv="copia">' + T('Copiar link', 'Copy link') + '</button><button type="button" class="cta ghost" data-k="vvc" data-vv="cancela">' + T('Fechar a sala', 'Close the room') + '</button>'; }
+    else if(pn && pn.espera === 'entra'){ tit = T('Entrando na sala', 'Joining the room'); sub = T('Procurando quem mandou o link.', 'Looking for whoever sent the link.'); bt = '<button type="button" class="cta ghost" data-k="vvc" data-vv="cancela">' + T('Cancelar', 'Cancel') + '</button>'; }
+    else if(pn && !pn.auto && !pn.ele && alvo){ tit = T('Chamando ', 'Calling ') + esc(alvo.n); sub = T('A pessoa tem 20 segundos para aceitar.', 'They have 20 seconds to accept.'); bt = '<button type="button" class="cta ghost" data-k="vvc" data-vv="cancela">' + T('Cancelar', 'Cancel') + '</button>'; }
+    else if(pn){ tit = T('Rival encontrado', 'Rival found'); sub = alvo ? esc(alvo.n) : ''; bt = ''; }
+    else if(st === 'procura'){ tit = cheia ? T('A arena está cheia', 'The arena is full') : T('Procurando rival', 'Looking for a rival'); sub = cheia ? T('Você entra assim que uma luta acabar.', 'You are in as soon as a fight ends.') : T('Treine com o bot enquanto espera. A luta ao vivo abre sozinha.', 'Train with a bot while you wait. The live fight opens by itself.'); bt = '<button type="button" class="cta" data-k="vvb" data-vv="bot">' + T('Treinar com o bot', 'Train with a bot') + '</button><button type="button" class="cta ghost" data-k="vvc" data-vv="cancela">' + T('Parar de procurar', 'Stop looking') + '</button>'; }
+    else { tit = T('Lute ao vivo', 'Fight live'); sub = T('Você contra outra pessoa, ao mesmo tempo, sem turno.', 'You against someone else, at the same time, no turns.'); bt = '<button type="button" class="cta" data-k="vvp" data-vv="procura"' + (VV.on ? '' : ' disabled') + '>' + T('Procurar rival', 'Find a rival') + '</button><button type="button" class="cta ghost" data-k="vvs" data-vv="sala"' + (VV.on ? '' : ' disabled') + '>' + T('Chamar um amigo', 'Call a friend') + '</button>'; }
+    var S = VIVO && VIVO.semana || [], pts = VIVO ? '<p class="vv-pt">' + (h.on ? T('Cada vitória vale ', 'Each win is worth ') + '<b>30' + T(' pontos', ' points') + '</b>' + T(' até ', ' until ') + h.fim : T('Cada vitória vale ', 'Each win is worth ') + '<b>15' + T(' pontos', ' points') + '</b>' + T(', até 5 por dia', ', up to 5 a day')) + '.</p>' : '';
+    return '<div class="vv-palco ' + st + (pn ? ' par' : '') + '"><img src="' + ROOT + 'assets/luta/c1.webp?v=' + P.v + '" alt="" loading="lazy" decoding="async"><p class="vv-on"><i></i><b>' + n + '</b> ' + (n === 1 ? T('na arena agora', 'in the arena now') : T('na arena agora', 'in the arena now')) + (lu ? '<span>' + Math.max(1, Math.round(lu / 2)) + (lu > 2 ? T(' lutas acontecendo', ' fights going on') : T(' luta acontecendo', ' fight going on')) + '</span>' : '') + '</p>' +
+      '<div class="vv-ring"><span class="vv-f a">' + figura(me.a) + '<b>' + esc(me.n) + '</b></span><span class="vv-x" aria-hidden="true">VS</span><span class="vv-f b' + (alvo ? '' : ' vazio') + '">' + (alvo ? figura(alvo.a) : figura({sexo: 'M', pele: 'p2', cabelo: 'h16', rosto: 'r0', roupa: 't0', calca: 'c0'})) + '<b>' + (alvo ? esc(alvo.n) : st === 'procura' ? T('procurando', 'searching') : T('seu rival', 'your rival')) + '</b></span></div>' +
+      '<div class="vv-ac"><h3>' + tit + '</h3><p role="status">' + (VV.msg && !pn && st === 'olha' ? VV.msg : sub) + '</p><p class="crow">' + bt + '</p></div></div>' +
+      '<div class="vv-lado"><div class="vv-hora' + (h.on ? ' on' : '') + '"><h4>' + T('Hora da Arena', 'Arena Hour') + '</h4><p>' + (h.on ? T('É agora, até ', 'It is on, until ') + h.fim + '.' : T('Todo dia às ', 'Every day at ') + h.as + T(', com todo mundo junto. Faltam ', ', everyone together. Starts in ') + faltaTxt(h.falta) + '.') + '</p>' + pts + '</div>' +
+      '<div class="vv-gente"><h4>' + T('Quem está aqui', 'Who is here') + '</h4>' + (outros.length ? '<ul>' + outros.slice(0, 8).map(function(x){ return '<li><span class="vv-r" aria-hidden="true">' + rostoVV(x) + '</span><span class="vv-n"><b>' + esc(x.n) + '</b><i class="' + x.s + '">' + {olha: T('Na arena', 'In the arena'), procura: T('Procurando rival', 'Looking for a rival'), par: T('Entrando na luta', 'Joining a fight'), luta: T('Lutando', 'Fighting')}[x.s] + '</i></span>' + (x.s === 'olha' || x.s === 'procura' ? '<button type="button" class="cta" data-k="c' + x.id + '" data-vvq="' + x.id + '"' + (pn ? ' disabled' : '') + '>' + T('Chamar', 'Call') + '</button>' : '') + '</li>'; }).join('') + '</ul>' + (outros.length > 8 ? '<p class="anota">' + T('E mais ', 'And ') + (outros.length - 8) + T('.', ' more.') + '</p>' : '') : '<p>' + T('Só você por enquanto. Mande o link da sala para um amigo e comecem a movimentar a arena.', 'Just you for now. Send a room link to a friend and get the arena moving.') + '</p>') + '</div>' +
+      (S.length ? '<div class="vv-sem"><h4>' + T('Mais vitórias ao vivo na semana', 'Most live wins this week') + '</h4><ol>' + S.map(function(x, i){ return '<li><b>' + (i + 1) + '</b>' + C.avatar(x.quem, 'sm') + '<a href="' + C.perfil(x.quem.id) + '">' + esc(x.quem.apelido) + '</a><span>' + x.vitorias + '</span></li>'; }).join('') + '</ol></div>' : '') + '</div>';
+  }
+  function rostoVV(x){ return A.svg(Object.assign({}, x.a, {v: 6, fundo: ''}), {bust: true}); }
+  var fila_ = 0, HT = '';
+  function pintaVV(){ clearTimeout(fila_); fila_ = setTimeout(function(){ var b = $('.dl-abas [data-aba=vivo] .vv-n0', EL || document), n = VV.L.length; if(b){ b.textContent = n; b.hidden = n < 2; } var el = $('#vv'); if(!el) return; var t = dentroVV(); if(t === HT && el.firstChild) return; HT = t; var k = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.k : null; el.innerHTML = t; if(k){ var f = $('[data-k="' + k + '"]', el) || $('.vv-ac .cta', el); if(f) f.focus({preventScroll: true}); } }, 40); }
+  setInterval(function(){ if(!document.hidden && ABA === 'vivo') pintaVV(); }, 30000);
+  function cliqueVV(s){ if(s.vvq) return chamaVV(s.vvq); ({procura: procuraVV, sala: salaVV, copia: copiaVV, manda: mandaVV, religa: religa, bot: function(){ ABA = 'bot'; desenha(); contraBot(Math.max(0, SEL)); }, cancela: function(){ if(VV.pn) largaSala(); else estado('olha'); }}[s.vv] || function(){})(); }
+  function chegaLink(){ var m = /[?&]sala=([a-z0-9]{6,24})(&|$)/.exec(location.search); if(!m) return false; try{ history.replaceState(null, '', location.pathname + '#duelo'); }catch(_){} ABA = 'vivo'; abreSala(m[1], false, null, false, 'entra'); motor().catch(function(){}); return true; }
+  window.addEventListener('pagehide', function(){ if(VV.pn && VV.pn.ele) VV.pn.manda({k: 'sai'}); });
+
+  // ---------- a seção na Arena ----------
   function recarrega(){ return (C.sb() ? D.rpc('painel_duelo').then(function(r){ ED = r || {sem: true}; }, function(){ ED = {sem: true}; }) : Promise.resolve(ED = {sem: true})).then(function(){ if(C.prof() && ED.sem) ED.nivel = local(); if(!C.prof()) ED.nivel = local(); desenha(); if(C.prof()) C.atualiza(); }); }
   function desenha(){
     if(!EL) return; var foco = document.activeElement && EL.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-    var N = (ED.recebidos || []).length, AB = [['bot', '<span class="dl-gg">' + T('Contra o bot', 'Against bots') + '</span><span class="dl-pp" aria-hidden="true">' + T('Bot', 'Bots') + '</span>'], ['gente', '<span class="dl-gg">' + T('Contra a galera', 'Against fans') + '</span><span class="dl-pp" aria-hidden="true">' + T('Galera', 'Fans') + '</span>' + (N ? ' <span class="dl-n">' + N + '</span>' : '')], ['equipe', '<span class="dl-gg">' + T('Duelo em equipe', 'Team duel') + '</span><span class="dl-pp" aria-hidden="true">' + T('Equipe', 'Team') + '</span>']]; if(ED.sem) AB = AB.slice(0, 1), ABA = 'bot';
+    var N = (ED.recebidos || []).length, AB = [['vivo', T('Ao vivo', 'Live') + '<span class="vv-n0" hidden></span>'], ['bot', '<span class="dl-gg">' + T('Contra o bot', 'Against bots') + '</span><span class="dl-pp" aria-hidden="true">' + T('Bot', 'Bots') + '</span>'], ['gente', '<span class="dl-gg">' + T('Contra a galera', 'Against fans') + '</span><span class="dl-pp" aria-hidden="true">' + T('Galera', 'Fans') + '</span>' + (N ? ' <span class="dl-n">' + N + '</span>' : '')], ['equipe', '<span class="dl-gg">' + T('Duelo em equipe', 'Team duel') + '</span><span class="dl-pp" aria-hidden="true">' + T('Equipe', 'Team') + '</span>']]; if(!C.sb() || !C.sb().channel) AB = AB.slice(1); if(ED.sem) AB = AB.filter(function(a){ return a[0] === 'vivo' || a[0] === 'bot'; }); if(!AB.some(function(a){ return a[0] === ABA; })) ABA = AB[0][0];
     EL.innerHTML = (AB.length > 1 ? '<div class="ctabs dl-abas" role="tablist" aria-label="' + T('Tipo de duelo', 'Duel type') + '">' + AB.map(function(a){ return '<button type="button" role="tab" id="dl-' + a[0] + '" data-k="aba-' + a[0] + '" data-aba="' + a[0] + '" aria-controls="dl-p" aria-selected="' + (ABA === a[0]) + '"' + (ABA === a[0] ? '' : ' tabindex="-1"') + '>' + a[1] + '</button>'; }).join('') + '</div>' : '') +
-      '<div class="panel dl-panel" id="dl-p"' + (AB.length > 1 ? ' role="tabpanel" aria-labelledby="dl-' + ABA + '"' : '') + '>' + (ABA === 'bot' ? telaBot() : ABA === 'gente' ? telaGente() : telaEquipe()) + '</div>';
-    if(foco){ var f = $('[data-k="' + foco + '"]', EL); if(f) f.focus({preventScroll: true}); }
+      '<div class="panel dl-panel" id="dl-p"' + (AB.length > 1 ? ' role="tabpanel" aria-labelledby="dl-' + ABA + '"' : '') + '>' + (ABA === 'vivo' ? telaVivo() : ABA === 'bot' ? telaBot() : ABA === 'gente' ? telaGente() : telaEquipe()) + '</div>';
+    if(foco){ var f = $('[data-k="' + foco + '"]', EL); if(f) f.focus({preventScroll: true}); } HT = ''; pintaVV();
   }
   function telaBot(){
     var nv = Math.min(7, ED.nivel || 0); if(SEL < 0 || SEL > nv || SEL > 6) SEL = Math.min(6, nv); var b = BOTS[SEL];
@@ -126,7 +246,7 @@
     if(EL === el) return desenha(); EL = el;
     el.addEventListener('click', function(e){
       var b = e.target.closest('button'); if(!b) return; var s = b.dataset;
-      if(s.aba){ ABA = s.aba; desenha(); } else if(s.b !== undefined){ SEL = +s.b; desenha(); } else if('lutar' in s) contraBot(SEL); else if('sorteia' in s) sorteia(); else if('desafia' in s) desafia(ALVO); else if(s.resp) responde(+s.resp);
+      if(s.vv || s.vvq) cliqueVV(s); else if(s.aba){ ABA = s.aba; desenha(); } else if(s.b !== undefined){ SEL = +s.b; desenha(); } else if('lutar' in s) contraBot(SEL); else if('sorteia' in s) sorteia(); else if('desafia' in s) desafia(ALVO); else if(s.resp) responde(+s.resp);
       else if(s.rec){ b.disabled = true; D.rpc('recusar_duelo', {id_: +s.rec}).then(recarrega, erro); } else if('equipe' in s) porEquipe(); else if('entra' in s) D.precisa(); else if(s.quem){ var p = ($('.dl-res', EL).L || []).filter(function(x){ return x.id === s.quem; })[0]; if(p) desafia(p); }
     });
     el.addEventListener('input', function(e){ if(e.target.id === 'dl-q') procura(e.target.value); });
@@ -134,6 +254,7 @@
     el.addEventListener('keydown', function(e){ if(e.target.getAttribute('role') !== 'tab' || !/^Arrow(Left|Right)$/.test(e.key)) return; var L = $$('[role=tab]', el), i = L.indexOf(e.target), n = L[(i + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]; ABA = n.dataset.aba; desenha(); $('[data-aba=' + ABA + ']', el).focus(); });
     var m = /^#duelo=([0-9a-f-]{8,36}|u\d)$/.exec(location.hash);
     recarrega().then(function(){
+      ligaVV(); painelVV(); if(chegaLink()){ desenha(); var sc = el.closest('section'); if(sc) sc.scrollIntoView(); return; }
       if(ED.sem) return; if((ED.recebidos || []).length && /^#duelo/.test(location.hash)){ ABA = 'gente'; desenha(); }
       if(m && C.sb()) C.sb().from('profiles').select('id,apelido,avatar,avatar_cfg,pontos,apoiador,admin,itens,equipe').eq('id', m[1]).maybeSingle().then(function(r){ if(!r.data || (C.prof() && C.prof().id === r.data.id)) return; ALVO = r.data; ABA = 'gente'; desenha(); var s = el.closest('section'); if(s) s.scrollIntoView(); });
     });

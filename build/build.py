@@ -283,6 +283,7 @@ def mural(key, r, cls=''):
     im = [f'<i><img loading="lazy" src="{r + "assets/pers/" + x + "-m.webp" if x in MURO_P else thumb(x, "mqdefault")}" alt="" width="320" height="180"></i>' for x in L_]
     return f'<div class="mfd{cls}" aria-hidden="true"><div class="muro"><div>' + ''.join('<span class="col">' + ''.join(im[c::6]) * 3 + '</span>' for c in range(6)) + '</div></div></div>'
 
+IC3 = dict(news='noticias', videos='videos', anime='anime', manga='manga', games='jogos', theories='teorias', chars='personagens', sagas='sagas', wiki='enciclopedia', guides='guias', shop='colecionaveis', arena='batalha', quiz='quem', avatar='avatar', ranking='torneio', start='mapa')
 # menu Universo: página, vídeo da miniatura e a linha de apoio
 UNIVERSO = [('chars', 'Klso8yrGq1w', ('Fichas e formas', 'Profiles and forms')), ('sagas', 'tgI2Dl66kUA', ('Marque o que já viu', 'Track what you watched')), ('wiki', 'vpCEEwyZ5bo', ('Esferas, deuses e técnicas', 'Dragon Balls, gods, moves')),
             ('guides', '2BJ_rGBrWXs', ('Por onde começar', 'Where to start')), ('shop', 'pA8-urgh1UA', ('Figuras e a sua estante', 'Figures and your shelf'))]
@@ -301,7 +302,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
     na = []
     for g_, (t_, l_) in enumerate(GR):
         cols = 3 if len(l_) == 6 else len(l_); aq_ = path in [p[k_] for k_, *_ in l_] or key in [k_ for k_, *_ in l_]
-        ti_ = ''.join(f'<a href="{r}{p[k_]}"{" aria-current=page" if path == p[k_] else ""}><img loading="lazy" src="{thumb(v_, "mqdefault")}" alt="" width="320" height="180"><b>{e(n_)}</b></a>' for k_, v_, n_ in l_)
+        ti_ = ''.join(f'<a href="{r}{p[k_]}"{" aria-current=page" if path == p[k_] else ""}><img loading="lazy" src="{r}assets/av/ic-{IC3[k_]}.webp" alt="" width="320" height="320"><b>{e(n_)}</b></a>' for k_, v_, n_ in l_)
         na.append(f'<div class="uni"><button type="button" class="uni-t{" on" if aq_ else ""}" aria-expanded="false" aria-controls="uni-p{g_}">{e(t_)}</button><div class="uni-p" id="uni-p{g_}" data-t="{e(t_)}" style="--c:{cols}" hidden>{ti_}</div></div>')
     gm_ = f'<button type="button" class="gvm" data-guiado>{t2_("Guia desta página", "Guide to this page")}</button>' if path in [p[k_] for k_ in ("home", "quiz", "arena", "community", "news", "ranking", "avatar", "profile")] else ''
     na.append(f'<a class="trn" href="{r}{p["trail"]}"{" aria-current=page" if key == "trail" else ""}><img src="{r}assets/av/esfera4.webp" alt="" width="28" height="28">{t2_("Trilha", "Path")}</a>')

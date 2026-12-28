@@ -167,4 +167,22 @@
     try{ var g = JSON.parse(localStorage.getItem(K)); if(g && g.length === L.length) L.forEach(function(i, n){ i.checked = !!g[n]; }); }catch(_){}
     r.addEventListener('change', function(){ conta(); try{ localStorage.setItem(K, JSON.stringify(L.map(function(i){ return i.checked ? 1 : 0; }))); }catch(_){} }); conta();
   })();
+  /* v69: conteúdo livre por dia para quem não tem conta. Lista, vídeos, capa e páginas do site ficam sempre abertas */
+  (function(){
+    var N = window.LIVRE_POR_DIA, m = /\/(pt|en)\/([\w-]+)\/([\w-]+)\.html$/.exec(location.pathname), main = D.getElementById('conteudo'); if(!N || !m || !main || /^(autor|author)$/.test(m[2])) return;
+    var pt = m[1] === 'pt', P = window.PDH || {}, R = P.root || '', K = 'pdh-livre', hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'}), v;
+    function conta(){ try{ for(var i = 0; i < localStorage.length; i++) if(/^sb-.*-auth-token$/.test(localStorage.key(i))) return true; }catch(_){ return true; } return false; }
+    if(conta()) return; try{ v = JSON.parse(localStorage.getItem(K)); }catch(_){} if(!v || v.d !== hoje) v = {d: hoje, l: []}; var id = m[1] + '/' + m[2] + '/' + m[3], ja = v.l.indexOf(id) >= 0;
+    var ent = R + P.login + '?volta=' + encodeURIComponent(location.pathname);
+    if(ja || v.l.length < N){
+      if(!ja){ v.l.push(id); try{ localStorage.setItem(K, JSON.stringify(v)); }catch(_){} }
+      var n = v.l.indexOf(id) + 1; if(ja || n < 2) return;
+      setTimeout(function(){ var b = D.createElement('div'); b.className = 'livre69'; b.setAttribute('role', 'status'); b.innerHTML = '<span>' + (n >= N ? (pt ? 'Este é o seu último conteúdo livre de hoje.' : 'This is your last free read today.') : (pt ? 'Conteúdo livre ' + n + ' de ' + N + ' hoje.' : 'Free read ' + n + ' of ' + N + ' today.')) + '</span><a href="' + ent + '">' + (pt ? 'Criar conta grátis' : 'Create a free account') + '</a><button type="button" aria-label="' + (pt ? 'Fechar' : 'Close') + '">×</button>'; b.querySelector('button').addEventListener('click', function(){ b.remove(); }); D.body.appendChild(b); setTimeout(function(){ b.remove(); }, 14000); }, 2500);
+      return;
+    }
+    main.classList.add('trava'); main.setAttribute('inert', '');
+    var g = window.SUPABASE_GOOGLE, dc = window.SUPABASE_DISCORD, s = D.createElement('section'), es = function(k, t){ return '<li><img src="' + R + 'assets/av/esfera' + k + '.webp" alt="">' + t + '</li>'; }; s.className = 'muro69'; s.setAttribute('aria-labelledby', 'mu-t');
+    s.innerHTML = '<div><h2 id="mu-t">' + (pt ? 'Continue lendo com a sua conta' : 'Keep reading with your account') + '</h2><p>' + (pt ? 'Você já viu ' + N + ' conteúdos livres hoje. A conta é grátis, leva um minuto e abre o site inteiro.' : 'You have used your ' + N + ' free reads today. An account is free, takes a minute and opens the whole site.') + '</p><ul>' + es(1, pt ? 'Matérias, personagens e guias sem limite' : 'Unlimited stories, characters and guides') + es(4, pt ? 'Guerreiro próprio, duelos e ranking' : 'Your own fighter, duels and ranking') + es(7, pt ? 'Pontos, cápsulas e prêmios todo dia' : 'Points, capsules and prizes every day') + '</ul><div class="crow"><a class="cta" href="' + ent + '">' + (pt ? 'Criar conta grátis' : 'Create a free account') + '</a><a class="cta ghost" href="' + ent + '">' + (pt ? 'Já tenho conta' : 'I have an account') + '</a></div><small>' + (g && dc ? (pt ? 'Dá para entrar com Google ou Discord. ' : 'You can sign in with Google or Discord. ') : '') + (pt ? 'Prefere esperar? Amanhã tem mais ' + N + ' livres.' : 'Rather wait? You get ' + N + ' more tomorrow.') + '</small></div><img src="' + R + 'assets/av/ab-personagens.webp" alt="" width="600" height="558">';
+    main.insertAdjacentElement('afterend', s);
+  })();
 })();

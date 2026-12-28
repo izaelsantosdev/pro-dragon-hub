@@ -30,7 +30,7 @@ TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).d
 e = html.escape
 EQUIPE = json.load(open(os.path.join(ROOT, 'data', 'equipe.json'), encoding='utf-8'))['pessoas']
 DISCORD = 'https://discord.gg/Ts6YqhWeEM'  # convite do servidor, não expira
-VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js', 'avatar.js', 'comunidade.js', 'arena.js', 'admin.js', 'admin.css', 'bonecos.json', 'supabase.js', 'duelo.js', 'duelo.css', 'batalha.js', 'batalha.css', 'social.js', 'social.css', 'relogio.js', 'relogio.css', 'fas.js', 'fas.css'))).hexdigest()[:8]
+VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js', 'avatar.js', 'comunidade.js', 'arena.js', 'admin.js', 'admin.css', 'bonecos.json', 'supabase.js', 'duelo.js', 'duelo.css', 'batalha.js', 'batalha.css', 'social.js', 'social.css', 'relogio.js', 'relogio.css', 'fas.js', 'fas.css', 'boas.js', 'boas.css', 'novo.js'))).hexdigest()[:8]
 POSTS = json.load(open(os.path.join(ROOT, 'data', 'posts.json'), encoding='utf-8'))
 try: GV = json.load(open(os.path.join(ROOT, 'google.json'), encoding='utf-8'))
 except Exception: GV = {}
@@ -381,7 +381,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <script src="{r}assets/config.js"></script>
 <script src="{r}assets/site.js" defer></script>
 <script src="{r}assets/novo.js" defer></script>
-<script>window.PDH={{v:"{VER}",root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",community:"{p['community']}",avatar:"{p['avatar']}",start:"{p['start']}",arena:"{p['arena']}",quiz:"{p['quiz']}",login:"{p['login']}",painel:"{p['painel']}",dc:"{DISCORD}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
+<script>window.PDH={{v:"{VER}",root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",community:"{p['community']}",avatar:"{p['avatar']}",start:"{p['start']}",arena:"{p['arena']}",quiz:"{p['quiz']}",login:"{p['login']}",shop:"{p['shop']}",ads:"{p['ads']}",painel:"{p['painel']}",dc:"{DISCORD}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
 <script src="{r}assets/avatares.js" defer></script>
 <script src="{r}assets/avatar.js" defer></script>
 <script src="{r}assets/comunidade.js" defer></script>
@@ -597,7 +597,7 @@ def md(text, L):
         out.append(f'<h2>{e(x)}</h2>' if kind == 'h' else f'<p>{e(x)}</p>')
         if kind == 'p':
             np_ += 1
-            if np_ == 2 and total_p >= 4: out.append(ad(L, 'wide'))
+            if np_ in (2, 5, 8) and total_p >= np_ + 2: out.append(ad(L, 'wide'))
     return ''.join(out)
 
 CARD_RX = re.compile(r'<article class="(?:post|row)[^"]*"[^>]*>.*?</article>', re.S)
@@ -648,9 +648,11 @@ def GUIA_BLOCO(L, r, p, sempre=False):
           (T_('Crie a sua conta', 'Create your account'), T_('É de graça e leva um minuto. Ela guarda os seus pontos e prêmios.', 'It is free and takes a minute. It keeps your points and prizes.'), T_('Criar conta grátis', 'Create a free account'), p['login'], 'noticias', '#ffd23f'),
           (T_('Passe a fase 1 do quiz', 'Clear quiz stage 1'), T_('Acertou 7 de 10, abriu a cápsula do dia.', 'Get 7 of 10 right and open the daily capsule.'), T_('Ver as fases', 'See the stages'), p['quiz'] + '#trilha', 'quiz', '#ffb020'),
           (T_('Entre numa equipe', 'Join a team'), T_('Saiyajins, Namekuseijins, Deuses ou Androides: cada ponto seu ajuda.', 'Saiyans, Namekians, Gods or Androids: every point you earn helps.'), T_('Conhecer as equipes', 'Meet the teams'), p['arena'] + '#equipes', 'arena', '#a45cff')]
-    li = ''.join(f'<li class="gc{"" if i_ else " on"}" style="--c:{c_}"><img src="{r}assets/av/ab-{g_}.webp" alt="" width="600" height="558" loading="lazy"><button type="button" class="gc-b" aria-expanded="{"false" if i_ else "true"}"><span class="gc-n">{i_ + 1}</span><b>{t_}</b></button><div class="gc-x"><h3>{t_}</h3><p>{x_}</p><a class="cta" href="{r}{u_}">{b_}</a></div></li>' for i_, (t_, x_, b_, u_, g_, c_) in enumerate(P4))
+    BR = [T_('Sem conta, na hora', 'No account needed'), T_('Leva um minuto', 'Takes a minute'), T_('Até 60 pontos', 'Up to 60 points'), T_('Vale para o mês todo', 'Counts all month')]
+    CT = [T_('Guerreiro', 'Fighter'), T_('Conta', 'Account'), T_('Quiz', 'Quiz'), T_('Equipe', 'Team')]
+    li = ''.join(f'<li class="ms-c{"" if i_ else " on"}" style="--c:{c_}"><button type="button" class="ms-b" aria-expanded="{"false" if i_ else "true"}"><i><img src="{r}assets/av/esfera{i_ + 1}.webp" alt="" width="58" height="58" loading="lazy"></i><span><span class="vh">{T_("Passo", "Step")} {i_ + 1}: </span>{CT[i_]}</span></button><div class="ms-x"><img class="ms-i" src="{r}assets/av/ab-{g_}.webp" alt="" width="600" height="558" loading="lazy"><div class="ms-t"><span class="ms-g">{BR[i_]}</span><h3>{t_}</h3><p>{x_}</p><a class="cta" href="{r}{u_}">{b_}</a></div></div></li>' for i_, (t_, x_, b_, u_, g_, c_) in enumerate(P4))
     pe = '' if sempre else f'<p class="gui-f">{T_("Quer ver tudo o que tem no site?", "Want to see everything on the site?")} <a href="{r}{p["start"]}">{T_("Abrir o guia completo", "Open the full guide")}</a></p>'
-    return f'<section class="gui vis" id="comece" data-a-inicio data-visita{" data-sempre" if sempre else ""}><div class="gui-h"><div><h2>{T_("Primeira vez aqui? Comece assim", "First time here? Start like this")}</h2><p>{T_("Quatro passos e você já está jogando, com guerreiro próprio e tudo.", "Four steps and you are playing, with your own fighter and all.")}</p></div></div><ol class="gui-l">{li}</ol>{pe}</section>' + ('' if sempre else GV)
+    return f'<section class="gui vis" id="comece" data-a-inicio data-visita{" data-sempre" if sempre else ""}><div class="ms" style="--mc:{P4[0][5]};--pg:0%"><div class="ms-f" aria-hidden="true"></div><div class="ms-h"><div><h2>{T_("Comece por aqui", "Start here")}</h2><p>{T_("Quatro passos para começar a sua saga.", "Four steps to begin your saga.")}</p></div></div><ol class="ms-l">{li}</ol></div>{pe}</section>' + ('' if sempre else GV)
 # ---- v67: guia do site, com passo a passo ilustrado, primeiros passos, rotina de pontos e dúvidas ----
 TOUR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'tour.json'), encoding='utf-8'))
 # textos do guia: (chave, cor, nome curto, título, frase, 3 pontos na ordem dos números da foto, dica, botão, página)
@@ -724,7 +726,7 @@ def GUIA_PAGINA(L, r, p):
          ('ranking', '#ffd23f', T_('Mostrar quem você é', 'Show who you are'), T_('Monte o guerreiro, junte peças e exiba a sua coleção.', 'Build your fighter, collect pieces and show your shelf.'), [(T_('Monte seu avatar', 'Build your avatar'), p['avatar']), (T_('Meu perfil', 'My profile'), p['profile']), (N['shop'], p['shop'])])]
     q = ''.join(f'<li style="--c:{c_}"><img src="{r}assets/av/ab-{g_}.webp" alt="" width="600" height="558" loading="lazy"><div><h3>{t_}</h3><p>{x_}</p></div><nav aria-label="{e(t_)}">' + ''.join(f'<a href="{u_ if u_.startswith("http") else r + u_}"{" target=_blank rel=noopener" if u_.startswith("http") else ""}>{e(n_)}</a>' for n_, u_ in l_) + '</nav></li>' for g_, c_, t_, x_, l_ in Q)
     F = [(T_('Preciso pagar alguma coisa?', 'Do I have to pay for anything?'), T_('Não. A conta, os jogos e a comunidade são de graça. Assinantes do canal ganham alguns itens a mais, mas isso é opcional.', 'No. The account, the games and the community are free. Channel members get a few extra items, but that is optional.')),
-         (T_('Dá para ler tudo sem conta?', 'Can I read everything without an account?'), T_('Dá. Você só precisa entrar para comentar, juntar pontos e guardar o seu guerreiro.', 'Yes. You only sign in to comment, earn points and keep your fighter.')),
+         (T_('Dá para ler tudo sem conta?', 'Can I read everything without an account?'), T_('Sem conta você abre 3 matérias ou fichas por dia, e a capa, os vídeos e a comunidade ficam sempre abertos. Com a conta grátis, o site inteiro fica sem limite.', 'Without an account you open 3 stories or profiles a day, while the home page, videos and community stay open. With a free account the whole site has no limit.')),
          (T_('Como eu ganho pontos?', 'How do I earn points?'), T_('Jogando, comentando, postando e participando todo dia. ', 'By playing, commenting, posting and joining in every day. ') + f'<a href="{r}{p["ranking"]}#como">{T_("Veja a lista completa", "See the full list")}</a>.'),
          (T_('O que é a trilha de sete dias?', 'What is the seven day path?'), T_('Cada dia em que você passa uma fase conta para a sua sequência. No sétimo dia seguido a cápsula é dourada, com 100 pontos e uma peça de avatar.', 'Every day you clear a stage counts towards your streak. On the seventh day in a row the capsule is golden, with 100 points and an avatar piece.')),
          (T_('E se eu escolher a equipe errada?', 'What if I pick the wrong team?'), T_('Sem problema, dá para trocar no mês seguinte.', 'No problem, you can switch the following month.')),

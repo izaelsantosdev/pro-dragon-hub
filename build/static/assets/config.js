@@ -3,6 +3,16 @@
 // e salve. Os espaços "Publicidade" do site viram anúncios sozinhos.
 window.ADSENSE_CLIENT = '';   // exemplo: 'ca-pub-1234567890123456'
 
+// Blocos de anúncio criados no AdSense (só o número de cada um). Vazio = o Google escolhe o lugar com os anúncios automáticos.
+window.ADSENSE_SLOTS = {materia: '', lista: '', lateral: '', video: '', geral: ''};
+
+// Anúncios vendidos direto por você. Enquanto houver algum aqui, ele aparece antes das chamadas do site.
+// Exemplo: {titulo: 'Loja X', texto: '10% de desconto para fã', imagem: 'https://...', link: 'https://...', botao: 'Ver oferta', cor: '#ff8a2a', idioma: 'pt', ate: '2027-01-31'}
+window.PARCEIROS = [];
+
+// Quantos conteúdos por dia quem não tem conta pode abrir. 0 = sem limite.
+window.LIVRE_POR_DIA = 3;
+
 // Seu ID de afiliado da Amazon (Associados). Exemplo: 'prodragonhub-20'
 // Com ele preenchido, todos os links da página Colecionáveis passam a contar comissão.
 window.AMAZON_TAG = '';

@@ -97,16 +97,34 @@
     tick(); setInterval(tick, 1000);
   });
 
-  // publicidade: preenche um espaço com AdSense quando houver código em assets/config.js
-  function fillAd(box){
-    if(!box || !window.ADSENSE_CLIENT || box.dataset.filled) return;
-    box.dataset.filled = 1; box.textContent = ''; box.style.background = 'none'; box.style.border = '0';
-    var ins = document.createElement('ins');
-    ins.className = 'adsbygoogle'; ins.style.display = 'block'; ins.style.width = '100%';
-    ins.setAttribute('data-ad-client', window.ADSENSE_CLIENT); ins.setAttribute('data-ad-format', box.hasAttribute('data-lazy-ad') ? 'horizontal' : 'auto'); ins.setAttribute('data-full-width-responsive', 'true');
-    box.appendChild(ins);
-    try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){}
+  // publicidade. Com AdSense ligado em assets/config.js os espaços viram anúncio quando chegam perto da tela;
+  // sem ele, até dois espaços por página mostram um parceiro ou uma chamada do próprio site, e o resto some
+  var ADN = 0, ADO = window.IntersectionObserver ? new IntersectionObserver(function(l){ l.forEach(function(x){ if(x.isIntersecting){ ADO.unobserve(x.target); poeAd(x.target); } }); }, {rootMargin: '700px 0px'}) : null;
+  function slotDe(box){ var S = window.ADSENSE_SLOTS || {}; return box.closest('.body') ? S.materia : box.classList.contains('listad') ? S.lista : box.classList.contains('tall') ? S.lateral : box.hasAttribute('data-lazy-ad') ? S.video : S.geral; }
+  function poeAd(box){
+    var pt = L === 'pt', sl = slotDe(box); box.textContent = ''; box.innerHTML = '<span class="adl">' + (pt ? 'Publicidade' : 'Advertisement') + '</span>';
+    var ins = document.createElement('ins'); ins.className = 'adsbygoogle'; ins.style.display = 'block'; ins.style.width = '100%'; ins.setAttribute('data-ad-client', window.ADSENSE_CLIENT); ins.setAttribute('data-ad-slot', sl);
+    if(box.closest('.body')){ ins.setAttribute('data-ad-format', 'fluid'); ins.setAttribute('data-ad-layout', 'in-article'); ins.style.textAlign = 'center'; } else { ins.setAttribute('data-ad-format', box.classList.contains('tall') ? 'vertical' : 'auto'); ins.setAttribute('data-full-width-responsive', 'true'); }
+    box.appendChild(ins); try{ (window.adsbygoogle = window.adsbygoogle || []).push({}); }catch(e){}
   }
+  function fillAd(box){
+    if(!box || !window.ADSENSE_CLIENT || box.dataset.filled) return; box.dataset.filled = 1;
+    if(!slotDe(box)){ box.classList.add('sem'); return; }   // sem bloco próprio, quem escolhe o lugar são os anúncios automáticos do Google
+    box.classList.add('cheio'); if(ADO) ADO.observe(box); else poeAd(box);
+  }
+  function adCasa(){
+    if(window.ADSENSE_CLIENT) return; var pt = L === 'pt', P = window.PDH || {}, R = P.root || '', hj = new Date().toISOString().slice(0, 10);
+    var par = (window.PARCEIROS || []).filter(function(x){ return x && x.link && x.titulo && (!x.ate || x.ate >= hj) && (!x.idioma || x.idioma === L); }).map(function(x){ return {c: x.cor || '#ff8a2a', i: x.imagem, t: x.titulo, d: x.texto || '', b: x.botao || (pt ? 'Conhecer' : 'Check it out'), u: x.link, s: pt ? 'Publicidade' : 'Ad', r: 'sponsored noopener'}; });
+    var A = [{c: '#ffd23f', i: R + 'assets/av/ab-colecionaveis.webp', t: pt ? 'Monte a sua coleção' : 'Build your collection', d: pt ? 'Bonecos, mangás e jogos de Dragon Ball escolhidos para fã.' : 'Dragon Ball figures, manga and games picked for fans.', b: pt ? 'Ver os colecionáveis' : 'See collectibles', u: R + P.shop, s: pt ? 'Do PRO Dragon Hub' : 'From PRO Dragon Hub'},
+      {c: '#3fc4ff', i: R + 'assets/av/ab-ranking.webp', t: pt ? 'Sua marca na frente de quem ama anime' : 'Your brand in front of anime fans', d: pt ? 'Este espaço pode ser seu, no site e nos canais.' : 'This spot can be yours, on the site and on the channels.', b: pt ? 'Anunciar aqui' : 'Advertise here', u: R + P.ads, s: pt ? 'Espaço para parceiros' : 'Partner spot'}];
+    var F = par.concat(A), k = 0, max = Math.max(2, Math.min(3, par.length)); if(par.length < 2 && !par.length && Math.floor(Date.now() / 864e5) % 2) F.reverse();
+    document.querySelectorAll('.ad:not([data-lazy-ad])').forEach(function(box){
+      if(k >= max || k >= F.length){ box.classList.add('sem'); return; } var x = F[k++], a = document.createElement('a'); a.className = box.className + ' casa'; a.href = x.u; a.style.setProperty('--c', x.c); if(/^https?:/.test(x.u)){ a.target = '_blank'; a.rel = x.r || 'noopener'; }
+      a.innerHTML = (x.i ? '<img loading="lazy" alt="">' : '<span></span>') + '<span><b></b><span class="t"></span></span><span class="cta ghost"></span><small></small>'; if(x.i) a.querySelector('img').src = x.i; a.querySelector('b').textContent = x.t; a.querySelector('.t').textContent = x.d; a.querySelector('.cta').textContent = x.b; a.querySelector('small').textContent = x.s; box.replaceWith(a);
+    });
+    document.querySelectorAll('.ad[data-lazy-ad]').forEach(function(b){ b.classList.add('sem'); });
+  }
+  adCasa();
 
   // player com capa (só carrega o YouTube no clique)
   // player de vídeo com controles próprios embaixo do vídeo, assim a barra do YouTube nunca cobre a legenda
@@ -1005,7 +1023,7 @@
   // AdSense: liga sozinho quando houver código em assets/config.js, e só depois da escolha de cookies.
   // Na Europa e no Reino Unido quem pergunta é a mensagem do próprio Google (AdSense > Privacidade e mensagens), que é a exigida lá
   function ligaAds(pers){
-    if(window.__ads) return; window.__ads = 1; if(!pers) (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
+    if(window.__ads || /\/(entrar|login|sign-in|signin|perfil|profile|painel|admin|privacidade|privacy|termos|terms)[\w-]*\.html/.test(location.pathname)) return; window.__ads = 1; if(!pers) (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
     var sc = document.createElement('script'); sc.async = true; sc.crossOrigin = 'anonymous'; sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + window.ADSENSE_CLIENT; document.head.appendChild(sc);
     document.querySelectorAll('.ad:not([data-lazy-ad])').forEach(fillAd);
   }

@@ -214,11 +214,13 @@
     d.querySelector('[data-vai]').addEventListener('click', function(){ fim(); sb.auth.signOut(); }); d.showModal();
   }
   // o banco explica por que recusou; aqui vira frase
+  function espera(min){ var h = Math.floor(min / 60), n = min >= 60 ? (min % 60 ? h + 1 : h) : Math.max(1, min); return min >= 60 ? n + (PT ? (n === 1 ? ' hora' : ' horas') : (n === 1 ? ' hour' : ' hours')) : n + (PT ? (n === 1 ? ' minuto' : ' minutos') : (n === 1 ? ' minute' : ' minutes')); }
   function motivo(e){
     var m = (e && e.message) || '';
     if(/texto_proibido/.test(m)) return TX.badword;
     if(/muito_rapido/.test(m)) return PT ? 'Calma, guerreiro! Você publicou muita coisa em pouco tempo. Espere um minuto e tente de novo.' : 'Easy, fighter! That was a lot in a short time. Wait a minute and try again.';
     if(/post_repetido/.test(m)) return PT ? 'Você acabou de publicar esse mesmo texto aqui.' : 'You just posted that same text here.';
+    var es = /apelido_espera (\d+)/.exec(m); if(es) return (PT ? 'Por segurança, dá para trocar o apelido uma vez a cada 24 horas. Tente de novo em ' : 'For safety, you can change your nickname once every 24 hours. Try again in ') + espera(+es[1]) + '.';
     if(/apelido_reservado/.test(m)) return PT ? 'Esse apelido é reservado para a equipe do site. Escolha outro.' : 'That nickname is reserved for the site team. Pick another one.';
     if(/apelido_simbolo/.test(m)) return PT ? 'Use só letras, números, espaço, ponto, traço e sublinhado no apelido.' : 'Use only letters, numbers, spaces, dots, dashes and underscores in your nickname.';
     if(e && e.code === '23505') return TX.nicktaken;
@@ -535,10 +537,11 @@
         if(c) c.addEventListener('click', function(){ c.disabled = true; sb.rpc('completar_missao').then(function(x){ if(x.data){ status(box.querySelector('.cmsg'), TX.mgot, 'ok'); loadMe().then(function(){ header(); showProfile(); }); } else { c.disabled = false; status(box.querySelector('.cmsg'), TX.error, 'err'); } }); });
       });
     }
+    function falta(p){ return p.admin || !p.apelido_em ? 0 : Math.max(0, Math.ceil((new Date(p.apelido_em).getTime() + 864e5 - Date.now()) / 6e4)); }
     function editForm(p){
       var A = window.AVATARES || [];
       return '<section class="cmedit"><h3 class="cmsub">' + TX.edit + '</h3><form novalidate>' +
-        '<label for="pe-n">' + TX.nick + '</label><input id="pe-n" maxlength="24" value="' + esc(p.apelido) + '" aria-describedby="pe-nh"><p class="count" id="pe-nh">' + TX.nickhint + '</p>' +
+        '<label for="pe-n">' + TX.nick + '</label><input id="pe-n" maxlength="24" value="' + esc(p.apelido) + '" aria-describedby="pe-nh"' + (falta(p) ? ' readonly' : '') + '><p class="count" id="pe-nh">' + (falta(p) ? (PT ? 'Você trocou o apelido há pouco. Por segurança, a próxima troca libera em ' : 'You changed your nickname recently. For safety, the next change opens in ') + espera(falta(p)) + '.' : TX.nickhint + (PT ? ' Dá para trocar uma vez a cada 24 horas.' : ' You can change it once every 24 hours.')) + '</p>' +
         
         
         '<label for="pe-b">' + TX.bio + '</label><textarea id="pe-b" rows="3" maxlength="280">' + esc(p.bio || '') + '</textarea>' +

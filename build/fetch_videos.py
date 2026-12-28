@@ -36,9 +36,10 @@ def tipo(t, formato='video'):
     return 'historia_de_fa'
 
 def by_ytdlp(handle, tab='videos', lang='en'):
-    out = subprocess.run(['yt-dlp', '--flat-playlist', '--ignore-errors', '--extractor-args', f'youtube:lang={lang}',
+    out = subprocess.run(['yt-dlp', '--flat-playlist', '--ignore-errors', '--extractor-args', f'youtube:lang={lang[:2]}',
                           '--add-header', f'Accept-Language:{lang}', '--print', '%(id)s\t%(title)s',
                           f'https://www.youtube.com/{handle}/{tab}'], capture_output=True, text=True, timeout=900)
+    if not out.stdout.strip(): print(handle, tab, 'yt-dlp não trouxe nada:', out.stderr.strip()[-300:])
     rows = [l.split('\t', 1) for l in out.stdout.splitlines() if '\t' in l]
     return [(i, t) for i, t in rows if re.fullmatch(r'[\w-]{11}', i)]
 

@@ -149,6 +149,17 @@
     return [W / 2 - w2 / 2, y2, w2, h2];
   }
   function sheet(c, t, small){ return BASE + (t === 'mascote' || t === 'fundo' ? '' : c.sexo.toLowerCase() + '-') + t + (small === true ? '-p' : small || '') + '.webp?v=' + IMGV; }
+  // só a peça usada, em vez da folha inteira com todas: o boneco passa de 1,3 MB para uns 60 KB
+  var VAZIAS = {"m-corpo":[24,25,26,27,28,29,30,31,32],"m-cabeca":[37,38,39,40,41],"m-cabeca-pele":[37,38,39,40,41],"m-rosto":[25,26,27],"m-partes":[27,28,29,30,31,32,33,34,35,36,37],"m-barba":[32,38,40,41,42,43,44,45,46,47],"m-roupa":[21,22,23],"m-acessorio":[34,35],"m-acessorio-pele":[48,49,50,51,52,53,54],"f-cabeca":[32,33,34],"f-cabeca-pele":[32,33,34,35],"f-cabelo":[31,32,33,34,35],"f-cabelo-tras":[31,32,33,34],"f-cabelo-chapeu":[62,63],"f-rosto":[25,26,27,28,29,30,31],"f-partes":[27,28,29,30,31,32,33,34,35,36,37,38,39],"f-roupa":[21,22,23,24,25,26],"f-acessorio":[34,35,36,37,38,39],"f-acessorio-pele":[48,49,50,51,52,53,54]};
+  function peca(c, t, i, small){
+    var n = (t === 'mascote' || t === 'fundo' ? '' : c.sexo.toLowerCase() + '-') + t; if(VAZIAS[n] && VAZIAS[n].indexOf(i) >= 0) return '';
+    return BASE + 'p/' + n + (small === true ? '-p' : small) + '-' + i + '.webp?v=' + IMGV;
+  }
+  // mesmo lugar de place(), com o recorte contado dentro da peça
+  function solta(l, F){
+    var r = place(l, F), z = l.z ? l.z.s : 1, f = F[l.t]; if(l.r){ r.ox = 0; r.iw = l.r[2]; return r; }
+    r.ox -= (l.i % f[4]) * f[2] * z; r.oy -= Math.floor(l.i / f[4]) * f[3] * z; r.iw = f[2] * z; r.ih = f[3] * z; return r;
+  }
   function pc(n){ return (+(n * 100).toFixed(3)) + '%'; }
   // recorte na folha (em unidades da tela) e lugar onde ele aparece
   function place(l, F){
@@ -161,13 +172,14 @@
   function html(c, head, small){
     var V = view(c, head), F = G[c.sexo].f, H1 = '';
     if(c.fundo){
-      var fi = +c.fundo.slice(1), col = fi % 4, row = Math.floor(fi / 4), k = V[3] / V[2];
-      H1 = '<b class="fd" style="background-image:url(' + sheet(c, 'fundo', small) + ');background-size:' + pc(4 * k) + ' 300%;background-position:' + pc((col * k + (k - 1) / 2) / (4 * k - 1)) + ' ' + pc(row / 2) + '"></b>';
+      var fi = +c.fundo.slice(1), k = V[3] / V[2];
+      H1 = '<b class="fd" style="background-image:url(' + peca(c, 'fundo', fi, small) + ');background-size:' + pc(k) + ' 100%;background-position:50% 50%"></b>';
       if(!head) H1 += '<b class="sb" style="left:' + pc((270 - V[0]) / V[2]) + ';top:' + pc((1283 - V[1]) / V[3]) + ';width:' + pc(360 / V[2]) + ';height:' + pc(62 / V[3]) + '"></b>';
     }
     return H1 + layers(c).map(function(l){
-      var r = place(l, F), url = 'url(' + sheet(c, l.t, small) + ')', size = pc(r.iw / r.w) + ' ' + pc(r.ih / r.h), pos = (r.iw > r.w + .01 ? pc(r.ox / (r.iw - r.w)) : '0') + ' ' + (r.ih > r.h + .01 ? pc(r.oy / (r.ih - r.h)) : '0');
+      var r = solta(l, F), u = peca(c, l.t, l.i, small), url = 'url(' + u + ')', size = pc(r.iw / r.w) + ' ' + pc(r.ih / r.h), pos = (r.iw > r.w + .01 ? pc(r.ox / (r.iw - r.w)) : '0') + ' ' + (r.ih > r.h + .01 ? pc(r.oy / (r.ih - r.h)) : '0');
       var box = '<b style="left:' + pc((r.x - V[0]) / V[2]) + ';top:' + pc((r.y - V[1]) / V[3]) + ';width:' + pc(r.w / V[2]) + ';height:' + pc(r.h / V[3]) + ';';
+      if(!u) return '';
       if(l.cor) return box + 'background:' + l.cor + ';-webkit-mask:' + url + ' ' + pos + '/' + size + ' no-repeat;mask:' + url + ' ' + pos + '/' + size + ' no-repeat"></b>';
       return box + 'background-image:' + url + ';background-size:' + size + ';background-position:' + pos + '"></b>';
     }).join('');
@@ -178,10 +190,19 @@
   // o avatar de quem está na conta fica guardado pronto no navegador: uma imagem pequena no lugar de várias folhas em toda página
   var MEU = {b: null, c: null}; try{ ['b', 'c'].forEach(function(k){ MEU[k] = JSON.parse(localStorage.getItem('pdh-fig-' + k) || 'null'); }); }catch(_){}
   function marca(c){ return hash(JSON.stringify(c)).toString(36) + '.' + IMGV; }
+  var VIU = {}, NV = 0;
+  function junto(c, small){   // enquanto o corpo ainda não foi baixado nenhuma vez, espera as peças e mostra tudo de uma vez
+    if(typeof Image === 'undefined' || typeof document === 'undefined') return '';
+    var k = peca(c, 'corpo', 0, small); if(VIU[k]) return ''; var id = ++NV, foi = false;
+    function mostra(){ if(foi) return; foi = true; VIU[k] = 1; document.querySelectorAll('[data-vem="' + id + '"]').forEach(function(e){ e.removeAttribute('data-vem'); }); }
+    Promise.all(layers(c).map(function(l){ var u = peca(c, l.t, l.i, small); return u ? load(u).catch(function(){}) : 0; })).then(mostra); setTimeout(mostra, 1800);
+    return ' data-vem="' + id + '"';
+  }
   function svg(cfg, opt){
     opt = opt || {}; var c = clean(cfg), head = opt.rosto ? 'rosto' : !!opt.bust, small = opt.mini || (head && !opt.big) ? true : '-g';
     var lab = opt.label ? ' role="img" aria-label="' + esc(opt.label) + '"' : ' aria-hidden="true"', q = head === true ? MEU.b : head ? null : MEU.c;
-    return '<i class="pav4 ' + (head ? 'head' : 'full') + '"' + lab + '>' + (q && !opt.vivo && q.h === marca(c) ? '<img src="' + q.d + '" alt="" draggable="false">' : html(c, head, small)) + '</i>';
+    var pronta = q && !opt.vivo && q.h === marca(c);
+    return '<i class="pav4 ' + (head ? 'head' : 'full') + '"' + lab + (pronta ? '' : junto(c, small)) + '>' + (pronta ? '<img src="' + q.d + '" alt="" draggable="false">' : html(c, head, small)) + '</i>';
   }
   function guarda(cfg){
     var c = clean(cfg), g = clean(cfg); g.fundo = '';
@@ -191,21 +212,23 @@
     });
   }
   var IMGS = {};
-  function load(src){ if(!IMGS[src]) IMGS[src] = new Promise(function(res, rej){ var i = new Image(); i.crossOrigin = 'anonymous'; i.onload = function(){ res(i); }; i.onerror = rej; i.src = src; }); return IMGS[src]; }
+  function load(src){ if(!IMGS[src]) IMGS[src] = new Promise(function(res, rej){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = rej; i.src = src; }); return IMGS[src]; }
   // imagem para baixar
   function render(cfg, opt){
     opt = opt || {}; var c = clean(cfg), head = !!opt.bust, V = view(c, head), F = G[c.sexo].f, L = layers(c), S = (opt.size || (head ? 512 : 900)) / V[3];
-    return Promise.all(L.map(function(l){ return load(sheet(c, l.t, opt.folha)); }).concat(c.fundo ? [load(sheet(c, 'fundo', opt.folha))] : [])).then(function(im){
+    var P = opt.folha, onde = P ? solta : place;
+    if(P) L = L.filter(function(l){ return peca(c, l.t, l.i, P); });
+    return Promise.all(L.map(function(l){ return load(P ? peca(c, l.t, l.i, P) : sheet(c, l.t)); }).concat(c.fundo ? [load(P ? peca(c, 'fundo', +c.fundo.slice(1), P) : sheet(c, 'fundo'))] : [])).then(function(im){
       var cv = document.createElement('canvas'); cv.width = Math.round(V[2] * S); cv.height = Math.round(V[3] * S);
       var x = cv.getContext('2d'), w = cv.width, h = cv.height;
       if(!opt.noBg){ var g = x.createRadialGradient(w / 2, h * .4, 10, w / 2, h * .45, h * .7); g.addColorStop(0, '#2c4bb0'); g.addColorStop(1, '#0d1536'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
       x.imageSmoothingQuality = 'high';
       if(c.fundo){
-        var fu = im[L.length], fi = +c.fundo.slice(1), e = fu.naturalWidth / 4, lw = e * w / h; x.drawImage(fu, (fi % 4) * e + (e - lw) / 2, Math.floor(fi / 4) * e, lw, e, 0, 0, w, h);
+        var fu = im[L.length], fi = P ? 0 : +c.fundo.slice(1), e = fu.naturalWidth / (P ? 1 : 4), lw = e * w / h; x.drawImage(fu, (fi % 4) * e + (e - lw) / 2, Math.floor(fi / 4) * e, lw, e, 0, 0, w, h);
         if(!head){ x.save(); x.translate((W / 2 - V[0]) * S, (1314 - V[1]) * S); x.scale(1, .17); var so = x.createRadialGradient(0, 0, 0, 0, 0, 180 * S); so.addColorStop(0, 'rgba(0,0,0,.5)'); so.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = so; x.fillRect(-180 * S, -180 * S, 360 * S, 360 * S); x.restore(); }
       }
       L.forEach(function(l, n){
-        var r = place(l, F), ex = im[n].naturalWidth / r.iw, ey = im[n].naturalHeight / r.ih, dx = (r.x - V[0]) * S, dy = (r.y - V[1]) * S, dw = r.w * S, dh = r.h * S;
+        var r = onde(l, F), ex = im[n].naturalWidth / r.iw, ey = im[n].naturalHeight / r.ih, dx = (r.x - V[0]) * S, dy = (r.y - V[1]) * S, dw = r.w * S, dh = r.h * S;
         if(!l.cor){ x.drawImage(im[n], r.ox * ex, r.oy * ey, r.w * ex, r.h * ey, dx, dy, dw, dh); return; }
         var t = document.createElement('canvas'); t.width = Math.ceil(dw); t.height = Math.ceil(dh); var y = t.getContext('2d'); y.imageSmoothingQuality = 'high';
         y.drawImage(im[n], r.ox * ex, r.oy * ey, r.w * ex, r.h * ey, 0, 0, dw, dh); y.globalCompositeOperation = 'source-in'; y.fillStyle = l.cor; y.fillRect(0, 0, t.width, t.height);
@@ -290,6 +313,6 @@
     var L = locked(cfg, quem); if(!L.length) return cfg;
     var c = clean(cfg), D = {cabelo: 'h36', rosto: 'r5', roupa: 't2', calca: 'c2'}; L.forEach(function(x){ c[x.cat] = D[x.cat] || ''; }); return clean(c);
   }
-  var API = {guarda: guarda, V: 6, seed: seed, svg: svg, clean: clean, layers: layers, CAT: CAT, TABS: TABS, DEF: DEF, SKIN: SKIN, G: G, find: find, sheet: sheet, view: view, LEVELS: LEVELS, LVNAME: LVNAME, req: req, canUse: canUse, reqLabel: reqLabel, locked: locked, strip: strip, REQ: REQ, SETS: SETS, vestir: vestir, render: render, hydrate: hydrate, random: random};
+  var API = {guarda: guarda, V: 6, seed: seed, svg: svg, clean: clean, layers: layers, CAT: CAT, TABS: TABS, DEF: DEF, SKIN: SKIN, G: G, find: find, sheet: sheet, peca: peca, solta: solta, view: view, LEVELS: LEVELS, LVNAME: LVNAME, req: req, canUse: canUse, reqLabel: reqLabel, locked: locked, strip: strip, REQ: REQ, SETS: SETS, vestir: vestir, render: render, hydrate: hydrate, random: random};
   if(typeof module !== 'undefined') module.exports = API; else root.PDHAV = API;
 })(this);

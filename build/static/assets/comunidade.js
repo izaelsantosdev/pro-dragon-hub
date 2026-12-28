@@ -230,7 +230,7 @@
   function onReady(f){ if(sb) f(); else ready.push(f); }
   var sc = document.createElement('script');
   function semBanco(){
-    if(sb && ready.ok) return;
+    if(sb && ready.ok) return; sabe = true; header();
     document.querySelectorAll('.count').forEach(function(x){ if(!/^(Carregando|Loading)/.test(x.textContent.trim())) return;
       x.innerHTML = (PT ? 'Não deu para carregar agora. Pode ser a sua internet ou uma pausa no servidor. ' : 'Could not load right now. It may be your connection or a server break. ') + '<button type="button" class="linkbtn" data-denovo>' + (PT ? 'Tentar de novo' : 'Try again') + '</button>'; });
   }
@@ -240,18 +240,20 @@
   sc.onerror = function(){ var s2 = document.createElement('script'); s2.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'; s2.onload = sc.onload; s2.onerror = semBanco; document.head.appendChild(s2); };
   sc.onload = function(){
     try{ sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}}); }catch(_){ return; }
-    sb.auth.onAuthStateChange(function(ev, sess){ if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; } var was = me && me.id; me = sess ? sess.user : null; if((me && me.id) !== was){ loadMe().then(refreshAll); } });
-    sb.auth.getSession().then(function(r){ me = r.data && r.data.session ? r.data.session.user : null; return Promise.all([loadMe(), loadTop()]); }).then(function(){
+    sb.auth.onAuthStateChange(function(ev, sess){ if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; } if(ev === 'INITIAL_SESSION') return; if(ev === 'SIGNED_OUT') sabe = true; var was = me && me.id; me = sess ? sess.user : null; if((me && me.id) !== was){ loadMe().then(refreshAll); } });
+    sb.auth.getSession().then(function(r){ me = r.data && r.data.session ? r.data.session.user : null; return Promise.all([loadMe(), loadTop()]); }).then(function(){ sabe = true;
       if(location.hash.indexOf('access_token') >= 0 || location.hash.indexOf('error') >= 0) history.replaceState(null, '', location.pathname + location.search);
       ready.ok = true; ready.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
     }).catch(semBanco);
   };
   document.head.appendChild(sc);
+  var DIA1 = null;
   function loadMe(){
     if(!me){ myProf = null; return Promise.resolve(); }
     var today = new Date().toISOString().slice(0, 10);
     var visit = Promise.resolve(), antes = myProf;
     try{ if(localStorage.getItem('pdh-visita-' + me.id) !== today){ visit = sb.rpc('marcar_visita').then(function(){ localStorage.setItem('pdh-visita-' + me.id, today); }, function(){}); } }catch(_){}
+    if(!ready.ok) DIA1 = visit.then(function(){ return sb.rpc('meu_dia'); }).then(function(r){ if(r.error) throw r.error; return r.data; }), DIA1.catch(function(){});
     return visit.then(function(){ return sb.from('profiles').select('*').eq('id', me.id).maybeSingle(); }).then(function(r){ myProf = r.data || {id: me.id, apelido: '', pontos: 0}; if(r.data) comemora(antes); situacao(); if(r.data && window.PDHAV && window.PDHAV.guarda) setTimeout(function(){ if(myProf) window.PDHAV.guarda(cfgDe(myProf)); }, 1800); });
   }
   function situacao(){
@@ -294,17 +296,23 @@
   var hb = document.querySelector('[data-auth]'), menu = null;
   // cápsula dos dias seguidos: dias seguidos com alguma atividade no site
   function fogoTopo(){ var o = window.PDHArena && window.PDHArena.of; return o ? '<span class="hfogo' + (o.hoje ? ' on' : '') + '" title="' + (PT ? 'Ofensiva: dias seguidos no site' : 'Streak: days in a row') + '"><img src="' + ROOT + 'assets/av/capsula-mini.webp" alt="" width="13" height="20"><b>' + o.n + '</b><span class="vh">' + (PT ? ' dias seguidos' : ' days in a row') + '</span></span>' : ''; }
+  // a última versão do botão do topo fica guardada e aparece na hora; a de verdade entra por cima quando o servidor responde
+  var sabe = false, TOPO = 'pdh-topo-' + (PT ? 'pt' : 'en');
+  try{ if(hb && document.documentElement.classList.contains('conta')){ var tp = JSON.parse(localStorage.getItem(TOPO) || 'null'); if(tp && tp.r === ROOT){ hb.innerHTML = tp.h; hb.hidden = false; hb.classList.add('on'); } } }catch(_){}
+  function esquece(){ try{ ['pdh-topo-pt', 'pdh-topo-en', 'pdh-cena'].forEach(function(k){ localStorage.removeItem(k); }); }catch(_){} }
   function header(){
     if(!hb) return;
+    if(!myProf && !sabe) return;
+    if(!myProf) esquece();
     document.documentElement.classList.toggle('conta', !!myProf); if(myProf) document.documentElement.classList.remove('abre-capa');
     hb.hidden = false;
     if(myProf){
       var lv = level(poder(myProf));
-      hb.innerHTML = avatar(myProf, 'big hav') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo();
+      var hh = avatar(myProf, 'big hav') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo(); if(hb._h !== hh){ hb._h = hh; hb.innerHTML = hh; } try{ localStorage.setItem(TOPO, JSON.stringify({r: ROOT, h: hh})); }catch(_){}
       hb.setAttribute('aria-label', (myProf.apelido || '') + ' ' + lv.name + ((window.PDHArena && window.PDHArena.of) ? ' ' + window.PDHArena.of.n + (PT ? ' dias seguidos' : ' days in a row') : '') + ', ' + TX.myprofile);
       hb.classList.add('on');
     } else {
-      hb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>' + TX.signin + '</span>';
+      hb._h = null; hb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>' + TX.signin + '</span>';
       hb.removeAttribute('aria-label'); hb.classList.remove('on');
     }
   }
@@ -312,7 +320,7 @@
   if(hb){
     hb.addEventListener('click', function(e){
       e.stopPropagation();
-      if(!sb) return;
+      if(!sb || !sabe) return;
       if(!myProf){ goLogin(); return; }
       if(menu){ closeMenu(); return; }
       menu = document.createElement('div'); menu.className = 'hmenu'; menu.setAttribute('role', 'menu');
@@ -1564,5 +1572,5 @@
   // porta de entrada para o arena.js
   var trocas = []; refreshers.push(function(){ trocas.forEach(function(f){ f(); }); });
   window.PDHC = {titulo: titulo, ago: ago, niveis: LEVELS.map(function(x){ return PT ? x[1] : x[2]; }), limpaBonecos: function(){ try{ sessionStorage.removeItem('pdh-secs'); }catch(_){} }, faixa: function(p){ var pts = poder(p), i = lvIndex(pts), lv = level(pts), n = LEVELS[i + 1]; return {fig: inteiro(p), selos: selos(p, true), cor: STOPS[aura(p)].cor, i: aura(p), pct: lv.next ? Math.max(4, Math.round((pts - lv.min) / (lv.next - lv.min) * 100)) : 100, falta: n ? (PT ? 'Faltam <b>' + num(lv.next - pts) + ' pontos</b> para virar ' + esc(n[1]) : '<b>' + num(lv.next - pts) + ' points</b> to become ' + esc(n[2])) : p.admin ? MAXA : TX.max}; }, chegada: chegada, motivo: motivo, emb3: emb3, PT: PT, esc: esc, num: num, avatar: avatar, esfera: esfera, login: goLogin, onReady: onReady, topo: header, perfil: profUrl,
-    sb: function(){ return sb; }, prof: function(){ return myProf; }, atualiza: function(){ return loadMe().then(header); }, aoTrocar: function(f){ trocas.push(f); }};
+    sb: function(){ return sb; }, prof: function(){ return myProf; }, dia1: function(){ var d = DIA1; DIA1 = null; return d; }, atualiza: function(){ return loadMe().then(header); }, aoTrocar: function(f){ trocas.push(f); }};
 })();

@@ -12,8 +12,11 @@
   function semente(n){ n = Math.imul(n ^ 0x9e3779b9, 2654435761) >>> 0; return function(){ n = (Math.imul(n, 1664525) + 1013904223) >>> 0; return n / 4294967296; }; }
   function embaralha(l, s){ var r = semente(s), a = l.slice(); for(var i = a.length - 1; i > 0; i--){ var j = Math.floor(r() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   var GENTE = (window.AVATARES || []).filter(function(x){ return x.img && x.f; }), PORK = {}; GENTE.forEach(function(x){ PORK[x.k] = x; });
-  function foto(x, cls){ return '<img class="' + (cls || '') + (/hqdefault/.test(x.g || '') ? ' hq43' : '') + '" src="' + esc(x.g || x.img) + '" onerror="this.onerror=null;this.className=\'\';this.src=\'' + esc(x.img) + '\'" alt="" style="object-position:' + esc(x.pos) + '">'; }
-  function capa(u){ return '<img' + (/hqdefault/.test(u) ? ' class="hq43"' : '') + ' src="' + esc(u) + '" alt="">'; }
+  function foto(x, cls, cheia){
+    var g = x.g || x.img, p = /-s\.webp/.test(x.img) && !cheia ? ' srcset="' + esc(x.img) + ' 640w, ' + esc(g) + ' 1280w" sizes="auto, (max-width:700px) 60vw, 460px"' : '';
+    return '<img loading="lazy" decoding="async" class="' + (cls || '') + (/hqdefault/.test(x.g || '') ? ' hq43' : '') + '"' + p + ' src="' + esc(g) + '" onerror="this.onerror=null;this.className=\'\';this.removeAttribute(\'srcset\');this.src=\'' + esc(x.img) + '\'" alt="" style="object-position:' + esc(x.pos) + '">';
+  }
+  function capa(u){ return '<img loading="lazy" decoding="async"' + (/hqdefault/.test(u) ? ' class="hq43"' : '') + ' src="' + esc(u) + '" alt="">'; }
   function aviso(txt, ruim){
     var b = $('.toasts') || document.body.appendChild(Object.assign(document.createElement('div'), {className: 'toasts'})); b.setAttribute('role', 'status');
     var t = document.createElement('div'); t.className = 'toast' + (ruim ? ' ruim' : ''); t.textContent = txt; b.appendChild(t); setTimeout(function(){ t.classList.add('sai'); setTimeout(function(){ t.remove(); }, 400); }, 4200);
@@ -23,7 +26,21 @@
   function nomePeca(id){ if(!id || !A) return ''; var q = id.split(':'), l = A.CAT[q[0]].byGender.M, o = l.filter(function(x){ return x.id === q[1]; })[0]; return o ? o.n : ''; }
   function figPeca(id, cls){ var q = id.split(':'), c = {v: 6, sexo: 'M', pele: 'p2', cabelo: 'h36', rosto: 'r5', roupa: 't2', calca: 'c2'}; c[q[0]] = q[1]; return '<span class="' + (cls || 'apeca') + '">' + A.svg(c, q[0] === 'acessorio' ? {bust: true, big: true} : {mini: true}) + '</span>'; }
   var ME = null;   // resumo do dia que vem do banco
-  function carrega(){ return C.prof() ? rpc('meu_dia').then(function(d){ ME = d; }, function(){ ME = null; }) : Promise.resolve(); }
+  // última cena da pessoa (boneco, nível e sequência), guardada no navegador: aparece na hora e o servidor atualiza por cima
+  var CENA = 'pdh-cena', FIGS = [];
+  try{ [['c', '@@C@@'], ['b', '@@B@@']].forEach(function(x){ var f = JSON.parse(localStorage.getItem('pdh-fig-' + x[0]) || 'null'); if(f) FIGS.push([f.d, x[1]]); }); }catch(_){}
+  function limpo(h){ return h.replace(/ data-vem="\d+"/g, ''); }
+  function tira(){
+    if(!C.prof()) return; var o = {d: HOJE, l: PT ? 1 : 0, r: ROOT};
+    ['eu', 'capsula'].forEach(function(k){ var e = $('[data-a-' + k + ']'); if(!e || !e.innerHTML) return; var h = limpo(e.innerHTML); FIGS.forEach(function(f){ h = h.split(f[0]).join(f[1]); }); if(h.length < 60000) o[k] = [h, e.className, e.getAttribute('style') || '']; });
+    if(!o.capsula) return; try{ var a = JSON.parse(localStorage.getItem(CENA) || 'null'); if(a && a.d === o.d && a.l === o.l && a.r === o.r && !o.eu) o.eu = a.eu; localStorage.setItem(CENA, JSON.stringify(o)); }catch(_){}
+  }
+  (function(){
+    if(!document.documentElement.classList.contains('conta')) return; var o; try{ o = JSON.parse(localStorage.getItem(CENA) || 'null'); }catch(_){}
+    if(!o || o.d !== HOJE || o.r !== ROOT || o.l !== (PT ? 1 : 0)) return;
+    ['eu', 'capsula'].forEach(function(k){ var e = $('[data-a-' + k + ']'), x = o[k]; if(!e || !x) return; var h = x[0]; FIGS.forEach(function(f){ h = h.split(f[1]).join(f[0]); }); if(/@@[BC]@@/.test(h)) return; e.innerHTML = h; e.className = x[1]; if(x[2]) e.setAttribute('style', x[2]); e._h = limpo(e.innerHTML); e.inert = true; e.hidden = false; });
+  })();
+  function carrega(){ var d1 = C.dia1 && C.dia1(); return C.prof() ? (d1 || rpc('meu_dia')).then(function(d){ ME = d; }, function(){ ME = null; }) : Promise.resolve(); }
 
   // ---------- desenhos próprios ----------
   var CAPI = '<img class="capi" src="' + ROOT + 'assets/av/capsula-mini.webp" alt="" width="17" height="26">';
@@ -55,9 +72,10 @@
     });
   }
   function eu(el){
-    var p = C.prof(); el.hidden = !p; if(!p){ el.innerHTML = ''; return; } var f = C.faixa(p);
+    var p = C.prof(); el.inert = false; el.hidden = !p; if(!p){ el.innerHTML = ''; el._h = null; return; } var f = C.faixa(p), h;
     el.className = 'eu n' + f.i; el.style.setProperty('--cor', f.cor);
-    el.innerHTML = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="luta" aria-hidden="true"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + f.i + '.webp" alt="" width="1120" height="444"><span class="pfig" data-u="' + esc(p.id) + '">' + f.fig + '</span></div><div class="eu-t"><a href="' + ROOT + P.profile + '">' + esc(p.apelido) + '</a>' + f.selos + '<div class="feixe"><span style="--w:' + f.pct + '%"></span></div><p>' + f.falta + '</p></div>';
+    h = '<div class="cena-f" aria-hidden="true"><i></i><i></i><i></i></div><div class="luta" aria-hidden="true"><span class="aura"></span><img class="chao" src="' + ROOT + 'assets/av/arena' + f.i + '.webp" alt="" width="1120" height="444"><span class="pfig" data-u="' + esc(p.id) + '">' + f.fig + '</span></div><div class="eu-t"><a href="' + ROOT + P.profile + '">' + esc(p.apelido) + '</a>' + f.selos + '<div class="feixe"><span style="--w:' + f.pct + '%"></span></div><p>' + f.falta + '</p></div>';
+    var mol = document.createElement('div'); mol.innerHTML = limpo(h); if(el._h !== mol.innerHTML){ el.innerHTML = h; el._h = mol.innerHTML; }
   }
   // na capa: o quiz primeiro, depois a batalha e o guerreiro do dia, com os pontos à vista
   function jogos(el){
@@ -80,7 +98,7 @@
     if(!ALVO){ el.hidden = true; return; }
     var g = gler(); if(ME && ME.guerreiro && !g.fim) g.fim = ME.guerreiro.tentativa > 0 ? 1 : 2;
     var n = g.e.length, certo = g.fim === 1, f = ALVO.f, dicas = f.slice().reverse().map(function(x){ return '<b>' + esc(x[LG]) + ':</b> ' + esc(x[2 + LG]); }).concat([esc(ALVO.d[LG]).split(ALVO.n).join('?????')]).slice(0, 4);
-    el.innerHTML = '<div class="gfoto"><span class="gzoom" style="--z:' + (g.fim ? 1 : ZOOM[n]) + ';--o:' + esc(ALVO.pos) + '">' + foto(ALVO) + '</span>' + (g.fim ? '<span class="gnome">' + esc(ALVO.n) + '</span>' : '<span class="gtent">' + T('Tentativa ', 'Try ') + (n + 1) + T(' de 5', ' of 5') + '</span>') + '</div>' +
+    el.innerHTML = '<div class="gfoto"><span class="gzoom" style="--z:' + (g.fim ? 1 : ZOOM[n]) + ';--o:' + esc(ALVO.pos) + '">' + foto(ALVO, '', 1) + '</span>' + (g.fim ? '<span class="gnome">' + esc(ALVO.n) + '</span>' : '<span class="gtent">' + T('Tentativa ', 'Try ') + (n + 1) + T(' de 5', ' of 5') + '</span>') + '</div>' +
       (g.fim ? '<div class="gfim"><p class="' + (certo ? 'ok' : 'no') + '">' + (certo ? T('Acertou!', 'You got it!') : T('Não foi dessa vez. Era ', 'Not this time. It was ') + esc(ALVO.n) + '.') + '</p><p class="crow"><a class="cta" href="' + ROOT + ALVO.u[LG] + '">' + T('Ver a ficha', 'See the profile') + '</a><button type="button" class="cta ghost" data-gshare>' + T('Desafiar um amigo', 'Challenge a friend') + '</button></p><p class="anota">' + T('Guerreiro novo todo dia, à meia-noite.', 'A new fighter every day at midnight, Brasília time.') + '</p></div>' :
       (n ? '<ul class="gdicas">' + dicas.slice(0, n).map(function(d){ return '<li>' + d + '</li>'; }).join('') + '</ul>' : '<p class="anota">' + T('A foto abre um pouco a cada erro, e aparece uma dica. Quanto antes acertar, mais pontos.', 'The picture opens up a little with each miss, and you get a hint. The sooner you get it, the more points.') + '</p>') +
       '<div class="gops">' + GENTE.map(function(x){ var er = g.e.indexOf(x.k) >= 0; return '<button type="button" data-g="' + x.k + '"' + (er ? ' disabled class="er"' : '') + '>' + esc(x.n) + '</button>'; }).join('') + '</div>');
@@ -106,7 +124,7 @@
     var o = $('[data-a-jogos],[data-a-trilha],[data-fases]'), L = []; try{ L = JSON.parse(o.dataset.aJogos || o.dataset.aTrilha || o.dataset.fases); }catch(_){}
     if(!L.length) return {u: P.trail}; var q = fase(L); return q.fim ? {u: L[DIA % L.length][1], rev: 1} : {u: q.at[1]};
   }
-  function capsula(el){
+  function capsula(el){ el.inert = false;
     var lic = !!(ME && (ME.licao === undefined || ME.licao)), LQ = licao(), QA = function(t, k){ return '<a class="cta" href="' + ROOT + LQ.u + '"' + (k || '') + '>' + t + '</a>'; };   // banco sem a v43: vale a regra antiga
     var of = ME ? ME.ofensiva : 0, ab = ME && ME.capsula, passo = ME && ME.ativo ? (of - 1) % 7 + 1 : of % 7 + 1, h = '', IMG = function(i){ return '<img src="' + ROOT + 'assets/av/capsula' + (i === 7 ? 2 : 1) + '.webp" alt="" width="192" height="400" draggable="false">'; };
     var LT = [], oT = $('[data-a-jogos],[data-a-trilha],[data-fases]'); try{ LT = JSON.parse(oT.dataset.aJogos || oT.dataset.aTrilha || oT.dataset.fases); }catch(_){}
@@ -360,7 +378,7 @@
 
   // ---------- liga tudo ----------
   var LIGA = {fas: vem('fas', 'PDHFas', 'abre'), duelo: duelo, relogio: vem('relogio', 'PDHRelogio', 'abre'), amigos: vem('social', 'PDHSocial', 'amigos'), capsula: capsula, batalha: batalha, guerreiro: guerreiro, esferas: esferas, torneio: torneio, equipes: equipes, campeoes: campeoes, inicio: inicio, trilha: trilha, jogos: jogos, convite: convite, eu: eu};
-  function desenha(){ Object.keys(LIGA).forEach(function(k){ document.querySelectorAll('[data-a-' + k + ']').forEach(function(el){ try{ LIGA[k](el); }catch(e){ console.error(e); } }); }); escondida(); fogo(); faixa(); var tx = $('[data-a-batalha]') ? $('[data-community] textarea') : null; if(tx && ALVO){ var du = dupla(DIA); tx.placeholder = du[0].n + T(' ou ', ' or ') + du[1].n + T('? Conte por quê.', '? Tell us why.'); } }
+  function desenha(){ Object.keys(LIGA).forEach(function(k){ document.querySelectorAll('[data-a-' + k + ']').forEach(function(el){ try{ LIGA[k](el); }catch(e){ console.error(e); } }); }); tira(); escondida(); fogo(); faixa(); var tx = $('[data-a-batalha]') ? $('[data-community] textarea') : null; if(tx && ALVO){ var du = dupla(DIA); tx.placeholder = du[0].n + T(' ou ', ' or ') + du[1].n + T('? Conte por quê.', '? Tell us why.'); } }
   function tudo(){ return carrega().then(function(){ desenha(); return C.atualiza(); }).then(function(){ marcaAvisos(); document.querySelectorAll('[data-a-eu]').forEach(eu); }); }
   window.PDHArena = {traz: traz, d: {rpc: rpc, aviso: aviso, precisa: precisa, eq: eq}, peca: figPeca, nome: nomePeca, foto: foto, eq: eq, desenha: function(){ return carrega().then(desenha); }, cartao: cartao, equipe: eqIcone, of: null, avisos: marcaAvisos};
   C.onReady(function(){

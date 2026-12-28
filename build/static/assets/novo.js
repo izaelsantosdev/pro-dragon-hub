@@ -115,8 +115,24 @@
     });
   }
 
+  // foto atual do canal: troca depois que tudo carregou
+  addEventListener('load', function(){ setTimeout(function(){ D.querySelectorAll('img[data-viva]').forEach(function(i){ var n = new Image(); n.referrerPolicy = 'no-referrer'; n.onload = function(){ i.src = n.src; }; n.src = i.dataset.viva; i.removeAttribute('data-viva'); }); }, 1500); });
+  // adianta a página do link em que a pessoa está com o mouse ou o dedo, para abrir na hora
+  (function(){
+    var N = navigator.connection || {}, foi = {}, tm; if(N.saveData || /2g/.test(N.effectiveType || '') || !/^http/.test(location.protocol)) return;
+    function vai(a){ var u; try{ u = new URL(a.href); }catch(_){ return; } var k = u.origin + u.pathname + u.search; if(u.origin !== location.origin || foi[k] || !/(\.html|\/)$/.test(u.pathname) || u.pathname === location.pathname || a.target === '_blank' || a.download) return; foi[k] = 1; var l = D.createElement('link'); l.rel = 'prefetch'; l.href = k; D.head.appendChild(l); }
+    D.addEventListener('pointerover', function(e){ var a = e.target.closest && e.target.closest('a[href]'); clearTimeout(tm); if(a) tm = setTimeout(vai, 90, a); }, {passive: true});
+    D.addEventListener('touchstart', function(e){ var a = e.target.closest && e.target.closest('a[href]'); if(a) vai(a); }, {passive: true});
+  })();
+
   // Libras com a cara do site: o VLibras deixa trocar as cores e o botão, então ele entra na pilha de acessibilidade
   if(window.VLibrasWidget){
+    // o intérprete entra depois da página pronta, ou na hora em que alguém pede
+    var pedido = null; window.PDHLIBRAS = function(f){
+      if(!pedido) pedido = new Promise(function(ok){ var s = D.createElement('script'); s.src = 'https://vlibras.gov.br/app/vlibras-plugin.js'; s.async = true; s.onload = function(){ var n = 0, t = setInterval(function(){ if(window.VLibrasWidget.open || ++n > 60){ clearInterval(t); ok(); } }, 50); }; s.onerror = function(){ pedido = null; ok(); }; D.body.appendChild(s); });
+      if(f) pedido.then(f);
+    };
+    var logo = function(){ setTimeout(window.PDHLIBRAS, 700); }; if(D.readyState === 'complete') logo(); else addEventListener('load', logo);
     var MAO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.3 16a1.6 1.6 0 0 1 2.5-2L7 15.5"/></svg>', ab = $('.a11y-btn'), base = function(){ var r = ab && ab.getBoundingClientRect(); return r && r.height ? Math.max(18, innerHeight - r.top + 12) : 78; };
     var TEMA = ':host{--background:#12141d!important;--foreground:#f1f3fa!important;--primary:#ff7a12!important;--primary-foreground:#140700!important;--secondary:#232739!important;--secondary-foreground:#ffd9a0!important;--muted:#1b1e2b!important;--muted-foreground:#b6bdd2!important;--accent:#262a3d!important;--accent-foreground:#fff!important;--border:#ffffff24!important;--radius-xl:26px!important}#vlibras-app:not(:has([class*="expanded:w-full"][data-expanded=true])){top:auto!important;bottom:var(--pdh-b,78px)!important;right:16px!important;translate:none!important}#vlibras-app>div{border:1.5px solid #ffffff2e;box-shadow:0 40px 90px #000c,0 0 70px #ff7a1a2e;overflow:hidden}';
     var BOTAO = '#vlibras-access{top:auto!important;bottom:var(--pdh-b,78px);right:16px!important;width:48px!important;height:48px!important;transition:none;z-index:149!important}#vlibras-popup,#vlibras-button>img{display:none!important}#vlibras-button{width:48px!important;height:48px!important;display:grid;place-items:center;border-radius:99px!important;border:1.5px solid #ffffff2e!important;background:#12141df2!important;color:#fff;box-shadow:0 14px 30px #0009;transition:background .2s,color .2s}#vlibras-button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#vlibras-button:hover,#vlibras-button:focus-visible{background:linear-gradient(180deg,#ffa63f,#ff6a00)!important;color:#140700;filter:none!important;outline:3px solid #ffd9a0;outline-offset:2px;box-shadow:0 0 40px #ff7a1a88!important}#vlibras-button:hover:not(:focus-visible){outline:0}';

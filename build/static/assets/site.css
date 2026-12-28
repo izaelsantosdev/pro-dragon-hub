@@ -2532,3 +2532,7 @@ main.em-abas section{scroll-margin-top:170px}
 .cena.cf{background:#07070b!important}
 @media(max-width:840px){.pfu i+i{bottom:auto;width:100%;height:auto;-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}.pfu::after{background:linear-gradient(transparent 26%,#050507b3 52%,#050507cc)}}
 .palc .abprev.v4.head{aspect-ratio:1!important}.palc .abprev.v4.head .pav4{height:100%}
+
+/* v66: botões de entrar lado a lado e desvincular */
+.ldgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ldgs>:only-child{grid-column:1/-1}.ldgs>:last-child:nth-child(odd){grid-column:1/-1}.ldgs .ldg{min-height:50px;padding-inline:12px}.ldg[data-rede=facebook]{background:#1877f2!important;color:#fff!important;border-color:#5aa0ff!important}.ldg[data-rede=apple]{background:#000!important;color:#fff!important;border-color:#ffffff59!important}
+.redes .cta{min-height:44px;padding:0 20px}

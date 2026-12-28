@@ -100,10 +100,9 @@ for n in NEWS:
         yt=n['youtube_id'], yt_en=n['youtube_en'], date=n['data'], fontes=n['fontes'], moments=[], oficial=n.get('oficial', False), img=n.get('img'), noticia=True,
         pt=n['pt'], en=n['en']))
 # imagens sem legenda escrita, que servem para os dois idiomas
-IMG_OVERRIDE = {'dbs-beerus-calendario-dezembro': 'sLbx8h48nr4', 'dragon-ball-fora-jump-festa-2027': 't8F4t-PHLeY', 'xenoverse-3-tudo-que-se-sabe': 'rbeGMeGhWEA',
-    'legends-festival-2026-gohan-beast-piccolo': 'cZIgIVmL5ik', 'xenoverse-2-ps-plus-dezembro': 'unSSHh-Xup0', 'calendario-beerus-patrulha-galactica': 'iay4AGcv5WI', 'guia-ordem-para-assistir-dragon-ball': '2BJ_rGBrWXs', 'trailer-beerus-anime-x-manga': 'GI6Ytom7JqU', 'teoria-verdadeira-forma-de-zeno': 'Xc9MdwObwDY', 'goku-mais-maduro-beerus-patrulha': '9ZC-SbDR6Z8'}
-for a in ART:
-    if a['slug'] in IMG_OVERRIDE: a['img'] = IMG_OVERRIDE[a['slug']]
+IMG_OVERRIDE = {'beerus-ep6-fim-batalha-dos-deuses': 'baYYuep7_Vc', 'dragon-ball-fora-jump-festa-2027': 'wsWMBFaieTg', 'legends-festival-2026-gohan-beast-piccolo': 'cZIgIVmL5ik',
+    'dbs-beerus-sucesso-streaming': 'Z6w7MLeiMrs', 'xenoverse-2-ps-plus-dezembro': 'unSSHh-Xup0', 'guia-ordem-para-assistir-dragon-ball': 'GI6Ytom7JqU', 'trailer-beerus-anime-x-manga': 'iay4AGcv5WI'}
+for a in ART: a['img'] = IMG_OVERRIDE.get(a['slug']) or (None if a['yt'] else a.get('img'))
 import guia_ordem
 for a in ART:
     if a['slug'] == guia_ordem.SLUG:
@@ -296,7 +295,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
     t2_ = lambda a_, b_: a_ if L == 'pt' else b_
     GR = [(t2_('Notícias', 'News'), [('news', 'FO1Cz3AN3Uw', t2_('Últimas', 'Latest')), ('videos', 'RA3k_YNeXjQ', s['videos']), ('anime', 'pA8-urgh1UA', 'Anime'), ('manga', 'dbs_freeza_', s['nav']['manga']), ('games', 'dbs_vegeta_', s['nav']['games']), ('theories', '9ZC-SbDR6Z8', s['nav']['theories'])]),
           (t2_('Universo', 'Universe'), [(k_, v_, s['nav'][k_]) for k_, v_, _ in UNIVERSO]),
-          (t2_('Jogar', 'Play'), [('arena', 'dbs_broly__', 'Arena'), ('quiz', 'dbs_shenron', 'Quiz'), ('avatar', 'dbs_vegetto', t2_('Seu avatar', 'Your avatar')), ('ranking', 'dbs_jiren__', 'Ranking')])]
+          (t2_('Jogar', 'Play'), [('arena', 'dbs_broly__', 'Arena'), ('quiz', 'dbs_shenron', 'Quiz'), ('avatar', 'dbs_vegetto', t2_('Seu avatar', 'Your avatar')), ('ranking', 'dbs_jiren__', 'Ranking'), ('start', 'dbs_whis___', t2_('Guia do site', 'Site guide'))])]
     na = []
     for g_, (t_, l_) in enumerate(GR):
         cols = 3 if len(l_) == 6 else len(l_); aq_ = path in [p[k_] for k_, *_ in l_] or key in [k_ for k_, *_ in l_]
@@ -370,7 +369,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <footer><div class="wrap foot">
 <div><b>{e(s['footer_who'])}</b><p>{s['footer_txt']}</p><p class="legal">{e(s['legal'])}</p></div>
 <nav aria-label="{e(s['news'])}"><b>{'Seções' if L=='pt' else 'Sections'}</b><a href="{r}{p['news']}">{e(s['news'])}</a><a href="{r}{p['videos']}">{e(s['videos'])}</a><a href="{r}{p['chars']}">{e(s['chars'])}</a><a href="{r}{p['wiki']}">{e(s['nav']['wiki'])}</a><a href="{r}{p['posts']}">{'Mural do canal' if L=='pt' else 'Channel posts'}</a><a href="{r}{p['cal']}">{'Calendário' if L=='pt' else 'Calendar'}</a><a href="{r}{p['beerus']}">Dragon Ball Super: Beerus</a></nav>
-<nav aria-label="{'Participe' if L=='pt' else 'Join in'}"><b>{'Participe' if L=='pt' else 'Join in'}</b><a href="{r}{p['start']}">{'Comece aqui' if L=='pt' else 'Start here'}</a><a href="{r}{p['community']}">{'Comunidade' if L=='pt' else 'Community'}</a><a href="{r}{p['arena']}">Arena</a><a href="{r}{p['quiz']}">Quiz</a><a href="{r}{p['ranking']}">{'Ranking dos usuários' if L=='pt' else 'User ranking'}</a><a href="{r}{p['avatar']}">{'Monte seu avatar' if L=='pt' else 'Build your avatar'}</a><a href="{DISCORD}" target="_blank" rel="noopener">Discord</a></nav>
+<nav aria-label="{'Participe' if L=='pt' else 'Join in'}"><b>{'Participe' if L=='pt' else 'Join in'}</b><a href="{r}{p['start']}">{'Guia do site' if L=='pt' else 'Site guide'}</a><a href="{r}{p['community']}">{'Comunidade' if L=='pt' else 'Community'}</a><a href="{r}{p['arena']}">Arena</a><a href="{r}{p['quiz']}">Quiz</a><a href="{r}{p['ranking']}">{'Ranking dos usuários' if L=='pt' else 'User ranking'}</a><a href="{r}{p['avatar']}">{'Monte seu avatar' if L=='pt' else 'Build your avatar'}</a><a href="{DISCORD}" target="_blank" rel="noopener">Discord</a></nav>
 <nav aria-label="YouTube"><b>{'Canal' if L=='pt' else 'Channel'}</b>{'<a href="https://www.youtube.com/@rafapro1" target="_blank" rel="noopener">Rafa PRO no YouTube</a><a href="https://www.youtube.com/@rafapro1/shorts" target="_blank" rel="noopener">Shorts</a><a href="https://www.youtube.com/@rafapro1/posts" target="_blank" rel="noopener">Posts</a>' if L=='pt' else '<a href="https://www.youtube.com/@proenglish1" target="_blank" rel="noopener">PRO English on YouTube</a><a href="https://www.youtube.com/@proenglish1/shorts" target="_blank" rel="noopener">Shorts</a><a href="https://www.youtube.com/@proenglish1/posts" target="_blank" rel="noopener">Posts</a>'}</nav>
 <nav aria-label="{e(s['about'])}"><b>{'Institucional' if L=='pt' else 'Company'}</b><a href="{r}{p['about']}">{e(s['about'])}</a><a href="{r}{p['contact']}">{'Contato' if L=='pt' else 'Contact'}</a><a href="{r}{p['ads']}">{'Parcerias' if L=='pt' else 'Partnerships'}</a><a href="{r}{p['editorial']}">{'Política editorial' if L=='pt' else 'Editorial policy'}</a><a href="{r}{p['privacy']}">{'Privacidade' if L=='pt' else 'Privacy'}</a><a href="{r}{p['terms']}">{'Termos' if L=='pt' else 'Terms'}</a><a href="{r}{p['copyright']}">{'Direitos autorais' if L=='pt' else 'Copyright'}</a></nav>
 </div></footer>
@@ -652,6 +651,69 @@ def GUIA_BLOCO(L, r, p, sempre=False):
     li = ''.join(f'<li class="gc{"" if i_ else " on"}" style="--c:{c_}"><img src="{r}assets/av/ab-{g_}.webp" alt="" width="600" height="558" loading="lazy"><button type="button" class="gc-b" aria-expanded="{"false" if i_ else "true"}"><span class="gc-n">{i_ + 1}</span><b>{t_}</b></button><div class="gc-x"><h3>{t_}</h3><p>{x_}</p><a class="cta" href="{r}{u_}">{b_}</a></div></li>' for i_, (t_, x_, b_, u_, g_, c_) in enumerate(P4))
     pe = '' if sempre else f'<p class="gui-f">{T_("Quer ver tudo o que tem no site?", "Want to see everything on the site?")} <a href="{r}{p["start"]}">{T_("Abrir o guia completo", "Open the full guide")}</a></p>'
     return f'<section class="gui vis" id="comece" data-a-inicio data-visita{" data-sempre" if sempre else ""}><div class="gui-h"><div><h2>{T_("Primeira vez aqui? Comece assim", "First time here? Start like this")}</h2><p>{T_("Quatro passos e você já está jogando, com guerreiro próprio e tudo.", "Four steps and you are playing, with your own fighter and all.")}</p></div></div><ol class="gui-l">{li}</ol>{pe}</section>' + ('' if sempre else GV)
+# ---- v67: guia do site, com passo a passo ilustrado, primeiros passos, rotina de pontos e dúvidas ----
+TOUR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'tour.json'), encoding='utf-8'))
+# textos do guia: (chave, cor, nome curto, título, frase, 3 pontos na ordem dos números da foto, dica, botão, página)
+def PASSOS(T, p):
+    return [
+ ('inicio', '#ff8a2a', T('Início', 'Home'), T('A capa mostra o que fazer hoje', 'The home page shows what to do today'), T('Entrou no site, olhe aqui primeiro. O seu guerreiro, a sua sequência e o próximo jogo ficam juntos.', 'Look here first. Your fighter, your streak and the next game sit together.'),
+  [(T('Menu', 'Menu'), T('Notícias, Universo, Jogar e Comunidade. Tudo do site está dentro desses quatro.', 'News, Universe, Play and Community. Everything lives inside these four.')), (T('Barra de poder', 'Power bar'), T('Quanto falta para você mudar de nível.', 'How far you are from the next level.')), (T('Fase do dia', 'Stage of the day'), T('Um toque e você já está jogando.', 'One tap and you are playing.'))],
+  T('Só abrir o site com a sua conta já dá 5 pontos por dia.', 'Just opening the site signed in earns 5 points a day.'), T('Ir para o início', 'Go to the home page'), p['home']),
+ ('avatar', '#ffb45c', T('Avatar', 'Avatar'), T('Monte o seu guerreiro', 'Build your fighter'), T('Ele aparece no perfil, nos comentários, no ranking e luta por você na Arena.', 'It shows on your profile, comments and ranking, and it fights for you in the Arena.'),
+  [(T('Prévia', 'Preview'), T('Veja de corpo inteiro ou como foto de perfil.', 'See the full body or the profile picture.')), (T('Peças', 'Pieces'), T('Cabelo, rosto, roupa, fundo, mascote, emblema e aura.', 'Hair, face, outfit, background, mascot, emblem and aura.')), (T('Salvar', 'Save'), T('Salve para o site inteiro mostrar o visual novo.', 'Save so the whole site shows the new look.'))],
+  T('Na aba Emblema dá para trocar a cor da aura. Cada nível novo libera mais uma.', 'You can change your aura color in the Emblem tab. Each new level unlocks another one.'), T('Montar avatar', 'Build my avatar'), p['avatar']),
+ ('noticias', '#ff6a3a', T('Notícias', 'News'), T('Fique por dentro sem perder tempo', 'Keep up without wasting time'), T('Notícias, análises e teorias, sempre com a fonte no fim da página.', 'News, analysis and theories, always with the source at the end.'),
+  [(T('Filtros', 'Filters'), T('Escolha só notícia, análise, teoria ou guia.', 'Pick only news, analysis, theories or guides.')), (T('Destaque', 'Top story'), T('A matéria mais nova fica sempre no alto.', 'The newest story is always on top.')), (T('Mais matérias', 'More stories'), T('Cada uma tem resumo de 30 segundos e áudio.', 'Each has a 30 second summary and audio.'))],
+  T('Comentar numa matéria vale 10 pontos, até 10 vezes por dia.', 'A comment on a story earns 10 points, up to 10 times a day.'), T('Ver as notícias', 'See the news'), p['news']),
+ ('episodio', '#2f9dff', T('Episódios', 'Episodes'), T('Assista e comente junto com a galera', 'Watch and talk along with everyone'), T('Cada episódio de Dragon Ball Super: Beerus tem uma sala própria.', 'Every episode of Dragon Ball Super: Beerus has its own room.'),
+  [(T('Data e onde ver', 'Date and where to watch'), T('Quando sai e o link oficial para assistir.', 'When it airs and the official link to watch.')), (T('Nota', 'Rating'), T('Dê a sua nota e veja a média dos fãs.', 'Give your rating and see the fan average.')), (T('Conversa', 'Talk'), T('Conte o melhor momento. Spoiler fica escondido até a pessoa tocar.', 'Share the best moment. Spoilers stay hidden until tapped.'))],
+  T('Na comunidade tem o bolão do episódio. Cada palpite certo vale 50 pontos.', 'The community has the episode predictions. Each correct one earns 50 points.'), T('Ver os episódios', 'See the episodes'), p['beerus']),
+ ('universo', '#a45cff', T('Universo', 'Universe'), T('Descubra tudo sobre Dragon Ball', 'Find out everything about Dragon Ball'), T('Personagens, sagas, enciclopédia, guias e colecionáveis.', 'Characters, sagas, wiki, guides and collectibles.'),
+  [(T('Grupos', 'Groups'), T('Pule direto para Saiyajins, deuses ou vilões.', 'Jump straight to Saiyans, gods or villains.')), (T('Ficha', 'Profile'), T('História, transformações e vídeos de cada um.', 'Story, transformations and videos for each one.')), (T('Seguir', 'Follow'), T('Abra a ficha e siga para receber aviso de novidade.', 'Open the profile and follow to get news about them.'))],
+  T('Nunca viu Dragon Ball? O guia de ordem para assistir diz por onde começar.', 'New to Dragon Ball? The watch order guide tells you where to start.'), T('Ver os personagens', 'See the characters'), p['chars']),
+ ('quiz', '#ffb020', T('Quiz', 'Quiz'), T('Passe uma fase por dia', 'Clear one stage a day'), T('São 10 perguntas por fase. Com 7 certas você passa e abre a cápsula do dia.', 'Each stage has 10 questions. Get 7 right to clear it and open the daily capsule.'),
+  [(T('Outros jogos', 'Other games'), T('Pergunta do dia, contra o relógio e desafio de amigo.', 'Question of the day, against the clock and friend challenges.')), (T('Sua sequência', 'Your streak'), T('Sete dias seguidos dão 100 pontos e uma peça de avatar.', 'Seven days in a row earn 100 points and an avatar piece.')), (T('Jogar', 'Play'), T('Começa a próxima fase na hora.', 'Starts the next stage right away.'))],
+  T('Fase perfeita, com 10 de 10, vale 60 pontos.', 'A perfect stage, 10 out of 10, earns 60 points.'), T('Jogar o quiz', 'Play the quiz'), p['quiz']),
+ ('arena', '#ff4a30', T('Arena', 'Arena'), T('Lute e jogue todo dia', 'Fight and play every day'), T('Duelo, batalha do dia, Quem é esse guerreiro, esferas, torneio e equipes.', 'Duels, battle of the day, Who is that fighter, dragon balls, tournament and teams.'),
+  [(T('Jogos', 'Games'), T('Cada aba é um jogo diferente.', 'Each tab is a different game.')), (T('Tipo de duelo', 'Duel type'), T('Treine contra bot, desafie alguém ou lute em equipe.', 'Train against a bot, challenge someone or fight as a team.')), (T('Sortear rival', 'Random rival'), T('Você luta contra a última luta gravada da pessoa. Ela não precisa estar online.', 'You fight that person’s last recorded match, so they do not need to be online.'))],
+  T('Ache a esfera escondida do dia. Com sete, você faz um pedido ao dragão.', 'Find the hidden ball of the day. With seven, you make a wish to the dragon.'), T('Entrar na Arena', 'Enter the Arena'), p['arena']),
+ ('comunidade', '#19b8ff', T('Comunidade', 'Community'), T('Converse com outros fãs', 'Talk to other fans'), T('Poste, vote nas enquetes e defenda a sua teoria.', 'Post, vote in polls and defend your theory.'),
+  [(T('Pergunta do dia', 'Question of the day'), T('Uma resposta rápida que vale 15 pontos.', 'A quick answer worth 15 points.')), (T('Salas', 'Rooms'), T('Escolha o assunto para ver só o que interessa.', 'Pick a topic to see only what you like.')), (T('Criar post', 'Create post'), T('Texto, imagem ou enquete.', 'Text, image or poll.'))],
+  T('Teoria vale 30 pontos. A mais votada da semana ganha mais 100.', 'A theory earns 30 points. The most voted of the week gets 100 more.'), T('Ir para a comunidade', 'Go to the community'), p['community']),
+ ('ranking', '#ffd23f', T('Ranking', 'Ranking'), T('Veja quem está no topo', 'See who is on top'), T('Vale por semana, por mês, no geral e só entre os seus amigos.', 'By week, by month, all time and just among your friends.'),
+  [(T('Período', 'Period'), T('Toda semana começa do zero, então dá para vencer mesmo sendo novo.', 'Every week starts from zero, so new people can win.')), (T('Pódio', 'Podium'), T('Os três primeiros do geral ganham emblema e moldura só deles.', 'The all time top three get their own emblem and frame.')), (T('Você', 'You'), T('A sua posição aparece sempre aqui.', 'Your position is always here.'))],
+  T('A lista com tudo que dá ponto fica nesta página.', 'The list of everything that earns points is on this page.'), T('Ver o ranking', 'See the ranking'), p['ranking']),
+ ('perfil', '#3ddc84', T('Perfil', 'Profile'), T('Mostre quem você é', 'Show who you are'), T('Conquistas, vitrine, amigos, missões e as suas redes sociais.', 'Badges, showcase, friends, missions and your social networks.'),
+  [(T('Nome e emblemas', 'Name and emblems'), T('O que os outros veem ao lado do seu nome.', 'What others see next to your name.')), (T('Seu poder', 'Your power'), T('Pontos de sempre e o que falta para a próxima forma.', 'All time points and what is left for the next form.')), (T('Mudar o visual', 'Change your look'), T('Volta para o montador com tudo salvo.', 'Goes back to the builder with everything saved.'))],
+  T('Em Configurações, vincule Google e Discord para nunca perder a conta.', 'In Settings, link Google and Discord so you never lose your account.'), T('Abrir meu perfil', 'Open my profile'), p['profile'])]
+def GUIA_TOUR(L, r, p):
+    T_ = lambda a_, b_: a_ if L == 'pt' else b_; P_ = PASSOS(T_, p); n_ = len(P_)
+    def pic(k_, i_):
+        d_ = lambda t_: ''.join(f'<i class="tr-p {t_}" style="left:{x_[0]}%;top:{x_[1]}%">{q_ + 1}</i>' for q_, x_ in enumerate(TOUR[f'{k_}-{L}-{t_}']) if x_)
+        b_ = f'{r}assets/guia/{k_}-{L}-'
+        lz = '' if not i_ else ' loading="lazy"'
+        return f'<figure><div class="tr-f"><picture><source media="(max-width:760px)" srcset="{b_}m.webp" width="624" height="1024"><img src="{b_}d.webp" width="1500" height="938" alt="{T_("Tela de exemplo da área", "Example screen of the area")} {e(P_[i_][2])}"{lz}></picture>{d_("d")}{d_("m")}</div><figcaption>{T_("Imagem de exemplo", "Example image")}</figcaption></figure>'
+    li = ''.join(f'''<li class="tr-s{"" if i_ else " on"}" id="passo-{k_}" style="--c:{c_}">{pic(k_, i_)}<div class="tr-t"><p class="tr-c">{T_("Passo", "Step")} {i_ + 1} {T_("de", "of")} {n_}</p><h3 tabindex="-1">{e(t_)}</h3><p class="tr-d">{e(d_)}</p><ol>{"".join(f"<li><b>{e(a_)}</b> {e(b_)}</li>" for a_, b_ in l_)}</ol><p class="tr-i">{e(dica_)}</p><a class="cta ghost" href="{r}{u_}">{e(bt_)}</a></div></li>''' for i_, (k_, c_, nm_, t_, d_, l_, dica_, bt_, u_) in enumerate(P_))
+    ab = ''.join(f'<button type="button" data-i="{i_}"{" aria-current=step" if not i_ else ""}><i aria-hidden="true"></i><span>{e(x_[2])}</span></button>' for i_, x_ in enumerate(P_))
+    return f'''<section class="tour" id="tour" data-tour aria-label="{T_("Passo a passo pelo site", "Step by step around the site")}"><div class="tr-n" hidden>{ab}</div><ol class="tr-l">{li}</ol><div class="tr-b" hidden><button type="button" class="cta ghost" data-ant>{T_("Anterior", "Back")}</button><button type="button" class="cta" data-prox data-fim="{T_("Ver como virar o número 1", "See how to become number 1")}">{T_("Próximo passo", "Next step")}</button></div></section>'''
+def GUIA_TOPO(L, r, p):
+    T_ = lambda a_, b_: a_ if L == 'pt' else b_
+    G_ = [(5, T_('Abrir o site', 'Open the site'), ''), (15, T_('Responder à pergunta do dia', 'Answer the question of the day'), p['community']), (38, T_('Passar uma fase do quiz', 'Clear a quiz stage'), p['quiz']), (10, T_('Abrir a cápsula', 'Open the capsule'), p['arena'] + '#capsula'), (5, T_('Votar na batalha do dia', 'Vote in the battle of the day'), p['arena'] + '#batalha'), (5, T_('Descobrir quem é esse guerreiro', 'Guess who that fighter is'), p['arena'] + '#guerreiro'), (5, T_('Achar a esfera escondida', 'Find the hidden ball'), p['arena'] + '#esferas'),
+          (30, T_('Comentar em 3 matérias', 'Comment on 3 stories'), p['news']), (20, T_('Fazer um post na comunidade', 'Post in the community'), p['community']), (30, T_('Escrever uma teoria', 'Write a theory'), p['theories']), (10, T_('Vencer um duelo contra alguém', 'Win a duel against someone'), p['arena'] + '#duelo')]
+    li = ''.join(f'<li><label><input type="checkbox" value="{n_}"{" checked" if i_ < 7 else ""}><span>{e(t_)}</span><b>+{n_}</b></label></li>' for i_, (n_, t_, u_) in enumerate(G_))
+    NV = [(500, 'Guerreiro Z', 'Z Fighter'), (2000, 'Super Saiyajin', 'Super Saiyan'), (6000, 'Super Saiyajin Deus', 'Super Saiyan God'), (12000, 'Super Saiyajin Blue', 'Super Saiyan Blue'), (25000, 'Instinto Superior', 'Ultra Instinct')]
+    tot = sum(n_ for i_, (n_, *_) in enumerate(G_) if i_ < 7); num = lambda v_: f'{v_:,}'.replace(',', '.') if L == 'pt' else f'{v_:,}'
+    nv = ''.join(f'<li data-min="{m_}"><img src="{r}assets/av/emb-n{i_ + 1}.webp" alt="" width="64" height="64" loading="lazy"><div><b>{T_(a_, b_)}</b><small>{num(m_)} {T_("pontos", "points")}</small></div><strong>{-(-m_ // tot)} {T_("dias", "days")}</strong></li>' for i_, (m_, a_, b_) in enumerate(NV))
+    EX = [('100', T_('Passe uma fase por 7 dias seguidos. Vem uma peça de avatar junto.', 'Clear a stage 7 days in a row. An avatar piece comes along.'), p['quiz'], T_('Manter a sequência', 'Keep the streak')),
+          ('50', T_('Acerte um palpite do episódio. Vale por pergunta.', 'Get an episode prediction right. It counts per question.'), p['community'], T_('Dar meu palpite', 'Make a prediction')),
+          ('200', T_('Complete o Torneio do Poder, nos últimos 7 dias do mês. Ganha roupa exclusiva.', 'Complete the Tournament of Power, in the last 7 days of the month. You win an exclusive outfit.'), p['arena'] + '#torneio', T_('Ver o torneio', 'See the tournament')),
+          ('100', T_('Tenha a teoria mais votada da semana.', 'Have the most voted theory of the week.'), p['theories'], T_('Escrever teoria', 'Write a theory')),
+          ('50', T_('Convide um amigo. Conta quando ele faz a lição em 3 dias diferentes.', 'Invite a friend. It counts once they do the lesson on 3 different days.'), p['profile'], T_('Pegar meu convite', 'Get my invite'))]
+    ex = ''.join(f'<li><b>+{n_}</b><p>{e(t_)}</p><a href="{r}{u_}">{e(b_)}</a></li>' for n_, t_, u_, b_ in EX)
+    return f'''<section class="tp" id="numero-1" data-rotina><div class="tp-h"><h2>{T_("Vire o número 1 do site", "Become number 1 on the site")}</h2><p>{T_("Ninguém compra posição aqui. Sobe quem aparece todo dia. Marque o que você consegue fazer e veja em quanto tempo muda de nível.", "Nobody buys a position here. Showing up every day is what takes you up. Tick what you can do and see how long each level takes.")}</p></div>
+<div class="tp-g"><div class="tp-r"><h3>{T_("Sua rotina do dia", "Your daily routine")}</h3><ul>{li}</ul><p class="tp-o">{T_("A conta usa o menor valor de cada item. Quase sempre dá mais.", "The math uses the lowest value of each item. You usually get more.")}</p></div>
+<div class="tp-n"><p class="tp-s"><output>{tot}</output> {T_("pontos por dia", "points a day")}</p><ol>{nv}</ol></div></div></section>
+<section class="tp-x"><h2>{T_("O que faz você passar na frente", "What puts you ahead")}</h2><ul>{ex}</ul><p>{T_("Só participação dá ponto. Curtir, comentar ou se inscrever no YouTube não conta para o ranking.", "Only taking part earns points. Liking, commenting or subscribing on YouTube does not count for the ranking.")} <a href="{r}{p["ranking"]}#como">{T_("Ver a lista completa de pontos", "See the full list of points")}</a></p></section>'''
 def GUIA_PAGINA(L, r, p):
     T_ = lambda a_, b_: a_ if L == 'pt' else b_; N = S[L]['nav']
     Q = [('noticias', '#ff8a2a', T_('Ficar por dentro das novidades', 'Keep up with the news'), T_('Notícia de anime, mangá e jogos, sempre com fonte.', 'Anime, manga and game news, always sourced.'), [(N['news'], p['news']), (S[L]['videos'], p['videos']), (T_('Calendário', 'Calendar'), p['cal'])]),
@@ -668,9 +730,12 @@ def GUIA_PAGINA(L, r, p):
          (T_('E se eu escolher a equipe errada?', 'What if I pick the wrong team?'), T_('Sem problema, dá para trocar no mês seguinte.', 'No problem, you can switch the following month.')),
          (T_('Como mudo o site para o inglês?', 'How do I switch the site to Portuguese?'), T_('Use o botão PT e EN no alto da página. Vale também para as matérias.', 'Use the PT and EN button at the top of the page. It works for stories too.'))]
     f = ''.join(f'<details><summary>{a_}</summary><p>{b_}</p></details>' for a_, b_ in F)
-    return f'''<div class="pagehead">{sectitle(T_("Comece aqui", "Start here"))}<p>{T_("O caminho mais rápido para aproveitar o PRO Dragon Hub, sem se perder no meio de tanta coisa.", "The quickest way to enjoy PRO Dragon Hub without getting lost in it all.")}</p></div>
+    return f'''<div class="pagehead">{sectitle(T_("Guia do site", "Site guide"))}<p>{T_("Conheça cada área em poucos minutos e descubra como chegar ao topo do ranking.", "Get to know every area in a few minutes and learn how to reach the top of the ranking.")}</p></div>
+<nav class="inst atalhos" aria-label="{T_("Partes do guia", "Guide sections")}"><a href="#tour">{T_("Passo a passo", "Step by step")}</a><a href="#comece">{T_("Primeiros passos", "First steps")}</a><a href="#numero-1">{T_("Vire o número 1", "Become number 1")}</a><a href="#duvidas">{T_("Dúvidas", "Questions")}</a></nav>
+{GUIA_TOUR(L, r, p)}
 {GUIA_BLOCO(L, r, p, True)}
 <section>{sectitle(T_("O que você quer fazer?", "What do you want to do?"))}<ul class="gq">{q}</ul></section>
+{GUIA_TOPO(L, r, p)}
 <section class="gfaq" id="duvidas">{sectitle(T_("Dúvidas de quem está chegando", "Questions from newcomers"), ballz=False)}<div class="faq">{f}</div></section>'''
 
 def COMH(L, r, p):
@@ -745,20 +810,7 @@ IMG_EN = {
 }
 IMG_PT = {'cZIgIVmL5ik': ('wWDojX2YKTs', '16% 40%'), 'vpCEEwyZ5bo': ('cHBEHEy--Bo', '50% 40%'), 'eXoKRe2l3L0': ('I8iynnrz72M', '8% 40%'), 'ruEeizVtMt8': ('ON1iWwkkRFM', '96% 30%'), 'kHNFHvAI9x0': ('REO74gELu68', '80% 40%'), 'KODTBOdzTHs': ('ON1iWwkkRFM', '70% 40%')}
 # matérias em inglês: capa de um vídeo do PRO English
-CAPA_EN = {
- 'segredo-de-goku-fim-de-gt': '9gq-KK9MZN8',
- 'beerus-x-black-freeza': 'wkFf8mh_tLE',
- 'freeza-plano-reinar-acima-de-zeno': 'AJzDnVSRY_k',
- 'passado-de-beerus-o-que-se-sabe': '3zIo9RSaUco',
- 'teoria-verdadeira-forma-de-zeno': 'iL7UIOJsILA',
- 'calendario-beerus-patrulha-galactica': 'Ax-M6PXJMxk',
- 'dbs-beerus-calendario-dezembro': 'baYYuep7_Vc',
- 'dragon-ball-fora-jump-festa-2027': '3egeGRt3axk',
- 'xenoverse-3-tudo-que-se-sabe': 'ZmpziLMqfk0',
- 'dbs-beerus-sucesso-streaming': 'lJfdK4dfkrk',
- 'xenoverse-2-ps-plus-dezembro': 'mHlR8xuuBMc',
- 'guia-ordem-para-assistir-dragon-ball': 'TdVLnJqOsK4',
-}
+CAPA_EN = {'dragon-ball-fora-jump-festa-2027': '3egeGRt3axk'}   # a do português tem legenda escrita
 def _img(m, M):
     t = m[0]; ids = [x for x in dict.fromkeys(re.findall(r'/vi/([\w-]{11})/', t)) if x in M]
     for v in ids:
@@ -1424,7 +1476,7 @@ def build_lang(L):
     write(path, page(L, 'community', path, ("Comunidade" if pt else "Community"), ("Comunidade de fãs de Dragon Ball: posts, teorias, votos, bolão do episódio e conversa sobre os vídeos do canal." if pt else "Dragon Ball fan community: posts, theories, votes, episode predictions and chats about the channel videos."), body, po['community'], None))
 
     path = p['start']; r = r_of(path)
-    write(path, page(L, '', path, 'Comece aqui' if pt else 'Start here', 'Primeira vez no PRO Dragon Hub? Veja os primeiros passos, onde fica cada coisa e como ganhar pontos.' if pt else 'New to PRO Dragon Hub? See your first steps, where everything is and how to earn points.', GUIA_PAGINA(L, r, p), po['start'], None))
+    write(path, page(L, '', path, 'Guia do site' if pt else 'Site guide', 'Passo a passo com cada área do PRO Dragon Hub, os primeiros passos e como chegar ao topo do ranking.' if pt else 'A step by step tour of every area of PRO Dragon Hub, your first steps and how to reach the top of the ranking.', GUIA_PAGINA(L, r, p), po['start'], None))
     path = p['arena']; r = r_of(path)
     body = f"""<div class="pagehead"><div class="sectiontitle"><h1>Arena</h1><span class="rule" aria-hidden="true"></span>{BALLS}</div><p>{"Jogos rápidos que mudam todo dia. Faça a lição do dia para abrir a cápsula e manter a sua sequência." if pt else "Quick games that change every day. Do the daily lesson to open your capsule and keep your streak alive."}</p></div>
 <div class="instala" data-instala hidden><span>{"Coloque o PRO Dragon Hub na tela inicial e abra como aplicativo." if pt else "Add PRO Dragon Hub to your home screen and open it like an app."}</span><button type="button" class="cta">{"Instalar" if pt else "Install"}</button></div>

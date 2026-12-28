@@ -146,4 +146,25 @@
     function vigia(){ clearTimeout(t0); if(!document.hidden) t0 = setTimeout(conta, 2000); }
     document.addEventListener('visibilitychange', vigia); vigia();
   })();
+  /* v67: guia passo a passo e conta da rotina */
+  (function(){
+    var t = $('[data-tour]'); if(!t) return; var S = $$('.tr-s', t), B = $$('.tr-n button', t), an = $('[data-ant]', t), pr = $('[data-prox]', t), tx = pr.textContent, k = 0;
+    t.classList.add('js'); $('.tr-n', t).hidden = $('.tr-b', t).hidden = false;
+    function vai(n, foco){
+      if(n >= S.length){ var a = D.querySelector('.atalhos a[href="#numero-1"]'); if(a) a.click(); return; } if(n < 0) return;
+      t.classList.toggle('volta', n < k); k = n; S.forEach(function(s, i){ s.classList.toggle('on', i === n); }); B.forEach(function(b, i){ b.classList.toggle('foi', i < n); if(i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      an.disabled = !n; pr.textContent = n === S.length - 1 ? pr.dataset.fim : tx; var m = S[n + 1] && $('img', S[n + 1]); if(m) m.loading = 'eager';
+      if(foco){ var y = t.getBoundingClientRect().top; if(y < 0) scrollTo({top: y + scrollY - 150, behavior: 'auto'}); $('h3', S[n]).focus({preventScroll: true}); }
+    }
+    B.forEach(function(b, i){ b.addEventListener('click', function(){ vai(i); }); }); an.addEventListener('click', function(){ vai(k - 1, 1); }); pr.addEventListener('click', function(){ vai(k + 1, 1); });
+    D.addEventListener('keydown', function(e){ if(t.classList.contains('aba-off') || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if(e.key === 'ArrowRight' && k < S.length - 1) vai(k + 1, 1); if(e.key === 'ArrowLeft') vai(k - 1, 1); });
+    var x0 = null, y0 = 0; t.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive: true}); t.addEventListener('touchend', function(e){ if(x0 === null) return; var c = e.changedTouches[0], dx = c.clientX - x0; if(Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(c.clientY - y0) && (dx > 0 || k < S.length - 1)) vai(k + (dx < 0 ? 1 : -1), 1); x0 = null; });
+    vai(0);
+  })();
+  (function(){
+    var r = $('[data-rotina]'); if(!r) return; var L = $$('input', r), o = $('output', r), pt = D.documentElement.lang.slice(0, 2) === 'pt', K = 'pdh-rotina';
+    function conta(){ var n = L.reduce(function(a, i){ return a + (i.checked ? +i.value : 0); }, 0); o.textContent = n; $$('[data-min]', r).forEach(function(l){ var d = n ? Math.ceil(l.dataset.min / n) : 0; $('strong', l).textContent = d ? d.toLocaleString(pt ? 'pt-BR' : 'en') + ' ' + (d === 1 ? (pt ? 'dia' : 'day') : (pt ? 'dias' : 'days')) : (pt ? 'nunca' : 'never'); }); }
+    try{ var g = JSON.parse(localStorage.getItem(K)); if(g && g.length === L.length) L.forEach(function(i, n){ i.checked = !!g[n]; }); }catch(_){}
+    r.addEventListener('change', function(){ conta(); try{ localStorage.setItem(K, JSON.stringify(L.map(function(i){ return i.checked ? 1 : 0; }))); }catch(_){} }); conta();
+  })();
 })();

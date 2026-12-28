@@ -2709,3 +2709,73 @@ html:is(.a11y-motion,.a11y-nm) :is(.tg-i img,.tgh-c>.il){animation:none}@media(p
 .k-home .feature.slider{align-items:start}
 }
 @media(max-width:760px){.ad.casa{padding-top:16px}.ad.casa small{position:static;grid-column:1/-1;grid-row:1;justify-self:end}}
+
+/* bonecos maiores, base menor e mais fina */
+.luta .chao,.eu .luta .chao{width:76%;bottom:0}
+.luta .pfig,.eu .luta .pfig{width:67cqw;bottom:14.8cqw}
+.luta .aura{width:102cqw;bottom:5cqw}
+.palc .abprev .luta .chao{width:78%;bottom:0}
+.palc .abprev .luta .pfig{width:67cqw;bottom:15.2cqw}
+.palc .abprev .luta .aura{width:102cqw;bottom:5.5cqw}
+.pq-m .chao{left:15%;width:70%}
+.pq-m .pfig{width:52cqw;bottom:13.8cqw}
+.pl-h .tg-e>img{width:min(370px,92%);bottom:-22px}
+.tg-h{min-height:470px}
+.tg-e{min-height:380px}
+.tg-e span{width:252px;bottom:52px}
+.tg-k{margin-bottom:64px}
+.tg-o{width:148px}
+.tg .is-now .tg-o{width:186px}
+.tg-u{width:132px;bottom:50%}
+.tgh-n{width:15.5%;max-width:108px}
+.tgh-n .ob{width:54%;bottom:50%}
+.tgh-n.now{width:20%;max-width:142px}
+.tgh-n .tg-u{width:80%;bottom:49.5%}
+@media(max-width:840px){
+.palc .abprev .luta .chao{width:92%}
+.palc .abprev .luta .pfig{width:78cqw;bottom:18cqw}
+.palc .abprev .luta .aura{width:118cqw;bottom:7cqw}
+.pl-h .tg-e>img{width:272px;bottom:-14px}
+.tg-e span{width:176px;bottom:41px}
+.tg-o{width:102px}
+}
+@media(max-width:840px){.tg-h{min-height:0}.tg-e{min-height:300px}.tg-k{margin-bottom:26px}}
+/* tablet em pé: texto de um lado, boneco do outro */
+@media(min-width:600px) and (max-width:900px){
+.pl-h.tg-h{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);padding:34px 20px 0 34px}
+.tg-h .tg-e{min-height:400px}
+.pl-h .tg-e>img{width:330px;bottom:-14px}
+.tg-e span{width:228px;bottom:52px}
+.tg-h .tg-s{margin-bottom:34px}
+}
+@media(min-width:600px) and (max-width:840px){
+.conta .k-home .sag .eu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:10px}
+.conta .k-home .eu-t{order:0;grid-column:1;grid-row:1}
+.conta .k-home .eu .luta{grid-column:2;grid-row:1;width:min(400px,100%);margin:44px 0 0;justify-self:center}
+.conta .k-home .eu-t>a{font-size:38px}
+.conta .k-home .sag .capt{margin-top:8px;padding:20px 24px}
+}
+@media(max-width:599px){.conta .k-home .eu .luta{width:min(300px,80%);margin-top:34px}}
+.pl-h .tg-e .pav4 img{position:absolute;inset:0;translate:none;width:100%;height:100%;margin:0;max-width:none}
+.ad.casa:not(.tall) img{width:112px;margin:-4px 0 -12px}
+@media(max-width:840px){.tg-c:has(.tn:first-child.is-now) .tg-l{margin-top:64px}.ad.casa:not(.tall) img{width:90px;margin:0}}
+/* tablet em pé: aproveita a largura em vez de esticar o desenho do celular */
+@media(min-width:600px) and (max-width:840px){
+.cab>img{width:min(33vw,264px);margin:8px 10px 0 0}
+.mm{grid-template-columns:1fr 1fr}
+.rows{grid-template-columns:1fr 1fr}
+.rows>*{grid-column:1/-1}
+.rows>.row:nth-child(2):not([hidden]),.rows>.row:nth-child(3):not([hidden]){grid-column:auto}
+.row{grid-template-columns:246px minmax(0,1fr);align-items:center}
+.row>img{width:230px;margin:14px 0 14px 14px}
+.row .copy{padding:16px 22px}
+.row h3{font-size:20px}
+.rows>.row:first-child h3{font-size:30px}
+.atalhos.hub3,.atalhos.abas.hub3{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px;margin:0 0 34px;padding:0;overflow:visible}
+.atalhos.hub3 a,.atalhos.abas.hub3 a{flex:none;min-height:150px;padding-inline:4px}
+.tgh .crow .cta{width:auto;flex:1}
+.tgh .crow{max-width:none}
+.tg-k{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tg-k li{grid-template-columns:1fr;justify-items:center;text-align:center;align-content:start;padding:16px 14px}
+}
+.jchar .pav4.full{margin-bottom:-2px}

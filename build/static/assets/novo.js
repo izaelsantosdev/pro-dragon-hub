@@ -169,7 +169,7 @@
   })();
   /* v69: conteúdo livre por dia para quem não tem conta. Lista, vídeos, capa e páginas do site ficam sempre abertas */
   (function(){
-    var N = window.LIVRE_POR_DIA, m = /\/(pt|en)\/([\w-]+)\/([\w-]+)\.html$/.exec(location.pathname), main = D.getElementById('conteudo'); if(!N || !m || !main || /^(autor|author)$/.test(m[2])) return;
+    var N = window.LIVRE_POR_DIA, m = /\/(pt|en)\/([\w-]+)\/([\w-]+)\.html$/.exec(location.pathname), main = D.getElementById('conteudo'); if(!N || !m || !main || /^(autor|author|jogos|games)$/.test(m[2])) return;
     var pt = m[1] === 'pt', P = window.PDH || {}, R = P.root || '', K = 'pdh-livre', hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'}), v;
     function conta(){ try{ for(var i = 0; i < localStorage.length; i++) if(/^sb-.*-auth-token$/.test(localStorage.key(i))) return true; }catch(_){ return true; } return false; }
     if(conta()) return; try{ v = JSON.parse(localStorage.getItem(K)); }catch(_){} if(!v || v.d !== hoje) v = {d: hoje, l: []}; var id = m[1] + '/' + m[2] + '/' + m[3], ja = v.l.indexOf(id) >= 0;

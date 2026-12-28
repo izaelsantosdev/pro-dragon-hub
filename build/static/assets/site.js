@@ -380,7 +380,18 @@
   }
 
   // afiliados e vitrine
-  if(window.AMAZON_TAG) document.querySelectorAll('a.aff').forEach(function(a){ a.href += (a.href.indexOf('?') > 0 ? '&' : '?') + 'tag=' + encodeURIComponent(window.AMAZON_TAG); });
+  // links de comissão por jogo (assets/config.js). Mercado Livre entra como físico, Nuuvem como digital de PC
+  (function(){
+    var ol = document.querySelector('.pl-l[data-pl]'), M = (window.LINKS_COMISSAO || {})[L] || {}, pt = L === 'pt'; if(!ol) return;
+    Object.keys(M).forEach(function(k){
+      var u = (M[k] || {})[ol.dataset.pl], li = document.getElementById(k), h = li && li.querySelector('.pl-b'), a; if(!u || !li || !/^https:\/\//.test(u)) return;
+      if(!h){ h = document.createElement('div'); h.className = 'pl-b'; li.querySelector('.pl-c').appendChild(h); }
+      a = document.createElement('a'); a.className = 'cta fis'; a.href = u; a.target = '_blank'; a.rel = 'sponsored nofollow noopener';
+      a.textContent = /mercadoli[vb]re|meli\.la/.test(u) ? (pt ? 'Físico no Mercado Livre' : 'Physical on Mercado Livre') : /nuuvem|linksynergy/.test(u) ? (pt ? 'Comprar na Nuuvem' : 'Buy on Nuuvem') : /humble/.test(u) ? (pt ? 'Comprar na Humble' : 'Buy on Humble') : /greenmangaming/.test(u) ? (pt ? 'Comprar na Green Man Gaming' : 'Buy on Green Man Gaming') : /fanatical/.test(u) ? (pt ? 'Comprar na Fanatical' : 'Buy on Fanatical') : /xbox|microsoft/.test(u) ? (pt ? 'Comprar no Xbox' : 'Buy on Xbox') : (pt ? 'Comprar com parceiro' : 'Buy from a partner');
+      h.insertBefore(a, h.querySelector('.fis')); 
+    });
+  })();
+  if((/^pt/.test(document.documentElement.lang) ? window.AMAZON_TAG : window.AMAZON_TAG_EN)) document.querySelectorAll('a.aff').forEach(function(a){ a.href += (a.href.indexOf('?') > 0 ? '&' : '?') + 'tag=' + encodeURIComponent((/^pt/.test(document.documentElement.lang) ? window.AMAZON_TAG : window.AMAZON_TAG_EN)); });
   var pg = document.getElementById('pickGrid');
   if(pg && window.PRODUTOS && window.PRODUTOS.length){
     var esc2 = function(x){ return String(x || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
@@ -1092,7 +1103,7 @@
     var cf = document.querySelector('[data-cfind]');
     if(cf){
       var base = cf.dataset.cfind, sel = cf.querySelector('[data-cfchar]');
-      function links(){ cf.querySelectorAll('.cpick').forEach(function(a){ a.href = base + encodeURIComponent('dragon ball ' + sel.value + ' ' + a.dataset.kind).replace(/%20/g, '+'); if(window.AMAZON_TAG) a.href += '&tag=' + encodeURIComponent(window.AMAZON_TAG); a.setAttribute('aria-label', a.textContent + ': ' + sel.value); }); }
+      function links(){ cf.querySelectorAll('.cpick').forEach(function(a){ a.href = base + encodeURIComponent('dragon ball ' + sel.value + ' ' + a.dataset.kind).replace(/%20/g, '+'); if((/^pt/.test(document.documentElement.lang) ? window.AMAZON_TAG : window.AMAZON_TAG_EN)) a.href += '&tag=' + encodeURIComponent((/^pt/.test(document.documentElement.lang) ? window.AMAZON_TAG : window.AMAZON_TAG_EN)); a.setAttribute('aria-label', a.textContent + ': ' + sel.value); }); }
       sel.addEventListener('change', links); links();
     }
   })();

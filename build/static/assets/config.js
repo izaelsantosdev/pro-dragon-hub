@@ -13,9 +13,10 @@ window.PARCEIROS = [];
 // Quantos conteúdos por dia quem não tem conta pode abrir. 0 = sem limite.
 window.LIVRE_POR_DIA = 3;
 
-// Seu ID de afiliado da Amazon (Associados). Exemplo: 'prodragonhub-20'
-// Com ele preenchido, todos os links da página Colecionáveis passam a contar comissão.
+// Afiliado da Amazon: cada país tem a sua conta e o seu ID. O ID do Brasil não paga nas vendas da Amazon americana.
+// AMAZON_TAG vale na parte em português (amazon.com.br) e AMAZON_TAG_EN na parte em inglês (amazon.com). Exemplo: 'prodragonhub-20'
 window.AMAZON_TAG = '';
+window.AMAZON_TAG_EN = '';
 
 // COMENTÁRIOS
 // Opção 1 (recomendada): Disqus. O fã comenta entrando com Google, Facebook ou X, ou como visitante.
@@ -40,3 +41,9 @@ window.SUPABASE_APPLE = false;
 // NÃO SOU ROBÔ (Cloudflare Turnstile, grátis). Primeiro cole aqui a "Site Key" e publique o site.
 // Só depois ligue a proteção no Supabase (Authentication > Attack Protection), com a "Secret Key" colada lá, nunca aqui.
 window.TURNSTILE_SITEKEY = '0x4AAAAAAG9VulgJvwtQj5KA';
+
+// Links que pagam comissão nas páginas de jogos por plataforma, um grupo para cada público. Cole o link que o programa de afiliados gerar para você.
+// Jogos: sparking-zero, xenoverse-2, xenoverse-3, fighterz, kakarot, the-breakers. Plataformas: ps, xbox, switch, pc
+// Em português: Mercado Livre (físico) e Nuuvem (PC). Em inglês: Humble, Green Man Gaming ou Fanatical (PC) e Microsoft (Xbox)
+// Exemplo: {pt: {'sparking-zero': {ps: 'https://mercadolivre.com/sec/...', pc: 'https://...nuuvem...'}}, en: {'sparking-zero': {pc: 'https://...humble...'}}}
+window.LINKS_COMISSAO = {pt: {}, en: {}};

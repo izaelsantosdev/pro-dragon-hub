@@ -547,13 +547,17 @@
       google: ['Google', '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20H24v8h11.300A12 12 0 1 1 32 15l5.700-5.700A20 20 0 1 0 43.600 20z"/><path fill="#FF3D00" d="M6.300 14.700l6.600 4.800A12 12 0 0 1 32 15l5.700-5.700A20 20 0 0 0 6.300 14.700z"/><path fill="#4CAF50" d="M24 44c5.200 0 9.900-2 13.400-5.200l-6.200-5.200A12 12 0 0 1 12.700 28l-6.500 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.600 20H24v8h11.300a12 12 0 0 1-4.100 5.600l6.200 5.200C37 39.200 44 34 44 24c0-1.300-.1-2.700-.4-4z"/></svg>'],
       discord: ['Discord', '<svg viewBox="0 0 24 24" fill="#7d8bff" aria-hidden="true"><path d="M19.600 5.300A17 17 0 0 0 15.400 4l-.6 1.200a15.600 15.600 0 0 0-5.600 0L8.600 4a17 17 0 0 0-4.200 1.300C1.700 9.300 1 13.200 1.300 17a17 17 0 0 0 5.200 2.600l1.100-1.800-1.700-.8.400-.3a12 12 0 0 0 11.400 0l.4.300-1.700.8 1.100 1.800a17 17 0 0 0 5.200-2.600c.4-4.400-.8-8.300-3.100-11.700zM8.700 14.700c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100zm6.600 0c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100z"/></svg>']
     };
+    var REDV = (function(){ var u = new URLSearchParams(location.search), v = u.get('error_code') || u.get('redes') ? {erro: u.get('error_code')} : null; if(v && u.get('redes')) history.replaceState(null, '', location.pathname + location.hash); return v; })();
     function redes(){
       var s = pf.querySelector('.cmredes'); if(!s || !sb.auth.getUserIdentities) return;
-      var ul = s.querySelector('ul'), m = s.querySelector('.cmsg'), u = new URLSearchParams(location.search), falhou = u.get('error_code');
-      if((falhou || u.get('redes')) && !s.dataset.foi){ s.dataset.foi = 1; var ab = pf.querySelector('[data-ptab=cfg]'); if(ab) ab.click(); setTimeout(function(){ s.scrollIntoView({block: 'center'}); }, 300); if(!falhou){ status(m, PT ? 'Pronto, conta conectada.' : 'Done, account connected.', 'ok'); history.replaceState(null, '', location.pathname); } }
+      var ul = s.querySelector('ul'), m = s.querySelector('.cmsg'), falhou = REDV && REDV.erro;
+      if(REDV){
+        var ab = pf.querySelector('[data-ptab=cfg]'); if(ab) ab.click(); setTimeout(function(){ if(s.isConnected) s.scrollIntoView({block: 'center'}); }, 300);
+        if(!falhou) status(m, PT ? 'Pronto, conta conectada.' : 'Done, account connected.', 'ok');
+        setTimeout(function(){ REDV = null; }, 6000);
+      }
       if(falhou){
         status(m, falhou === 'identity_already_exists' ? (PT ? 'Essa conta já está ligada a outro perfil do site. Entre nele ou use outra conta.' : 'That account is already linked to another profile here. Sign in to it or use another account.') : (PT ? 'Não deu para conectar agora. Tente de novo.' : 'We could not connect it right now. Try again.'), 'err');
-        history.replaceState(null, '', location.pathname);
       }
       sb.auth.getUserIdentities().then(function(r){
         var ids = (r.data && r.data.identities) || [], tem = {}; ids.forEach(function(i){ tem[i.provider] = i; });

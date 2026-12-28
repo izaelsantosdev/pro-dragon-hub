@@ -243,7 +243,7 @@
   }
   function abre(el){
     el.addEventListener('pointerover', function(){ motor().catch(function(){}); }, {once: true, passive: true});
-    if(EL === el) return desenha(); EL = el;
+    if(EL === el) return ED && desenha(); EL = el;
     el.addEventListener('click', function(e){
       var b = e.target.closest('button'); if(!b) return; var s = b.dataset;
       if(s.vv || s.vvq) cliqueVV(s); else if(s.aba){ ABA = s.aba; desenha(); } else if(s.b !== undefined){ SEL = +s.b; desenha(); } else if('lutar' in s) contraBot(SEL); else if('sorteia' in s) sorteia(); else if('desafia' in s) desafia(ALVO); else if(s.resp) responde(+s.resp);

@@ -24,6 +24,7 @@
   function eu(){ var p = C.prof(); return p ? pessoa(p) : {n: T('Você', 'You'), cor: '#ffb81c', au: 1, a: {sexo: 'M', pele: 'p2', cabelo: 'h16', rosto: 'r16', roupa: 't19', calca: 'c12'}}; }
   function bot(i){ var b = BOTS[i]; return {n: b.n, cor: b.cor, au: b.au, a: b.a}; }
   function corpo(l, muda){ if(l.a) return figura(l.a, muda); var c = l.p && l.p.avatar_cfg; if(muda && c && c.sexo){ var m = {}; for(var k in muda) m[k] = muda[k]; m.olhos = ''; m.boca = ''; m.nariz = ''; return figura(c, m); } return l.html; }
+  function cfgDe(l){ var c = {}, a = l.a || l.p && l.p.avatar_cfg; if(!a || !a.sexo) a = A.seed(l.p && (l.p.id || l.p.apelido) || l.n); for(var k in a) c[k] = a[k]; c.v = 6; return c; }
   function soma(g){ return g.reduce(function(a, b){ return a + b; }, 0); }
   // mensagens que o banco devolve em português, para o site em inglês
   var EN = {'Já foram muitas lutas hoje': 'That is a lot of fights for today. More tomorrow.', 'Ainda falta vencer': 'Beat the previous level first.', 'Já tem um desafio aberto': 'There is already an open challenge between you two.', 'Ainda não dá para desafiar': 'You cannot challenge this person again yet.', 'Já foram 10 desafios': 'You already sent 10 challenges today. More tomorrow.', 'Faça parte': 'Join a team first.', 'Você já lutou': 'You already fought for your team today.', 'Já não dá': 'That challenge is no longer open.', 'suspensa': 'Your account is suspended for now.'};
@@ -34,11 +35,11 @@
   function motor(){
     if(window.PDHBatalha) return Promise.resolve(); if(MB) return MB;
     return MB = new Promise(function(ok, nao){
-      var l = document.createElement('link'), s = document.createElement('script'), n = 0, foi = function(){ if(++n === 2) ok(); }; l.rel = 'stylesheet'; l.href = ROOT + 'assets/batalha.css?v=' + P.v; l.onload = l.onerror = foi; document.head.appendChild(l);
-      s.src = ROOT + 'assets/batalha.js?v=' + P.v; s.onload = foi; s.onerror = function(){ MB = null; nao(); }; document.head.appendChild(s);
+      var l = document.createElement('link'), n = 0, foi = function(){ if(++n === 4) ok(); }; l.rel = 'stylesheet'; l.href = ROOT + 'assets/batalha.css?v=' + P.v; l.onload = l.onerror = foi; document.head.appendChild(l);
+      ['batalha-gl', 'batalha-som', 'batalha'].forEach(function(x){ var s = document.createElement('script'); s.async = false; s.src = ROOT + 'assets/' + x + '.js?v=' + P.v; s.onload = foi; s.onerror = function(){ MB = null; nao(); }; document.head.appendChild(s); });
     });
   }
-  function lutar(o){ o.liberado = Math.max(local(), ED && ED.nivel || 0); motor().then(function(){ window.PDHBatalha.lutar(o, {corpo: corpo, erro: erro, calmo: calmo, lenta: lenta}); }, erro); }
+  function lutar(o){ o.liberado = Math.max(local(), ED && ED.nivel || 0); motor().then(function(){ window.PDHBatalha.lutar(o, {corpo: corpo, cfg: cfgDe, erro: erro, calmo: calmo, lenta: lenta}); }, erro); }
 
   // ---------- começar cada modo ----------
   var ocupado = false;

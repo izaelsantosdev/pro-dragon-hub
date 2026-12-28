@@ -2578,3 +2578,4 @@ main .tp+.tp-x{margin-top:64px!important}.tp-n{align-self:start;position:sticky;
 #abp .abset{min-width:0;max-width:100%}#abp .embs{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}
 #abp{grid-template-columns:minmax(0,1fr)}#abp .embv{min-width:0}#abp .embv>div{min-width:0}#abp .embv .selos{flex-wrap:wrap}@media(max-width:480px){#abp .embs{grid-template-columns:1fr}}
 #abp .embv .schip b{font-size:14px!important;letter-spacing:0}#abp .embv .selos{max-width:100%}@media(max-width:480px){#abp .embv{gap:14px;padding:16px}#abp .embv .schip b{font-size:12.5px!important}}
+.tour{overflow-x:clip;overflow-clip-margin:24px}@supports not (overflow:clip){.tour{overflow:hidden}}

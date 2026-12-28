@@ -367,8 +367,20 @@
   C.onReady(function(){
     carrega().then(desenha); conferirConvite();
     if(C.prof()) rpc('avisos').then(function(l){ AV = (l || []).concat(AV.filter(function(x){ return x.tipo === 'novidade'; })); marcaAvisos(); }, function(){});
-    novidades(); boasVindas();
+    novidades(); if(!continuaGuia()){ boasVindas(); setTimeout(convidaGuia, 4000); }
   });
+  // guia ao vivo: botão de ajuda da página, continuação entre as páginas e convite na primeira visita a cada área
+  function guiado(o){ return traz('guiado').then(function(){ window.PDHGuiado.abre(o); }, function(){}); }
+  document.addEventListener('click', function(e){ var b = e.target.closest('[data-guiado]'); if(!b) return; e.preventDefault(); var x = document.querySelector('[data-menu][aria-expanded=true]'); if(x) x.click(); setTimeout(function(){ guiado({so: b.dataset.guiado !== 'tudo'}); }, x ? 350 : 0); });
+  function continuaGuia(){
+    var q = /[?&]guia\b/.test(location.search), k = ''; try{ k = sessionStorage.getItem('pdh-gv-on') || ''; }catch(_){}
+    if(q) history.replaceState(null, '', location.pathname + location.hash); if(!q || document.querySelector('dialog[open]')) return false; setTimeout(function(){ guiado({}); }, 700); return true;
+  }
+  function convidaGuia(){
+    var b = $('.gvq'), p = C.prof(), k = location.pathname.split('/').pop(); if(!b || !p || p.admin || !p.criado_em || Date.now() - new Date(p.criado_em) > 12096e5 || document.querySelector('dialog[open],.livre69')) return;
+    try{ if(localStorage.getItem('pdh-gv-of-' + k)) return; localStorage.setItem('pdh-gv-of-' + k, '1'); }catch(_){ return; }
+    var d = document.createElement('div'); d.className = 'livre69'; d.setAttribute('role', 'status'); d.innerHTML = '<span>' + T('Primeira vez aqui? Veja o que cada botão faz.', 'First time here? See what each button does.') + '</span><a href="#" data-guiado>' + T('Ver o guia', 'Show me') + '</a><button type="button" aria-label="' + T('Fechar', 'Close') + '">×</button>'; d.addEventListener('click', function(){ d.remove(); }); document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 16000);
+  }
   function boasVindas(){
     var demo = /[?&]boas-vindas\b/.test(location.search), p = C.prof(); if(!A) return;
     if(!demo){ if(!p || p.admin || !p.criado_em || Date.now() - new Date(p.criado_em) > 2592e5 || document.querySelector('dialog[open]') || /\/(quiz-relampago|flash-quiz|quick-quiz)\//.test(location.pathname)) return; try{ var k = 'pdh-bv-' + p.id; if(localStorage.getItem(k)) return; localStorage.setItem(k, '1'); }catch(_){ return; } }

@@ -2624,3 +2624,8 @@ main.trava{position:relative;max-height:clamp(820px,125vh,1180px);overflow:hidde
 .muro69{grid-column:1/-1}main.trava{grid-column:1/-1}:has(>main.trava)>aside{display:none}
 aside .ad.tall.cheio{position:sticky;top:96px;min-height:600px}
 @media(max-width:760px){.ms-s{top:186px}.muro69{width:calc(100% - 32px)}}
+
+/* v70 */
+.gvq{display:inline-grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;border:1px solid #ffffff2e;background:#141722d9;color:#fff;font:700 20px/1 var(--disp);cursor:pointer}.gvq:hover{border-color:#ffb45c;color:#ffb45c}.gvq:focus-visible{outline:3px solid #40c8ff;outline-offset:2px}.gvm{display:none}
+@media(max-width:1000px){.gvq{display:none}.gvm{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:12px;border:1px solid #ffb45c80;border-radius:99px;background:#ff8a1e24;color:#ffd3a1;font:650 17px/1 var(--disp);cursor:pointer}}
+.gv-ini{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.gv-ini .cta{margin:0}

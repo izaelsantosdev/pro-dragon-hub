@@ -30,7 +30,7 @@ TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).d
 e = html.escape
 EQUIPE = json.load(open(os.path.join(ROOT, 'data', 'equipe.json'), encoding='utf-8'))['pessoas']
 DISCORD = 'https://discord.gg/Ts6YqhWeEM'  # convite do servidor, não expira
-VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js', 'avatar.js', 'comunidade.js', 'arena.js', 'admin.js', 'admin.css', 'bonecos.json', 'supabase.js', 'duelo.js', 'duelo.css', 'batalha.js', 'batalha.css', 'social.js', 'social.css', 'relogio.js', 'relogio.css', 'fas.js', 'fas.css', 'boas.js', 'boas.css', 'novo.js'))).hexdigest()[:8]
+VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js', 'avatar.js', 'comunidade.js', 'arena.js', 'admin.js', 'admin.css', 'bonecos.json', 'supabase.js', 'duelo.js', 'duelo.css', 'batalha.js', 'batalha.css', 'social.js', 'social.css', 'relogio.js', 'relogio.css', 'fas.js', 'fas.css', 'boas.js', 'boas.css', 'guiado.js', 'guiado.css', 'novo.js'))).hexdigest()[:8]
 POSTS = json.load(open(os.path.join(ROOT, 'data', 'posts.json'), encoding='utf-8'))
 try: GV = json.load(open(os.path.join(ROOT, 'google.json'), encoding='utf-8'))
 except Exception: GV = {}
@@ -301,7 +301,9 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
         cols = 3 if len(l_) == 6 else len(l_); aq_ = path in [p[k_] for k_, *_ in l_] or key in [k_ for k_, *_ in l_]
         ti_ = ''.join(f'<a href="{r}{p[k_]}"{" aria-current=page" if path == p[k_] else ""}><img loading="lazy" src="{thumb(v_, "mqdefault")}" alt="" width="320" height="180"><b>{e(n_)}</b></a>' for k_, v_, n_ in l_)
         na.append(f'<div class="uni"><button type="button" class="uni-t{" on" if aq_ else ""}" aria-expanded="false" aria-controls="uni-p{g_}">{e(t_)}</button><div class="uni-p" id="uni-p{g_}" data-t="{e(t_)}" style="--c:{cols}" hidden>{ti_}</div></div>')
+    gm_ = f'<button type="button" class="gvm" data-guiado>{t2_("Guia desta página", "Guide to this page")}</button>' if path in [p[k_] for k_ in ("home", "quiz", "arena", "community", "news", "ranking", "avatar", "profile")] else ''
     na.append(f'<a href="{r}{p["community"]}"{" aria-current=page" if key == "community" else ""}>{t2_("Comunidade", "Community")}</a>')
+    na.append(gm_)
     navh = ''.join(na)
     pt_ = L == 'pt'
     so_m = ''
@@ -361,7 +363,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <div class="luz" aria-hidden="true"></div>{"" if path == p["home"] else mural(key, r, " cheio" if path == p["login"] else "" if cab else " curto")}
 <header class="topo"><div class="tw"><a class="logo" href="{r}{p['home']}"><img src="{r}assets/capa/logo3d-p.webp" width="400" height="106" alt="PRO Dragon Hub"></a>
 <nav class="mainnav" id="menu" aria-label="Menu"><div class="navlinks">{navh}{so_m}</div></nav>
-<div class="hright"><button type="button" class="hauth" data-auth hidden aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>{'Entrar' if L == 'pt' else 'Sign in'}</span></button><a class="hsearch" href="{r}{p['search']}" aria-label="{e(s['searchbtn'])}" title="{e(s['searchbtn'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
+<div class="hright"><button type="button" class="hauth" data-auth hidden aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>{'Entrar' if L == 'pt' else 'Sign in'}</span></button>{f'<button type="button" class="gvq" data-guiado aria-label="{"Guia desta página" if L == "pt" else "Guide to this page"}" title="{"Guia desta página" if L == "pt" else "Guide to this page"}">?</button>' if path in [p[k_] for k_ in ("home", "quiz", "arena", "community", "news", "ranking", "avatar", "profile")] else ""}<a class="hsearch" href="{r}{p['search']}" aria-label="{e(s['searchbtn'])}" title="{e(s['searchbtn'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
   <nav class="lang" aria-label="Idioma / Language"><a href="{r}{path if L == 'pt' else alt_path}" hreflang="pt-BR" title="Português"{' aria-current="true"' if L == 'pt' else ''}>{FLAG_PT}<span class="sg">PT</span></a><a href="{r}{alt_path if L == 'pt' else path}" hreflang="en" title="English"{' aria-current="true"' if L == 'en' else ''}>{FLAG_EUA}<span class="sg">EN</span></a></nav></div></div></header>
 <nav class="baixo" aria-label="{'Atalhos' if L == 'pt' else 'Shortcuts'}">{baixo}</nav>
 <div class="ticker" role="region" aria-label="{e(s['latest'])}"><div class="wrap"><strong>{BOLT}{e(s['latest'])}</strong><div class="tickwin"><div class="ticktrack">{tickhtml}{tickhtml}</div></div></div></div>
@@ -381,7 +383,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <script src="{r}assets/config.js"></script>
 <script src="{r}assets/site.js" defer></script>
 <script src="{r}assets/novo.js" defer></script>
-<script>window.PDH={{v:"{VER}",root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",community:"{p['community']}",avatar:"{p['avatar']}",start:"{p['start']}",arena:"{p['arena']}",quiz:"{p['quiz']}",login:"{p['login']}",shop:"{p['shop']}",ads:"{p['ads']}",painel:"{p['painel']}",dc:"{DISCORD}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
+<script>window.PDH={{v:"{VER}",root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",community:"{p['community']}",avatar:"{p['avatar']}",start:"{p['start']}",arena:"{p['arena']}",quiz:"{p['quiz']}",login:"{p['login']}",shop:"{p['shop']}",home:"{p['home']}",news:"{p['news']}",ads:"{p['ads']}",painel:"{p['painel']}",dc:"{DISCORD}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
 <script src="{r}assets/avatares.js" defer></script>
 <script src="{r}assets/avatar.js" defer></script>
 <script src="{r}assets/comunidade.js" defer></script>
@@ -651,7 +653,7 @@ def GUIA_BLOCO(L, r, p, sempre=False):
     BR = [T_('Sem conta, na hora', 'No account needed'), T_('Leva um minuto', 'Takes a minute'), T_('Até 60 pontos', 'Up to 60 points'), T_('Vale para o mês todo', 'Counts all month')]
     CT = [T_('Guerreiro', 'Fighter'), T_('Conta', 'Account'), T_('Quiz', 'Quiz'), T_('Equipe', 'Team')]
     li = ''.join(f'<li class="ms-c{"" if i_ else " on"}" style="--c:{c_}"><button type="button" class="ms-b" aria-expanded="{"false" if i_ else "true"}"><i><img src="{r}assets/av/esfera{i_ + 1}.webp" alt="" width="58" height="58" loading="lazy"></i><span><span class="vh">{T_("Passo", "Step")} {i_ + 1}: </span>{CT[i_]}</span></button><div class="ms-x"><img class="ms-i" src="{r}assets/av/ab-{g_}.webp" alt="" width="600" height="558" loading="lazy"><div class="ms-t"><span class="ms-g">{BR[i_]}</span><h3>{t_}</h3><p>{x_}</p><a class="cta" href="{r}{u_}">{b_}</a></div></div></li>' for i_, (t_, x_, b_, u_, g_, c_) in enumerate(P4))
-    pe = '' if sempre else f'<p class="gui-f">{T_("Quer ver tudo o que tem no site?", "Want to see everything on the site?")} <a href="{r}{p["start"]}">{T_("Abrir o guia completo", "Open the full guide")}</a></p>'
+    pe = '' if sempre else f'<p class="gui-f">{T_("Quer ver tudo o que tem no site?", "Want to see everything on the site?")} <a href="{r}{p["home"]}?guia">{T_("Fazer o guia ao vivo", "Take the live tour")}</a></p>'
     return f'<section class="gui vis" id="comece" data-a-inicio data-visita{" data-sempre" if sempre else ""}><div class="ms" style="--mc:{P4[0][5]};--pg:0%"><div class="ms-f" aria-hidden="true"></div><div class="ms-h"><div><h2>{T_("Comece por aqui", "Start here")}</h2><p>{T_("Quatro passos para começar a sua saga.", "Four steps to begin your saga.")}</p></div></div><ol class="ms-l">{li}</ol></div>{pe}</section>' + ('' if sempre else GV)
 # ---- v67: guia do site, com passo a passo ilustrado, primeiros passos, rotina de pontos e dúvidas ----
 TOUR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'tour.json'), encoding='utf-8'))
@@ -732,7 +734,7 @@ def GUIA_PAGINA(L, r, p):
          (T_('E se eu escolher a equipe errada?', 'What if I pick the wrong team?'), T_('Sem problema, dá para trocar no mês seguinte.', 'No problem, you can switch the following month.')),
          (T_('Como mudo o site para o inglês?', 'How do I switch the site to Portuguese?'), T_('Use o botão PT e EN no alto da página. Vale também para as matérias.', 'Use the PT and EN button at the top of the page. It works for stories too.'))]
     f = ''.join(f'<details><summary>{a_}</summary><p>{b_}</p></details>' for a_, b_ in F)
-    return f'''<div class="pagehead">{sectitle(T_("Guia do site", "Site guide"))}<p>{T_("Conheça cada área em poucos minutos e descubra como chegar ao topo do ranking.", "Get to know every area in a few minutes and learn how to reach the top of the ranking.")}</p></div>
+    return f'''<div class="pagehead">{sectitle(T_("Guia do site", "Site guide"))}<p>{T_("Conheça cada área em poucos minutos e descubra como chegar ao topo do ranking.", "Get to know every area in a few minutes and learn how to reach the top of the ranking.")}</p><p class="gv-ini"><a class="cta" href="{r}{p["home"]}?guia">{T_("Começar o guia ao vivo", "Start the live tour")}</a></p></div>
 <nav class="inst atalhos" aria-label="{T_("Partes do guia", "Guide sections")}"><a href="#tour">{T_("Passo a passo", "Step by step")}</a><a href="#comece">{T_("Primeiros passos", "First steps")}</a><a href="#numero-1">{T_("Vire o número 1", "Become number 1")}</a><a href="#duvidas">{T_("Dúvidas", "Questions")}</a></nav>
 {GUIA_TOUR(L, r, p)}
 {GUIA_BLOCO(L, r, p, True)}

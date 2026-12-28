@@ -430,7 +430,7 @@
   if(pf){
     function showProfile(){
       var uid = new URLSearchParams(location.search).get('u') || (me && me.id);
-      if(!uid){ pf.innerHTML = '<div class="cmlogin"><p>' + TX.loginprof + '</p><button type="button" class="cta" data-login>' + TX.signin + '</button></div>'; return; }
+      if(!uid){ pf.innerHTML = '<div class="cmlogin"><p>' + TX.loginprof + '</p><button type="button" class="cta" data-login>' + TX.signin + '</button>' + (/[?&]error=/.test(location.search) ? '<p class="cmsg err" role="alert">' + (PT ? 'Não deu para entrar por essa rede agora. Tente de novo ou use o seu e-mail.' : 'We could not sign you in that way right now. Try again or use your email.') + '</p>' : '') + '</div>'; return; }
       Promise.all([sb.from('profiles').select('*').eq('id', uid).maybeSingle(), sb.rpc('resumo_perfil', {u: uid}), sb.from('posts').select('id,tipo,titulo,texto,pagina,criado_em,resposta_a').eq('autor', uid).order('criado_em', {ascending:false}).limit(8)]).then(function(R){
         var p = R[0].data; if(!p){ pf.innerHTML = '<p>' + TX.notfound + '</p>'; return; }
         var st = (R[1].data && R[1].data[0]) || {}, rec = R[2].data || [], lv = level(poder(p)), own = me && me.id === uid;
@@ -538,9 +538,41 @@
         '<label for="pe-l">' + TX.lang + '</label><select id="pe-l"><option value="pt"' + (p.lang === 'pt' ? ' selected' : '') + '>Português</option><option value="en"' + (p.lang === 'en' ? ' selected' : '') + '>English</option></select>' +
         '<div class="crow"><button type="submit" class="cta">' + TX.save + '</button><button type="button" class="cta ghost" data-out>' + TX.signout + '</button></div><p class="cmsg" role="status"></p></form></section>' +
         '<section class="cmedit cmpw"><h3 class="cmsub">' + TX.pwset + '</h3><p class="count">' + TX.pwhint + '</p><form novalidate><label for="pw-1">' + TX.pwnew + '</label><input id="pw-1" type="password" autocomplete="new-password" minlength="8"><label for="pw-2">' + TX.pwconf + '</label><input id="pw-2" type="password" autocomplete="new-password" minlength="8"><div class="crow"><button type="submit" class="cta">' + TX.pwsave + '</button></div><p class="cmsg" role="status"></p></form></section>' +
+        (window.SUPABASE_GOOGLE || window.SUPABASE_DISCORD ? '<section class="cmedit cmredes" id="redes"><h3 class="cmsub">' + (PT ? 'Formas de entrar' : 'Ways to sign in') + '</h3><p class="count">' + (PT ? 'Conecte as suas redes a esta conta e entre por qualquer uma delas, com os mesmos pontos, avatar e selos.' : 'Connect your accounts here and sign in with any of them, keeping the same points, avatar and badges.') + '</p><ul class="redes"></ul><p class="cmsg" role="status"></p></section>' : '') +
         (p.dono ? '' : '<section class="cmedit apag"><h3 class="cmsub">' + (PT ? 'Apagar minha conta' : 'Delete my account') + '</h3><p>' + (PT ? 'Some tudo na hora: e-mail, guerreiro, pontos, conquistas e o que você publicou, junto com as respostas. Não tem como desfazer.' : 'Everything is gone right away: email, fighter, points, achievements and what you posted, along with the replies. It cannot be undone.') + '</p><button type="button" class="cta ghost" data-apaga>' + (PT ? 'Quero apagar a conta' : 'I want to delete my account') + '</button></section>');
     }
+    /* v62: ligar Google e Discord na mesma conta */
+    var REDE = {
+      email: ['E-mail', '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb52e" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 7 9-7"/></svg>'],
+      google: ['Google', '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20H24v8h11.300A12 12 0 1 1 32 15l5.700-5.700A20 20 0 1 0 43.600 20z"/><path fill="#FF3D00" d="M6.300 14.700l6.600 4.800A12 12 0 0 1 32 15l5.700-5.700A20 20 0 0 0 6.300 14.700z"/><path fill="#4CAF50" d="M24 44c5.200 0 9.900-2 13.400-5.200l-6.200-5.200A12 12 0 0 1 12.700 28l-6.500 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.600 20H24v8h11.300a12 12 0 0 1-4.100 5.600l6.200 5.200C37 39.200 44 34 44 24c0-1.300-.1-2.700-.4-4z"/></svg>'],
+      discord: ['Discord', '<svg viewBox="0 0 24 24" fill="#7d8bff" aria-hidden="true"><path d="M19.600 5.300A17 17 0 0 0 15.400 4l-.6 1.200a15.600 15.600 0 0 0-5.600 0L8.600 4a17 17 0 0 0-4.200 1.300C1.700 9.300 1 13.200 1.300 17a17 17 0 0 0 5.200 2.600l1.100-1.800-1.700-.8.400-.3a12 12 0 0 0 11.400 0l.4.300-1.700.8 1.100 1.800a17 17 0 0 0 5.200-2.600c.4-4.400-.8-8.300-3.100-11.700zM8.700 14.700c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100zm6.600 0c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100z"/></svg>']
+    };
+    function redes(){
+      var s = pf.querySelector('.cmredes'); if(!s || !sb.auth.getUserIdentities) return;
+      var ul = s.querySelector('ul'), m = s.querySelector('.cmsg'), u = new URLSearchParams(location.search), falhou = u.get('error_code');
+      if((falhou || u.get('redes')) && !s.dataset.foi){ s.dataset.foi = 1; var ab = pf.querySelector('[data-ptab=cfg]'); if(ab) ab.click(); setTimeout(function(){ s.scrollIntoView({block: 'center'}); }, 300); if(!falhou){ status(m, PT ? 'Pronto, conta conectada.' : 'Done, account connected.', 'ok'); history.replaceState(null, '', location.pathname); } }
+      if(falhou){
+        status(m, falhou === 'identity_already_exists' ? (PT ? 'Essa conta já está ligada a outro perfil do site. Entre nele ou use outra conta.' : 'That account is already linked to another profile here. Sign in to it or use another account.') : (PT ? 'Não deu para conectar agora. Tente de novo.' : 'We could not connect it right now. Try again.'), 'err');
+        history.replaceState(null, '', location.pathname);
+      }
+      sb.auth.getUserIdentities().then(function(r){
+        var ids = (r.data && r.data.identities) || [], tem = {}; ids.forEach(function(i){ tem[i.provider] = i; });
+        var ks = ['email'].concat(window.SUPABASE_GOOGLE ? ['google'] : [], window.SUPABASE_DISCORD ? ['discord'] : []);
+        ul.innerHTML = ks.filter(function(k){ return k !== 'email' || tem.email; }).map(function(k){
+          var i = tem[k], d = i && i.identity_data || {}, q = i ? (k === 'discord' ? d.full_name || d.name || d.email : d.email) || '' : '';
+          return '<li>' + REDE[k][1] + '<div><b>' + REDE[k][0] + '</b><span>' + (i ? (PT ? 'Conectado' : 'Connected') + (q ? ': ' + esc(q) : '') : (PT ? 'Não conectado' : 'Not connected')) + '</span></div>' +
+            (k === 'email' ? '' : i ? (ids.length > 1 ? '<button type="button" class="cta ghost" data-solta="' + k + '" aria-label="' + (PT ? 'Desconectar ' : 'Disconnect ') + REDE[k][0] + '">' + (PT ? 'Desconectar' : 'Disconnect') + '</button>' : '') : '<button type="button" class="cta" data-liga="' + k + '" aria-label="' + (PT ? 'Conectar ' : 'Connect ') + REDE[k][0] + '">' + (PT ? 'Conectar' : 'Connect') + '</button>') + '</li>';
+        }).join('');
+        ul.onclick = function(e){
+          var b = e.target.closest('button'); if(!b) return; b.disabled = true;
+          var erro = function(){ b.disabled = false; status(m, PT ? 'Não deu certo agora. Tente de novo.' : 'That did not work. Try again.', 'err'); };
+          if(b.dataset.liga) sb.auth.linkIdentity({provider: b.dataset.liga, options: {redirectTo: new URL(ROOT + CFG.profile + '?redes=1', location.href).href}}).then(function(x){ if(x.error) erro(); }, erro);
+          else if(tem[b.dataset.solta]) sb.auth.unlinkIdentity(tem[b.dataset.solta]).then(function(x){ if(x.error) return erro(); status(m, PT ? 'Pronto, conta desconectada.' : 'Done, account disconnected.', 'ok'); redes(); }, erro);
+        };
+      });
+    }
     function bindEdit(p){
+      redes();
       var ap = pf.querySelector('[data-apaga]');
       if(ap) ap.addEventListener('click', function(){
         var d = document.body.appendChild(document.createElement('dialog')); d.className = 'denj'; d.setAttribute('aria-labelledby', 'apj-t');

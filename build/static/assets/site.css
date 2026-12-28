@@ -2411,3 +2411,19 @@ html.tem-libras .totop{bottom:138px}@media(max-width:840px){html.tem-libras .tot
 @media(max-width:1000px){.gq>li{grid-template-columns:104px minmax(0,1fr);padding:14px 18px 18px 10px}.gq img{width:118px;margin:0 -7px}.gq nav{grid-column:1/-1;justify-content:flex-start;max-width:none;padding-left:8px}}
 @media(max-width:480px){.gq>li{grid-template-columns:80px minmax(0,1fr);gap:12px 14px}.gq img{width:96px;margin:0 -8px}.gq h3{font-size:22px}.gq p{font-size:16px}.gq nav a{min-height:44px;padding:0 16px}}
 .gfaq{max-width:900px}
+
+/* v62: fotos nos arcos e nos jogos, capa do celular mais curta */
+.arc a{padding:0 0 20px;overflow:hidden;grid-template-rows:auto auto auto 1fr}.arc a>:not(img){margin-inline:18px}.arc img,.jo-i{display:block;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;background:#10121b}.arc img{margin-bottom:12px;transition:transform .35s}.arc small{position:relative;z-index:1}
+@media(hover:hover){.arc a:hover img{transform:scale(1.045)}}
+.jo{overflow:hidden}.jo-i{width:calc(100% + 40px);max-width:none;margin:-18px -20px 16px}
+.cred-arte{margin:14px 0 0;color:var(--sub);font-size:14px}
+.arco-f{margin:18px 0 0}.arco-f img{display:block;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;border-radius:var(--rd)}.arco-f figcaption{margin-top:8px;color:var(--sub);font-size:14px}
+@media(prefers-reduced-motion:reduce){.arc img{transition:none}.arc a:hover img{transform:none}}
+@media(max-width:700px){.arco-f img{aspect-ratio:16/9}}
+@media(max-width:840px){.k-home .cards:not(.shorts){flex-wrap:nowrap;justify-content:flex-start;scroll-padding-inline:16px}.k-home .cards:not(.shorts)>*{scroll-snap-align:start}.k-home .hcom{display:none}
+.k-home .wikigrid.explore3{grid-template-columns:1fr 1fr;gap:12px}.k-home .wikigrid.explore3 .wikitile,.k-home .wikigrid.explore3 .wikitile:nth-child(n+5){grid-column:auto;min-height:156px!important;padding:12px}.k-home .wikigrid.explore3 .wikitile:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:700px){.arc{gap:12px}.arc a{grid-template-columns:122px minmax(0,1fr);grid-template-rows:auto auto 1fr;padding:0;column-gap:14px}.arc img{grid-row:1/4;width:122px;height:100%;min-height:118px;aspect-ratio:auto;margin:0}.arc a>:not(img){margin-inline:0 14px}.arc small{margin-top:14px}.arc span{padding-bottom:14px}.jo-i{aspect-ratio:21/9}}
+.arco-f+.facts{margin-top:18px}
+.redes{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}.redes li{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--lin);border-radius:16px;background:#ffffff08}.redes svg{flex:0 0 30px;width:30px;height:30px}.redes b{display:block;font-size:16px}.redes span{display:block;color:var(--sub);font-size:14px;overflow-wrap:anywhere}.redes div{flex:1;min-width:0}.redes .cta{margin:0;flex:none}
+@media(max-width:460px){.redes li{flex-wrap:wrap}.redes .cta{width:100%}}
+.cmredes .cmsg{margin-top:12px}

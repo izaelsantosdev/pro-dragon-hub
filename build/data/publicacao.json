@@ -1,4 +1,4 @@
 {
-  "novos_videos": false,
-  "aviso": "Enquanto for false, o site NÃO puxa vídeos novos dos canais. Troque para true quando o site estiver no ar com o domínio."
+  "novos_videos": true,
+  "aviso": "Com true, o site puxa os vídeos novos dos canais a cada 3 horas. Troque para false para pausar."
 }

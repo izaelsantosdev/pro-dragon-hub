@@ -79,7 +79,7 @@
   }
   if(cp){ if(H.classList.contains('abre-capa')){ if(calmo() || cn.saveData || /2g|3g/.test(cn.effectiveType || '')) H.classList.remove('abre-capa'); else abertura(); } }
   // o mural só corre enquanto a capa está na tela
-  var fd = $('.fd'); if(fd && 'IntersectionObserver' in window) new IntersectionObserver(function(l){ fd.classList.toggle('para', !l[l.length - 1].isIntersecting); }).observe(fd);
+  var fd = $('.mfd'); if(fd && 'IntersectionObserver' in window) new IntersectionObserver(function(l){ fd.classList.toggle('para', !l[l.length - 1].isIntersecting); }).observe(fd);
   if(cp && 'IntersectionObserver' in window) new IntersectionObserver(function(l){ cp.classList.toggle('para', !l[l.length - 1].isIntersecting); }).observe(cp);
 
   // texto vivo: nos títulos as letras sobem perto do mouse; em menu e botões passa uma onda. As letras só existem durante o movimento

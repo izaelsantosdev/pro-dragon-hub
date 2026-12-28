@@ -280,7 +280,7 @@ def mural(key, r, cls=''):
     g = _r.Random('v63' + str(key)); V, Q = MURO_V[:], MURO_P[:]; g.shuffle(V); g.shuffle(Q)
     L_ = Q[:20] + V[:4] if key in ('chars', 'games', 'manga', 'wiki') else [x for a in zip(V[:16], Q[:8] + V[16:24]) for x in a][:24]
     im = [f'<i><img loading="lazy" src="{r + "assets/pers/" + x + "-m.webp" if x in MURO_P else thumb(x, "mqdefault")}" alt="" width="320" height="180"></i>' for x in L_]
-    return f'<div class="fd{cls}" aria-hidden="true"><div class="muro"><div>' + ''.join('<span class="col">' + ''.join(im[c::6]) * 3 + '</span>' for c in range(6)) + '</div></div></div>'
+    return f'<div class="mfd{cls}" aria-hidden="true"><div class="muro"><div>' + ''.join('<span class="col">' + ''.join(im[c::6]) * 3 + '</span>' for c in range(6)) + '</div></div></div>'
 
 # menu Universo: página, vídeo da miniatura e a linha de apoio
 UNIVERSO = [('chars', 'Klso8yrGq1w', ('Fichas e formas', 'Profiles and forms')), ('sagas', 'tgI2Dl66kUA', ('Marque o que já viu', 'Track what you watched')), ('wiki', 'vpCEEwyZ5bo', ('Esferas, deuses e técnicas', 'Dragon Balls, gods, moves')),

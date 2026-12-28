@@ -20,7 +20,7 @@ window.GISCUS = { repo: '', repoId: '', category: '', categoryId: '' };   // exe
 window.SUPABASE_URL = 'https://vjtgrtnifmpqxedkkfsk.supabase.co';
 window.SUPABASE_KEY = 'sb_publishable_2es80JQ4-o56IzmUOXghwA_CEiVBi93';
 // Login com Google: troque para true depois de ligar o Google em Authentication > Sign In / Providers no Supabase.
-window.SUPABASE_GOOGLE = false;
+window.SUPABASE_GOOGLE = true;
 // Login com Discord: troque para true depois de ligar o Discord no mesmo lugar do Supabase.
 window.SUPABASE_DISCORD = false;
 

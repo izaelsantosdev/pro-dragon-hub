@@ -891,34 +891,41 @@
       if(t.last !== td){ t.streak = t.last === yd ? (t.streak || 0) + 1 : 1; t.last = td; localStorage.setItem('pdh-trail', JSON.stringify(t)); }
     }catch(_){}
   }
-  var tr = document.getElementById('trilha');
-  if(tr){
-    var trDone = {};
-    function trPaint(){
-      try{ JSON.parse(localStorage.getItem('pdh-trilha-ok') || '[]').forEach(function(x){ trDone[x] = 1; }); }catch(_){}
-      var nodes = tr.querySelectorAll('.tnode'), cur = -1, n = 0;
-      nodes.forEach(function(a, i){
-        var ok = !!trDone[a.dataset.qq]; if(ok) n++;
-        if(!ok && cur < 0) cur = i;
-        var st = ok ? 'done' : i === cur ? 'now' : 'lock';
-        a.parentNode.className = a.parentNode.className.replace(/ ?is-\w+/g, '') + ' is-' + st;
-        a.querySelector('[data-tstate]').textContent = st === 'done' ? (PT ? 'Concluída, pode refazer' : 'Cleared, you can replay it') : st === 'now' ? (PT ? 'Começar' : 'Start') : (PT ? 'Termine a anterior para liberar' : 'Finish the previous one to unlock');
-        if(st === 'lock'){ a.setAttribute('aria-disabled', 'true'); a.tabIndex = -1; } else { a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); }
-      });
-      tr.querySelectorAll('.tchap').forEach(function(h){ var k = 0, t = 0, li = h.nextElementSibling; while(li && !li.classList.contains('tchap')){ t++; if(/is-done/.test(li.className)) k++; li = li.nextElementSibling; } h.querySelector('[data-tc]').textContent = k + '/' + t; h.classList.toggle('full', k === t); });
-      tr.querySelectorAll('.tme').forEach(function(x){ x.remove(); });
-      if(myProf && cur >= 0) nodes[cur].querySelector('.tball').insertAdjacentHTML('afterend', '<span class="tme" aria-hidden="true">' + avatar(myProf) + '</span>');
-      tr.querySelector('[data-tr=done]').textContent = n + '/' + nodes.length;
-      var go = tr.querySelector('[data-trgo]'), nowA = tr.querySelector('.tn.is-now .tnode');
-      if(go){ go.hidden = !nowA; if(nowA){ go.href = nowA.getAttribute('href'); go.textContent = (n ? (PT ? 'Continuar na fase ' : 'Continue at stage ') : (PT ? 'Começar pela fase ' : 'Start at stage ')) + (cur + 1); } }
-      var b = tr.querySelector('.trbar'); b.setAttribute('aria-valuenow', n); b.querySelector('span').style.width = (nodes.length ? n / nodes.length * 100 : 0) + '%';
-      var sk = 0; try{ var t = JSON.parse(localStorage.getItem('pdh-trail') || '{}'), y = new Date(Date.now() - 864e5); if(t.last === today() || t.last === y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate()) sk = t.streak || 0; }catch(_){}
-      tr.querySelector('[data-tr=streak]').textContent = sk;
-    }
-    tr.addEventListener('click', function(e){ var a = e.target.closest('.tnode'); if(a && a.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
-    window.addEventListener('storage', function(e){ if(e.key === 'pdh-trilha-ok' || e.key === 'pdh-trail') trPaint(); });
-    trPaint();
-    onReady(function(){ if(!myProf) return; sb.from('quiz_materia').select('pagina,acertos').eq('usuario', me.id).then(function(r){ (r.data || []).forEach(function(x){ if(x.acertos >= 7) trDone[String(x.pagina).split('/').pop()] = 1; }); trPaint(); }); });
+  // Trilha do Guerreiro: página própria e faixa da capa
+  var TRD = {}, FIGP = function(){ var A = window.PDHAV; return myProf ? inteiro(myProf) : A && A.svg ? A.svg(A.clean(Object.assign({}, A.DEF)), {big: true}) : ''; };
+  function trLe(){ try{ JSON.parse(localStorage.getItem('pdh-trilha-ok') || '[]').forEach(function(x){ TRD[x] = 1; }); }catch(_){} }
+  function trSeq(){ var sk = 0; try{ var t = JSON.parse(localStorage.getItem('pdh-trail') || '{}'), y = new Date(Date.now() - 864e5); if(t.last === today() || t.last === y.getFullYear() + '-' + (y.getMonth() + 1) + '-' + y.getDate()) sk = t.streak || 0; }catch(_){} return Math.max(sk, (myProf && myProf.ofensiva) || 0); }
+  function trPagina(tr){
+    var nodes = [].slice.call(tr.querySelectorAll('.tnode')), cur = -1, n = 0;
+    nodes.forEach(function(a, i){
+      var ok = !!TRD[a.dataset.qq]; if(ok) n++; if(!ok && cur < 0) cur = i; var st = ok ? 'done' : i === cur ? 'now' : 'lock', li = a.parentNode, pd = a.querySelector('.pd');
+      li.className = 'tn is-' + st; pd.src = pd.src.replace(/pad-\w+/, 'pad-' + (st === 'done' ? 'ok' : st)); var u = a.querySelector('.tg-u'); if(u) u.remove();
+      if(st === 'now') a.querySelector('.tg-o').insertAdjacentHTML('beforeend', '<span class="tg-u">' + FIGP() + '</span>');
+      a.querySelector('[data-tstate]').textContent = st === 'done' ? (PT ? 'Concluída, pode refazer' : 'Cleared, you can replay it') : st === 'now' ? (PT ? 'Jogar agora, vale até 60 pontos' : 'Play now, worth up to 60 points') : (PT ? 'Libera quando passar a anterior' : 'Unlocks after the previous one');
+      if(st === 'lock'){ a.setAttribute('aria-disabled', 'true'); a.tabIndex = -1; } else { a.removeAttribute('aria-disabled'); a.removeAttribute('tabindex'); }
+    });
+    var base = 0; tr.querySelectorAll('[data-cap]').forEach(function(s){ var t = +s.dataset.n, k = s.querySelectorAll('.is-done').length; s.querySelector('[data-tc]').textContent = k + '/' + t; s.querySelector('.tg-p>i>i').style.width = k / t * 100 + '%'; var pb = s.querySelector('.b'), G_ = (pb.dataset.d = pb.dataset.d || pb.getAttribute('d')).match(/M[^LC]*L[^LC]*|C[^LC]*|L[^LC]*/g), q = cur < 0 || cur >= base + t ? G_.length : cur < base ? 0 : 1 + cur - base; pb.setAttribute('d', G_.slice(0, q).join('')); base += t; });
+    tr.querySelector('[data-tr=done]').textContent = n + '/' + nodes.length; tr.querySelector('[data-tr=streak]').textContent = trSeq(); tr.querySelector('[data-tgfig]').innerHTML = FIGP();
+    var go = tr.querySelector('[data-trgo]'); go.hidden = cur < 0; if(cur >= 0){ go.href = nodes[cur].getAttribute('href'); go.textContent = (n ? (PT ? 'Jogar a fase ' : 'Play stage ') : (PT ? 'Começar pela fase ' : 'Start at stage ')) + (cur + 1); }
+  }
+  function trFaixa(el){
+    var DS = [], L_ = JSON.parse(el.dataset.fases), K = JSON.parse(el.dataset.caps), cur = -1, n = 0; L_.forEach(function(x, i){ if(TRD[x[0]]) n++; else if(cur < 0) cur = i; }); var fim = cur < 0; if(fim) cur = L_.length - 1;
+    var c = Math.floor(cur / 5), g = L_.slice(c * 5, c * 5 + 5), k = K[c % K.length], X = [9, 29.5, 50, 70.5, 91], Y = [22, 52, 26, 52, 22], R_ = ROOT + 'assets/av/', d = ''; el.style.setProperty('--c', k[2]);
+    g.forEach(function(_, i){ var x = X[i], y = 100 - Y[i]; var sg = i ? 'C' + (X[i - 1] + 11) + ' ' + (100 - Y[i - 1]) + ',' + (x - 11) + ' ' + y + ',' + x + ' ' + y : 'M' + x + ' ' + y; DS.push(sg); d += sg; });
+    var at = fim ? g.length - 1 : cur - c * 5, h = el.clientWidth < 700 ? 130 : 170;
+    el.querySelector('.tgh-c').innerHTML = '<img class="il" src="' + R_ + 'ilha-' + k[0] + '.webp" alt="" width="860" height="756"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="a" d="' + d + '"/><path class="b" d="' + DS.slice(0, at + 1).join('') + '"/></svg>' +
+      g.map(function(x, i){ var st = TRD[x[0]] ? 'ok' : i === at ? 'now' : 'lock'; return '<span class="tgh-n ' + st + '" style="--x:' + X[i] + '%;--y:' + Y[i] / 100 * h + 'px"><img class="pd" src="' + R_ + 'pad-' + st + '.webp" alt="" width="300" height="134">' + (st === 'now' ? '<span class="tg-u">' + FIGP() + '</span>' : '<img class="ob" src="' + R_ + 'esfera' + (i + 1) + '.webp" alt="" width="70" height="70">') + '</span>'; }).join('');
+    var p0 = el.querySelector('.tgh-k'); if(!p0){ p0 = document.createElement('p'); p0.className = 'tgh-k'; el.querySelector('h2').insertAdjacentElement('afterend', p0); }
+    p0.textContent = (PT ? 'Capítulo ' : 'Chapter ') + (c + 1) + ': ' + k[1] + (n ? (PT ? '. ' + n + ' de ' + L_.length + ' fases' : '. ' + n + ' of ' + L_.length + ' stages') : '');
+    var b = el.querySelector('[data-go]'); if(!fim){ b.href = ROOT + L_[cur][1]; b.textContent = (PT ? 'Jogar a fase ' : 'Play stage ') + (cur + 1); } else b.textContent = PT ? 'Revisar uma fase' : 'Review a stage';
+  }
+  var tr = document.querySelector('.tg'), trH = document.querySelector('[data-tgh]');
+  function trPinta(){ trLe(); if(tr) trPagina(tr); if(trH) trFaixa(trH); }
+  if(tr || trH){
+    if(tr) tr.addEventListener('click', function(e){ var a = e.target.closest('.tnode'); if(a && a.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
+    window.addEventListener('storage', function(e){ if(e.key === 'pdh-trilha-ok' || e.key === 'pdh-trail') trPinta(); }); window.addEventListener('pageshow', function(e){ if(e.persisted) trPinta(); });
+    trPinta(); document.addEventListener('DOMContentLoaded', trPinta);
+    onReady(function(){ if(!myProf) return; trPinta(); sb.from('quiz_materia').select('pagina,acertos').eq('usuario', me.id).then(function(r){ (r.data || []).forEach(function(x){ if(x.acertos >= 7) TRD[String(x.pagina).split('/').pop()] = 1; }); trPinta(); }); });
   }
 
   // lição da trilha em página própria: o gabarito fica no banco

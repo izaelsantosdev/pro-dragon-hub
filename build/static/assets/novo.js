@@ -5,7 +5,7 @@
   function calmo(){ return matchMedia('(prefers-reduced-motion:reduce)').matches || H.classList.contains('a11y-motion') || H.classList.contains('a11y-nm'); }
 
   // menu do topo: o destaque laranja acompanha o mouse e volta para a aba atual
-  var nl = $('.topo .navlinks'), on = nl && $('a[aria-current],.uni-t.on', nl), hl;
+  var nl = $('.topo .navlinks'), on = nl && $(':scope>a[aria-current],.uni-t.on', nl), hl;
   function poe(b, anima){
     if(!b || !nl.offsetParent){ return; } var c = nl.getBoundingClientRect(), r = b.getBoundingClientRect(), l = r.left - c.left - nl.clientLeft, w = r.width, l0 = hl.offsetLeft, w0 = hl.offsetWidth;
     hl.style.left = l + 'px'; hl.style.width = w + 'px';
@@ -82,36 +82,16 @@
   var fd = $('.mfd'); if(fd && 'IntersectionObserver' in window) new IntersectionObserver(function(l){ fd.classList.toggle('para', !l[l.length - 1].isIntersecting); }).observe(fd);
   if(cp && 'IntersectionObserver' in window) new IntersectionObserver(function(l){ cp.classList.toggle('para', !l[l.length - 1].isIntersecting); }).observe(cp);
 
-  // texto vivo: nos títulos as letras sobem perto do mouse; em menu e botões passa uma onda. As letras só existem durante o movimento
-  if(matchMedia('(hover:hover)').matches){
-    var TIT = '.cab h1,.pagehead h1,.article>h1,.charhead h1,.wikihero h1,.sectiontitle h1,.sectiontitle h2,.epx h2,.dsc h2,.hct h2,.canal h2,.caps h3,.eu-t>a', BOT = '.navlinks>a,.uni-t,.cta,.chips button,.fchip,.inst a,.charnav a,.inscr';
-    var parte = function(el){
-      var L = [], N = [], K = [], T = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
-      while((n = w.nextNode())) if(n.data.trim() && !n.parentNode.closest('svg')) N.push(n);
-      var BR = [].slice.call(el.querySelectorAll('br')), ult = null, ws = el.style.whiteSpace; 
-      N.forEach(function(t){
-        var f = document.createDocumentFragment(), fim = [], rg = document.createRange(), pos = 0;
-        t.data.split(/(\s+)/).forEach(function(p){ if(!p) return; if(/^\s+$/.test(p)){ pos += p.length; var e = document.createTextNode(p); f.appendChild(e); fim.push(e); return; } var s = document.createElement('span'); s.className = 'lt'; rg.setStart(t, pos); rg.setEnd(t, pos + 1); var x0 = rg.getBoundingClientRect(); if(ult && x0.left < ult.x - 1 && !BR.some(function(q){ return ult.t.compareDocumentPosition(q) & 4 && q.compareDocumentPosition(t) & 4; })){ var qb = document.createElement('br'); f.appendChild(qb); fim.push(qb); } ult = {x: x0.left, t: t}; var ant = null; Array.from(p).forEach(function(c){ var i = document.createElement('i'), x; i.textContent = c; rg.setStart(t, pos); rg.setEnd(t, pos + c.length); x = rg.getBoundingClientRect(); pos += c.length; if(ant && Math.abs(x.top - ant.t) < 2) K.push([ant.i, x.left - ant.x]); ant = {i: i, x: x.left, t: x.top}; s.appendChild(i); L.push(i); }); f.appendChild(s); fim.push(s); });
-        var pai = t.parentNode; if(/flex|grid/.test(getComputedStyle(pai).display)){ var cx = document.createElement('span'); cx.appendChild(f); f = cx; fim = [cx]; } T.push([t, pai, f, fim]);
-      });
-      T.forEach(function(q){ q[1].insertBefore(q[2], q[0]); q[1].removeChild(q[0]); q[0]._f = q[3]; }); el.style.whiteSpace = 'nowrap';
-      // cada letra vira um bloco e perderia o encaixe com a vizinha: devolve a distância exata que o texto tinha
-      var ES = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1; K.map(function(k){ return (k[1] - k[0].getBoundingClientRect().width) / ES; }).forEach(function(d, j){ if(Math.abs(d) > .01) K[j][0].style.marginRight = d.toFixed(3) + 'px'; });
-      return {l: L, volta: function(){ el.style.whiteSpace = ws; N.forEach(function(t){ var a = t._f[0]; if(a && a.parentNode) a.parentNode.insertBefore(t, a); t._f.forEach(function(x){ x.remove(); }); }); }};
-    };
+  // títulos: uma luz laranja segue o mouse por dentro do texto. As letras não saem do lugar
+  if(matchMedia('(hover:hover)').matches && !matchMedia('(forced-colors:active)').matches){
+    var TIT = '.cab h1,.pagehead h1,.article>h1,.charhead h1,.wikihero h1,.sectiontitle h1,.sectiontitle h2,.epx h2,.dsc h2,.hct h2,.canal h2,.caps h3,.eu-t>a';
     document.addEventListener('pointerover', function(e){
-      if(e.pointerType === 'touch' || !e.target.closest || calmo()) return;
-      var h = e.target.closest(TIT), b = !h && e.target.closest(BOT);
-      if(h && !h._lt && !h.querySelector('.selo')){
-        var q = h._lt = parte(h), R = q.l.map(function(i){ var r = i.getBoundingClientRect(); return [r.left + r.width / 2 + scrollX, r.top + r.height / 2 + scrollY]; }), px, py, ag = 0;
-        var pinta = function(){ ag = 0; q.l.forEach(function(i, k){ var dx = R[k][0] - px, dy = (R[k][1] - py) * .6, f = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 95); f = f * f * (3 - 2 * f); i.style.transform = f ? 'translateY(' + -.16 * f + 'em) scale(' + (1 + .13 * f) + ')' : ''; i.style.color = f > .12 ? 'color-mix(in srgb,#ff9a2e ' + Math.round(f * 100) + '%,currentcolor)' : ''; }); };
-        var mexe = function(v){ px = v.pageX; py = v.pageY; if(!ag) ag = requestAnimationFrame(pinta); };
-        h.querySelectorAll('.lt').forEach(function(s){ s.classList.add('ja'); }); h.addEventListener('pointermove', mexe); mexe(e);
-        h.addEventListener('pointerleave', function sai(){ h.removeEventListener('pointerleave', sai); h.removeEventListener('pointermove', mexe); cancelAnimationFrame(ag); h.querySelectorAll('.lt').forEach(function(s){ s.classList.remove('ja'); }); q.l.forEach(function(i){ i.style.transform = i.style.color = ''; }); setTimeout(function(){ q.volta(); h._lt = null; }, 480); });
-      } else if(b && !b._lt && !b.contains(e.relatedTarget) && b.textContent.trim().length < 34){
-        var o = b._lt = parte(b), ult; o.l.forEach(function(i, k){ ult = i.animate([{transform: 'none'}, {transform: 'translateY(-.3em)', offset: .4}, {transform: 'none'}], {duration: 380, delay: k * 17, easing: 'cubic-bezier(.3,.7,.3,1)'}); });
-        var acabou = function(){ o.volta(); b._lt = null; }; ult ? ult.finished.then(acabou, acabou) : acabou();
-      }
+      if(e.pointerType === 'touch' || !e.target.closest || calmo() || H.classList.contains('a11y-hc')) return;
+      var h = e.target.closest(TIT); if(!h || h._luz || h.querySelector('.selo,svg,img')) return;
+      var fim, pos = function(v){ var r = h.getBoundingClientRect(); h.style.setProperty('--lx', v.clientX - r.left + 'px'); h.style.setProperty('--ly', v.clientY - r.top + 'px'); };
+      h._luz = 1; h.style.setProperty('--lc', getComputedStyle(h).color); pos(e); h.classList.add('luz-t'); requestAnimationFrame(function(){ h.classList.add('ja'); });
+      h.addEventListener('pointermove', pos);
+      h.addEventListener('pointerleave', function sai(){ h.removeEventListener('pointerleave', sai); h.removeEventListener('pointermove', pos); h.classList.remove('ja'); clearTimeout(fim); fim = setTimeout(function(){ h.classList.remove('luz-t'); h._luz = 0; }, 380); });
     });
   }
 

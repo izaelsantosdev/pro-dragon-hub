@@ -2980,18 +2980,18 @@ end $$;
 
 -- 39. salas das lutas em time: quem entra, em qual lado e em qual vaga. O banco é quem monta os times
 create table if not exists public.salas (
-  id text primary key check (id ~ '^t[23][a-z0-9]{10}$'), fmt int not null check (fmt in (2, 3)), aberta boolean not null default false, criado_em timestamptz not null default now(), comecou_em timestamptz, fim_em timestamptz, vencedor int check (vencedor in (-1, 0, 1)));
+  id text primary key check (id ~ '^t[23][a-z0-9]{10}$'), fmt int not null check (fmt in (2, 3)), aberta boolean not null default false, criado_em timestamptz not null default now(), comecou_em timestamptz, fim_em timestamptz, vencedor int check (vencedor in (-1, 0, 1)), mapa int not null default 0 check (mapa between 0 and 8));
 create table if not exists public.salas_gente (
   sala text not null references public.salas(id) on delete cascade, usuario uuid not null references public.profiles(id) on delete cascade, lado int not null check (lado in (0, 1)), vaga int not null check (vaga between 0 and 2),
-  entrou_em timestamptz not null default now(), visto_em timestamptz not null default now(), voto int check (voto in (-1, 0, 1)), pontos int not null default 0, primary key (sala, usuario), unique (sala, lado, vaga));
+  entrou_em timestamptz not null default now(), visto_em timestamptz not null default now(), voto int check (voto in (-1, 0, 1)), pontos int not null default 0, mapa int not null default 0 check (mapa between 0 and 8), primary key (sala, usuario), unique (sala, lado, vaga));
 create index if not exists salas_gente_usuario on public.salas_gente (usuario, entrou_em desc);
 alter table public.salas enable row level security; alter table public.salas_gente enable row level security;
 revoke all on public.salas, public.salas_gente from anon, authenticated;
 create or replace function public.na_sala(s text) returns boolean language sql stable security definer set search_path = public as $$ select exists (select 1 from public.salas_gente where sala = s and usuario = auth.uid()) $$;
 create or replace function public.sala_ver(s text) returns json language sql stable security definer set search_path = public as $$
-  select case when public.na_sala(s) then (select json_build_object('id', x.id, 'fmt', x.fmt, 'aberta', x.aberta, 'comecou', x.comecou_em is not null, 'espera', extract(epoch from now() - x.criado_em)::int, 'vencedor', x.vencedor,
+  select case when public.na_sala(s) then (select json_build_object('id', x.id, 'fmt', x.fmt, 'aberta', x.aberta, 'comecou', x.comecou_em is not null, 'espera', extract(epoch from now() - x.criado_em)::int, 'vencedor', x.vencedor, 'mapa', x.mapa,
     'gente', (select json_agg(json_build_object('id', g.usuario, 'lado', g.lado, 'vaga', g.vaga, 'eu', g.usuario = auth.uid(), 'quem', public.lutador(g.usuario)) order by g.lado, g.vaga) from public.salas_gente g where g.sala = x.id)) from public.salas x where x.id = s) end $$;
-create or replace function public.sala_entrar(fmt_ int, sala_ text default null, nova boolean default false) returns json
+create or replace function public.sala_entrar(fmt_ int, sala_ text default null, nova boolean default false, mapa_ int default 0) returns json
 language plpgsql security definer set search_path = public as $$
 declare u uuid := auth.uid(); s public.salas; a int; b int; l int; v int; novo text;
 begin
@@ -3014,15 +3014,15 @@ begin
     select count(*) filter (where lado = 0), count(*) filter (where lado = 1) into a, b from public.salas_gente where sala = s.id;
     if a + b >= s.fmt * 2 then raise exception 'sala_cheia'; end if;
     l := case when a <= b then 0 else 1 end; select min(k) into v from generate_series(0, s.fmt - 1) k where not exists (select 1 from public.salas_gente where sala = s.id and lado = l and vaga = k);
-    insert into public.salas_gente (sala, usuario, lado, vaga) values (s.id, u, l, v);
+    insert into public.salas_gente (sala, usuario, lado, vaga, mapa) values (s.id, u, l, v, case when mapa_ between 1 and 8 then mapa_ else 0 end);
   end if;
   update public.salas_gente set visto_em = now() where sala = s.id and usuario = u;
   if random() < .05 then delete from public.salas where criado_em < now() - interval '30 days'; end if;
   return public.sala_ver(s.id);
 end $$;
--- enquanto espera, cada pessoa dá sinal; a sala começa cheia ou quando já tem gente dos dois lados e passou o tempo de espera
+-- enquanto espera, cada pessoa dá sinal; a luta só abre com a sala cheia (4 pessoas no 2v2, 6 no 3v3), e o mapa sai entre os que elas escolheram
 create or replace function public.sala_sinal(s text) returns json language plpgsql security definer set search_path = public as $$
-declare x public.salas; n int; m int; a int; b int;
+declare x public.salas; n int; a int; b int;
 begin
   if not public.na_sala(s) then return null; end if;
   select * into x from public.salas where id = s for update;
@@ -3034,15 +3034,9 @@ begin
       update public.salas_gente set lado = 1 - lado, vaga = (select min(k) from generate_series(0, x.fmt - 1) k where not exists (select 1 from public.salas_gente z where z.sala = s and z.lado = case when a > b then 1 else 0 end and z.vaga = k))
        where sala = s and usuario = (select usuario from public.salas_gente where sala = s and lado = case when a > b then 0 else 1 end order by entrou_em desc limit 1);
     end if;
-    select extract(epoch from now() - max(entrou_em))::int into m from public.salas_gente where sala = s;
-    if n = x.fmt * 2 or (n >= 2 and not x.aberta and m >= 15) then update public.salas set comecou_em = now() where id = s; end if;
+    if n = x.fmt * 2 then update public.salas set comecou_em = now(), mapa = coalesce((select g.mapa from public.salas_gente g where g.sala = s and g.mapa > 0 order by random() limit 1), 1 + floor(random() * 8)::int) where id = s; end if;
   end if;
   return public.sala_ver(s);
-end $$;
-create or replace function public.sala_comecar(s text) returns json language plpgsql security definer set search_path = public as $$
-begin   -- sala de amigos: quem abriu manda começar
-  if not public.na_sala(s) or (select count(distinct lado) from public.salas_gente where sala = s) < 2 then raise exception 'Falta gente do outro lado'; end if;
-  update public.salas set comecou_em = now() where id = s and comecou_em is null and aberta and auth.uid() = (select usuario from public.salas_gente where sala = s order by entrou_em limit 1); return public.sala_ver(s);
 end $$;
 create or replace function public.sala_sair(s text) returns void language sql security definer set search_path = public as $$
   delete from public.salas_gente g using public.salas x where g.sala = s and x.id = s and x.comecou_em is null and g.usuario = auth.uid() $$;
@@ -3163,7 +3157,7 @@ do $$ declare f record; begin   -- funções de gatilho não são para ser chama
   for f in select p.oid::regprocedure as n from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype = 'trigger'::regtype loop execute format('revoke execute on function %s from public, anon, authenticated', f.n); end loop;
   for f in select unnest(array['tem_fator(uuid)', 'passa_ritmo(text, text, int, int)', 'origem_pedido()', 'conta_firme(uuid)', 'texto_ofensivo(text)', 'so_admin()']) as n loop execute format('revoke execute on function public.%s from public, anon, authenticated', f.n); end loop;
   for f in select unnest(array['placar_votos(bigint[])', 'contar_visita(text, boolean, text)', 'contar_clique(text, text, text)', 'enviar_contato(text, text, text, text, text)', 'pedir_parceria(text, text, text, text[], text, text)', 'arena_confere(text[])']) as n loop execute format('revoke execute on function public.%s from public', f.n); execute format('grant execute on function public.%s to anon, authenticated', f.n); end loop;
-  for f in select unnest(array['mfa_ok()', 'eh_admin()', 'entrou_agora()', 'minha_seguranca()', 'admin_cargo(uuid, boolean)', 'meu_perfil()', 'apagar_minha_conta()', 'na_sala(text)', 'sala_ver(text)', 'sala_entrar(int, text, boolean)', 'sala_sinal(text)', 'sala_comecar(text)', 'sala_sair(text)', 'sala_resultado(text, int)', 'sala_falar(text, text)', 'sala_ler(text, bigint)', 'chat_denunciar(bigint, text)', 'admin_chat()', 'admin_chat_decidir(bigint, boolean)', 'arena_prova(text)']) as n loop execute format('revoke execute on function public.%s from public, anon', f.n); execute format('grant execute on function public.%s to authenticated', f.n); end loop;
+  for f in select unnest(array['mfa_ok()', 'eh_admin()', 'entrou_agora()', 'minha_seguranca()', 'admin_cargo(uuid, boolean)', 'meu_perfil()', 'apagar_minha_conta()', 'na_sala(text)', 'sala_ver(text)', 'sala_entrar(int, text, boolean, int)', 'sala_sinal(text)', 'sala_sair(text)', 'sala_resultado(text, int)', 'sala_falar(text, text)', 'sala_ler(text, bigint)', 'chat_denunciar(bigint, text)', 'admin_chat()', 'admin_chat_decidir(bigint, boolean)', 'arena_prova(text)']) as n loop execute format('revoke execute on function public.%s from public, anon', f.n); execute format('grant execute on function public.%s to authenticated', f.n); end loop;
 end $$;
 
 notify pgrst, 'reload schema';

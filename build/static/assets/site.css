@@ -2948,3 +2948,6 @@ html:has(.mainnav.open) .a11y-btn,html:has(.mainnav.open) .totop,html:has(.mainn
 /* capa: o rosto da turma fica acima do título */
 .k-home .comh-a::after{background:linear-gradient(#0000 30%,#07070be0 58%,#07070b 82%)}
 @media(max-width:840px){.k-home .comh-a{min-height:430px}.k-home .comh-a>img{top:-4%;width:132%}.k-home .comh-a::after{background:linear-gradient(#0000 26%,#07070be6 47%,#07070b 66%)}}
+
+/* ===== v97 ===== */
+@media(max-width:360px){.cta{padding-inline:14px}}

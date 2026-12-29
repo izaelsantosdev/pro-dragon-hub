@@ -28,17 +28,6 @@
 },
 {
 "canal": "Rafa PRO",
-"youtube_id": "uD3Ps8rCTwU",
-"titulo_no_youtube": "FIM DOS CANAIS DE DRAGON BALL ? NÓS SÓ TEMOS VOCÊS!",
-"tipo_sugerido": "analise_ou_noticia",
-"serie": "Super",
-"personagens": [],
-"materia_pronta": false,
-"par_no_outro_canal": null,
-"formato": "video"
-},
-{
-"canal": "Rafa PRO",
 "youtube_id": "ke4bqO426Gs",
 "titulo_no_youtube": "Naruto viaja no tempo e salva Jiraiya! ''Não me diga que você é...''",
 "tipo_sugerido": "fora_do_tema",
@@ -5906,6 +5895,17 @@
 ],
 "materia_pronta": false,
 "par_no_outro_canal": null
+},
+{
+"canal": "Rafa PRO",
+"youtube_id": "uD3Ps8rCTwU",
+"titulo_no_youtube": "FIM DOS CANAIS DE DRAGON BALL ? NÓS SÓ TEMOS VOCÊS!",
+"tipo_sugerido": "analise_ou_noticia",
+"serie": "Super",
+"personagens": [],
+"materia_pronta": false,
+"par_no_outro_canal": null,
+"formato": "video"
 },
 {
 "canal": "PRO English",

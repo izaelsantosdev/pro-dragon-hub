@@ -78,17 +78,15 @@ def canais():
     json.dump(out, open(os.path.join(ROOT, 'data', 'canais.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 
 def datas():
-    """Data de publicação dos vídeos que têm matéria, para o Google mostrar o vídeo na busca. Sem resposta do YouTube, tenta de novo na próxima vez."""
-    d = json.load(open(CAT, encoding='utf-8')); q = d.setdefault('datas', {}); novos = 0
-    ids = [v['youtube_id'] for v in d['videos'] if v.get('materia_pronta') and v['youtube_id'] not in q][:12]
-    for i in ids:
+    """Data de publicação de cada vídeo, pela lista oficial (RSS) do canal, que traz os 15 mais recentes. Com ela o Google pode mostrar o vídeo da matéria na busca."""
+    d = json.load(open(CAT, encoding='utf-8')); q = d.setdefault('datas', {}); n = len(q); ns = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015'}
+    for canal, _, cid in CHANNELS:
         try:
-            h = urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/watch?v={i}', headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en', 'Cookie': 'SOCS=CAI'}), timeout=30).read().decode('utf-8', 'ignore')
-            m = re.search(r'"(?:uploadDate|publishDate)":"(\d{4}-\d\d-\d\d[^"]*)"', h) or re.search(r'itemprop="(?:uploadDate|datePublished)" content="(\d{4}-\d\d-\d\d[^"]*)"', h)
-            if m: q[i] = m.group(1); novos += 1
-        except Exception as ex: print('data do vídeo', i, 'falhou:', ex)
-    print('datas de vídeos:', len(q), 'guardadas,', novos, 'novas')
-    if novos: json.dump(d, open(CAT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+            xml = urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/feeds/videos.xml?channel_id={cid}', headers={'User-Agent': 'Mozilla/5.0'}), timeout=30).read()
+            for x in ET.fromstring(xml).findall('a:entry', ns): q.setdefault(x.find('yt:videoId', ns).text, x.find('a:published', ns).text)
+        except Exception as ex: print(canal, 'datas falharam:', ex)
+    print('datas de vídeos:', len(q), 'guardadas,', len(q) - n, 'novas')
+    if len(q) > n: json.dump(d, open(CAT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 
 def main():
     try: datas()

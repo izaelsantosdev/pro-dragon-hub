@@ -720,7 +720,7 @@
   var vivoEm = 0, vivoOn = false;
   function vivo(){
     if(!sb || vivoOn || document.hidden) return;
-    var ids = {}; document.querySelectorAll('[data-u],[data-su]').forEach(function(el){ ids[el.dataset.u || el.dataset.su] = 1; }); ids = Object.keys(ids).slice(0, 120); if(!ids.length) return;
+    var ids = {}; document.querySelectorAll('[data-u],[data-su]').forEach(function(el){ ids[el.dataset.u || el.dataset.su] = 1; }); ids = Object.keys(ids).filter(function(x){ return !/[\/.]/.test(x); }).slice(0, 120); if(!ids.length) return;
     vivoOn = true; vivoEm = Date.now();
     Promise.all([sb.rpc('top_geral'), sb.from('profiles').select('*').in('id', ids)]).then(function(R){
       if(!R[0].error && R[0].data){ TOP = {}; R[0].data.forEach(function(x){ TOP[x.id] = x.pos; }); }

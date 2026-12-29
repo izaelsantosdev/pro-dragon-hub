@@ -45,6 +45,18 @@ VERIFY = (f'<meta name="google-site-verification" content="{html.escape(GV["goog
 
 # ---------------------------------------------------------------- dados
 PROPER = ['Dragon Ball Super','Dragon Ball Daima','Dragon Ball Heroes','Super Dragon Ball Heroes','Dragon Ball','DBGT','DBS','DBSUPER','Goku','Vegeta','Vegetto','Vegito','Gogeta','Beerus','Bills','Whis','Zeno','Zen\'Oh','Freeza','Frieza','Black','Daishinkan','Shenlong','Shenron','Gohan','Bardock','Broly','Piccolo','Zarama','Zalama','Arinsu','Caulifla','Hakaishin','Makaioshins','Oozaru','Baby','Boo','Gotenks','Hatsu','Aios','Kakarotto','Chris WoW','Universo','Universe','SSJ4','SSJ3','SSJ','UI','HD','PT/BR','God','Grand Priest','Omni King','Super Shenron','Super Saiyan','Super Sayajin','Instinto Superior','Ultra Instinct']
+import seo_textos as SEO
+# de onde o navegador pode carregar código. Com AdSense, Disqus ou giscus ligados, os endereços deles entram sozinhos
+def _cfg(n_):
+    m_ = re.search(r"^window\\." + n_ + r"\\s*=\\s*'([^']*)'", open(os.path.join(ROOT, 'static', 'assets', 'config.js'), encoding='utf-8').read(), re.M); return m_[1] if m_ else ''
+def csp():
+    if _cfg('ADSENSE_CLIENT'): js, fr = "https:", "https:"   # o anúncio do Google usa dezenas de endereços que mudam
+    else:
+        js = "https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com" + (" https://*.disqus.com https://*.disquscdn.com" if _cfg('DISQUS_SHORTNAME') else '') + (" https://giscus.app" if GA else '')
+        fr = "https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com https://vlibras.gov.br https://*.vlibras.gov.br https://disqus.com https://giscus.app"
+        if GA: js += " https://www.googletagmanager.com"
+    return f"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: {js}; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' data: blob: https: wss:; frame-src {fr}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:"
+
 def PLATS_BUSCA(L):
     f = 'pt/jogos/' if L == 'pt' else 'en/games/'
     return [(f + a + '.html', n) for a, n in ((('playstation', 'PlayStation'), ('xbox', 'Xbox'), ('nintendo-switch', 'Nintendo Switch'), ('pc-steam', 'PC e Steam' if L == 'pt' else 'PC and Steam'), ('celular' if L == 'pt' else 'mobile', 'Jogos de celular' if L == 'pt' else 'Mobile games')))]
@@ -67,6 +79,7 @@ def fixcase(t):
 cat = json.load(open(os.path.join(ROOT, 'data', 'catalogo.json'), encoding='utf-8'))['videos']
 CANAL_DE = {v['youtube_id']: v['canal'] for v in cat}
 VIDEOS = {'pt': [], 'en': []}
+DATAS_YT = json.load(open(os.path.join(ROOT, 'data', 'catalogo.json'), encoding='utf-8')).get('datas', {})
 SHORTS = {'pt': [], 'en': []}
 SKIP = re.compile(r'penetrat', re.I)   # títulos que não entram no portal
 TITULO_NO_SITE = {'CzcP3L9acWE': 'Goku vai ser mais maduro em Dragon Ball Super!!'}   # id do vídeo: título que aparece aqui
@@ -161,6 +174,10 @@ def arte_dbs(path, c):
     c = re.sub(r'content="https://i\.ytimg\.com/vi/dbs_([a-z]+)_*/\w+\.jpg"', lambda m: f'content="{base}assets/pers/{m[1]}.jpg"', c)
     raiz = '../' * path.count('/') if path.endswith('.html') else '@@'
     return re.sub(r'https://i\.ytimg\.com/vi/dbs_([a-z]+)_*/(\w+)\.jpg', lambda m: f'{raiz}assets/pers/{m[1]}{"" if m[2] == "maxresdefault" else "-s"}.webp', c)
+def fotos_leves(h):
+    k_ = h.find('</head>'); t_ = re.search(r'<img[^>]*fetchpriority="high"[^>]*>', h[k_:]); t_ = t_ and re.search(r' src="([^"]+)', t_[0])   # a figura do topo é avisada ao navegador antes de tudo
+    if t_ and 'as="image"' not in h[:k_]: h = h.replace('as="font" type="font/woff2" crossorigin>', f'as="font" type="font/woff2" crossorigin><link rel="preload" as="image" href="{t_[1]}" fetchpriority="high">', 1)
+    return re.sub(r'<img\b(?![^>]*srcset)([^>]*?) src="([^"]*assets/pers/[a-z0-9]+)\.webp"', r'<img\1 src="\2.webp" srcset="\2-s.webp 640w, \2.webp 1280w" sizes="(max-width:840px) 320px, 460px"', h)
 
 EP_START = datetime.datetime(2026, 10, 11, 16, 0)   # 13h de Brasília (16h UTC)
 EPS = []
@@ -335,6 +352,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
     if title and desc == s['site_desc']:   # cada página com a sua descrição no Google
         desc = {'pt': {p['news']: 'Todas as notícias, análises e teorias de Dragon Ball do canal Rafa PRO, da mais nova para a mais antiga.', p['chars']: 'Personagens de Dragon Ball com ficha, história, transformações e vídeos: saiyajins, deuses, vilões e aliados.', p['videos']: 'Todos os vídeos do canal Rafa PRO sobre Dragon Ball, com filtro por tema e busca.', p['search']: 'Busque notícias, personagens, vídeos e verbetes de Dragon Ball no PRO Dragon Hub.'},
                 'en': {p['news']: 'Every Dragon Ball story, analysis and theory from the PRO English channel, newest first.', p['chars']: 'Dragon Ball characters with profiles, story, transformations and videos: Saiyans, gods, villains and allies.', p['videos']: 'Every PRO English video about Dragon Ball, with topic filters and search.', p['search']: 'Search Dragon Ball news, characters, videos and encyclopedia entries on PRO Dragon Hub.'}}[L].get(path, f'{title}: {desc}')
+    desc = SEO.resumo(path, title, desc, L); full_title = SEO.titulo(path, title, full_title)
     og_img = og_img or (f'{DOMAIN}/assets/compartilhar-{L}.jpg' if DOMAIN else '')
     og = f'<meta property="og:image" content="{og_img}">' if og_img else ''
     if DOMAIN: og += f'<meta property="og:url" content="{DOMAIN}/{path}">'
@@ -357,6 +375,8 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <html lang="{'pt-BR' if L == 'pt' else 'en'}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{csp()}">
+<script>window.__er=[];addEventListener("error",function(e){{__er.push(e)}},true);addEventListener("unhandledrejection",function(e){{__er.push(e)}})</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html{{background:#050507;color-scheme:dark}}</style><title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -364,7 +384,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <meta name="twitter:card" content="summary_large_image">
 {canon}{VERIFY}
 <link rel="icon" href="{r}assets/favicon.png"><link rel="apple-touch-icon" href="{r}assets/apple-touch-icon.png"><link rel="manifest" href="{r}manifest.webmanifest"><meta name="theme-color" content="#050507">
-<link rel="preconnect" href="https://i.ytimg.com"><link rel="preload" href="{r}assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com"><link rel="preload" href="{r}assets/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>{f'<link rel="preload" as="image" href="{r}assets/capa/sala-m.webp" media="(max-width:760px)" fetchpriority="high"><link rel="preload" as="image" href="{r}assets/capa/sala.webp" media="(min-width:761px)">' if path in (p["home"], p["trail"]) else ""}
 <link rel="stylesheet" href="{r}assets/site.css?v={VER}">{'<link rel="stylesheet" href="' + r + 'assets/fas.css?v=' + VER + '">' if "data-a-fas" in body or key in ("games", "manga") else ""}
 {extra_head}{crumbs_ld}{GA}
 <script>try{{(function(){{var c=document.documentElement.classList,l=localStorage;if(Object.keys(l).some(function(k){{return/^sb-.+-auth-token$/.test(k)}})){{c.add('conta');var p=document.createElement('link');p.rel='preload';p.as='script';p.href='{r}assets/supabase.js?v=2.121.0';document.head.appendChild(p)}}{INTRO}}})()}}catch(e){{}}</script>
@@ -377,7 +397,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <div class="luz" aria-hidden="true"></div>{"" if path == p["home"] else mural(key, r, " cheio" if path == p["login"] else "" if cab else " curto")}
 <header class="topo"><div class="tw"><a class="logo" href="{r}{p['home']}"><img src="{r}assets/capa/logo3d-p.webp" width="400" height="106" alt="PRO Dragon Hub"></a>
 <nav class="mainnav" id="menu" aria-label="Menu"><div class="navlinks">{navh}{so_m}</div></nav>
-<div class="hright"><button type="button" class="hauth" data-auth hidden aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>{'Entrar' if L == 'pt' else 'Sign in'}</span></button>{f'<button type="button" class="gvq" data-guiado aria-label="{"Guia desta página" if L == "pt" else "Guide to this page"}" title="{"Guia desta página" if L == "pt" else "Guide to this page"}">?</button>' if path in [p[k_] for k_ in ("home", "quiz", "arena", "community", "news", "ranking", "avatar", "profile")] else ""}<a class="hsearch" href="{r}{p['search']}" aria-label="{e(s['searchbtn'])}" title="{e(s['searchbtn'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
+<div class="hright"><button type="button" class="hauth" data-auth hidden aria-label="{'Entrar' if L == 'pt' else 'Sign in'}" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>{'Entrar' if L == 'pt' else 'Sign in'}</span></button>{f'<button type="button" class="gvq" data-guiado aria-label="{"Guia desta página" if L == "pt" else "Guide to this page"}" title="{"Guia desta página" if L == "pt" else "Guide to this page"}">?</button>' if path in [p[k_] for k_ in ("home", "quiz", "arena", "community", "news", "ranking", "avatar", "profile")] else ""}<a class="hsearch" href="{r}{p['search']}" aria-label="{e(s['searchbtn'])}" title="{e(s['searchbtn'])}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
   <nav class="lang" aria-label="Idioma / Language"><a href="{r}{path if L == 'pt' else alt_path}" hreflang="pt-BR" title="Português"{' aria-current="true"' if L == 'pt' else ''}>{FLAG_PT}<span class="sg">PT</span></a><a href="{r}{alt_path if L == 'pt' else path}" hreflang="en" title="English"{' aria-current="true"' if L == 'en' else ''}>{FLAG_EUA}<span class="sg">EN</span></a></nav></div></div></header>
 <nav class="baixo" aria-label="{'Atalhos' if L == 'pt' else 'Shortcuts'}">{baixo}</nav>
 <div class="ticker" role="region" aria-label="{e(s['latest'])}"><div class="wrap"><strong>{BOLT}{e(s['latest'])}</strong><div class="tickwin"><div class="ticktrack">{tickhtml}{tickhtml}</div></div></div></div>
@@ -867,7 +887,7 @@ def do_canal(path, c):
 def write(path, content):
     content = arte_dbs(path, do_canal(path, content))
     fp = os.path.join(OUT, path); os.makedirs(os.path.dirname(fp), exist_ok=True)
-    if path.endswith('.html'): content = arruma(dedupe_cards(content))
+    if path.endswith('.html'): content = fotos_leves(arruma(dedupe_cards(content)))
     if path.endswith('.html'):   # força o navegador a pegar a versão nova de CSS e JS
         content = re.sub(r'(assets/[\w.-]+\.(?:css|js))"', lambda m: m.group(1) + '?v=' + VER + '"', content)
     open(fp, 'w', encoding='utf-8').write(content)
@@ -1055,6 +1075,8 @@ def build_lang(L):
         ld = {"@context": "https://schema.org", "@type": "Article" if a['tipo'] == 'guia' else "NewsArticle", "headline": a[L]['titulo'], "description": a[L]['resumo'], "datePublished": a['date'], "dateModified": TODAY.isoformat() if a['tipo'] == 'guia' else a['date'],
               "image": [thumb(imgid(a, L), 'maxresdefault')], "inLanguage": 'pt-BR' if L == 'pt' else 'en', "author": {"@type": "Organization", "name": 'Rafa PRO' if L == 'pt' else 'PRO English', "url": (DOMAIN + '/' + p['author']) if DOMAIN else None, "sameAs": ['https://www.youtube.com/@rafapro1' if L == 'pt' else 'https://www.youtube.com/@proenglish1']},
               "publisher": {"@type": "Organization", "name": "PRO Dragon Hub"}}
+        dt_v = DATAS_YT.get(i) if i else None
+        if dt_v: ld['video'] = {"@type": "VideoObject", "name": a[L]['titulo'], "description": a[L]['resumo'], "thumbnailUrl": [thumb(i, 'maxresdefault'), thumb(i, 'hqdefault')], "uploadDate": dt_v, "embedUrl": f"https://www.youtube.com/embed/{i}"}
         head = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
         if faq_ld: head += f'<script type="application/ld+json">{json.dumps(faq_ld, ensure_ascii=False)}</script>'
         both = has_lang(a, O)
@@ -1705,7 +1727,7 @@ def build_lang(L):
             hist = f'<section class="hist">{sectitle("A história até aqui" if pt else "The story so far", ballz=False)}<ol>' + ''.join(f'<li><span>{e(a_)}</span><h3>{e(b_)}</h3><p>{e(c_)}</p></li>' for a_, b_, c_ in INS.HISTORIA[li]) + '</ol></section>'
         if key == 'ads':
             cn = [CANAIS['pt'], CANAIS['en']]; li = 0 if pt else 1
-            body = (f'<div class="pagehead">{sectitle(title, ballz=False)}</div>{inav}<section class="parh"><div><h2>{"A sua marca na frente de quem vive Dragon Ball" if pt else "Your brand in front of Dragon Ball fans"}</h2><p>{"São dois canais no YouTube e um portal com notícias, quizzes, jogos e comunidade, em português e inglês." if pt else "Two YouTube channels and a portal with news, quizzes, games and a community, in Portuguese and English."}</p></div><dl>' + ''.join(f'<div><dt>{e(x["n"])}</dt><dd>{e(x["subs"])}</dd><dd class="s">{"inscritos no YouTube" if pt else "YouTube subscribers"}</dd></div>' for x in cn) + f'</dl><p class="crow parh-k"><a class="cta" href="{r}assets/{"midia-kit-pro-dragon-hub.pdf" if pt else "media-kit-pro-dragon-hub.pdf"}" target="_blank" type="application/pdf">{"Baixar o mídia kit (PDF)" if pt else "Download the media kit (PDF)"}</a></p></section>'
+            body = (f'<div class="pagehead">{sectitle(title, ballz=False)}</div>{inav}<section class="parh"><div><h2>{"A sua marca na frente de quem vive Dragon Ball" if pt else "Your brand in front of Dragon Ball fans"}</h2><p>{"São dois canais no YouTube e um portal com notícias, quizzes, jogos e comunidade, em português e inglês." if pt else "Two YouTube channels and a portal with news, quizzes, games and a community, in Portuguese and English."}</p></div><dl>' + ''.join(f'<div><dt>{e(x["n"])}</dt><dd>{e(x["subs"])}</dd><dd class="s">{"inscritos no YouTube" if pt else "YouTube subscribers"}</dd></div>' for x in cn) + f'</dl><p class="crow parh-k"><a class="cta" href="{r}assets/{"midia-kit-pro-dragon-hub.pdf" if pt else "media-kit-pro-dragon-hub.pdf"}" target="_blank" rel="noopener" type="application/pdf">{"Baixar o mídia kit (PDF)" if pt else "Download the media kit (PDF)"}</a></p></section>'
               + f'<section>{sectitle("O que dá para fazer juntos" if pt else "What we can do together", ballz=False)}<ul class="parf">' + ''.join(f'<li class="panel"><h3>{e(t_[li])}</h3><p>{e(d_[li])}</p></li>' for _, t_, d_ in FORMATOS) + '</ul></section>'
               + f'<section class="parp panel" id="contato"><div><h2>{"Conte a sua ideia" if pt else "Tell us your idea"}</h2><p>{"A equipe lê e responde no contato que você deixar. Preço e prazo dependem do formato." if pt else "The team reads it and replies to the contact you leave. Price and timing depend on the format."}</p><p>{"Todo conteúdo pago sai marcado como publicidade. Não divulgamos apostas, pirataria nem produto falsificado." if pt else "All paid content is labelled as advertising. We do not promote gambling, piracy or counterfeit products."}</p></div><form class="authform" data-parc novalidate><label for="pa-n">{"Seu nome" if pt else "Your name"}</label><input id="pa-n" type="text" maxlength="80" autocomplete="name"><label for="pa-m">{"Marca ou empresa" if pt else "Brand or company"}</label><input id="pa-m" type="text" maxlength="80" autocomplete="organization"><label for="pa-c">{"E-mail ou WhatsApp" if pt else "Email or WhatsApp"}</label><input id="pa-c" type="text" maxlength="120" autocomplete="email"><fieldset><legend>{"O que interessa" if pt else "What you are interested in"}</legend>' + ''.join(f'<label class="ldchk"><input type="checkbox" value="{k_}"> <span>{e(t_[li])}</span></label>' for k_, t_, _ in FORMATOS) + f'</fieldset><label for="pa-x">{"Mensagem" if pt else "Message"}</label><textarea id="pa-x" rows="4" maxlength="1500"></textarea><div class="vh" aria-hidden="true"><label>Site<input type="text" tabindex="-1" autocomplete="off" data-mel></label></div><button type="submit" class="cta">{"Enviar proposta" if pt else "Send proposal"}</button><p class="cmsg" role="status"></p></form></section>')
             write(path, page(L, '', path, title, ("Anuncie e faça parcerias com o PRO Dragon Hub e os canais Rafa PRO e PRO English." if pt else "Advertise and partner with PRO Dragon Hub and the PRO English and Rafa PRO channels."), body, po[key], None)); continue
@@ -1752,7 +1774,7 @@ if __name__ == '__main__':
     if os.path.exists(OUT): shutil.rmtree(OUT)
     shutil.copytree(os.path.join(ROOT, 'static'), OUT)
     for L in ('pt', 'en'): build_lang(L)
-    write('index.html', '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>PRO Dragon Hub</title>' + VERIFY + '<meta http-equiv="refresh" content="0; url=pt/index.html"><script>location.replace((navigator.language||"").toLowerCase().indexOf("pt")===0?"pt/index.html":"en/index.html")</script></head><body><a href="pt/index.html">Português</a> · <a href="en/index.html">English</a></body></html>')
+    write('index.html', '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>PRO Dragon Hub: notícias, teorias e jogos de Dragon Ball</title><meta name="description" content="O portal de Dragon Ball dos canais Rafa PRO e PRO English: notícias, teorias, quiz, comunidade e a Arena, em português e inglês.">' + (f'<link rel="canonical" href="{DOMAIN}/pt/index.html"><link rel="alternate" hreflang="pt-BR" href="{DOMAIN}/pt/index.html"><link rel="alternate" hreflang="en" href="{DOMAIN}/en/index.html"><link rel="alternate" hreflang="x-default" href="{DOMAIN}/pt/index.html"><meta property="og:title" content="PRO Dragon Hub"><meta property="og:description" content="Notícias, teorias, quiz, comunidade e a Arena de Dragon Ball, em português e inglês."><meta property="og:type" content="website"><meta property="og:image" content="{DOMAIN}/assets/compartilhar-pt.jpg"><meta name="twitter:card" content="summary_large_image">' if DOMAIN else '') + VERIFY + '<meta http-equiv="refresh" content="0; url=pt/index.html"><script>location.replace((navigator.language||"").toLowerCase().indexOf("pt")===0?"pt/index.html":"en/index.html")</script></head><body><a href="pt/index.html">Português</a> · <a href="en/index.html">English</a></body></html>')
     write('404.html', page('pt', '', '404.html', 'Página não encontrada', 'Página não encontrada', f'<div class="pagehead">{sectitle("Essa página foi apagada pelo Zeno", ballz=False)}<p>O endereço não existe mais ou foi digitado errado. / This page doesn\'t exist.</p></div><p><a class="cta" href="pt/index.html">Voltar ao início{ARROW}</a> <a class="cta ghost" href="en/index.html">English</a></p><section style="margin-top:38px">{sectitle(S["pt"]["latestnews"])}<div class="cards">{"".join(art_card(a, "pt", "") for a in ART_L['pt'][:3])}</div></section>', 'en/index.html').replace('href="../','href="' + BASE_PATH).replace('src="../','src="' + BASE_PATH).replace('href="pt/','href="' + BASE_PATH + 'pt/').replace('href="en/','href="' + BASE_PATH + 'en/').replace('href="assets/','href="' + BASE_PATH + 'assets/').replace('src="assets/','src="' + BASE_PATH + 'assets/').replace('root:""','root:"' + BASE_PATH + '"').replace('srcset="assets/','srcset="' + BASE_PATH + 'assets/').replace("'assets/av/canion'","'" + BASE_PATH + "assets/av/canion'").replace('href="manifest','href="' + BASE_PATH + 'manifest'))
     write('ads.txt', '# Cole aqui a linha do AdSense: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0\n')
     urls = sorted(os.path.relpath(os.path.join(dp, f), OUT).replace(os.sep, '/') for dp, _, fs in os.walk(OUT) for f in fs

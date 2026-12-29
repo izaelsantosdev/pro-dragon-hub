@@ -308,12 +308,12 @@
     hb.hidden = false;
     if(myProf){
       var lv = level(poder(myProf));
-      var hh = avatar(myProf, 'big hav') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo(); if(hb._h !== hh){ hb._h = hh; hb.innerHTML = hh; } try{ localStorage.setItem(TOPO, JSON.stringify({r: ROOT, h: hh})); }catch(_){}
+      var hh = avatar(myProf, 'big hav') + '<span class="hauth-t"><b>' + esc(myProf.apelido || TX.myprofile) + '</b> <small>' + esc(lv.name) + '</small></span>' + fogoTopo(); if(hb._h !== hh){ hb._h = hh; hb.innerHTML = hh; hb.setAttribute('aria-label', (myProf.apelido ? myProf.apelido + ', ' : '') + lv.name + ', ' + TX.myprofile); } try{ localStorage.setItem(TOPO, JSON.stringify({r: ROOT, h: hh})); }catch(_){}
       hb.setAttribute('aria-label', (myProf.apelido || '') + ' ' + lv.name + ((window.PDHArena && window.PDHArena.of) ? ' ' + window.PDHArena.of.n + (PT ? ' dias seguidos' : ' days in a row') : '') + ', ' + TX.myprofile);
       hb.classList.add('on');
     } else {
       hb._h = null; hb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>' + TX.signin + '</span>';
-      hb.removeAttribute('aria-label'); hb.classList.remove('on');
+      hb.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Sign in' : 'Entrar'); hb.classList.remove('on');
     }
   }
   function closeMenu(){ if(menu){ menu.remove(); menu = null; hb.setAttribute('aria-expanded', 'false'); } }

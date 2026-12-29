@@ -77,7 +77,22 @@ def canais():
         out[L] = c; print(canal, c)
     json.dump(out, open(os.path.join(ROOT, 'data', 'canais.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 
+def datas():
+    """Data de publicação dos vídeos que têm matéria, para o Google mostrar o vídeo na busca. Sem resposta do YouTube, tenta de novo na próxima vez."""
+    d = json.load(open(CAT, encoding='utf-8')); q = d.setdefault('datas', {}); novos = 0
+    ids = [v['youtube_id'] for v in d['videos'] if v.get('materia_pronta') and v['youtube_id'] not in q][:12]
+    for i in ids:
+        try:
+            h = urllib.request.urlopen(urllib.request.Request(f'https://www.youtube.com/watch?v={i}', headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'en', 'Cookie': 'SOCS=CAI'}), timeout=30).read().decode('utf-8', 'ignore')
+            m = re.search(r'"(?:uploadDate|publishDate)":"(\d{4}-\d\d-\d\d[^"]*)"', h) or re.search(r'itemprop="(?:uploadDate|datePublished)" content="(\d{4}-\d\d-\d\d[^"]*)"', h)
+            if m: q[i] = m.group(1); novos += 1
+        except Exception as ex: print('data do vídeo', i, 'falhou:', ex)
+    print('datas de vídeos:', len(q), 'guardadas,', novos, 'novas')
+    if novos: json.dump(d, open(CAT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+
 def main():
+    try: datas()
+    except Exception as ex: print('datas:', ex)
     try: canais()
     except Exception as ex: print('cartão do canal:', ex)
     try:

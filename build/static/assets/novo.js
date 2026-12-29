@@ -65,14 +65,14 @@
   function abertura(){
     var c = $('canvas', cp), x = c.getContext('2d'), bo = $('.bo', cp), f = new Image(), g = new Image(), fim = false, W = c.width, A = c.height;
     function acaba(){ if(fim) return; fim = true; H.classList.remove('abre-capa'); x.clearRect(0, 0, W, A); bo.style.opacity = 0; try{ localStorage.setItem('pdh-capa', 1); }catch(_){} }
-    var pronto = Promise.all([f, g].map(function(i, k){ i.src = cp.dataset[k ? 'bola' : 'abre']; return i.decode(); })), lim = setTimeout(acaba, 3200);
+    var pronto = Promise.all([f, g].map(function(i, k){ i.src = k ? cp.dataset.bola : cp.dataset.abre.replace('.webp', innerWidth <= 760 ? '-m.webp' : '.webp'); return i.decode(); })), lim = setTimeout(acaba, 3200);
     cp.addEventListener('click', acaba); addEventListener('scroll', function(){ if(scrollY > 80) acaba(); }, {passive: true});
     pronto.then(function(){
       clearTimeout(lim); if(fim) return; bo.style.backgroundImage = 'url(' + g.src + ')'; var t0 = performance.now();
       requestAnimationFrame(function q(t){
         if(fim) return; var u = (t - t0) / 1000;
         if(u < 1.15){ var k = Math.min(19, Math.floor(Math.max(0, u) * 19)), s = 1 - Math.exp(-6 * u) * Math.cos(9 * u), z = Math.max(0, (u - .9) / .25); bo.style.opacity = 1 - z; bo.style.transform = 'scale(' + Math.max(.02, s) * (1 + z * 2.4) + ')'; bo.style.filter = z ? 'blur(' + z * 12 + 'px)' : ''; bo.style.backgroundPosition = k % 10 * 100 / 9 + '% ' + (k > 9 ? 100 : 0) + '%'; } else bo.style.opacity = 0;
-        if(u > .95){ var n = Math.floor((u - .95) * 19); if(n >= 39){ acaba(); return; } x.clearRect(0, 0, W, A); x.drawImage(f, n % 8 * W, Math.floor(n / 8) * A, W, A, 0, 0, W, A); }
+        if(u > .95){ var n = Math.floor((u - .95) * 19); if(n >= 39){ acaba(); return; } x.clearRect(0, 0, W, A); var fw = f.naturalWidth / 8, fh = fw * A / W; x.drawImage(f, n % 8 * fw, Math.floor(n / 8) * fh, fw, fh, 0, 0, W, A); }
         requestAnimationFrame(q);
       });
     }, acaba);
@@ -130,7 +130,7 @@
     var C = window.PDH || {}, U = window.SUPABASE_URL, K = window.SUPABASE_KEY, h = location.hostname;
     if(!U || !K || !window.fetch || /^(localhost|127\.|$)/.test(h) && !window.PDH_CONTA || navigator.webdriver && !window.PDH_CONTA || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
     var m = location.pathname.match(/\/(pt|en)\/(.*)$/); if(!m) return;
-    var pg = m[1] + '/' + (m[2].replace(/\.html$/, '').replace(/\/$/, '') || 'index'); if(/(painel|panel|entrar|sign-in)$/.test(pg)) return;
+    var pg = m[1] + '/' + (m[2].replace(/\.html$/, '').replace(/\/$/, '') || 'index'); var SO = /(painel|panel|entrar|sign-in)$/.test(pg);
     var foi = 0, t0 = 0, hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'});
     function origem(){ var u = /[?&]utm_source=([\w-]+)/.exec(location.search), d = u ? u[1].toLowerCase() : '';
       if(!d){ try{ d = document.referrer ? new URL(document.referrer).hostname : ''; }catch(e){} } if(!d || d === h) return 'direto';
@@ -138,9 +138,21 @@
       for(var i = 0; i < L.length; i++) if(L[i][1].test(d)) return L[i][0]; return 'outros'; }
     function conta(){ if(foi) return; foi = 1; var nova = false; try{ nova = localStorage.getItem('pdh-dia') !== hoje; if(nova) localStorage.setItem('pdh-dia', hoje); }catch(e){}
       fetch(U + '/rest/v1/rpc/contar_visita', {method: 'POST', keepalive: true, headers: {apikey: K, 'Content-Type': 'application/json'}, body: JSON.stringify({pagina_: pg.toLowerCase(), nova_: nova, origem_: origem()})}).catch(function(){}); }
+    // erro que aconteceu nesta página vai para o painel, no máximo três por página, sem dizer de quem é
+    var NAV = [['edge', /edg/i], ['opera', /opr\/|opera/i], ['samsung', /samsung/i], ['firefox', /firefox|fxios/i], ['chrome', /chrome|crios/i], ['safari', /safari/i]].filter(function(x){ return x[1].test(navigator.userAgent); })[0], JA = {}, QT = 0;
+    function erro(e){
+      if(QT >= 3) return; var m = '', o = '', t = e.target, u;
+      if(t && t !== window && (t.src || t.href)){ if(!/^(SCRIPT|LINK)$/.test(t.tagName)) return; u = t.src || t.href; if(u.indexOf(location.origin) !== 0) return; m = 'Arquivo não carregou: ' + u.split('?')[0].split('/').pop(); }
+      else { var r = e.reason; m = String(e.message || r && (r.message || r) || ''); u = e.filename || r && r.stack || ''; var q = /([\w.-]+\.js)[^\s:)]*:(\d+)(?::(\d+))?/.exec(e.filename ? e.filename.split('?')[0] + ':' + e.lineno + ':' + e.colno : u); o = q ? q[1] + ':' + q[2] + (q[3] ? ':' + q[3] : '') : '';
+        if(String(u).indexOf(location.origin) < 0 || /extension:/.test(u)) return; }
+      if(!m || /^script error|resizeobserver|failed to fetch|networkerror|load failed|abort|cancel|play\(\) request|not allowed by the user agent|quotaexceeded|timed? ?out/i.test(m)) return;
+      m = m.replace(/^uncaught /i, '').slice(0, 200); if(JA[m + o]) return; JA[m + o] = 1; QT++;
+      fetch(U + '/rest/v1/rpc/contar_erro', {method: 'POST', keepalive: true, headers: {apikey: K, 'Content-Type': 'application/json'}, body: JSON.stringify({pagina_: pg.toLowerCase(), msg_: m, onde_: o, nav_: NAV ? NAV[0] : 'outro'})}).catch(function(){});
+    }
+    (window.__er || []).splice(0).forEach(erro); window.__er = {push: erro};
     // conta depois de 2 segundos com a página na tela, assim aba aberta sem querer e robô não entram
     function vigia(){ clearTimeout(t0); if(!document.hidden) t0 = setTimeout(conta, 2000); }
-    document.addEventListener('visibilitychange', vigia); vigia();
+    if(!SO){ document.addEventListener('visibilitychange', vigia); vigia(); }
   })();
   /* v67: guia passo a passo e conta da rotina */
   (function(){

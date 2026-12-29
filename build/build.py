@@ -45,14 +45,14 @@ VERIFY = (f'<meta name="google-site-verification" content="{html.escape(GV["goog
 
 # ---------------------------------------------------------------- dados
 PROPER = ['Dragon Ball Super','Dragon Ball Daima','Dragon Ball Heroes','Super Dragon Ball Heroes','Dragon Ball','DBGT','DBS','DBSUPER','Goku','Vegeta','Vegetto','Vegito','Gogeta','Beerus','Bills','Whis','Zeno','Zen\'Oh','Freeza','Frieza','Black','Daishinkan','Shenlong','Shenron','Gohan','Bardock','Broly','Piccolo','Zarama','Zalama','Arinsu','Caulifla','Hakaishin','Makaioshins','Oozaru','Baby','Boo','Gotenks','Hatsu','Aios','Kakarotto','Chris WoW','Universo','Universe','SSJ4','SSJ3','SSJ','UI','HD','PT/BR','God','Grand Priest','Omni King','Super Shenron','Super Saiyan','Super Sayajin','Instinto Superior','Ultra Instinct']
-import seo_textos as SEO
+import seo_textos as SEO, base64, hashlib
 # de onde o navegador pode carregar código. Com AdSense, Disqus ou giscus ligados, os endereços deles entram sozinhos
 def _cfg(n_):
     m_ = re.search(r"^window\\." + n_ + r"\\s*=\\s*'([^']*)'", open(os.path.join(ROOT, 'static', 'assets', 'config.js'), encoding='utf-8').read(), re.M); return m_[1] if m_ else ''
 def csp():
     if _cfg('ADSENSE_CLIENT'): js, fr = "https:", "https:"   # o anúncio do Google usa dezenas de endereços que mudam
     else:
-        js = "https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com" + (" https://*.disqus.com https://*.disquscdn.com" if _cfg('DISQUS_SHORTNAME') else '') + (" https://giscus.app" if GA else '')
+        js = "https://vlibras.gov.br https://*.vlibras.gov.br https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com" + (" https://*.disqus.com https://*.disquscdn.com" if _cfg('DISQUS_SHORTNAME') else '') + (" https://giscus.app" if GA else '')
         fr = "https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com https://vlibras.gov.br https://*.vlibras.gov.br https://disqus.com https://giscus.app"
         if GA: js += " https://www.googletagmanager.com"
     return f"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: {js}; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' data: blob: https: wss:; frame-src {fr}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:"
@@ -337,7 +337,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
     na.append(gm_)
     navh = ''.join(na)
     pt_ = L == 'pt'
-    so_m = ''
+    so_m = f'<button type="button" class="nm-ac" data-abre-ac><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.500" r="2"/><path d="M4 8.500l8 1.500 8-1.500M12 10v5l-3.500 6M12 15l3.500 6"/></svg>{"Acessibilidade" if L == "pt" else "Accessibility"}</button>'
     IB = dict(home='<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', news='<path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v10a1.5 1.5 0 0 1-3 0M8 9h5M8 13h5M8 17h3"/>', arena='<path d="M4 4l10 10M20 4L10 14M6 14l4 4M18 14l-4 4M5 19l2-2M19 19l-2-2"/>', community='<path d="M4 5h16v11H9l-5 4z"/><path d="M8.500 9.500h7M8.500 12.500h4"/>', menu='<path d="M4 7h16M4 12h16M4 17h16"/>')
     ibx = lambda k_: f'<svg viewBox="0 0 24 24" aria-hidden="true">{IB[k_]}</svg>'
     baixo = ''.join(f'<a href="{r}{p[k_]}"{" aria-current=\"page\"" if k_ == key else ""}>{ibx(k_)}{t_}</a>' if k_ != 'trail' else f'<a class="trb" href="{r}{p[k_]}"{" aria-current=\"page\"" if k_ == key else ""}><img src="{r}assets/av/esfera4.webp" alt="" width="46" height="46">{t_}</a>' for k_, t_ in (('home', 'Início' if pt_ else 'Home'), ('news', 'Notícias' if pt_ else 'News'), ('trail', 'Trilha' if pt_ else 'Path'), ('community', 'Comunidade' if pt_ else 'Community'))) + f'<button type="button" data-menu aria-expanded="false" aria-controls="menu">{ibx("menu")}Menu</button>'
@@ -376,7 +376,8 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{csp()}">
-<script>window.__er=[];addEventListener("error",function(e){{__er.push(e)}},true);addEventListener("unhandledrejection",function(e){{__er.push(e)}})</script>
+<script>if(self!==top){{try{{top.location=self.location}}catch(e){{}}document.documentElement.style.display="none"}}window.__er=[];addEventListener("error",function(e){{var t=e.target;if(t&&t.tagName==="IMG"){{var l=t.dataset.cai;if(l===undefined){{if("mq" in t.dataset&&t.srcset)t.removeAttribute("srcset");return}}if(!l){{t.remove();return}}l=l.split(" ");t.removeAttribute("srcset");t.className=t.className.replace("hq43","");t.src=l.shift();if(l.length)t.dataset.cai=l.join(" ");else t.removeAttribute("data-cai");return}}__er.push(e)}},true);addEventListener("load",function(e){{var t=e.target;if(t&&t.tagName==="IMG"&&"mq" in t.dataset&&t.srcset&&t.naturalWidth<=120)t.removeAttribute("srcset")}},true);addEventListener("submit",function(e){{if(e.target.className==="searchbox")e.preventDefault()}});addEventListener("unhandledrejection",function(e){{__er.push(e)}})</script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html{{background:#050507;color-scheme:dark}}</style><title>{e(full_title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -474,11 +475,11 @@ def canal_card(L, r, vids=None):
     foto = f'<span class="cfoto">{canal_img(L, r, 96, "", True)}</span>'
     num = f'<p class="csubs"><b>{e(c["subs"])}</b> {"inscritos" if pt else "subscribers"}</p>'
     if vids is None:
-        return f'<section class="panel canal mini"><span class="cban"><img loading="lazy" src="{bn(1060)}" alt="" onerror="this.remove()"></span><div class="cinfo">{foto}<h2>{e(c["n"])}</h2>{num}{sub}</div></section>'
+        return f'<section class="panel canal mini"><span class="cban"><img loading="lazy" src="{bn(1060)}" alt="" data-cai=""></span><div class="cinfo">{foto}<h2>{e(c["n"])}</h2>{num}{sub}</div></section>'
     ult = c.get('ultimo') or (dict(id=vids[0]['id'], t=vids[0]['t']) if vids else None)
     vd = f'<div class="cvidbox"><h3>{"Último vídeo" if pt else "Latest video"}</h3><div class="cvid" data-yt="{e(ult["id"])}" data-t="{e(ult["t"])}"><button type="button" aria-label="{"Assistir: " if pt else "Watch: "}{e(ult["t"])}"><img loading="lazy" src="https://i.ytimg.com/vi/{e(ult["id"])}/hqdefault.jpg" alt=""><i></i></button></div><p>{e(ult["t"])}</p></div>' if ult else ''
     perks = ['Moldura de fogo e cartão VIP no perfil', 'Roupas e itens de avatar só de membro', '200 pontos por mês no ranking'] if pt else ['Fire frame and VIP card on your profile', 'Avatar outfits and items just for members', '200 ranking points every month']
-    return f"""<section class="canal" aria-labelledby="canal-t"><span class="cban"><img loading="lazy" src="{bn(1707)}" alt="" onerror="this.remove()"></span><div class="cgrid"><div class="cinfo">{foto}<div><h2 id="canal-t">{e(c["n"])}</h2><p class="chand">{e(c["h"])}</p></div><ul class="cnum"><li><b>{e(c["subs"])}</b>{"inscritos" if pt else "subscribers"}</li><li><b>{len(VIDEOS[L])}</b>{"vídeos aqui no site" if pt else "videos on this site"}</li></ul><p class="cfrase">{"Teorias, notícias e análises de Dragon Ball em vídeo, direto no YouTube." if pt else "Dragon Ball theories, news and analysis on video, right on YouTube."}</p><div class="cbts">{sub}<a class="cta ghost" href="{yt}" target="_blank" rel="noopener">{"Ver o canal" if pt else "Visit the channel"}</a></div></div>{vd}</div>
+    return f"""<section class="canal" aria-labelledby="canal-t"><span class="cban"><img loading="lazy" src="{bn(1707)}" alt="" data-cai=""></span><div class="cgrid"><div class="cinfo">{foto}<div><h2 id="canal-t">{e(c["n"])}</h2><p class="chand">{e(c["h"])}</p></div><ul class="cnum"><li><b>{e(c["subs"])}</b>{"inscritos" if pt else "subscribers"}</li><li><b>{len(VIDEOS[L])}</b>{"vídeos aqui no site" if pt else "videos on this site"}</li></ul><p class="cfrase">{"Teorias, notícias e análises de Dragon Ball em vídeo, direto no YouTube." if pt else "Dragon Ball theories, news and analysis on video, right on YouTube."}</p><div class="cbts">{sub}<a class="cta ghost" href="{yt}" target="_blank" rel="noopener">{"Ver o canal" if pt else "Visit the channel"}</a></div></div>{vd}</div>
 <div class="cmemb"><span class="cvip" aria-hidden="true"></span><div><h3>{"Membro do canal ganha aqui no site" if pt else "Channel members get this on the site"}</h3><ul>{"".join(f"<li>{e(x)}</li>" for x in perks)}</ul></div><div class="cmb"><a class="cta ghost" href="{yt}/join" target="_blank" rel="noopener">{"Seja membro" if pt else "Become a member"}</a><a class="cja" href="{r}{P[L]['profile']}#mis">{"Já sou membro" if pt else "Already a member"}</a></div></div></section>"""
 
 def slide_ep(L, r):
@@ -800,7 +801,7 @@ def canal_img(L, r, px, alt='', vivo=False):
     # vivo: busca a foto atual do canal (muda sozinha quando o canal troca); se falhar, usa a última conhecida e depois o emblema
     f = [f'{CANAL[L]}=s{px * 2}-c-k-c0x00ffffff-no-rj', r + 'assets/avatar.png']
     f.insert(0, f'{r}assets/capa/canal-{L}.webp'); viva = ' data-viva="https://unavatar.io/youtube/' + ('rafapro1' if L == 'pt' else 'proenglish1') + '?fallback=false"' if vivo else ''
-    return f'<img{viva} src="{f[0]}" alt="{e(alt)}" width="{px}" height="{px}" referrerpolicy="no-referrer" data-f="{e(" ".join(f[1:]))}" onerror="var f=this.dataset.f.split(&quot; &quot;),n=f.shift();this.dataset.f=f.join(&quot; &quot;);if(n)this.src=n">'
+    return f'<img{viva} src="{f[0]}" alt="{e(alt)}" width="{px}" height="{px}" referrerpolicy="no-referrer" data-cai="{e(" ".join(f[1:]))}">'
 GABARITO = []
 # ---- conteúdo do próprio canal em cada idioma
 # cada versão do site com o conteúdo do próprio canal: Rafa PRO em português, PRO English em inglês
@@ -890,6 +891,9 @@ def write(path, content):
     if path.endswith('.html'): content = fotos_leves(arruma(dedupe_cards(content)))
     if path.endswith('.html'):   # força o navegador a pegar a versão nova de CSS e JS
         content = re.sub(r'(assets/[\w.-]+\.(?:css|js))"', lambda m: m.group(1) + '?v=' + VER + '"', content)
+        if 'http-equiv="Content-Security-Policy"' in content:
+            hs = sorted({"'sha256-" + base64.b64encode(hashlib.sha256(x_.encode('utf-8')).digest()).decode() + "'" for x_ in re.findall(r'<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>(.*?)</script>', content, re.S)})
+            content = content.replace("'unsafe-inline' 'unsafe-eval' blob:", ' '.join(hs) + ' blob:', 1)
     open(fp, 'w', encoding='utf-8').write(content)
 
 # ---------------------------------------------------------------- páginas
@@ -1490,7 +1494,7 @@ def build_lang(L):
     write(f'assets/busca-{L}.js', 'window.SEARCH=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')) + ';')
     lab = dict(a=('Matérias' if L == 'pt' else 'Stories'), w=s['nav']['wiki'], c=s['chars'], s=('Seções' if L == 'pt' else 'Sections'), v=s['videos'])
     body = f"""<div class="pagehead">{sectitle(s['searchtitle'])}</div>
-<form class="searchbox" role="search" onsubmit="return false"><label class="vh" for="q">{e(s['searchbtn'])}</label><input id="q" type="search" autocomplete="off" placeholder="{e(s['searchph'])}"></form>
+<form class="searchbox" role="search"><label class="vh" for="q">{e(s['searchbtn'])}</label><input id="q" type="search" autocomplete="off" placeholder="{e(s['searchph'])}"></form>
 <div class="fchips busca-f" id="searchFil" hidden></div><p class="count" id="searchCount"></p><div id="searchResults" data-labels="{e(json.dumps(lab, ensure_ascii=False))}"></div>"""
     write(path, page(L, '', path, s['searchtitle'], s['site_desc'], body, po['search'], None, scripts=f'<script src="{r}assets/busca-{L}.js"></script>', extra_head='<meta name="robots" content="noindex">'))
 

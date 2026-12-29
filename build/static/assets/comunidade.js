@@ -226,6 +226,12 @@
     if(e && e.code === '23505') return TX.nicktaken;
     return TX.error;
   }
+  // o link que chega por e-mail precisa funcionar em outro aparelho; o login por Google, Discord e Facebook usa o fluxo com código, que não mostra a sessão no endereço
+  var COLS = 'id,apelido,avatar,avatar_desc,bio,favorito,lang,pontos,criado_em,admin,avatar_cfg,apoiador,itens,equipe,ofensiva,ofensiva_max,vitrine,visitas,redes,numero,passe';
+  function meuPerfil(){ return sb.rpc('meu_perfil').then(function(r){ return r.error ? sb.from('profiles').select('*').eq('id', me.id).maybeSingle() : r; }); }
+  // votos: vem o total de cada publicação e o voto da própria pessoa, nunca quem votou
+  function votosDe(ids){ return sb.rpc('placar_votos', {ids: ids}).then(function(r){ if(r.error) return sb.from('votos').select('post,usuario,valor').in('post', ids); var L = []; (r.data || []).forEach(function(x){ var m = x.meu || 0; L.push({post: x.post, usuario: null, valor: x.soma - m}); if(m) L.push({post: x.post, usuario: me && me.id, valor: m}); }); return {data: L}; }); }
+  function porEmail(f){ var a = sb.auth, v = a.flowType; a.flowType = 'implicit'; return f().then(function(r){ a.flowType = v; return r; }, function(e){ a.flowType = v; throw e; }); }
   function goLogin(){ location.href = loginUrl(); }
   function onReady(f){ if(sb) f(); else ready.push(f); }
   var sc = document.createElement('script');
@@ -239,10 +245,10 @@
   sc.src = ROOT + 'assets/supabase.js?v=2.121.0';
   sc.onerror = function(){ var s2 = document.createElement('script'); s2.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'; s2.onload = sc.onload; s2.onerror = semBanco; document.head.appendChild(s2); };
   sc.onload = function(){
-    try{ sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:'implicit'}}); }catch(_){ return; }
+    try{ sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType: /access_token=|type=recovery/.test(location.hash) ? 'implicit' : 'pkce'}}); }catch(_){ return; }
     sb.auth.onAuthStateChange(function(ev, sess){ if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; } if(ev === 'INITIAL_SESSION') return; if(ev === 'SIGNED_OUT') sabe = true; var was = me && me.id; me = sess ? sess.user : null; if((me && me.id) !== was){ loadMe().then(refreshAll); } });
     sb.auth.getSession().then(function(r){ me = r.data && r.data.session ? r.data.session.user : null; return Promise.all([loadMe(), loadTop()]); }).then(function(){ sabe = true;
-      if(location.hash.indexOf('access_token') >= 0 || location.hash.indexOf('error') >= 0) history.replaceState(null, '', location.pathname + location.search);
+      if(location.hash.indexOf('access_token') >= 0 || location.hash.indexOf('error') >= 0) sb.auth.flowType = 'pkce', history.replaceState(null, '', location.pathname + location.search);
       ready.ok = true; ready.splice(0).forEach(function(f){ try{ f(); }catch(e){ console.error(e); } });
     }).catch(semBanco);
   };
@@ -254,7 +260,7 @@
     var visit = Promise.resolve(), antes = myProf;
     try{ if(localStorage.getItem('pdh-visita-' + me.id) !== today){ visit = sb.rpc('marcar_visita').then(function(){ localStorage.setItem('pdh-visita-' + me.id, today); }, function(){}); } }catch(_){}
     if(!ready.ok) DIA1 = visit.then(function(){ return sb.rpc('meu_dia'); }).then(function(r){ if(r.error) throw r.error; return r.data; }), DIA1.catch(function(){});
-    return visit.then(function(){ return sb.from('profiles').select('*').eq('id', me.id).maybeSingle(); }).then(function(r){ myProf = r.data || {id: me.id, apelido: '', pontos: 0}; if(r.data) comemora(antes); situacao(); if(r.data && window.PDHAV && window.PDHAV.guarda) setTimeout(function(){ if(myProf) window.PDHAV.guarda(cfgDe(myProf)); }, 1800); });
+    return visit.then(function(){ return meuPerfil(); }).then(function(r){ myProf = r.data || {id: me.id, apelido: '', pontos: 0}; if(r.data) comemora(antes); situacao(); if(r.data && window.PDHAV && window.PDHAV.guarda) setTimeout(function(){ if(myProf) window.PDHAV.guarda(cfgDe(myProf)); }, 1800); });
   }
   function situacao(){
     var v = document.querySelector('.susp'); if(!me){ if(v) v.remove(); return; }
@@ -381,9 +387,9 @@
         posts = r.data || [];
         var ids = posts.map(function(p){ return p.id; });
         if(!ids.length){ votes = {}; render(); return; }
-        sb.from('votos').select('post,usuario,valor').in('post', ids).then(function(v){
+        votosDe(ids).then(function(v){
           votes = {}; mine = {};
-          (v.data || []).forEach(function(x){ var o = votes[x.post] = votes[x.post] || {up:0, down:0}; if(x.valor > 0) o.up++; else o.down++; if(me && x.usuario === me.id) mine[x.post] = x.valor; });
+          (v.data || []).forEach(function(x){ var o = votes[x.post] = votes[x.post] || {up:0, down:0}; if(x.valor > 0) o.up += x.valor; else o.down -= x.valor; if(me && x.usuario === me.id) mine[x.post] = x.valor; });
           render();
         });
       });
@@ -448,7 +454,7 @@
     function showProfile(){
       var uid = new URLSearchParams(location.search).get('u') || (me && me.id);
       if(!uid){ pf.innerHTML = '<div class="cmlogin"><p>' + TX.loginprof + '</p><button type="button" class="cta" data-login>' + TX.signin + '</button>' + (/[?&]error=/.test(location.search) ? '<p class="cmsg err" role="alert">' + (PT ? 'Não deu para entrar por essa rede agora. Tente de novo ou use o seu e-mail.' : 'We could not sign you in that way right now. Try again or use your email.') + '</p>' : '') + '</div>'; return; }
-      Promise.all([sb.from('profiles').select('*').eq('id', uid).maybeSingle(), sb.rpc('resumo_perfil', {u: uid}), sb.from('posts').select('id,tipo,titulo,texto,pagina,criado_em,resposta_a').eq('autor', uid).order('criado_em', {ascending:false}).limit(8), Promise.resolve(sb.rpc('passe_de', {u: uid})).catch(function(){ return {}; }), new Promise(function(ok){ (function t(n){ if(window.PDHArena) window.PDHArena.traz('passe').then(ok, ok); else if(n) setTimeout(t, 50, n - 1); else ok(); })(80); })]).then(function(R){
+      Promise.all([me && me.id === uid ? meuPerfil() : sb.from('profiles').select(COLS).eq('id', uid).maybeSingle(), sb.rpc('resumo_perfil', {u: uid}), sb.from('posts').select('id,tipo,titulo,texto,pagina,criado_em,resposta_a').eq('autor', uid).order('criado_em', {ascending:false}).limit(8), Promise.resolve(sb.rpc('passe_de', {u: uid})).catch(function(){ return {}; }), new Promise(function(ok){ (function t(n){ if(window.PDHArena) window.PDHArena.traz('passe').then(ok, ok); else if(n) setTimeout(t, 50, n - 1); else ok(); })(80); })]).then(function(R){
         var p = R[0].data; if(!p){ pf.innerHTML = '<p>' + TX.notfound + '</p>'; return; }
         var st = (R[1].data && R[1].data[0]) || {}, rec = R[2].data || [], lv = level(poder(p)), own = me && me.id === uid;
         var prog = lv.next ? Math.round((p.pontos - lv.min) / (lv.next - lv.min) * 100) : 100;
@@ -638,11 +644,11 @@
         d.querySelector('form').addEventListener('submit', function(e){
           e.preventDefault(); var m = d.querySelector('.cmsg'), bt = d.querySelector('[type=submit]'); if(d.querySelector('input').value.trim() !== p.apelido){ status(m, PT ? 'O apelido não confere.' : 'The nickname does not match.', 'err'); return; } bt.disabled = true;
           var arq = sb.storage ? sb.storage.from('posts') : null;
-          (arq ? arq.list(p.id, {limit: 1000}).then(function(r){ var l = (r.data || []).map(function(x){ return p.id + '/' + x.name; }); return l.length ? arq.remove(l) : null; }, function(){}) : Promise.resolve()).then(function(){ return sb.rpc('apagar_minha_conta'); }).then(function(r){
+          sb.rpc('entrou_agora').then(function(z){ if(!z.error && z.data === false) throw 'velho'; }).then(function(){ return (arq ? arq.list(p.id, {limit: 1000}).then(function(r){ var l = (r.data || []).map(function(x){ return p.id + '/' + x.name; }); return l.length ? arq.remove(l) : null; }, function(){}) : Promise.resolve()); }).then(function(){ return sb.rpc('apagar_minha_conta'); }).then(function(r){
             if(r.error){ bt.disabled = false; status(m, TX.error, 'err'); return; }
             try{ Object.keys(localStorage).forEach(function(k){ if(/^pdh-(fig|vis|ap|visita|sit|avatar)/.test(k)) localStorage.removeItem(k); }); }catch(_){}
             d.querySelector('form').innerHTML = '<h2>' + (PT ? 'Conta apagada' : 'Account deleted') + '</h2><p>' + (PT ? 'Obrigado por ter lutado com a gente. A porta fica aberta.' : 'Thanks for fighting alongside us. The door stays open.') + '</p>'; setTimeout(function(){ sb.auth.signOut().then(function(){ location.href = ROOT + (PT ? 'pt/index.html' : 'en/index.html'); }, function(){ location.href = ROOT + (PT ? 'pt/index.html' : 'en/index.html'); }); }, 2200);
-          });
+          }).catch(function(x){ bt.disabled = false; if(x !== 'velho'){ status(m, TX.error, 'err'); return; } status(m, PT ? 'Por segurança, entre de novo na conta e apague em até 15 minutos.' : 'For your safety, sign in again and delete within 15 minutes.', 'err'); bt.textContent = PT ? 'Entrar de novo' : 'Sign in again'; bt.type = 'button'; bt.onclick = function(){ sb.auth.signOut().then(goLogin, goLogin); }; });
         }); d.showModal(); d.querySelector('input').focus();
       });
       var pwf = pf.querySelector('.cmpw form');
@@ -722,7 +728,7 @@
     if(!sb || vivoOn || document.hidden) return;
     var ids = {}; document.querySelectorAll('[data-u],[data-su]').forEach(function(el){ ids[el.dataset.u || el.dataset.su] = 1; }); ids = Object.keys(ids).filter(function(x){ return !/[\/.]/.test(x); }).slice(0, 120); if(!ids.length) return;
     vivoOn = true; vivoEm = Date.now();
-    Promise.all([sb.rpc('top_geral'), sb.from('profiles').select('*').in('id', ids)]).then(function(R){
+    Promise.all([sb.rpc('top_geral'), sb.from('profiles').select(COLS).in('id', ids)]).then(function(R){
       if(!R[0].error && R[0].data){ TOP = {}; R[0].data.forEach(function(x){ TOP[x.id] = x.pos; }); }
       var Q = {}; (R[1].data || []).forEach(function(x){ Q[x.id] = x; }); var meu = myProf && Q[myProf.id], novo = function(h){ var t = document.createElement('template'); t.innerHTML = h; return t.content.firstChild; };
       document.querySelectorAll('.mold[data-u]').forEach(function(el){
@@ -806,7 +812,7 @@
         if(p1 !== p2){ status(mu, TX.pwdiff, 'err'); return; }
         if(!fu.querySelector('#up-ok').checked){ status(mu, TX.needconsent, 'err'); fu.querySelector('#up-ok').focus(); return; }
         var b = fu.querySelector('[type=submit]'); b.disabled = true;
-        autentica(fu, function(tk){ return sb.auth.signUp({email: mail, password: p1, options: {captchaToken: tk, data: {apelido: nick}, emailRedirectTo: new URL(ROOT + CFG.profile, location.href).href}}); }).then(function(r){
+        autentica(fu, function(tk){ return porEmail(function(){ return sb.auth.signUp({email: mail, password: p1, options: {captchaToken: tk, data: {apelido: nick}, emailRedirectTo: new URL(ROOT + CFG.profile, location.href).href}}); }); }).then(function(r){
           b.disabled = false;
           if(r.error){ status(mu, /registered|exists/i.test(r.error.message) ? TX.exists : TX.error + ' (' + r.error.message + ')', 'err'); return; }
           if(r.data && r.data.user && r.data.user.identities && r.data.user.identities.length === 0){ status(mu, TX.exists, 'err'); return; }
@@ -883,11 +889,11 @@
       });
       fi.querySelector('[data-forgot]').addEventListener('click', function(){
         var m = fi.querySelector('#in-mail').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ status(mi, TX.forgotneed, 'err'); fi.querySelector('#in-mail').focus(); return; }
-        autentica(fi, function(tk){ return sb.auth.resetPasswordForEmail(m, {redirectTo: back(), captchaToken: tk}); }).then(function(r){ status(mi, r.error ? TX.error + ' (' + r.error.message + ')' : TX.forgotsent, r.error ? 'err' : 'ok'); });
+        autentica(fi, function(tk){ return porEmail(function(){ return sb.auth.resetPasswordForEmail(m, {redirectTo: back(), captchaToken: tk}); }); }).then(function(r){ status(mi, r.error ? TX.error + ' (' + r.error.message + ')' : TX.forgotsent, r.error ? 'err' : 'ok'); });
       });
       fi.querySelector('[data-magic]').addEventListener('click', function(){
         var m = fi.querySelector('#in-mail').value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){ status(mi, TX.forgotneed, 'err'); fi.querySelector('#in-mail').focus(); return; }
-        autentica(fi, function(tk){ return sb.auth.signInWithOtp({email: m, options: {captchaToken: tk, shouldCreateUser: false, emailRedirectTo: volta ? new URL(volta, location.href).href : new URL(ROOT + CFG.profile, location.href).href}}); }).then(function(r){ status(mi, r.error && !/not found|signups/i.test(r.error.message) ? TX.error + ' (' + r.error.message + ')' : TX.magicsent, r.error && !/not found|signups/i.test(r.error.message) ? 'err' : 'ok'); });
+        autentica(fi, function(tk){ return porEmail(function(){ return sb.auth.signInWithOtp({email: m, options: {captchaToken: tk, shouldCreateUser: false, emailRedirectTo: volta ? new URL(volta, location.href).href : new URL(ROOT + CFG.profile, location.href).href}}); }); }).then(function(r){ status(mi, r.error && !/not found|signups/i.test(r.error.message) ? TX.error + ' (' + r.error.message + ')' : TX.magicsent, r.error && !/not found|signups/i.test(r.error.message) ? 'err' : 'ok'); });
       });
       cadastro(au.querySelector('[data-up]'), after);
     }
@@ -1135,7 +1141,7 @@
           if(kind !== 'v' && !root){ box.innerHTML = '<p class="count">' + FT.empty + '</p>'; return; }
           var reps = rows.filter(function(x){ return !root || x.id !== root.id; }), ids = rows.map(function(x){ return x.id; });
           if(!ids.length){ draw(root, reps, {}, {}); return; }
-          Promise.all([sb.from('votos').select('post,usuario,valor').in('post', ids), root && root.tipo === 'topico' ? extras([root.id]) : null]).then(function(v){ v = v[0];
+          Promise.all([votosDe(ids), root && root.tipo === 'topico' ? extras([root.id]) : null]).then(function(v){ v = v[0];
             var votes = {}, mineV = {};
             (v.data || []).forEach(function(x){ votes[x.post] = (votes[x.post] || 0) + x.valor; if(me && x.usuario === me.id) mineV[x.post] = x.valor; });
             draw(root, reps, votes, mineV);

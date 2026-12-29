@@ -125,6 +125,14 @@
     addEventListener('resize', function(){ ['#vlibras-access-wrapper', '#vlibras-app-root'].forEach(function(q){ var e = $(q); if(e) e.style.setProperty('--pdh-b', base() + 'px'); }); });
   }
 
+  // celular: os botões que flutuam saem da frente enquanto a pessoa desce lendo e voltam quando ela sobe
+  (function(){
+    var y0 = scrollY, base = y0, M = matchMedia('(max-width:840px)');
+    addEventListener('scroll', function(){ var y = Math.max(0, scrollY); if(!M.matches || y < 160){ H.classList.remove('desce'); base = y; } else if(y > y0){ if(y - base > 40) H.classList.add('desce'); } else if(y < y0){ if(H.classList.contains('desce') && base - y < 0) base = y; if(base - y > 60 || !H.classList.contains('desce')){ H.classList.remove('desce'); base = y; } } if(H.classList.contains('desce') && y > y0) base = y; y0 = y; }, {passive: true});
+    var ac = D.querySelector('[data-abre-ac]'), bt = D.querySelector('.a11y-btn'), mn = D.querySelector('.baixo [data-menu]');
+    if(ac && bt) ac.addEventListener('click', function(){ H.classList.remove('desce'); if(mn && mn.getAttribute('aria-expanded') === 'true') mn.click(); setTimeout(function(){ if(bt.getAttribute('aria-expanded') !== 'true') bt.click(); }, 60); });
+  })();
+
   // contador de visitas: só soma um na página. Não manda quem é, não segue ninguém e respeita quem pediu para não ser contado
   (function(){
     var C = window.PDH || {}, U = window.SUPABASE_URL, K = window.SUPABASE_KEY, h = location.hostname;

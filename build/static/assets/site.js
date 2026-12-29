@@ -276,8 +276,8 @@
     function esc(s){ return s.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function card(v){
       var data = esc(JSON.stringify(v));
-      if(v.f === 'short') return '<button type="button" class="short" data-video="' + data + '"><span class="sthumb"><img loading="lazy" src="https://i.ytimg.com/vi/' + v.id + '/oardefault.jpg" onerror="this.onerror=null;this.src=\'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg\'" alt=""><span class="play">▶</span></span><span class="stitle">' + esc(v.t) + '</span></button>';
-      return '<article class="post"><div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" srcset="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg 480w, https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg 1280w" sizes="(max-width:840px) 92vw, 300px" onload="if(this.srcset&&this.naturalWidth<=120)this.removeAttribute(\'srcset\')" onerror="this.removeAttribute(\'srcset\')" alt=""><span class="play">▶</span></div>' +
+      if(v.f === 'short') return '<button type="button" class="short" data-video="' + data + '"><span class="sthumb"><img loading="lazy" src="https://i.ytimg.com/vi/' + v.id + '/oardefault.jpg" data-cai="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" alt=""><span class="play">▶</span></span><span class="stitle">' + esc(v.t) + '</span></button>';
+      return '<article class="post"><div class="thumb"><img loading="lazy" src="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg" srcset="https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg 480w, https://i.ytimg.com/vi/' + v.id + '/maxresdefault.jpg 1280w" sizes="(max-width:840px) 92vw, 300px" data-mq alt=""><span class="play">▶</span></div>' +
         '<div class="copy"><div class="tagrow"><span class="tag t-serie">' + esc(v.s) + '</span>' + (v.k === 'historia_de_fa' ? '<span class="fanflag">' + (L === 'pt' ? 'História de fã' : 'Fan story') + '</span>' : '') + '</div>' +
         '<h3><button type="button" data-video="' + data + '">' + esc(v.t) + '</button></h3></div></article>';
     }

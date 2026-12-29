@@ -11,7 +11,7 @@
   function gua(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(_){} }
   var EXTRA = null;
   function extra(){ return EXTRA = EXTRA || fetch(ROOT + 'assets/personagens-extra.json?v=' + P.v).then(function(r){ return r.json(); }).then(function(l){ l.forEach(function(x){ x.img = x.img.replace('@@', ROOT); x.g = x.g.replace('@@', ROOT); if(!PORK[x.k]){ PORK[x.k] = x; GENTE.push(x); } }); }).catch(function(){}); }
-  function img(g){ return g.img ? '<img src="' + esc(g.g || g.img) + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'' + esc(g.img) + '\'" style="object-position:' + esc(g.pos || '50% 40%') + (g.z ? ';transform:scale(' + g.z[0] + ');transform-origin:' + g.z[1] + ' ' + g.z[2] : '') + '">' : '<i class="semf" aria-hidden="true">' + esc(g.n.slice(0, 2)) + '</i>'; }
+  function img(g){ return g.img ? '<img src="' + esc(g.g || g.img) + '" alt="" loading="lazy" data-cai="' + esc(g.img) + '" style="object-position:' + esc(g.pos || '50% 40%') + (g.z ? ';transform:scale(' + g.z[0] + ');transform-origin:' + g.z[1] + ' ' + g.z[2] : '') + '">' : '<i class="semf" aria-hidden="true">' + esc(g.n.slice(0, 2)) + '</i>'; }
   function carrega(){
     return PRONTO = PRONTO || (function(){
       var loc = lei(LOC, {}); if(!C.prof()){ OP = loc; return Promise.resolve(); }

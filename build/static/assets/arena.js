@@ -14,7 +14,7 @@
   var GENTE = (window.AVATARES || []).filter(function(x){ return x.img && x.f; }), PORK = {}; GENTE.forEach(function(x){ PORK[x.k] = x; });
   function foto(x, cls, cheia){
     var g = x.g || x.img, p = /-s\.webp/.test(x.img) && !cheia ? ' srcset="' + esc(x.img) + ' 640w, ' + esc(g) + ' 1280w" sizes="auto, (max-width:700px) 60vw, 460px"' : '';
-    return '<img loading="lazy" decoding="async" class="' + (cls || '') + (/hqdefault/.test(x.g || '') ? ' hq43' : '') + '"' + p + ' src="' + esc(g) + '" onerror="this.onerror=null;this.className=\'\';this.removeAttribute(\'srcset\');this.src=\'' + esc(x.img) + '\'" alt="" style="object-position:' + esc(x.pos) + '">';
+    return '<img loading="lazy" decoding="async" class="' + (cls || '') + (/hqdefault/.test(x.g || '') ? ' hq43' : '') + '"' + p + ' src="' + esc(g) + '" data-cai="' + esc(x.img) + '" alt="" style="object-position:' + esc(x.pos) + '">';
   }
   function capa(u){ return '<img loading="lazy" decoding="async"' + (/hqdefault/.test(u) ? ' class="hq43"' : '') + ' src="' + esc(u) + '" alt="">'; }
   function aviso(txt, ruim){

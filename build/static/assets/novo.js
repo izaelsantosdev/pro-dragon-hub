@@ -15,7 +15,7 @@
     hl = D.createElement('span'); hl.className = 'hl'; hl.setAttribute('aria-hidden', 'true'); nl.appendChild(hl); poe(on); H.classList.add('dk-ok');
     var veio = null; try{ veio = sessionStorage.getItem('pdh-aba'); sessionStorage.setItem('pdh-aba', String($$('.navlinks>a,.uni-t').indexOf(on))); }catch(_){}
     var de = veio !== null && $$('.navlinks>a,.uni-t')[+veio]; if(de && de !== on){ poe(de); requestAnimationFrame(function(){ poe(on, true); }); }
-    addEventListener('resize', function(){ poe(on); }); if(D.fonts) D.fonts.ready.then(function(){ poe(on); });
+    addEventListener('resize', function(){ poe(on); }); if(window.ResizeObserver){ var RO = new ResizeObserver(function(){ poe(on); }); $$('.navlinks>*').forEach(function(x){ if(x !== hl) RO.observe(x); }); RO.observe(nl); } if(D.fonts) D.fonts.ready.then(function(){ poe(on); });
   } else try{ sessionStorage.removeItem('pdh-aba'); }catch(_){}
 
   /* v64: páginas longas em abas. Sem script, tudo aparece em sequência como antes */

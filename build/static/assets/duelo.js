@@ -247,9 +247,9 @@
   }
   var tq = 0;
   function procura(v){
-    var ul = $('.dl-res', EL), q = v.trim().replace(/[%_\\]/g, ''); clearTimeout(tq); if(q.length < 2){ ul.innerHTML = ''; return; }
-    tq = setTimeout(function(){ C.sb().from('profiles').select('id,apelido,avatar,avatar_cfg,pontos,apoiador,admin,itens,equipe').ilike('apelido', q + '%').limit(6).then(function(r){
-      var L = (r.data || []).filter(function(x){ return !C.prof() || x.id !== C.prof().id; }); if(!document.contains(ul)) return; ul.innerHTML = L.length ? L.map(function(x){ return linha(x, '<button type="button" class="cta" data-quem="' + x.id + '">' + T('Desafiar', 'Challenge') + '</button>'); }).join('') : '<li class="vz">' + T('Ninguém com esse apelido.', 'Nobody with that nickname.') + '</li>'; ul.L = L; }); }, 250);
+    var ul = $('.dl-res', EL), q = v.trim(); clearTimeout(tq); if(q.length < 2){ ul.innerHTML = ''; return; }
+    tq = setTimeout(function(){ C.gente(q, 8).then(function(r){
+      var L = r.filter(function(x){ return !C.prof() || x.id !== C.prof().id; }); if(!document.contains(ul)) return; ul.innerHTML = L.length ? L.map(function(x){ return linha(x, '<button type="button" class="cta" data-quem="' + x.id + '">' + T('Desafiar', 'Challenge') + '</button>'); }).join('') : '<li class="vz">' + T('Ninguém com esse apelido.', 'Nobody with that nickname.') + '</li>'; ul.L = L; }); }, 250);
   }
   function abre(el){
     el.addEventListener('pointerover', function(){ motor().catch(function(){}); }, {once: true, passive: true});

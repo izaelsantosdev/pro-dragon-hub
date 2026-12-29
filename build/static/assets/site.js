@@ -420,22 +420,34 @@
       return '<a class="hit" href="' + e3(it.u) + '">' + pic + '<span><b>' + e3(it.n) + '</b>' + (it.d ? '<small>' + e3(it.d) + '</small>' : '') + '</span></a>';
     }
     function esc4(x){ return x.replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    // filtros por tipo, pessoas e conversas: o que é do site aparece na hora, o que é da comunidade chega logo depois
+    var PTB = L === 'pt', FIL = 'tudo', G = {}, ped = 0, tqb = 0, bar = document.getElementById('searchFil'), CB = function(){ return window.PDHC; }, NOME = Object.assign({p: PTB ? 'Pessoas' : 'People', t: PTB ? 'Comunidade' : 'Community'}, LB), AMG = null;
+    function perto(a, b){ if(Math.abs(a.length - b.length) > 1) return false; var i = 0, j = 0, e = 0; while(i < a.length && j < b.length){ if(a[i] === b[j]){ i++; j++; continue; } if(++e > 1) return false; if(a[i + 1] === b[j] && a[i] === b[j + 1]){ i += 2; j += 2; } else if(a.length > b.length) i++; else if(b.length > a.length) j++; else { i++; j++; } } return e + (a.length - i) + (b.length - j) <= 1; }
+    function pessoa(x){
+      var C = CB(), eu = C.prof(), S = AMG || {}, b = !eu || x.id === eu.id ? '' : S[x.id] === 'a' ? '<span class="am-ja">' + (PTB ? 'Seu amigo' : 'Your friend') + '</span>' : S[x.id] === 'e' ? '<span class="am-ja">' + (PTB ? 'Pedido enviado' : 'Request sent') + '</span>' : '<button type="button" class="cta" data-amigo="' + x.id + '" data-nm="' + e3(x.apelido) + '">' + (PTB ? 'Adicionar' : 'Add friend') + '</button>';
+      return '<div class="hit hit-p">' + C.avatar(x, 'sm') + '<span><b><a href="' + C.perfil(x.id) + '">' + e3(x.apelido) + '</a></b><small>' + C.num(x.pontos || 0) + (PTB ? ' pontos' : ' points') + '</small></span>' + b + '</div>'; }
+    function conversa(x){ var R = (window.PDH || {}).root || '', com = /^comunidade\//.test(x.pagina), u = com ? R + window.PDH.community + '#p=' + x.id : R + String(x.pagina).replace(/\.html$/, '') + '.html'; return '<a class="hit hit-t" href="' + e3(u) + '"><span><b>' + e3(x.titulo || (PTB ? 'Comentário' : 'Comment')) + '</b><small>' + (x.spoiler ? (PTB ? 'Tem spoiler. Abra para ler.' : 'Contains a spoiler. Open to read.') : e3(String(x.texto || '').slice(0, 150))) + '</small></span></a>'; }
+    function pinta(){
+      var T0 = qi.value.trim(), ord = ['s','c','p','a','w','t','v'], tot = 0; if(!T0){ // sem nada digitado: tudo o que existe no site
+        var S = window.SEARCH.filter(function(it){ return it.y === 's'; }); if(bar) bar.hidden = true; sc2.textContent = ''; sr.innerHTML = '<section class="hitgroup"><h2>' + (PTB ? 'Tudo o que tem no site' : 'Everything on the site') + '</h2><div class="hits hits-s">' + S.map(function(it){ return '<a class="hit hit-t" href="' + e3(it.u) + '"><span><b>' + e3(it.n) + '</b>' + (it.d ? '<small>' + e3(it.d) + '</small>' : '') + '</span></a>'; }).join('') + '</div></section>'; return; }
+      var nq = norm(T0).replace(/^@/, ''), melhor = function(y){ return y === 'p' ? (norm(G.p[0].apelido).indexOf(nq) === 0 ? 0 : .5) : y === 't' ? 1 : Math.min.apply(null, G[y].map(function(x){ return x._s; })); }; ord = ord.filter(function(y){ return (G[y] || []).length; }); ord = ord.map(function(y, i){ return [melhor(y), i, y]; }).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }).map(function(x){ return x[2]; }); ord.forEach(function(y){ tot += G[y].length; }); if(FIL !== 'tudo' && ord.indexOf(FIL) < 0) FIL = 'tudo';
+      if(bar){ bar.hidden = !tot; bar.innerHTML = [['tudo', PTB ? 'Tudo' : 'All', tot]].concat(ord.map(function(y){ return [y, NOME[y], G[y].length]; })).map(function(b){ return '<button type="button" class="fchip" data-f="' + b[0] + '" aria-pressed="' + (FIL === b[0]) + '">' + e3(b[1]) + ' <small>' + b[2] + '</small></button>'; }).join(''); }
+      sr.innerHTML = ord.filter(function(y){ return FIL === 'tudo' || FIL === y; }).map(function(y){ var g = G[y], m = FIL === y ? 90 : y === 'v' ? 12 : 6; return '<section class="hitgroup"><h2>' + e3(NOME[y]) + ' <small>' + g.length + '</small></h2><div class="hits">' + g.slice(0, m).map(y === 'p' ? pessoa : y === 't' ? conversa : item).join('') + '</div>' + (g.length > m && FIL !== y ? '<p class="crow"><button type="button" class="cta ghost" data-f="' + y + '">' + (PTB ? 'Ver todos os ' : 'See all ') + g.length + '</button></p>' : '') + '</section>'; }).join('') || (G.espera ? '<p class="count">' + (PTB ? 'Procurando...' : 'Searching...') + '</p>' : '<p class="count">' + (PTB ? 'Nada encontrado. Tente só um pedaço do nome.' : 'Nothing found. Try just part of the name.') + '</p>');
+      sc2.textContent = tot ? (PTB ? tot + (tot === 1 ? ' resultado' : ' resultados') : tot + (tot === 1 ? ' result' : ' results')) : ''; }
     function run(){
-      var q = norm(qi.value).trim(), terms = q.split(/\s+/).filter(Boolean);
-      try{ history.replaceState(null, '', q ? '?q=' + encodeURIComponent(qi.value.trim()) : location.pathname); }catch(e){}
-      if(!terms.length){ sr.innerHTML = ''; sc2.textContent = ''; return; }
+      var cru = qi.value.trim(), q = norm(cru).replace(/^@/, '').trim(), terms = q.split(/\s+/).filter(Boolean), eu = ++ped; clearTimeout(tqb);
+      try{ history.replaceState(null, '', q ? '?q=' + encodeURIComponent(cru) : location.pathname); }catch(e){}
+      G = {}; if(!terms.length){ pinta(); return; }
       var hits = window.SEARCH.filter(function(it){ return terms.every(function(t){ return it._h.indexOf(t) >= 0; }); });
-      hits.forEach(function(it){ it._s = (it._n.indexOf(q) >= 0 ? 0 : 1); });
-      var order = ['s','w','c','a','v'], html = '', total = 0;
-      order.forEach(function(y){
-        var g = hits.filter(function(it){ return it.y === y; }).sort(function(a, b){ return a._s - b._s; });
-        if(!g.length) return; total += g.length;
-        html += '<section class="hitgroup"><h2>' + e3(LB[y]) + ' <small>' + g.length + '</small></h2><div class="hits">' + g.slice(0, y === 'v' ? 30 : 12).map(item).join('') + '</div></section>';
-      });
-      sr.innerHTML = html || '<p class="count">' + (L === 'pt' ? 'Nada encontrado. Tente outro nome, como Goku, Zeno ou Blue.' : 'Nothing found. Try another name, like Goku, Zeno or Blue.') + '</p>';
-      sc2.textContent = total ? (L === 'pt' ? total + ' resultados' : total + ' results') : '';
-    }
+      if(!hits.length && q.length > 3) hits = window.SEARCH.filter(function(it){ var W = it._w || (it._w = it._n.split(/[^a-z0-9]+/)); return terms.every(function(t){ return it._h.indexOf(t) >= 0 || t.length > 3 && W.some(function(w){ return w.length > 2 && perto(t, w); }); }); });   // erro de digitação de uma letra
+      hits.forEach(function(it){ it._s = it._n.indexOf(q) === 0 ? 0 : it._n.indexOf(q) >= 0 ? 0.5 : 1; (G[it.y] = G[it.y] || []).push(it); }); Object.keys(G).forEach(function(y){ G[y].sort(function(a, b){ return a._s - b._s; }); }); G.espera = q.length > 1; pinta();
+      if(q.length > 1) tqb = setTimeout(function(){ var C = CB(); if(!C || !C.gente) return; C.onReady(function(){ var sb = C.sb(); if(eu !== ped) return; if(!sb){ G.espera = false; return pinta(); }
+        if(C.prof() && !AMG && window.PDHArena) { AMG = {}; window.PDHArena.d.rpc('meus_amigos').then(function(r){ (r.amigos || []).forEach(function(x){ AMG[x.quem.id] = 'a'; }); (r.enviados || []).forEach(function(x){ AMG[x.quem.id] = 'e'; }); if((G.p || []).length) pinta(); }, function(){}); }
+        var pat = '%' + cru.replace(/[%_\\*(),."']/g, '').replace(/\s+/g, '%') + '%', posts = function(k){ return sb.from('posts').select('id,titulo,texto,pagina,spoiler,criado_em').ilike(k, pat).order('criado_em', {ascending: false}).limit(30).then(function(r){ return r.data || []; }, function(){ return []; }); };
+        Promise.all([C.gente(cru, 40), posts('titulo'), posts('texto')]).then(function(R){ if(eu !== ped) return; var M = {}; G.p = R[0]; G.t = R[1].concat(R[2]).filter(function(x){ return M[x.id] || !x.texto ? 0 : M[x.id] = 1; }); G.espera = false; pinta(); }); }); }, 260); }
     qi.addEventListener('input', run);
+    document.addEventListener('click', function(e){ var b = e.target.closest('#searchFil [data-f],#searchResults [data-f]'); if(b){ FIL = b.dataset.f; pinta(); var f = bar && bar.querySelector('[data-f="' + FIL + '"]'); if(f) f.focus({preventScroll: true}); if(!bar.contains(b)) bar.scrollIntoView({block: 'center'}); return; }
+      b = e.target.closest('[data-amigo]'); if(!b) return; b.disabled = true; var D = window.PDHArena.d; D.rpc('amizade_pedir', {u: b.dataset.amigo}).then(function(r){ (AMG = AMG || {})[b.dataset.amigo] = r === 'amigos' ? 'a' : 'e'; D.aviso(r === 'amigos' ? (PTB ? 'Vocês agora são amigos!' : 'You are friends now!') : (PTB ? 'Pedido enviado para ' : 'Request sent to ') + e3(b.dataset.nm) + '.'); pinta(); }, function(){ b.disabled = false; D.aviso(PTB ? 'Não deu agora. Tente de novo.' : 'That did not work. Try again.', true); }); });
     var q0 = new URLSearchParams(location.search).get('q'); if(q0){ qi.value = q0; } run(); qi.focus();
   }
 

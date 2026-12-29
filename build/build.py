@@ -45,6 +45,11 @@ VERIFY = (f'<meta name="google-site-verification" content="{html.escape(GV["goog
 
 # ---------------------------------------------------------------- dados
 PROPER = ['Dragon Ball Super','Dragon Ball Daima','Dragon Ball Heroes','Super Dragon Ball Heroes','Dragon Ball','DBGT','DBS','DBSUPER','Goku','Vegeta','Vegetto','Vegito','Gogeta','Beerus','Bills','Whis','Zeno','Zen\'Oh','Freeza','Frieza','Black','Daishinkan','Shenlong','Shenron','Gohan','Bardock','Broly','Piccolo','Zarama','Zalama','Arinsu','Caulifla','Hakaishin','Makaioshins','Oozaru','Baby','Boo','Gotenks','Hatsu','Aios','Kakarotto','Chris WoW','Universo','Universe','SSJ4','SSJ3','SSJ','UI','HD','PT/BR','God','Grand Priest','Omni King','Super Shenron','Super Saiyan','Super Sayajin','Instinto Superior','Ultra Instinct']
+def PLATS_BUSCA(L):
+    f = 'pt/jogos/' if L == 'pt' else 'en/games/'
+    return [(f + a + '.html', n) for a, n in ((('playstation', 'PlayStation'), ('xbox', 'Xbox'), ('nintendo-switch', 'Nintendo Switch'), ('pc-steam', 'PC e Steam' if L == 'pt' else 'PC and Steam'), ('celular' if L == 'pt' else 'mobile', 'Jogos de celular' if L == 'pt' else 'Mobile games')))]
+
+
 def FAIXA_ARENA(L, r, p):
     T = lambda a, b: a if L == 'pt' else b
     return f'''<section class="arh" data-arh><div class="arh-v" aria-hidden="true"><img src="{r}assets/luta/arena.webp" alt="" width="1120" height="600" loading="lazy" decoding="async"><video muted loop playsinline preload="none" tabindex="-1" data-src="{r}assets/luta/arena.mp4"></video></div><div class="arh-t"><h2>{T("Lute ao vivo na Arena", "Fight live in the Arena")}</h2><p>{T("Você contra outra pessoa, ao mesmo tempo, em melhor de 3 rounds. Sem rival na hora? Treine contra o bot.", "You against someone else, at the same time, best of 3 rounds. No rival right now? Train against the bot.")}</p><p class="crow"><a class="cta" href="{r}{p["arena"]}#duelo">{T("Lutar agora", "Fight now")}</a><a class="cta ghost" href="{r}{p["ranking"]}">{T("Ver o ranking", "See the ranking")}</a></p><p class="arh-h" hidden><i aria-hidden="true"></i><span></span></p></div></section>'''
@@ -186,7 +191,7 @@ S = {
    legal='Portal independente de fãs, sem ligação com a Toei Animation, a Shueisha, a Bird Studio ou a Bandai Namco. Dragon Ball e seus personagens pertencem aos seus donos.',
    site_desc='Notícias, análises e teorias de Dragon Ball feitas pelo canal Rafa PRO.',
    shorts='Shorts do canal', shorts_note='Cortes curtos com histórias criadas por fãs. Não é conteúdo oficial de Dragon Ball.', tab_videos='Vídeos', tab_shorts='Shorts',
-   prev='Destaque anterior', next='Próximo destaque', searchbtn='Buscar no site', searchtitle='Buscar', searchph='Goku, Ultra Ego, esferas...', comments='Comentários',
+   prev='Destaque anterior', next='Próximo destaque', searchbtn='Buscar no site', searchtitle='Buscar', searchph='Goku, um jogo, uma pessoa...', comments='Comentários',
    wiki_intro='Sete verbetes, um para cada esfera: transformações, esferas do dragão, deuses, técnicas e a história por trás da série.', wiki_videos='Vídeos do canal sobre o tema', wiki_more='Outros verbetes'),
  'en': dict(nav=dict(news='News', anime='Anime', manga='Manga', games='Games', shop='Collectibles', theories='Theories', guides='Guides', chars='Characters', sagas='Sagas', wiki='Encyclopedia', quiz='Quiz', arena='Arena', community='Community'), home='Home', news='News', videos='Videos', chars='Characters', beerus='DBS: Beerus', theories='Theories', about='About',
    latest='Latest', featured='Top story', latestnews='Latest news', more_news='All news', newvideos='New on the channel', fanvids='Fan stories',
@@ -200,7 +205,7 @@ S = {
    legal='Independent fan site, not affiliated with Toei Animation, Shueisha, Bird Studio or Bandai Namco. Dragon Ball and its characters belong to their owners.',
    site_desc='Dragon Ball news, analysis and theories from the PRO English channel.',
    shorts='Channel shorts', shorts_note='Short clips with fan-made stories. Not official Dragon Ball content.', tab_videos='Videos', tab_shorts='Shorts',
-   prev='Previous story', next='Next story', searchbtn='Search the site', searchtitle='Search', searchph='Goku, Ultra Ego, Dragon Balls...', comments='Comments',
+   prev='Previous story', next='Next story', searchbtn='Search the site', searchtitle='Search', searchph='Goku, a game, a person...', comments='Comments',
    wiki_intro='Seven entries, one for each Dragon Ball: transformations, the balls themselves, the gods, the techniques and the story behind the series.', wiki_videos='Channel videos on this topic', wiki_more='More entries'),
 }
 P = {  # caminhos por idioma
@@ -1445,13 +1450,26 @@ def build_lang(L):
             ('Sobre', 'About', 'Quem faz o portal', 'Who runs the site', p['about'], 'rafa izael equipe', 'rafa izael team'),
             ('Contato', 'Contact', 'Fale com a gente', 'Talk to us', p['contact'], 'mensagem', 'message'),
             ('Parcerias', 'Partnerships', 'Para marcas e criadores', 'For brands and creators', p['ads'], 'anuncie mídia kit', 'advertise media kit')]
+    PG_ = lambda x: x if x.startswith(('pt/', 'en/')) else x
+    RECS += [('Adicionar amigos', 'Add friends', 'Procure pessoas pelo nome', 'Search people by name', p['profile'] + '#amigos', 'amizade amigo pessoa usuário convidar', 'friendship friend person user invite'),
+            ('Meu perfil', 'My profile', 'Avatar, medalhas e configurações', 'Avatar, medals and settings', p['profile'], 'conta minha conta configurações apelido', 'account settings nickname'),
+            ('Conquistas e passe', 'Achievements and pass', 'Medalhas em níveis e prêmios', 'Tiered medals and rewards', p['profile'] + '#passe', 'medalha prêmio emblema nível', 'medal reward badge level'),
+            ('Missões', 'Missions', 'O que fazer hoje para ganhar pontos', 'What to do today to earn points', p['profile'] + '#mis', 'pontos tarefas', 'points tasks'),
+            ('Luta ao vivo', 'Live fight', 'Você contra outra pessoa, ao mesmo tempo', 'You against another person, in real time', p['arena'] + '#duelo', 'online multiplayer pvp batalha', 'online multiplayer pvp battle'),
+            ('Equipes', 'Teams', 'Escolha a sua e some pontos', 'Pick yours and add points', p['arena'] + '#equipes', 'saiyajins namek deuses androides', 'saiyans namek gods androids'),
+            ('Guia do site', 'Site guide', 'Cada área explicada, passo a passo', 'Every area explained, step by step', p['start'], 'ajuda tutorial como funciona começar', 'help tutorial how it works start'),
+            ('Entrar ou criar conta', 'Sign in or create an account', 'Google, Discord ou e-mail', 'Google, Discord or email', p['login'], 'login senha cadastro registrar', 'login password register sign up'),
+            ('Política editorial', 'Editorial policy', 'Como as matérias são feitas', 'How stories are made', p['editorial'], 'fontes correção', 'sources corrections'),
+            ('Privacidade', 'Privacy', 'Dados, cookies e como apagar a conta', 'Data, cookies and how to delete your account', p['privacy'], 'cookies lgpd apagar conta', 'cookies gdpr delete account'),
+            ('Termos de uso', 'Terms of use', 'As regras do portal', 'The rules of the site', p['terms'], 'regras', 'rules')]
+    for a_, b_ in PLATS_BUSCA(L): RECS.append((b_, b_, 'Jogos de Dragon Ball para esta plataforma', 'Dragon Ball games for this platform', a_, 'jogos comprar', 'games buy'))
     idx += [dict(y='s', n=x_[0 if pt else 1], d=x_[2 if pt else 3], u=r + x_[4], x=x_[5 if pt else 6]) for x_ in RECS]
     idx += [dict(y='v', **v) for v in vids + SHORTS[L]]
     write(f'assets/busca-{L}.js', 'window.SEARCH=' + json.dumps(idx, ensure_ascii=False, separators=(',', ':')) + ';')
     lab = dict(a=('Matérias' if L == 'pt' else 'Stories'), w=s['nav']['wiki'], c=s['chars'], s=('Seções' if L == 'pt' else 'Sections'), v=s['videos'])
     body = f"""<div class="pagehead">{sectitle(s['searchtitle'])}</div>
 <form class="searchbox" role="search" onsubmit="return false"><label class="vh" for="q">{e(s['searchbtn'])}</label><input id="q" type="search" autocomplete="off" placeholder="{e(s['searchph'])}"></form>
-<p class="count" id="searchCount"></p><div id="searchResults" data-labels="{e(json.dumps(lab, ensure_ascii=False))}"></div>"""
+<div class="fchips busca-f" id="searchFil" hidden></div><p class="count" id="searchCount"></p><div id="searchResults" data-labels="{e(json.dumps(lab, ensure_ascii=False))}"></div>"""
     write(path, page(L, '', path, s['searchtitle'], s['site_desc'], body, po['search'], None, scripts=f'<script src="{r}assets/busca-{L}.js"></script>', extra_head='<meta name="robots" content="noindex">'))
 
     # mural do canal

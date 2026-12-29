@@ -52,7 +52,7 @@ def _cfg(n_):
 def csp():
     if _cfg('ADSENSE_CLIENT'): js, fr = "https:", "https:"   # o anúncio do Google usa dezenas de endereços que mudam
     else:
-        js = "https://vlibras.gov.br https://*.vlibras.gov.br https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com" + (" https://*.disqus.com https://*.disquscdn.com" if _cfg('DISQUS_SHORTNAME') else '') + (" https://giscus.app" if GA else '')
+        js = "'wasm-unsafe-eval' https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/ https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com" + (" https://*.disqus.com https://*.disquscdn.com" if _cfg('DISQUS_SHORTNAME') else '') + (" https://giscus.app" if GA else '')
         fr = "https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com https://vlibras.gov.br https://*.vlibras.gov.br https://disqus.com https://giscus.app"
         if GA: js += " https://www.googletagmanager.com"
     return f"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: {js}; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' data: blob: https: wss:; frame-src {fr}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:"

@@ -384,6 +384,7 @@
   C.onReady(function(){
     carrega().then(desenha); conferirConvite();
     if(C.prof()) rpc('avisos').then(function(l){ AV = (l || []).concat(AV.filter(function(x){ return x.tipo === 'novidade'; })); marcaAvisos(); }, function(){});
+    if(C.prof()) setTimeout(function(){ try{ if(Date.now() - (+sessionStorage.getItem('pdh-pz') || 0) < 6e5) return; }catch(_){ return; } traz('passe').then(function(){ window.PDHPasse.avisa(); }, function(){}); }, 5000);
     novidades(); if(!continuaGuia()){ boasVindas(); setTimeout(convidaGuia, 4000); }
   });
   // guia ao vivo: botão de ajuda da página, continuação entre as páginas e convite na primeira visita a cada área

@@ -279,16 +279,20 @@
   // peças exclusivas: c = sai na cápsula diária, e = prêmio do Torneio do Poder, d = código que fica no Discord, a = assinante do canal, t1 a t3 = posição no ranking geral, adm = administrador
   // a mesma lista fica no banco (tabela avatar_itens), que confere na hora de salvar
   var REQ = {"roupa:t6":"t1","roupa:t20":"t1","calca:c6":"t1","acessorio:a28":"t1","acessorio:a10":"t1","acessorio:a27":"t1","acessorio:a20":"t1","fundo:f4":"t1","fundo:f8":"t1","mascote:m4":"t1","mascote:m2":"t1","rosto:r4":"t1","M:cabelo:h21":"t1","M:cabelo:h26":"t1","M:barba:b10":"t1","F:cabelo:h9":"t1","F:cabelo:h12":"t1","roupa:t8":"t2","roupa:t0":"t2","calca:c13":"t2","calca:c8":"t2","acessorio:a1":"t2","acessorio:a22":"t2","fundo:f11":"t2","fundo:f7":"t2","mascote:m3":"t2","rosto:r1":"t2","M:cabelo:h18":"t2","M:barba:b2":"t2","F:cabelo:h27":"t2","roupa:t19":"t3","calca:c12":"t3","calca:c4":"t3","acessorio:a9":"t3","acessorio:a25":"t3","fundo:f1":"t3","mascote:m0":"t3","rosto:r0":"t3","M:cabelo:h19":"t3","M:cabelo:h10":"t3","M:barba:b13":"t3","F:cabelo:h21":"t3","roupa:t13":"a","roupa:t9":"a","calca:c10":"a","acessorio:a3":"a","acessorio:a18":"a","fundo:f9":"a","mascote:m5":"a","mascote:m1":"a","rosto:r2":"a","M:cabelo:h22":"a","M:barba:b3":"a","F:cabelo:h8":"a","roupa:t18":"adm","roupa:t3":"adm","calca:c7":"adm","acessorio:a21":"adm","acessorio:a0":"adm","acessorio:a17":"adm","fundo:f10":"adm","mascote:m6":"adm","rosto:r16":"adm","M:cabelo:h25":"adm","M:cabelo:h23":"adm","M:barba:b7":"adm","F:cabelo:h5":"adm","F:cabelo:h10":"adm","fundo:f5":"d","acessorio:a13":"c","acessorio:a12":"c","acessorio:a14":"c","acessorio:a16":"c","acessorio:a2":"c","roupa:t15":"c","calca:c1":"c","roupa:t7":"e"};
+  // peças do Passe do Guerreiro: só ficam trancadas depois que o banco do passe responde
+  var REQP = ['acessorio:a26', 'acessorio:a6', 'roupa:t16', 'acessorio:a11', 'fundo:f3', 'acessorio:a7', 'roupa:t12', 'acessorio:a4'];
+  function passe(){ REQP.forEach(function(k){ REQ[k] = 'p'; }); try{ localStorage.setItem('pdh-passe-on', '1'); }catch(_){} }
+  try{ if(localStorage.getItem('pdh-passe-on')) passe(); }catch(_){}
   function req(cat, id, sexo){ return id ? REQ[cat + ':' + id] || REQ[(sexo || 'M') + ':' + cat + ':' + id] || null : null; }
   // quem: {admin, apoiador, pos}. Campo desconhecido (undefined) não bloqueia
   function canUse(r, quem, peca){
     if(!r || !quem || quem.admin) return true;
-    if(r === 'c' || r === 'e' || r === 'd') return !quem.itens || quem.itens.indexOf(peca) >= 0;
+    if(r === 'c' || r === 'e' || r === 'd' || r === 'p') return !quem.itens || quem.itens.indexOf(peca) >= 0;
     if(r === 'adm') return quem.admin === undefined;
     if(r === 'a') return quem.apoiador !== false && quem.apoiador !== null;
     return quem.pos === undefined || (quem.pos > 0 && quem.pos <= +r.slice(1));
   }
-  function reqLabel(r){ return r === 'c' ? T('Cápsula', 'Capsule') : r === 'e' ? T('Torneio', 'Tournament') : r === 'd' ? 'Discord' : r === 'adm' ? 'Admin' : r === 'a' ? T('Assinante', 'Member') : 'Top ' + r.slice(1); }
+  function reqLabel(r){ return r === 'c' ? T('Cápsula', 'Capsule') : r === 'e' ? T('Torneio', 'Tournament') : r === 'd' ? 'Discord' : r === 'p' ? T('Passe', 'Pass') : r === 'adm' ? 'Admin' : r === 'a' ? T('Assinante', 'Member') : 'Top ' + r.slice(1); }
   var TRAVA = ['cabelo', 'rosto', 'barba', 'roupa', 'calca', 'acessorio', 'fundo', 'mascote'];
   function locked(cfg, quem){
     var c = clean(cfg), L = [];
@@ -313,6 +317,6 @@
     var L = locked(cfg, quem); if(!L.length) return cfg;
     var c = clean(cfg), D = {cabelo: 'h36', rosto: 'r5', roupa: 't2', calca: 'c2'}; L.forEach(function(x){ c[x.cat] = D[x.cat] || ''; }); return clean(c);
   }
-  var API = {guarda: guarda, V: 6, seed: seed, svg: svg, clean: clean, layers: layers, CAT: CAT, TABS: TABS, DEF: DEF, SKIN: SKIN, G: G, find: find, sheet: sheet, peca: peca, solta: solta, view: view, LEVELS: LEVELS, LVNAME: LVNAME, req: req, canUse: canUse, reqLabel: reqLabel, locked: locked, strip: strip, REQ: REQ, SETS: SETS, vestir: vestir, render: render, hydrate: hydrate, random: random};
+  var API = {guarda: guarda, V: 6, seed: seed, svg: svg, clean: clean, layers: layers, CAT: CAT, TABS: TABS, DEF: DEF, SKIN: SKIN, G: G, find: find, passe: passe, sheet: sheet, peca: peca, solta: solta, view: view, LEVELS: LEVELS, LVNAME: LVNAME, req: req, canUse: canUse, reqLabel: reqLabel, locked: locked, strip: strip, REQ: REQ, SETS: SETS, vestir: vestir, render: render, hydrate: hydrate, random: random};
   if(typeof module !== 'undefined') module.exports = API; else root.PDHAV = API;
 })(this);

@@ -2891,3 +2891,7 @@ html .al li{width:calc((100% - 112px)/9);min-width:0}.mx{grid-template-columns:r
 .tri .cps>img:not(.tri-o),.conta .k-home .sag .tri .cps>img:not(.tri-o){position:absolute;left:50%;top:50%;translate:-50% -50%;margin:0;height:calc(var(--d)*1.750)}
 .tri button.cps.agora>img:not(.tri-o),.conta .k-home .sag .tri button.cps.agora>img:not(.tri-o){height:calc(var(--d)*1.480)}
 .tri .cps.ouro:not(.foi):not(.agora) em{top:calc(100% + var(--d)*.375 + 8px)}.tri button.cps.agora em{top:calc(100% + var(--d)*.240 + 7px)!important}
+
+.emb.e-p{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17' fill='%230b0d18' stroke='%23ffb83d' stroke-width='3'/%3E%3Cpath d='m20 9 3.300 7.200 7.800.9-5.800 5.300 1.600 7.700-6.900-3.900-6.900 3.900 1.600-7.700-5.800-5.300 7.800-.9Z' fill='%23ffb83d'/%3E%3C/svg%3E") center/contain no-repeat}
+.ptit{margin:6px 0 0;font:650 18px/1.2 var(--disp);color:#ffcf7a}
+@media(max-width:560px){.ptabs{overflow-x:auto;scrollbar-width:none}.ptabs button{flex:none;padding-inline:13px}}

@@ -406,3 +406,14 @@
   }
   C.aoTrocar(function(){ carrega().then(desenha); });
 })();
+
+// ---------- capa: a faixa da Arena toca uma luta de verdade só quando aparece na tela ----------
+(function(){
+  var s = document.querySelector('[data-arh]'); if(!s) return; var PT = (document.documentElement.lang || 'pt').slice(0, 2) === 'pt', T = function(a, b){ return PT ? a : b; }, v = s.querySelector('video'), h = s.querySelector('.arh-h');
+  // Hora da Arena: todo dia das 20h às 21h de Brasília, mostrada no horário de quem está lendo
+  function hora(){ var n = new Date(), m = (n.getUTCHours() * 60 + n.getUTCMinutes() - 180 + 1440) % 1440, on = m >= 1200 && m < 1260, falta = (1200 - m + 1440) % 1440, l = function(min){ return new Date(n.getTime() + min * 6e4).toLocaleTimeString(PT ? 'pt-BR' : 'en-US', {hour: 'numeric', minute: '2-digit'}).replace(':00', PT ? 'h' : ''); }, H = Math.floor(falta / 60);
+    h.hidden = false; h.classList.toggle('on', on); h.querySelector('span').textContent = on ? T('Hora da Arena agora, até ', 'Arena Hour is on, until ') + l(1260 - m) : T('Hora da Arena às ', 'Arena Hour at ') + l(falta) + T('. Faltam ', '. Starts in ') + (H ? H + ' h ' : '') + falta % 60 + ' min'; }
+  hora(); setInterval(function(){ if(!document.hidden) hora(); }, 30000);
+  var c = navigator.connection || {}, r = document.documentElement, calmo = matchMedia('(prefers-reduced-motion:reduce)').matches || r.classList.contains('a11y-motion') || r.classList.contains('a11y-nm'); if(calmo || c.saveData || /2g/.test(c.effectiveType || '') || !window.IntersectionObserver) return;
+  new IntersectionObserver(function(L){ var on = L[L.length - 1].isIntersecting; if(on){ if(!v.src) v.src = v.dataset.src; var p = v.play(); if(p && p.catch) p.catch(function(){}); } else if(v.src) v.pause(); }, {threshold: .25}).observe(s); v.addEventListener('playing', function(){ v.classList.add('vai'); }, {once: true});
+})();

@@ -45,6 +45,10 @@ VERIFY = (f'<meta name="google-site-verification" content="{html.escape(GV["goog
 
 # ---------------------------------------------------------------- dados
 PROPER = ['Dragon Ball Super','Dragon Ball Daima','Dragon Ball Heroes','Super Dragon Ball Heroes','Dragon Ball','DBGT','DBS','DBSUPER','Goku','Vegeta','Vegetto','Vegito','Gogeta','Beerus','Bills','Whis','Zeno','Zen\'Oh','Freeza','Frieza','Black','Daishinkan','Shenlong','Shenron','Gohan','Bardock','Broly','Piccolo','Zarama','Zalama','Arinsu','Caulifla','Hakaishin','Makaioshins','Oozaru','Baby','Boo','Gotenks','Hatsu','Aios','Kakarotto','Chris WoW','Universo','Universe','SSJ4','SSJ3','SSJ','UI','HD','PT/BR','God','Grand Priest','Omni King','Super Shenron','Super Saiyan','Super Sayajin','Instinto Superior','Ultra Instinct']
+def FAIXA_ARENA(L, r, p):
+    T = lambda a, b: a if L == 'pt' else b
+    return f'''<section class="arh" data-arh><div class="arh-v" aria-hidden="true"><img src="{r}assets/luta/arena.webp" alt="" width="1120" height="600" loading="lazy" decoding="async"><video muted loop playsinline preload="none" tabindex="-1" data-src="{r}assets/luta/arena.mp4"></video></div><div class="arh-t"><h2>{T("Lute ao vivo na Arena", "Fight live in the Arena")}</h2><p>{T("Você contra outra pessoa, ao mesmo tempo, em melhor de 3 rounds. Sem rival na hora? Treine contra o bot.", "You against someone else, at the same time, best of 3 rounds. No rival right now? Train against the bot.")}</p><p class="crow"><a class="cta" href="{r}{p["arena"]}#duelo">{T("Lutar agora", "Fight now")}</a><a class="cta ghost" href="{r}{p["ranking"]}">{T("Ver o ranking", "See the ranking")}</a></p><p class="arh-h" hidden><i aria-hidden="true"></i><span></span></p></div></section>'''
+
 def fixcase(t):
     letters = [c for c in t if c.isalpha()]
     if not letters or sum(c.isupper() for c in letters) / len(letters) < 0.6:
@@ -301,11 +305,12 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
           (t2_('Jogar', 'Play'), [('arena', 'dbs_broly__', 'Arena'), ('quiz', 'dbs_shenron', 'Quiz'), ('avatar', 'dbs_vegetto', t2_('Seu avatar', 'Your avatar')), ('ranking', 'dbs_jiren__', 'Ranking'), ('start', 'dbs_whis___', t2_('Guia do site', 'Site guide'))])]
     na = []
     for g_, (t_, l_) in enumerate(GR):
-        cols = 3 if len(l_) == 6 else len(l_); aq_ = path in [p[k_] for k_, *_ in l_] or key in [k_ for k_, *_ in l_]
+        cols = 3 if len(l_) == 6 else len(l_); aq_ = path in [p[k_] for k_, *_ in l_ if k_ != 'arena'] or key in [k_ for k_, *_ in l_ if k_ != 'arena']
         ti_ = ''.join(f'<a href="{r}{p[k_]}"{" aria-current=page" if path == p[k_] else ""}><img loading="lazy" src="{r}assets/av/ic-{IC3[k_]}.webp" alt="" width="320" height="320"><b>{e(n_)}</b></a>' for k_, v_, n_ in l_)
         na.append(f'<div class="uni"><button type="button" class="uni-t{" on" if aq_ else ""}" aria-expanded="false" aria-controls="uni-p{g_}">{e(t_)}</button><div class="uni-p" id="uni-p{g_}" data-t="{e(t_)}" style="--c:{cols}" hidden>{ti_}</div></div>')
     gm_ = f'<button type="button" class="gvm" data-guiado>{t2_("Guia desta página", "Guide to this page")}</button>' if path in [p[k_] for k_ in ("home", "quiz", "arena", "community", "news", "ranking", "avatar", "profile")] else ''
     na.append(f'<a class="trn" href="{r}{p["trail"]}"{" aria-current=page" if key == "trail" else ""}><img src="{r}assets/av/esfera4.webp" alt="" width="28" height="28">{t2_("Trilha", "Path")}</a>')
+    na.append(f'<a class="trn tra" href="{r}{p["arena"]}"{" aria-current=page" if key == "arena" else ""}><img src="{r}assets/av/ic-batalha.webp" alt="" width="30" height="30">Arena</a>')
     na.append(f'<a href="{r}{p["community"]}"{" aria-current=page" if key == "community" else ""}>{t2_("Comunidade", "Community")}</a>')
     na.append(gm_)
     navh = ''.join(na)
@@ -939,6 +944,7 @@ def build_lang(L):
     body = f'''<section class="capa" data-abre="{r}assets/capa/abertura.webp" data-bola="{r}assets/capa/bola.webp"><div class="muro" aria-hidden="true"><div>{muro}</div></div><div class="veu"></div><div class="capa-t"><h1 class="marca"><img src="{r}assets/capa/logo3d.webp" width="1120" height="296" alt="PRO Dragon Hub" fetchpriority="high"><canvas width="576" height="256" aria-hidden="true"></canvas><span class="bo" aria-hidden="true"></span></h1><p class="lema">{T_('Notícias, teorias e tudo de <b>Dragon Ball</b> num lugar só', 'News, theories and everything <b>Dragon Ball</b> in one place')}</p><p class="crow"><a class="cta" href="#noticias">{T_('Ler as últimas', 'Read the latest')}</a><a class="cta ghost" href="{r}{p['avatar']}">{T_('Monte o seu guerreiro', 'Build your fighter')}</a></p></div></section>
 {GUIA_BLOCO(L, r, p)}
 {TRL.faixa(L, r, p, TRILHA(L, AL), e)}
+{FAIXA_ARENA(L, r, p)}
 <section class="dia" id="dia">{sectitle(T_('Jogue e ganhe pontos', 'Play and earn points'), (T_('Abrir a Arena', 'Open the Arena'), r + p['arena']))}<div class="sag"><div class="sag-f" aria-hidden="true"><i></i><i></i><i></i></div><div data-a-eu hidden></div><div data-a-capsula><div class="caps"><div class="caso"></div></div></div></div><h2 class="dia-h">{T_('Ainda dá para ganhar hoje', 'Still up for grabs today')}</h2><div class="dia-g" data-a-jogos="{TRILHA(L, AL)}">{''.join(f'<a class="wikitile arte jg" href="{r}{u}"><b>{e(t)}</b></a>' for u, t in ((p['quiz'], T_('Quiz de Dragon Ball', 'Dragon Ball quiz')), (p['arena'] + '#batalha', T_('Batalha do dia', 'Battle of the day')), (p['arena'] + '#guerreiro', T_('Quem é esse guerreiro?', 'Who is this fighter?'))))}</div><p class="dia-n">{T_('Comentar, postar e publicar teorias na comunidade também vale ponto.', 'Comments, posts and theories in the community earn points too.')} <a href="{r}{p['ranking']}#como">{T_('Veja como ganhar', 'See how to earn')}</a></p></section>
 <section class="manchete" id="noticias">{sectitle(T_('As últimas de Dragon Ball', 'Latest in Dragon Ball'), (s['more_news'], r + p['news']))}<div class="mg">{hero}<div class="mm">{''.join(media(a) for a in medias)}</div></div><div class="ml">{''.join(linha(a) for a in lado)}</div></section>
 {epx}

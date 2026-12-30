@@ -2981,7 +2981,7 @@ html:has(.mainnav.open) .a11y-btn,html:has(.mainnav.open) .totop,html:has(.mainn
 .bq-l{grid-template-columns:minmax(0,1fr)}#bloqueados{min-width:0}
 
 /* v100: arte em cima, texto embaixo */
-@media(min-width:841px){.palc .abprev .luta .pfig{width:45cqw;bottom:29.5cqw}}
+@media(min-width:841px){.palc .abprev .luta .pfig{width:55cqw;bottom:17.6cqw}}
 .k-home .wikigrid.explore3 .wikitile.arte{height:272px;min-height:0!important}
 .k-home .wikigrid.explore3 .wikitile.arte>img{inset:0;height:74%;-webkit-mask-image:linear-gradient(180deg,#000 72%,#0000);mask-image:linear-gradient(180deg,#000 72%,#0000)}
 .k-home .wikigrid.explore3 .wikitile.arte::after{inset:58% 0 0;background:linear-gradient(0deg,#0a0b11 48%,#0a0b1100)}

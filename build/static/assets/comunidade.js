@@ -693,7 +693,7 @@
         var a1 = pwf.querySelector('#pw-1').value, a2 = pwf.querySelector('#pw-2').value, m2 = pwf.querySelector('.cmsg');
         if(a1.length < 8){ status(m2, TX.pwshort, 'err'); return; }
         if(a1 !== a2){ status(m2, TX.pwdiff, 'err'); return; }
-        sb.auth.updateUser({password: a1}).then(function(r){ if(r.error){ status(m2, TX.error + ' (' + r.error.message + ')', 'err'); return; } pwf.reset(); status(m2, TX.pwok, 'ok'); });
+        sb.auth.updateUser({password: a1}).then(function(r){ if(r.error){ status(m2, r.error.code === 'reauthentication_needed' || /reauthenticat/i.test(r.error.message) ? (PT ? 'Por segurança, saia da conta, entre de novo e troque a senha em seguida.' : 'For your security, sign out, sign in again and then change your password.') : TX.error + ' (' + r.error.message + ')', 'err'); return; } pwf.reset(); status(m2, TX.pwok, 'ok'); });
       });
       var f = pf.querySelector('.cmedit form'), msg = f.querySelector('.cmsg');
       f.querySelector('[data-out]').addEventListener('click', function(){ sair(); });
@@ -848,7 +848,7 @@
         if(p1 !== p2){ status(mu, TX.pwdiff, 'err'); return; }
         if(!fu.querySelector('#up-ok').checked){ status(mu, TX.needconsent, 'err'); fu.querySelector('#up-ok').focus(); return; }
         var b = fu.querySelector('[type=submit]'); b.disabled = true;
-        autentica(fu, function(tk){ return porEmail(function(){ return sb.auth.signUp({email: mail, password: p1, options: {captchaToken: tk, data: {apelido: nick}, emailRedirectTo: new URL(ROOT + CFG.profile, location.href).href}}); }); }).then(function(r){
+        autentica(fu, function(tk){ return porEmail(function(){ return sb.auth.signUp({email: mail, password: p1, options: {captchaToken: tk, data: {apelido: nick, lang: PT ? 'pt' : 'en'}, emailRedirectTo: new URL(ROOT + CFG.profile, location.href).href}}); }); }).then(function(r){
           b.disabled = false;
           if(r.error){ status(mu, /registered|exists/i.test(r.error.message) ? TX.exists : TX.error + ' (' + r.error.message + ')', 'err'); return; }
           if(r.data && r.data.user && r.data.user.identities && r.data.user.identities.length === 0){ status(mu, TX.exists, 'err'); return; }

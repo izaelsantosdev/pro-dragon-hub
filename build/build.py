@@ -1751,7 +1751,7 @@ def build_lang(L):
         if key == 'delconta': sobre = hist = ''
         write(path, page(L, 'about' if key == 'about' else '', path, title, title, f'<div class="pagehead">{sectitle(title, ballz=False)}</div>{inav}{sobre}<div class="prose">{content}</div>{hist}{extra}', po[key]))
 
-POS = {'goku': '74% 40%', 'vegeta': '80% 40%', 'beerus': '88% 45%', 'whis': '52% 40%', 'freeza': '55% 40%', 'zeno': '68% 40%', 'daishinkan': '30% 40%', 'gohan': '40% 30%', 'gogeta': '22% 40%', 'caulifla': '35% 40%', 'vegetto': '22% 45%', 'broly': '18% 40%', 'majin-boo': '42% 30%', 'gomah': '62% 30%', 'shenlong': '82% 40%'}
+POS = {'goku': '74% 40%', 'vegeta': '80% 40%', 'beerus': '88% 45%', 'whis': '52% 40%', 'freeza': '55% 40%', 'zeno': '68% 40%', 'daishinkan': '30% 40%', 'gohan': '40% 30%', 'gogeta': '38% 30%', 'caulifla': '35% 40%', 'vegetto': '22% 45%', 'broly': '18% 40%', 'majin-boo': '42% 30%', 'gomah': '62% 30%', 'shenlong': '82% 40%'}
 POS.update({k_: v_[1] for k_, v_ in FOTO_DBS.items()})
 
 INFO = {

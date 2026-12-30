@@ -2968,3 +2968,14 @@ html:has(.mainnav.open) .a11y-btn,html:has(.mainnav.open) .totop,html:has(.mainn
 #cheg-t:focus{outline:0}
 @media(min-width:761px) and (max-height:880px){.cheg:not(.folha) .cheg-f{padding:18px 28px 16px}.cheg:not(.folha) .cheg-f h2{font-size:32px}.cheg:not(.folha) .cheg-f>p{margin:6px 0 8px;font-size:15px;line-height:1.4}.cheg:not(.folha) .authform{gap:5px}.cheg:not(.folha) .authform label{margin-top:2px;font-size:15px}.cheg:not(.folha) .authform input[type=text],.cheg:not(.folha) .authform input[type=email],.cheg:not(.folha) .authform input[type=password]{padding:9px 12px}.cheg:not(.folha) .ldtm,.cheg:not(.folha) .ldor{margin:4px 0 0}.cheg:not(.folha) .cheg-f .cheg-l{margin-top:7px}}
 @media(max-width:1023px) and (min-width:701px){.cena .ficha{text-shadow:0 1px 3px #000c,0 0 14px #000a}.cena{background:linear-gradient(90deg,#05050700 22%,#050507c4 50%,#050507d9 78%,#050507a6),var(--sala) 50% 88%/cover}}
+
+/* ===== v99: bloquear e denunciar pessoas, excluir conta ===== */
+.pseg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0}.pseg button,.linkb{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0;border:0;background:none;color:#c3cade;font:600 15px/1 var(--head);cursor:pointer;text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:4px}.pseg button:hover{color:#fff;text-decoration-color:currentColor}
+.denj textarea{width:100%;min-height:74px;padding:10px 12px;background:#11121a;border:1px solid #6478ad;border-radius:14px;color:#fff;font:400 16px/1.4 var(--head);resize:vertical}.denj .bqt{padding-top:12px;border-top:1px solid #ffffff1f}
+.bq-l{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.bq-l li{display:flex;align-items:center;gap:12px;min-height:52px}.bq-l b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bq-l .cta{margin:0;min-height:42px;padding:0 18px}
+.bq-t{display:grid;justify-items:center;gap:12px;padding:clamp(36px,8vw,72px) 20px;text-align:center}.bq-t h2{margin:0}.bq-t p{margin:0;max-width:46ch;color:var(--sub)}
+.exc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 26px}.exc>div{padding:22px;border:1px solid #ffffff1f;border-radius:var(--rd);background:var(--tile)}.exc h2{margin:0 0 8px}.exc p{margin:0 0 14px}.exc .cta{margin:0}@media(max-width:760px){.exc{grid-template-columns:minmax(0,1fr)}}
+.prose .exc .cta{text-decoration:none;color:#1c0d00}.prose .exc .cta.ghost{color:#fff}
+.ficha h2{font-size:clamp(26px,min(6.6cqw,calc(62cqw/var(--n,8))),84px)}
+@media(max-width:700px){.ficha h2{font-size:clamp(26px,min(13cqw,calc(146cqw/var(--n,8))),60px)}}
+.bq-l{grid-template-columns:minmax(0,1fr)}#bloqueados{min-width:0}

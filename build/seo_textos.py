@@ -50,6 +50,8 @@ DES = {
  'pt/colecionaveis.html': 'Figuras, mangás, jogos e presentes de Dragon Ball para a sua coleção, com busca por personagem e a sua estante para marcar o que já tem.',
  'en/collectibles.html': 'Dragon Ball figures, manga, games and gifts for your collection, with search by character and your own shelf to track what you have.',
  'pt/direitos-autorais.html': 'De quem são as imagens e os personagens de Dragon Ball usados no PRO Dragon Hub e como pedir a remoção de um conteúdo.',
+ 'pt/excluir-conta.html': 'Como excluir a sua conta do PRO Dragon Hub, o que é apagado na hora e como pedir a exclusão mesmo sem conseguir entrar.',
+ 'en/delete-account.html': 'How to delete your PRO Dragon Hub account, what is removed right away and how to request deletion if you cannot sign in.',
  'en/copyright.html': 'Who owns the Dragon Ball images and characters used on PRO Dragon Hub, and how to ask for content to be removed.',
  'pt/dragon-ball-super-beerus.html': 'Guia de Dragon Ball Super: Beerus: contagem para o próximo episódio, lista de episódios com data e onde assistir no Brasil.',
  'en/dragon-ball-super-beerus.html': 'Dragon Ball Super: Beerus guide: countdown to the next episode, episode list with dates and where to watch.',

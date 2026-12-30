@@ -167,9 +167,11 @@
     if(VV.st === 'procura' && !VV.pn && F.some(function(x){ return x.s === 'luta' || x.s === 'par' || x.s === 'procura' && (x.t > VV.de || x.t === VV.de && x.i > ABA_ID); })){ VV.msg = T('Você entrou na arena em outro aparelho. A luta vai abrir lá.', 'You joined the arena on another device. The fight will open there.'); estado('olha'); pintaVV(); }
   }
   // quem procura é ordenado pela hora de chegada e forma par com o vizinho: os dois lados chegam à mesma conta sozinhos
+  function naoJunta(id){ return !!C.fila && C.fila().indexOf(id) >= 0; }
   function casaVV(){ if(FMT > 1 || SL.s) return;
-    if(VV.st !== 'procura' || VV.pn) return; var me = VV.eu.id, ele = VV.L.filter(function(x){ return x.p === me && (x.s === 'par' || x.s === 'luta') && x.r && fmtSala(x.r) === FMT; })[0]; if(ele && !(VV.falhou === ele.r)) return abreSala(ele.r, false, ele, true);
+    if(VV.st !== 'procura' || VV.pn) return; var me = VV.eu.id, ele = VV.L.filter(function(x){ return x.p === me && (x.s === 'par' || x.s === 'luta') && x.r && fmtSala(x.r) === FMT; })[0]; if(ele && !(VV.falhou === ele.r) && !naoJunta(ele.id)) return abreSala(ele.r, false, ele, true);
     if(VV.L.filter(function(x){ return x.s === 'luta'; }).length / 2 >= LOT) return; var Q = VV.L.filter(function(x){ return x.s === 'procura' && x.f === FMT && !(VV.calou[x.id] > Date.now()); }).sort(function(a, b){ return a.t - b.t || (a.id < b.id ? -1 : 1); }), i = Q.map(function(x){ return x.id; }).indexOf(me), par = Q[i ^ 1]; if(i < 0 || !par || Q[i].i !== ABA_ID) return;
+    if(naoJunta(par.id)){ if(!VV.volta) VV.volta = setTimeout(function(){ VV.volta = 0; if(VV.st === 'procura' && !VV.pn && !SL.s){ VV.de = Date.now(); mostraEu(); } }, 3000 + Math.random() * 4000); return; }   // houve bloqueio entre os dois: volta para o fim da fila
     var a = i % 2 ? par : Q[i], b = i % 2 ? Q[i] : par, h = 5381, s = a.id + a.t + b.id + b.t; for(var j = 0; j < s.length; j++) h = (h * 33 + s.charCodeAt(j)) >>> 0; abreSala((FMT > 1 ? 't' + FMT : 'q') + h.toString(36) + (a.t % 46656).toString(36).padStart(3, '0'), !(i % 2), par, true);
   }
   function abreSala(sala, dono, ele, auto, espera){ // o canal só dos dois

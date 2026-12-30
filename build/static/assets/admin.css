@@ -93,3 +93,5 @@
 
 .cv-a{margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#ffffff0a;color:var(--sub);font-size:15px;line-height:1.5}.cv-a b{color:#dfe4f2}.den-m{margin:10px 0 14px;color:var(--sub)}
 [data-cv] .crow{justify-content:flex-start;gap:10px}
+
+@media(max-width:1023px){.pabas{top:0}}

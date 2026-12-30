@@ -600,7 +600,7 @@ def foto_extra(k, alt='', lazy=True):
     return f'<img {"loading=lazy " if lazy else ""}class="{"zf" if z else ""}{hqcls(vid)}" src="{thumb(vid, "maxresdefault")}" data-hq="{thumb(vid, "hqdefault")}" alt="{e(alt)}" style="{st}">'
 
 # arte dos cartões de navegação (capas dos vídeos do canal, sem texto): chave -> (vídeo, posição)
-ARTE = {'ordem': ('dbs_trunks_', '26% 30%'), 'formas': ('pA8-urgh1UA', '22% 40%'), 'chars': ('dbs_sabios_', '44% 30%'), 'series': ('tgI2Dl66kUA', '70% 40%'), 'wiki': ('dbs_dragao_', '50% 40%'), 'quem': ('dbs_duelo__', '50% 40%'), 'tier': ('TMNOZJ_z3vs', '50% 40%'), 'teste': ('GI6Ytom7JqU', '50% 40%'),
+ARTE = {'ordem': ('dbs_trunks_', '26% 30%'), 'formas': ('pA8-urgh1UA', '22% 40%'), 'chars': ('dbs_sabios_', '36% 30%'), 'series': ('tgI2Dl66kUA', '70% 40%'), 'wiki': ('dbs_dragao_', '50% 40%'), 'quem': ('dbs_duelo__', '50% 40%'), 'tier': ('TMNOZJ_z3vs', '50% 40%'), 'teste': ('GI6Ytom7JqU', '50% 40%'),
         'transformacoes': ('pA8-urgh1UA', '22% 40%'), 'esferas': ('dbs_dragao_', '50% 40%'), 'toriyama': ('tgI2Dl66kUA', '70% 40%'), 'anime-manga': ('dH7WgB5q2QE', '62% 40%'), 'dublagem': ('GaxaTdLWkJ8', '50% 40%'), 'deuses': ('TMNOZJ_z3vs', '50% 40%'), 'tecnicas': ('iP348J-n6Jw', '50% 40%'),
         'dragon-ball': ('tgI2Dl66kUA', '70% 40%'), 'dragon-ball-z': ('kHNFHvAI9x0', '50% 40%'), 'dragon-ball-gt': ('8epGMrH5lKQ', '50% 40%'), 'dragon-ball-super': ('Fe81sGwV0hc', '50% 40%'), 'dragon-ball-daima': ('GaxaTdLWkJ8', '20% 40%'), 'beerus': ('BRt9s9DHZu4', '60% 40%')}
 def arte(k):

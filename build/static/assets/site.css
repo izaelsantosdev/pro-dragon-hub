@@ -2951,3 +2951,20 @@ html:has(.mainnav.open) .a11y-btn,html:has(.mainnav.open) .totop,html:has(.mainn
 
 /* ===== v97 ===== */
 @media(max-width:360px){.cta{padding-inline:14px}}
+
+/* ===== v98: teste geral como três usuários ===== */
+.promo{display:grid}.promo span{align-content:center;background:linear-gradient(90deg,#0c0d14f0 26%,#0c0d1452 70%,#0c0d1400)}
+.cta{text-shadow:none!important}
+.pfr b{font-size:min(9.24cqw,calc(116cqw/var(--n)))}
+.fcab-v{margin:0 0 14px}
+.cheg-f h2{padding-right:46px}.folha:not(.aberta) .cheg-f h2{padding-right:40px;font-size:25px}.cheg .fx:focus:not(:focus-visible){outline:0}
+.ldtm{margin:10px 0 0;color:var(--sub);font-size:14px;line-height:1.45;text-align:center}.ldtm a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.forma small{color:#fff!important;text-shadow:0 1px 3px #000,0 0 10px #000}
+.cmsg.err:not(:empty){margin:8px 0 4px}
+@media(max-width:840px){.topo .navlinks .gvm{margin-top:0}}
+@media(max-width:760px){.ms-g{position:relative;z-index:1;text-shadow:0 1px 4px #000,0 0 14px #000}.tpool{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));justify-items:center}}
+/* área de toque: o desenho continua do mesmo tamanho, o dedo ganha espaço */
+@media(pointer:coarse){.fvote button{position:relative;height:36px}.fvote button::after,.slidenav button::after{content:"";position:absolute;inset:-6px}.fvote{gap:8px}.ffoot button,.ffoot a{min-height:40px;display:inline-flex;align-items:center}}
+#cheg-t:focus{outline:0}
+@media(min-width:761px) and (max-height:880px){.cheg:not(.folha) .cheg-f{padding:18px 28px 16px}.cheg:not(.folha) .cheg-f h2{font-size:32px}.cheg:not(.folha) .cheg-f>p{margin:6px 0 8px;font-size:15px;line-height:1.4}.cheg:not(.folha) .authform{gap:5px}.cheg:not(.folha) .authform label{margin-top:2px;font-size:15px}.cheg:not(.folha) .authform input[type=text],.cheg:not(.folha) .authform input[type=email],.cheg:not(.folha) .authform input[type=password]{padding:9px 12px}.cheg:not(.folha) .ldtm,.cheg:not(.folha) .ldor{margin:4px 0 0}.cheg:not(.folha) .cheg-f .cheg-l{margin-top:7px}}
+@media(max-width:1023px) and (min-width:701px){.cena .ficha{text-shadow:0 1px 3px #000c,0 0 14px #000a}.cena{background:linear-gradient(90deg,#05050700 22%,#050507c4 50%,#050507d9 78%,#050507a6),var(--sala) 50% 88%/cover}}

@@ -207,3 +207,9 @@ html.bt-aberta{overflow:hidden}
 @media(max-width:860px) and (orientation:portrait){.treino .bt-cb{top:auto;bottom:calc(100% - var(--hl) + 14px)}}
 @media(max-width:520px){.bg-aj .crow,.treino .bt-pausa .crow{display:grid;grid-template-columns:minmax(0,1fr);width:min(320px,100%)}.bg-aj .crow .cta,.treino .bt-pausa .crow .cta{width:100%;margin:0;justify-content:center}}
 @media(max-height:520px) and (orientation:landscape){.treino .bt-kn{display:none}}
+
+
+/* ===== v98: tablet em pé: os poderes sobem e nada fica por cima de nada ===== */
+@media(min-width:700px) and (max-width:979px) and (min-height:521px){.bt-tq{height:336px}.bt-tq .bt-pws{left:34px;right:34px;width:auto;translate:none;top:6px;gap:12px}.bt-tq .bt-pw{height:88px}.bt-tq .bt-pw b{font-size:15px}.bt-jo{bottom:max(26px,env(safe-area-inset-bottom))}}
+.dl-fim .crow.espera .cta{opacity:.45;transition:opacity .2s}
+@media(min-width:980px) and (min-height:521px){.bt-tq .bt-tr,.emtime .bt-tq .bt-tr{left:50%;right:auto;translate:-50% 0;bottom:216px}}

@@ -177,7 +177,11 @@
     sb.rpc('niveis').then(function(r){ (r.data || []).forEach(function(x){ var el = box.querySelector('[data-lvc="' + x.nivel + '"]'); if(el) el.textContent = x.total ? (x.total == 1 ? TX2.mapuser1 : TX2.mapusers.replace('{n}', num(x.total))) : TX2.mapnone; }); }, function(){});
   }
   function profUrl(id){ return ROOT + CFG.profile + '?u=' + encodeURIComponent(id); }
-  function status(el, msg, kind){ if(!el) return; el.textContent = msg; el.className = 'cmsg' + (kind ? ' ' + kind : ''); }
+  function status(el, msg, kind){
+    if(!el) return; el.textContent = msg; el.className = 'cmsg' + (kind ? ' ' + kind : ''); var fm = el.closest('form'); if(!fm) return;
+    if(!el.casa){ el.casa = document.createComment(''); el.before(el.casa); } if(kind !== 'err'){ if(el.previousSibling !== el.casa) el.casa.after(el); return; }
+    setTimeout(function(){ var f = document.activeElement; if(!f || !fm.contains(f) || !/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)){ if(el.previousSibling !== el.casa) el.casa.after(el); return; } var fs = f.type === 'radio' && f.closest('fieldset'), l = f.type === 'checkbox' && f.closest('label'); if(fs && fs.querySelector('legend')) fs.querySelector('legend').after(el); else (l || f).after(el); }, 0);
+  }
 
   // carrega a biblioteca do Supabase só quando precisa
   var CONV = /[?&]convite=[0-9a-f]{8}/.test(location.search);   // chegou por convite: a janela sai com o nome de quem chamou
@@ -472,7 +476,7 @@
             '<p class="mname" style="--n:' + Math.max(6, p.apelido.length) + '" aria-hidden="true">' + esc(p.apelido) + '</p>' +
             '<div class="mpan" aria-hidden="true"><span class="mlv">' + lvIcon(li) + '<b>' + esc(lv.name) + '</b></span><span class="mpt">' + (p.admin ? INF : num(p.pontos) + ' ' + TX.points) + '</span><span class="mbar"><i style="width:' + prog + '%"></i></span></div></div>';
         }
-        var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [PT ? 'Dias seguidos' : 'Best streak', num(p.ofensiva_max)], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
+        var stats = [[PT ? 'Posição' : 'Rank', pos ? (PT ? pos + '<small>º</small>' : '#' + pos) : '–'], [PT ? 'Maior sequência' : 'Best streak', num(p.ofensiva_max)], [TX.stats[0], num(st.comentarios)], [TX.stats[1], num(st.teorias)], [TX.stats[2], num(st.curtidas)], [TX.stats[3], st.melhor_quiz == null ? '–' : st.melhor_quiz + '/10']];
         var tabs = own ? [['vis', PT ? 'Visão geral' : 'Overview'], PD && PD.series ? ['passe', PT ? 'Passe' : 'Pass'] : null, ['mis', PT ? 'Missões' : 'Missions'], ['amigos', PT ? 'Amigos' : 'Friends'], ['cfg', PT ? 'Configurações' : 'Settings']].filter(Boolean) : null;
         // vitrine: a pessoa escolhe até 6 coisas entre tudo o que já conquistou. Só aparece o que ela tem de verdade
         var PEC = A && A.REQ ? Object.keys(A.REQ).filter(function(k){ return A.REQ[k] === 'c' || A.REQ[k] === 'e' || A.REQ[k] === 'd' || A.REQ[k] === 'p'; }).filter(function(k){ return p.admin || (p.itens || []).indexOf(k) >= 0; }) : [], favA = fav && fav.g && AR.foto ? fav : null, eqp = p.equipe && AR.eq ? AR.eq(p.equipe) : null, VT = [];
@@ -772,7 +776,7 @@
           if(!x) return '<li class="l' + (i + 1) + ' vaga"><div><span class="pbl"><img src="' + ROOT + 'assets/av/podio' + (i + 1) + '.webp" alt="" width="430" height="' + [539, 440, 369][i] + '"><span class="pfr"><i aria-hidden="true">' + (i + 1) + '</i><b style="--n:10">' + (PT ? 'Vaga aberta' : 'Open spot') + '</b></span></span><span class="vh">' + (i + 1) + (PT ? 'º lugar' : ' place') + '</span></div><p class="selos">' + (PT ? 'Participe e suba aqui' : 'Take part and claim it') + '</p></li>';
           return '<li class="l' + (i + 1) + (eu ? ' me' : '') + '"><a href="' + profUrl(x.id) + '"><span class="pfig" data-u="' + esc(x.id) + '" aria-hidden="true">' + inteiro(x) + '</span><span class="pbl"><img src="' + ROOT + 'assets/av/podio' + (i + 1) + '.webp" alt="" width="430" height="' + [539, 440, 369][i] + '"><span class="pfr"><i aria-hidden="true">' + (i + 1) + '</i><b style="--n:' + Math.max(7, x.apelido.length) + '">' + esc(x.apelido) + '</b><small>' + num(x.pontos) + '<span> ' + TX.points + '</span></small></span></span><span class="vh">' + (i + 1) + (PT ? 'º lugar' : ' place') + '</span></a>' + selos(x) + '</li>'; }).join('') + '</ol>';
         var mi = me ? rows.map(function(x){ return x.id; }).indexOf(me.id) : -1, mbox = document.querySelector('[data-rkme]');
-        if(mbox){ mbox.hidden = !myProf; if(myProf) mbox.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><b>' + esc(myProf.apelido) + '</b>' + selos(myProf) + '<p class="rkmepos">' + (mi >= 0 ? (mi + 1) + (PT ? '<small>º</small> lugar ' : ' place ') + (period === 'geral' ? (PT ? 'no geral' : 'all time') : period === 'mes' ? (PT ? 'no mês' : 'this month') : (PT ? 'na semana' : 'this week')) : (PT ? 'Ainda fora do ranking ' + (period === 'geral' ? 'geral' : 'da semana') : 'Not ranked yet')) + '</p><p class="count">' + num(mi >= 0 ? rows[mi].pontos : 0) + ' ' + TX.points + '</p></div></div>'; }
+        if(mbox){ mbox.hidden = !myProf; if(myProf) mbox.innerHTML = '<div class="fmehead">' + avatar(myProf, 'big') + '<div><b>' + esc(myProf.apelido) + '</b>' + selos(myProf) + '<p class="rkmepos">' + (mi >= 0 ? (PT ? (mi + 1) + '<small>º</small> lugar ' : 'No. ' + (mi + 1) + ' ') + (period === 'geral' ? (PT ? 'no geral' : 'all time') : period === 'mes' ? (PT ? 'no mês' : 'this month') : (PT ? 'na semana' : 'this week')) : (PT ? 'Ainda fora do ranking ' + (period === 'geral' ? 'geral' : 'da semana') : 'Not ranked yet')) + '</p><p class="count">' + num(mi >= 0 ? rows[mi].pontos : 0) + ' ' + TX.points + '</p></div></div>'; }
         rk.innerHTML = ph + (others.length ? '<ol class="rklist panel" start="4">' + others.map(function(x, i){ return '<li' + (me && x.id === me.id ? ' class="me"' : '') + '><span class="rpos">' + (i + 4) + '</span>' + avatar(x, 'sm') + '<a href="' + profUrl(x.id) + '"><b>' + esc(x.apelido) + '</b>' + (me && x.id === me.id ? ' <small>(' + TX.you + ')</small>' : '') + '</a>' + selos(x) + '<span class="rsc">' + num(x.pontos) + ' ' + TX.points + '</span></li>'; }).join('') + '</ol>' : '');
       });
     }
@@ -790,7 +794,7 @@
     function consent(id){ return '<label class="ldchk"><input type="checkbox" id="' + id + '"> <span>' + TX.consent + ' <a href="' + ROOT + CFG.terms + '" target="_blank">' + TX.terms + '</a> · <a href="' + ROOT + CFG.privacy + '" target="_blank">' + TX.privacy + '</a></span></label>'; }
     function google(){
       var l = [['GOOGLE', 'data-google', 'Google', '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20H24v8h11.300A12 12 0 1 1 32 15l5.700-5.700A20 20 0 1 0 43.600 20z"/><path fill="#FF3D00" d="M6.300 14.700l6.600 4.800A12 12 0 0 1 32 15l5.700-5.700A20 20 0 0 0 6.300 14.700z"/><path fill="#4CAF50" d="M24 44c5.200 0 9.900-2 13.400-5.200l-6.200-5.200A12 12 0 0 1 12.700 28l-6.500 5A20 20 0 0 0 24 44z"/><path fill="#1976D2" d="M43.600 20H24v8h11.300a12 12 0 0 1-4.100 5.600l6.200 5.200C37 39.200 44 34 44 24c0-1.300-.1-2.700-.4-4z"/></svg>'], ['DISCORD', 'data-discord', 'Discord', '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M19.600 5.300A17 17 0 0 0 15.400 4l-.6 1.200a15.600 15.600 0 0 0-5.600 0L8.600 4a17 17 0 0 0-4.200 1.300C1.700 9.300 1 13.200 1.300 17a17 17 0 0 0 5.200 2.600l1.100-1.800-1.700-.8.400-.3a12 12 0 0 0 11.400 0l.4.300-1.700.8 1.100 1.800a17 17 0 0 0 5.200-2.600c.4-4.400-.8-8.300-3.100-11.700zM8.700 14.700c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100zm6.600 0c-1 0-1.900-1-1.900-2.100s.8-2.100 1.900-2.100 1.900 1 1.900 2.100-.8 2.100-1.900 2.100z"/></svg>'], ['FACEBOOK', 'data-rede="facebook"', 'Facebook', '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M13.700 21v-8h2.700l.4-3.200h-3.100V7.800c0-.9.3-1.600 1.600-1.600H17V3.300A22 22 0 0 0 14.600 3.200c-2.400 0-4 1.500-4 4.100v2.500H7.900V13h2.700v8z"/></svg>'], ['APPLE', 'data-rede="apple"', 'Apple', '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M16.400 12.600c0-2.200 1.800-3.300 1.900-3.400-1-1.500-2.600-1.700-3.200-1.700-1.400-.1-2.700.8-3.300.8-.7 0-1.700-.8-2.900-.8-1.500 0-2.800.9-3.600 2.200-1.500 2.600-.4 6.500 1.100 8.700.7 1 1.600 2.200 2.700 2.200 1.100 0 1.500-.7 2.800-.7s1.700.7 2.900.7c1.200 0 1.900-1.100 2.600-2.100.8-1.200 1.200-2.400 1.200-2.400s-2.200-.9-2.200-3.500zM14.300 6.100c.6-.7 1-1.700.9-2.700-.9 0-1.900.6-2.500 1.300-.6.600-1.100 1.600-.9 2.600 1 .1 1.900-.5 2.500-1.200z"/></svg>']].filter(function(x){ return window['SUPABASE_' + x[0]]; });
-      return l.length ? '<div class="ldgs">' + l.map(function(x){ return '<button type="button" class="cta ghost ldg" ' + x[1] + ' aria-label="' + (PT ? 'Entrar com ' : 'Sign in with ') + x[2] + '">' + x[3] + x[2] + '</button>'; }).join('') + '</div><p class="ldor">' + (PT ? 'ou com o seu e-mail' : 'or with your email') + '</p>' : '';
+      return l.length ? '<div class="ldgs">' + l.map(function(x){ return '<button type="button" class="cta ghost ldg" ' + x[1] + ' aria-label="' + (PT ? 'Entrar com ' : 'Sign in with ') + x[2] + '">' + x[3] + x[2] + '</button>'; }).join('') + '</div><p class="ldtm">' + (PT ? 'Ao continuar, você confirma ter 13 anos ou mais e aceita os ' : 'By continuing, you confirm you are 13 or older and accept the ') + '<a href="' + ROOT + CFG.terms + '" target="_blank">' + (PT ? 'termos' : 'terms') + '</a>' + (PT ? ' e a ' : ' and the ') + '<a href="' + ROOT + CFG.privacy + '" target="_blank">' + (PT ? 'privacidade' : 'privacy policy') + '</a>.</p><p class="ldor">' + (PT ? 'ou com o seu e-mail' : 'or with your email') + '</p>' : '';
     }
     document.addEventListener('click', function(e){ var b = e.target.closest('[data-discord],.ldg[data-rede]'); if(!b || !sb) return; sb.auth.signInWithOAuth({provider: b.dataset.rede || 'discord', options: {redirectTo: new URL(ROOT + CFG.profile, location.href).href}}); });
     // quem já montou o guerreiro sem conta vê o próprio guerreiro no palco
@@ -834,7 +838,7 @@
     var H = document.documentElement; if(/(^| )(carrega|fecha|abre|indo)( |$)/.test(H.className)){ setTimeout(function(){ chegada(quem); }, 350); return; }
     var cel = matchMedia('(max-width:760px)').matches, d = document.createElement('dialog'); d.className = 'cheg' + (cel ? ' folha' : ''); d.setAttribute('aria-labelledby', 'cheg-t');
     d.innerHTML = '<button type="button" class="fx" aria-label="' + (PT ? 'Fechar' : 'Close') + '">×</button><div class="cheg-a" aria-hidden="true"><i></i><i></i>' + troca() + '</div>' +
-      '<div class="cheg-f"><h2 id="cheg-t">' + (quem ? (PT ? esc(quem) + ' chamou você para a luta' : esc(quem) + ' called you to the fight') : (PT ? 'Crie o seu guerreiro' : 'Create your fighter')) + '</h2><p>' + (quem ? (PT ? 'Crie a conta, faça a lição em 3 dias diferentes e ganhe 30 pontos.' : 'Sign up, do the lesson on 3 different days and get 30 points.') : (PT ? 'A conta é grátis. Monte o seu avatar, faça a lição do dia e abra uma cápsula com prêmio.' : 'It is free. Build your avatar, do the daily lesson and open a capsule with a prize.')) + '</p>' +
+      '<div class="cheg-f"><h2 id="cheg-t" tabindex="-1">' + (quem ? (PT ? esc(quem) + ' chamou você para a luta' : esc(quem) + ' called you to the fight') : (PT ? 'Crie o seu guerreiro' : 'Create your fighter')) + '</h2><p>' + (quem ? (PT ? 'Crie a conta, faça a lição em 3 dias diferentes e ganhe 30 pontos.' : 'Sign up, do the lesson on 3 different days and get 30 points.') : (PT ? 'A conta é grátis. Monte o seu avatar, faça a lição do dia e abra uma cápsula com prêmio.' : 'It is free. Build your avatar, do the daily lesson and open a capsule with a prize.')) + '</p>' +
       '<button type="button" class="cta cheg-b">' + (PT ? 'Criar conta grátis' : 'Create a free account') + '</button><form class="authform" novalidate data-up>' + google() + field('up-nick', TX.nick, 'text', 'nickname', ' maxlength="24"') + field('up-mail', TX.email, 'email', 'email') + field('up-pw', TX.pw + (PT ? ' (8 caracteres ou mais)' : ' (8 characters or more)'), 'password', 'new-password') + consent('up-ok') + '<button type="submit" class="cta">' + TX.tsignup + '</button><p class="cmsg" role="status"></p></form>' +
       '<p class="cheg-l">' + (PT ? 'Já tem conta?' : 'Already have an account?') + ' <a href="' + loginUrl() + '">' + TX.tlogin + '</a></p><p class="cheg-l"><a href="' + ROOT + window.PDH.start + '">' + (PT ? 'Quero conhecer o site primeiro' : 'Show me around first') + '</a></p></div>';
     document.body.appendChild(d); bonecos(d);
@@ -843,7 +847,7 @@
     d.querySelector('.cheg-b').addEventListener('click', function(){ abrindo = true; d.close(); d.classList.add('aberta'); d.showModal(); d.querySelector('#up-nick').focus(); });
     var g = d.querySelector('[data-google]'); if(g) g.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider: 'google', options: {redirectTo: new URL(ROOT + CFG.profile, location.href).href}}); });
     cadastro(d.querySelector('[data-up]'), function(){ location.href = ROOT + CFG.avatar; });
-    if(cel) d.show(); else d.showModal();
+    if(cel) d.show(); else d.showModal(); d.querySelector('#cheg-t').focus({preventScroll: true});
   }
   onReady(function(){ if(!/[?&]convite=/.test(location.search) && !CONV) setTimeout(chegada, 500); });
 
@@ -851,7 +855,7 @@
   var au = document.getElementById('entrar');
   if(au){
     var volta = new URLSearchParams(location.search).get('volta');
-    if(!volta || volta.charAt(0) !== '/' || volta.indexOf('//') === 0) volta = null;
+    try{ var vu = new URL(volta || 'x:', location.origin); volta = volta && volta.charAt(0) === '/' && vu.origin === location.origin ? vu.pathname + vu.search + vu.hash : null; }catch(_){ volta = null; }
     function after(){ location.href = volta || (ROOT + CFG.arena); }
     function back(){ return new URL(ROOT + CFG.login, location.href).href + (volta ? '?volta=' + encodeURIComponent(volta) : ''); }
     function showAuth(){
@@ -884,7 +888,7 @@
       au.querySelectorAll('[data-google]').forEach(function(g){ g.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider:'google', options:{redirectTo: volta ? new URL(volta, location.href).href : new URL(ROOT + CFG.profile, location.href).href}}); }); });
       var fi = au.querySelector('[data-in]'), mi = fi.querySelector('.cmsg');
       fi.addEventListener('submit', function(e){
-        e.preventDefault(); var b = fi.querySelector('[type=submit]'); b.disabled = true;
+        e.preventDefault(); var b = fi.querySelector('[type=submit]'), im = fi.querySelector('#in-mail'), ip = fi.querySelector('#in-pw'); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(im.value.trim())){ im.focus(); status(mi, TX.bademail, 'err'); return; } if(!ip.value){ ip.focus(); status(mi, PT ? 'Digite a sua senha.' : 'Type your password.', 'err'); return; } b.disabled = true;
         autentica(fi, function(tk){ return sb.auth.signInWithPassword({email: fi.querySelector('#in-mail').value.trim(), password: fi.querySelector('#in-pw').value, options: {captchaToken: tk}}); }).then(function(r){ b.disabled = false; if(r.error){ status(mi, r === ROBOX ? TX.error + ' (' + r.error.message + ')' : TX.pwbad, 'err'); return; } after(); });
       });
       fi.querySelector('[data-forgot]').addEventListener('click', function(){
@@ -974,7 +978,7 @@
             if(ok) try{ var dn = JSON.parse(localStorage.getItem('pdh-trilha-ok') || '[]'); var sl = QPAGE.split('/').pop(); if(dn.indexOf(sl) < 0){ dn.push(sl); localStorage.setItem('pdh-trilha-ok', JSON.stringify(dn)); } }catch(_){}
             if(ok && !myProf) trailDay();
             var extra = myProf ? (had ? TX.qqagain : pts ? TX.qqpts.replace('{p}', pts) : (PT ? 'Desta vez não rendeu pontos. Na próxima tentativa o seu melhor resultado fica salvo.' : 'No points this time. Your best score is saved on the next try.')) : TX.qqlogin;
-            var verdict = ok ? (PT ? 'Fase concluída! A próxima fase está liberada.' : 'Stage cleared! The next stage is unlocked.') : (PT ? 'Faltou pouco. Você precisa de ' + PASS + ' acertos para passar de fase. Releia a matéria e tente outra vez.' : 'So close. You need ' + PASS + ' right answers to clear the stage. Read the story again and try once more.');
+            var verdict = ok ? (PT ? 'Fase concluída! A próxima fase está liberada.' : 'Stage cleared! The next stage is unlocked.') : (PT ? (n >= PASS - 2 ? 'Faltou pouco. ' : 'Ainda não foi dessa vez. ') + 'Você precisa de ' + PASS + ' acertos para passar de fase. Releia a matéria e tente outra vez.' : (n >= PASS - 2 ? 'So close. ' : 'Not this time. ') + 'You need ' + PASS + ' right answers to clear the stage. Read the story again and try once more.');
             qq.innerHTML = '<div class="qresult score"><span class="qball">' + n + '<small>/' + QQ.length + '</small></span><div><h2>' + TX.qqres.replace('{n}', n).replace('{t}', QQ.length) + '</h2><p class="qverd ' + (ok ? 'ok' : 'no') + '">' + esc(verdict) + '</p><p class="cmsg ' + (myProf && !had ? 'ok' : '') + '">' + esc(extra) + '</p>' + (myProf ? '' : '<p><a class="cta" href="' + loginUrl() + '">' + TX.signin + ' / ' + TX.tsignup + '</a></p>') + '<p class="crow">' + (ok ? (qq.dataset.next ? '<a class="cta" href="' + esc(qq.dataset.next) + '">' + (PT ? 'Próxima fase' : 'Next stage') + '</a>' : '') : '<a class="cta" href="' + esc(location.pathname) + '">' + (PT ? 'Tentar de novo' : 'Try again') + '</a>') + '<a class="cta ghost" href="' + esc(qq.dataset.trail) + '">' + (PT ? 'Ver a trilha' : 'See the path') + '</a></p></div></div>';
             if(myProf) loadMe().then(refreshAll);
             if(myProf && ok) sb.rpc('meu_dia').then(function(d){ d = d.data; if(!d || !d.licao || d.capsula) return; qq.querySelector('.qresult>div').insertAdjacentHTML('beforeend', '<div class="qlic"><img src="' + ROOT + 'assets/av/capsula' + (d.ofensiva % 7 ? 1 : 2) + '.webp" alt="" width="192" height="400"><p><b>' + (PT ? 'Lição de hoje feita' : 'Today\'s lesson is done') + '</b>' + (PT ? 'A sua cápsula do dia ' + d.ofensiva + ' está liberada.' : 'Your day ' + d.ofensiva + ' capsule is unlocked.') + '</p><a class="cta" href="' + ROOT + CFG.arena + '#capsula">' + (PT ? 'Abrir a cápsula' : 'Open the capsule') + '</a></div>'); }, function(){});
@@ -1105,7 +1109,7 @@
       });
     }
     function thread(kind, id){
-      fmain.innerHTML = '<p><a class="cta ghost" href="#">' + FT.back + '</a></p><div class="fthread" aria-live="polite"><p class="count">…</p></div>';
+      fmain.innerHTML = '<p class="fcab-v"><a class="cta ghost" href="#">' + FT.back + '</a></p><div class="fthread" aria-live="polite"><p class="count">…</p></div>';
       var box = fmain.querySelector('.fthread'), PAGE = kind === 'v' ? 'comunidade/video/' + id : null;
       function draw(root, reps, votes, mineV){
         var head = '';
@@ -1184,7 +1188,7 @@
     function route(){
       var h = location.hash.replace(/^#/, ''), m = h.match(/^(p|v)=([\w-]+)$/), cr = h.match(/^criar=([a-z]+)(?:&t=(.*))?$/);
       if(cr && SALAS.some(function(x){ return x.k === cr[1]; })){ history.replaceState(null, '', location.pathname); fs.sala = cr[1]; shell(); feed(); if(myProf){ composerF(); var ti = ''; try{ ti = decodeURIComponent(cr[2] || ''); }catch(_){} var f0 = fmain.querySelector('#fn-t'); if(f0 && ti){ f0.value = ti.slice(0, 120); fmain.querySelector('#fn-x').focus(); } fmain.querySelector('.fcomp').scrollIntoView({block: 'center'}); } else goLogin(); return; }
-      if(m){ thread(m[1], m[2]); window.scrollTo(0, fw.offsetTop - 80); return; }
+      if(m){ thread(m[1], m[2]); window.scrollTo(0, fmain.getBoundingClientRect().top + scrollY - (innerWidth < 841 ? 76 : 96)); return; }
       shell(); feed();
       if(h === 'teoria'){ history.replaceState(null, '', location.pathname); fs.sala = 'teorias'; shell(); feed(); if(myProf) composerF(); else fmain.scrollIntoView(); }
     }

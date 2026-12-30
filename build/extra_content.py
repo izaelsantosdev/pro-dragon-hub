@@ -304,7 +304,7 @@ The series is on Crunchyroll, Netflix, HBO Max, Disney+ and Prime Video. Accordi
 The remake brought updated animation, new and redone scenes and revised audio, plus this version's Super Saiyan Blue debut. Even with some fans complaining about story changes, its streaming numbers stay high.
 
 The Rafa PRO channel covered the trailer when the series was announced, and that video (in Portuguese) is right below.""")),
- dict(slug="guia-ordem-para-assistir-dragon-ball", tipo="guia", categoria="Guias", serie="Guia",
+ dict(slug="guia-ordem-para-assistir-dragon-ball", tipo="guia", categoria="Guias", serie="Dragon Ball",
   personagens=["goku"], youtube_id=None, youtube_en=None, img="CzcP3L9acWE", data="2026-12-16",
   fontes=["https://en.dragon-ball-official.com/"],
   pt=dict(titulo="Ordem para assistir Dragon Ball: do começo até Dragon Ball Super: Beerus",

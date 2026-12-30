@@ -31,7 +31,7 @@
       G.forEach(function(g){ g[0].classList.toggle('aba-off', !(g[1] && g[1].indexOf(x) >= 0)); if(g[1] && g[1].length > 1) g[1].forEach(function(y){ if(y.el !== g[0]) y.el.classList.toggle('aba-off', y !== x); }); });
       L.forEach(function(y){ if(y === x) y.a.setAttribute('aria-current', 'true'); else y.a.removeAttribute('aria-current'); });
       nav.scrollTo({left: x.a.offsetLeft - nav.clientWidth / 2 + x.a.offsetWidth / 2, behavior: 'auto'});
-      if(rola){ var t = nav.getBoundingClientRect().top + scrollY - 92; if(scrollY > t) scrollTo({top: t, behavior: 'auto'}); }
+      if(rola){ var t = nav.getBoundingClientRect().top + scrollY - 92, baixo = innerWidth < 761 && nav.offsetHeight > 90; if(baixo) scrollTo({top: t + nav.offsetHeight + 16, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); else if(scrollY > t) scrollTo({top: t, behavior: 'auto'}); }
       dispatchEvent(new Event('resize'));
     }
     var pega = function(){ var h = ''; try{ h = decodeURIComponent(location.hash.slice(1)); }catch(_){} return dono(h); };

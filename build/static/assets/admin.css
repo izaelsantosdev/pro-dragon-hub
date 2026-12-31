@@ -95,3 +95,7 @@
 [data-cv] .crow{justify-content:flex-start;gap:10px}
 
 @media(max-width:1023px){.pabas{top:0}}
+
+/* pdh107 */
+.pabas button[aria-selected=true]{background:linear-gradient(180deg,#ff9f2e,#ff6a00);color:#1a0a00;border-color:transparent;box-shadow:none}
+body:has(#painel) .sp-btn{display:none}

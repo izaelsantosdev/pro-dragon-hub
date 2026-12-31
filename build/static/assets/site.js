@@ -1,5 +1,18 @@
 (function(){
   document.documentElement.classList.add('js');
+  // o portal só abre no endereço oficial. Tradutor e arquivo público continuam funcionando
+  var CASA = document.documentElement.dataset.casa || '', AQUI = location.hostname;
+  window.PDH_FORA = !!CASA && !!AQUI && (' ' + CASA + ' ').indexOf(' ' + AQUI + ' ') < 0 && !/^(localhost|127\.|192\.168\.|10\.)|\.translate\.goog$|^(web\.archive\.org|webcache\.googleusercontent\.com)$/.test(AQUI);
+  if(window.PDH_FORA){
+    var CN = document.querySelector('link[rel=canonical]'), OF = 'https://' + CASA.split(' ')[0], EN_ = document.documentElement.lang === 'en', LK = CN && CN.href.indexOf(OF) === 0 ? CN.href : OF;
+    document.body.innerHTML = '<main style="min-height:100vh;display:grid;place-content:center;gap:18px;padding:24px;text-align:center;background:#07080c;color:#f4f5fa;font:18px/1.5 Outfit,Arial,sans-serif"><h1 style="margin:0;font-size:32px;line-height:1.15">' + (EN_ ? 'This is a copy' : 'Esta página é uma cópia') + '</h1><p style="margin:0;max-width:30em">' + (EN_ ? 'The real PRO Dragon Hub is at another address. Do not type your password here.' : 'O PRO Dragon Hub de verdade fica em outro endereço. Não digite a sua senha aqui.') + '</p><p style="margin:0"><a style="display:inline-block;padding:14px 26px;border-radius:99px;background:#ff8a1f;color:#1a0a00;font-weight:700;text-decoration:none"></a></p></main>';
+    var LA = document.body.querySelector('a'); LA.href = LK; LA.textContent = EN_ ? 'Go to the official site' : 'Ir para o site oficial'; return;
+  }
+  // arte do site não sai arrastando nem pelo menu da imagem. Texto, links e campos continuam normais
+  document.addEventListener('contextmenu', function(e){ var t = e.target; if(t && t.closest && t.closest('img,canvas,picture,.pfig,.wt3') && !t.closest('a[href],input,textarea,article')) e.preventDefault(); });
+  document.addEventListener('dragstart', function(e){ var t = e.target; if(t && t.tagName === 'IMG' && !(t.closest('[draggable=true]'))) e.preventDefault(); });
+  // trecho longo copiado de matéria leva o endereço de onde saiu
+  document.addEventListener('copy', function(e){ var s = window.getSelection && getSelection(), n = s && s.rangeCount && s.anchorNode, p = n && (n.nodeType === 1 ? n : n.parentElement), x = String(s || ''); if(!p || !p.closest('main article') || x.length < 200 || !e.clipboardData) return; e.clipboardData.setData('text/plain', x + '\n\n' + (document.documentElement.lang === 'en' ? 'Read it all at PRO Dragon Hub: ' : 'Leia completo no PRO Dragon Hub: ') + location.href.split('#')[0]); e.preventDefault(); });
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
   function ss(k, v){ try{ if(v === undefined) return sessionStorage.getItem(k); if(v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); }catch(e){ return null; } }
 

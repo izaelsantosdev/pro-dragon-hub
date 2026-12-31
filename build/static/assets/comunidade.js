@@ -250,6 +250,7 @@
   sc.src = ROOT + 'assets/supabase.js?v=2.121.0';
   sc.onerror = function(){ var s2 = document.createElement('script'); s2.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js'; s2.onload = sc.onload; s2.onerror = semBanco; document.head.appendChild(s2); };
   sc.onload = function(){
+    if(window.PDH_FORA) return;
     try{ sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType: /access_token=|type=recovery/.test(location.hash) ? 'implicit' : 'pkce'}}); }catch(_){ return; }
     sb.auth.onAuthStateChange(function(ev, sess){ if(ev === 'PASSWORD_RECOVERY'){ RECOVERY = true; } if(ev === 'INITIAL_SESSION') return; if(ev === 'SIGNED_OUT') sabe = true; var was = me && me.id; me = sess ? sess.user : null; if((me && me.id) !== was){ loadMe().then(refreshAll); } });
     sb.auth.getSession().then(function(r){ me = r.data && r.data.session ? r.data.session.user : null; return Promise.all([loadMe(), loadTop()]); }).then(function(){ sabe = true;
@@ -1551,6 +1552,7 @@
   var fco = document.querySelector('[data-cont]');
   if(fco){
     var as0 = (location.search.match(/[?&]assunto=([a-z]+)/) || [])[1], ra = as0 && fco.querySelector('[name=as][value="' + as0 + '"]'); if(ra) ra.checked = true;
+    try{ var sp = JSON.parse(sessionStorage.getItem('pdh-suporte') || 'null'); if(sp){ sessionStorage.removeItem('pdh-suporte'); var rb = /^[a-z]+$/.test(sp.as) && fco.querySelector('[name=as][value="' + sp.as + '"]'); if(rb) rb.checked = true; fco.querySelector('#co-x').value = String(sp.x || '').slice(0, 600); fco.scrollIntoView({block: 'start'}); } }catch(_){}
     if(document.referrer.indexOf(location.origin) === 0 && as0 === 'erro' && !/contato|contact/.test(document.referrer)) fco.querySelector('#co-p').value = document.referrer;
     fco.addEventListener('submit', function(e){
       e.preventDefault(); var v = function(k){ return fco.querySelector(k).value.trim(); }, m = fco.querySelector('.cmsg'), a = fco.querySelector('[name=as]:checked'), k = v('#co-c'), x = v('#co-x'), bt = fco.querySelector('[type=submit]');

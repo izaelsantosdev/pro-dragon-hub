@@ -202,3 +202,12 @@
     main.insertAdjacentElement('afterend', s);
   })();
 })();
+
+// suporte: o assistente só é baixado quando alguém abre
+(function(){
+  var D = document, eu = (D.currentScript || D.querySelector('script[src*="assets/novo.js"]') || {}).src || '', indo = false;
+  D.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-suporte]'); if(!b || e.ctrlKey || e.metaKey) return; e.preventDefault(); if(!b.closest('.sp-btn') && !b.closest('main')){ var m = D.querySelector('.baixo [data-menu]'); if(m && m.getAttribute('aria-expanded') === 'true') m.click(); }
+    if(window.PDHSuporte) return window.PDHSuporte.alterna(b); if(indo) return; indo = true; var s = D.createElement('script'); s.src = eu.replace('novo.js', 'suporte.js'); s.onload = function(){ indo = false; window.PDHSuporte.abre(b); }; s.onerror = function(){ indo = false; s.remove(); if(b.href) location.href = b.href; }; D.head.appendChild(s);
+  });
+})();

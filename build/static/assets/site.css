@@ -3027,3 +3027,10 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}a img,.prose img{-webkit-t
 .cena .feixe span::after{right:-6px;top:-8px}
 @media(max-width:700px){.cena>.luta{width:min(100%,380px)}}
 @media(max-width:560px){.cena:has(>.forma)>.luta{translate:-9.5cqw}.cena .forma{right:8px;width:96px}.cena .forma span{width:62px}.cena .forma b,.cena .forma small{color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000c}}
+
+.cor{margin-bottom:18px;padding:18px 20px}
+.cor h2{margin:0 0 10px;font-size:20px;line-height:1.2}
+.cor ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px 22px}
+.cor li{display:grid;gap:2px;min-width:0}
+.cor span{color:var(--muted,#a9aec1);font-size:15px}
+.cor a{display:flex;align-items:center;min-height:44px;font-weight:700;overflow-wrap:anywhere}

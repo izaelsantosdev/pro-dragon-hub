@@ -3,6 +3,14 @@
 (function(){
   'use strict';
   var CFG = window.PDH || {}, L = CFG.lang === 'en' ? 'en' : 'pt', PT = L === 'pt', ROOT = CFG.root || '';
+  // a configuração não chegou (hospedagem fora do ar por um instante): tenta de novo até duas vezes, em vez de ficar carregando para sempre
+  if(window.SUPABASE_URL === undefined){
+    var falta = 9; try{ falta = +(sessionStorage.getItem('pdh-cfg') || 0); sessionStorage.setItem('pdh-cfg', falta + 1); }catch(_){}
+    if(falta < 2) setTimeout(function(){ location.reload(); }, 900 + falta * 2500);
+    else document.querySelectorAll('.count').forEach(function(x){ if(/^(Carregando|Loading)/.test(x.textContent.trim())) x.textContent = PT ? 'Não deu para carregar agora. Atualize a página daqui a pouco.' : 'Could not load right now. Refresh the page in a moment.'; });
+    return;
+  }
+  try{ sessionStorage.removeItem('pdh-cfg'); }catch(_){}
   if(!window.SUPABASE_URL || !window.SUPABASE_KEY) return;
 
   var TX = PT ? {

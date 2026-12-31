@@ -68,7 +68,7 @@
   }
   // aviso no site inteiro quando há prêmio esperando. Uma vez para cada prêmio novo
   function avisa(){
-    var p = C.prof(); if(!p || document.querySelector('dialog[open],.gv-m,.muro69') || /\/(perfil|profile)\.html/.test(location.pathname)) return;
+    var p = C.prof(); if(!p || document.querySelector('dialog[open],.gv-m,.muro69') || /\/(perfil|profile)\.html/.test(location.pathname.replace(/\/$/, '/index.html').replace(/(\/[\w-]+)$/, '$1.html'))) return;
     try{ var u = +sessionStorage.getItem('pdh-pz') || 0; if(Date.now() - u < 6e5) return; sessionStorage.setItem('pdh-pz', Date.now()); }catch(_){ return; }
     AR.d.rpc('passe_de', {u: p.id}).then(function(d){
       if(!d || !d.series) return; if(window.PDHAV && PDHAV.passe) PDHAV.passe(); var pe = pend(d), id = d.estrelas + pe.n + '-' + d.degrau, v = ''; try{ v = localStorage.getItem('pdh-pz-v') || ''; }catch(_){} if(!pe.n && !pe.g || v === id || document.querySelector('dialog[open]')) return; try{ localStorage.setItem('pdh-pz-v', id); }catch(_){}

@@ -161,7 +161,7 @@
   // a esfera escondida na página: fica no título de uma seção, nunca perto de anúncio
   function escondida(){
     var velha = $('.orb-pg'); if(velha) velha.remove(); if(!ESC.length) return;
-    var aqui = location.pathname.replace(/\/$/, '/index.html'), tem = ME ? ME.esferas : [];
+    var aqui = location.pathname.replace(/\/$/, '/index.html').replace(/(\/[\w-]+)$/, '$1.html'), tem = ME ? ME.esferas : [];
     for(var i = 0; i < SEM; i++){
       if(aqui.slice(-ESC[i][LG].length) !== ESC[i][LG] || tem.indexOf(i + 1) >= 0) continue;
       var hs = [].filter.call(document.querySelectorAll('main h1,main h2'), function(h){ return h.offsetParent && !h.closest('.ad,dialog,.vh') && !h.classList.contains('vh'); }); if(!hs.length) return;
@@ -229,7 +229,7 @@
   }
   // só aparece nas páginas em que os passos acontecem, e some para sempre se a pessoa fechar
   function faixa(){
-    var v = $('.gfx'), i = ME && ME.inicio, p = C.prof(), aqui = location.pathname, onde = function(u){ return u.split('#')[0].replace(ROOT, ''); }; if(v) v.remove();
+    var v = $('.gfx'), i = ME && ME.inicio, p = C.prof(), aqui = location.pathname.replace(/\/$/, '/index.html').replace(/(\/[\w-]+)$/, '$1.html'), onde = function(u){ return u.split('#')[0].replace(ROOT, ''); }; if(v) v.remove();
     var fase = /\/(quiz-relampago|flash-quiz|quick-quiz)\//.test(aqui) || document.body.classList.contains('k-quiz');
     if(!i || !p || p.admin || ME.inicio_feito || document.querySelector('[data-a-inicio][data-visita],[data-sempre]')) return; try{ if(localStorage.getItem('pdh-guia-x')) return; }catch(_){}
     var L = passos(), em = function(x){ return aqui.slice(-onde(x[4]).length) === onde(x[4]) || (x[0] === 'trilha' && fase); }; if(!L.some(em)) return;

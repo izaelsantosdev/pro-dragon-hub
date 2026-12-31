@@ -42,7 +42,7 @@
     if(SEMMOV) return;
     var sim = a.hasAttribute('data-sim'); if(sim) a.closest('dialog').close();
     // três entradas: a esfera (padrão), a mesma esfera em azul (comunidade) e as duas metades com a medalha (idioma)
-    var cm = (window.PDH || {}).community, tp = sim || a.closest('.lang') ? 'lang' : cm && a.pathname.slice(-cm.length) === cm && location.pathname.slice(-cm.length) !== cm ? 'com' : '';
+    var cm = (window.PDH || {}).community, tp = sim || a.closest('.lang') ? 'lang' : cm && a.pathname.slice(-cm.length) === cm && location.pathname.replace(/\/$/, '/index.html').replace(/(\/[\w-]+)$/, '$1.html').slice(-cm.length) !== cm ? 'com' : '';
     ss('pdh-vt', Date.now() + '|' + tp); e.preventDefault(); H.classList.remove('abre', 'carrega', 'fecha', 't-com', 't-lang'); if(tp) H.classList.add('t-' + tp); H.classList.add('indo');
     setTimeout(function(){ location.href = a.href; }, tp === 'lang' ? 720 : 270);
     var demora = setTimeout(function(){ H.classList.add('carrega'); }, 1300);   // página demorou: entra a tela de carregamento
@@ -1063,7 +1063,7 @@
   // AdSense: liga sozinho quando houver código em assets/config.js, e só depois da escolha de cookies.
   // Na Europa e no Reino Unido quem pergunta é a mensagem do próprio Google (AdSense > Privacidade e mensagens), que é a exigida lá
   function ligaAds(pers){
-    if(window.__ads || /\/(entrar|login|sign-in|signin|perfil|profile|painel|admin|privacidade|privacy|termos|terms)[\w-]*\.html/.test(location.pathname)) return; window.__ads = 1; if(!pers) (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
+    if(window.__ads || /\/(entrar|login|sign-in|signin|perfil|profile|painel|admin|privacidade|privacy|termos|terms)[\w-]*\.html/.test(location.pathname.replace(/\/$/, '/index.html').replace(/(\/[\w-]+)$/, '$1.html'))) return; window.__ads = 1; if(!pers) (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;
     var sc = document.createElement('script'); sc.async = true; sc.crossOrigin = 'anonymous'; sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + window.ADSENSE_CLIENT; document.head.appendChild(sc);
     document.querySelectorAll('.ad:not([data-lazy-ad])').forEach(fillAd);
   }

@@ -100,7 +100,7 @@
   // adianta a página do link em que a pessoa está com o mouse ou o dedo, para abrir na hora
   (function(){
     var N = navigator.connection || {}, foi = {}, tm; if(N.saveData || /2g/.test(N.effectiveType || '') || !/^http/.test(location.protocol)) return;
-    function vai(a){ var u; try{ u = new URL(a.href); }catch(_){ return; } var k = u.origin + u.pathname + u.search; if(u.origin !== location.origin || foi[k] || !/(\.html|\/)$/.test(u.pathname) || u.pathname === location.pathname || a.target === '_blank' || a.download) return; foi[k] = 1; var l = D.createElement('link'); l.rel = 'prefetch'; l.href = k; D.head.appendChild(l); }
+    function vai(a){ var u; try{ u = new URL(a.href); }catch(_){ return; } var k = u.origin + u.pathname + u.search; if(u.origin !== location.origin || foi[k] || !/(\.html|\/[\w-]*)$/.test(u.pathname) || u.pathname.replace(/(index)?\.html$/, '') === location.pathname.replace(/(index)?\.html$/, '') || a.target === '_blank' || a.download) return; foi[k] = 1; var l = D.createElement('link'); l.rel = 'prefetch'; l.href = k; D.head.appendChild(l); }
     D.addEventListener('pointerover', function(e){ var a = e.target.closest && e.target.closest('a[href]'); clearTimeout(tm); if(a) tm = setTimeout(vai, 90, a); }, {passive: true});
     D.addEventListener('touchstart', function(e){ var a = e.target.closest && e.target.closest('a[href]'); if(a) vai(a); }, {passive: true});
   })();
@@ -185,7 +185,7 @@
   })();
   /* v69: conteúdo livre por dia para quem não tem conta. Lista, vídeos, capa e páginas do site ficam sempre abertas */
   (function(){
-    var N = window.LIVRE_POR_DIA, m = /\/(pt|en)\/([\w-]+)\/([\w-]+)\.html$/.exec(location.pathname), main = D.getElementById('conteudo'); if(!N || !m || !main || /^(autor|author|jogos|games)$/.test(m[2])) return;
+    var N = window.LIVRE_POR_DIA, m = /\/(pt|en)\/([\w-]+)\/([\w-]+)\.html$/.exec(location.pathname.replace(/\/$/, '/index.html').replace(/(\/[\w-]+)$/, '$1.html')), main = D.getElementById('conteudo'); if(!N || !m || !main || /^(autor|author|jogos|games)$/.test(m[2])) return;
     var pt = m[1] === 'pt', P = window.PDH || {}, R = P.root || '', K = 'pdh-livre', hoje = new Date().toLocaleDateString('sv-SE', {timeZone: 'America/Sao_Paulo'}), v;
     function conta(){ try{ for(var i = 0; i < localStorage.length; i++) if(/^sb-.*-auth-token$/.test(localStorage.key(i))) return true; }catch(_){ return true; } return false; }
     if(conta()) return; try{ v = JSON.parse(localStorage.getItem(K)); }catch(_){} if(!v || v.d !== hoje) v = {d: hoje, l: []}; var id = m[1] + '/' + m[2] + '/' + m[3], ja = v.l.indexOf(id) >= 0;

@@ -1873,6 +1873,13 @@ if __name__ == '__main__':
         os.makedirs(os.path.join(OUT, '.well-known'), exist_ok=True)
         vence = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=330)).strftime('%Y-%m-%dT00:00:00Z')
         open(os.path.join(OUT, '.well-known', 'security.txt'), 'w').write(f'Contact: {DOMAIN}/{P["pt"]["contact"]}\nExpires: {vence}\nPreferred-Languages: pt, en\nCanonical: {DOMAIN}/.well-known/security.txt\n')
+    if NA_CF:   # a hospedagem serve /pt/arena no lugar de /pt/arena.html: o endereço oficial já sai no formato final, sem redirecionar
+        limpo = re.compile(re.escape(DOMAIN) + r'/([\w/-]*?)(index)?\.html(?=[#?"\'<&\s]|$)')
+        for d_, _, fs_ in os.walk(OUT):
+            for f_ in fs_:
+                if not f_.endswith(('.html', '.xml', '.txt')): continue
+                c_ = os.path.join(d_, f_); a_ = open(c_, encoding='utf-8').read(); b_ = limpo.sub(lambda m: DOMAIN + '/' + m.group(1), a_)
+                if a_ != b_: open(c_, 'w', encoding='utf-8').write(b_)
     enxuga()
     open(os.path.join(OUT, 'assets', 'versao.json'), 'w').write(json.dumps({'v': VER}))
     print('ok', n, 'arquivos;', len(ART), 'matérias;', len(VIDEOS['pt']), 'vídeos PT;', len(VIDEOS['en']), 'vídeos EN;', len(SHORTS['pt']), 'shorts PT;', len(SHORTS['en']), 'shorts EN;', len(urls), 'no sitemap;', DOMAIN or 'sem domínio')

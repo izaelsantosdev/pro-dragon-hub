@@ -29,6 +29,8 @@ def casas():
     h = DOMAIN.split('//')[-1].split('/')[0].lower()
     return ' '.join(dict.fromkeys(x for x in (h, 'www.' + h if h and 'github.io' not in h else '', h[4:] if h.startswith('www.') else '', 'izaelsantosdev.github.io') if x)) if h else ''
 BASE_PATH = os.environ.get('BASE_PATH', '/')
+NA_CF = os.environ.get('CF_PAGES') == '1'
+if NA_CF and not DOMAIN: DOMAIN = 'https://' + os.environ.get('CF_PAGES_URL', '').split('//')[-1].split('.', 1)[-1].strip('/')
 if not DOMAIN and os.environ.get('GITHUB_REPOSITORY_OWNER') and BASE_PATH != '/':   # site no GitHub Pages, sem domínio próprio
     DOMAIN = f"https://{os.environ['GITHUB_REPOSITORY_OWNER'].lower()}.github.io{BASE_PATH.rstrip('/')}"
 AGORA = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)   # as datas dos episódios ficam nessa hora
@@ -52,14 +54,43 @@ PROPER = ['Dragon Ball Super','Dragon Ball Daima','Dragon Ball Heroes','Super Dr
 import seo_textos as SEO, base64, hashlib
 # de onde o navegador pode carregar código. Com AdSense, Disqus ou giscus ligados, os endereços deles entram sozinhos
 def _cfg(n_):
-    m_ = re.search(r"^window\\." + n_ + r"\\s*=\\s*'([^']*)'", open(os.path.join(ROOT, 'static', 'assets', 'config.js'), encoding='utf-8').read(), re.M); return m_[1] if m_ else ''
+    m_ = re.search(r"^window\." + n_ + r"\s*=\s*'([^']*)'", open(os.path.join(ROOT, 'static', 'assets', 'config.js'), encoding='utf-8').read(), re.M); return m_[1] if m_ else ''
 def csp():
     if _cfg('ADSENSE_CLIENT'): js, fr = "https:", "https:"   # o anúncio do Google usa dezenas de endereços que mudam
     else:
         js = "'wasm-unsafe-eval' https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/ https://challenges.cloudflare.com https://www.youtube.com https://s.ytimg.com" + (" https://*.disqus.com https://*.disquscdn.com" if _cfg('DISQUS_SHORTNAME') else '') + (" https://giscus.app" if GA else '')
         fr = "https://www.youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com https://vlibras.gov.br https://*.vlibras.gov.br https://disqus.com https://giscus.app"
         if GA: js += " https://www.googletagmanager.com"
-    return f"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: {js}; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' data: blob: https: wss:; frame-src {fr}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https:"
+    # para onde a página pode mandar dados: banco do site, VLibras e a prova do antirrobô. Código estranho não consegue enviar nada para fora
+    sb = _cfg('SUPABASE_URL').split('//')[-1].strip('/')
+    cn = 'https: wss:' if _cfg('ADSENSE_CLIENT') or _cfg('DISQUS_SHORTNAME') or GA else f"https://{sb} wss://{sb} https://vlibras.gov.br https://*.vlibras.gov.br https://cdn.jsdelivr.net/gh/spbgovbr-vlibras/ https://challenges.cloudflare.com"
+    return f"default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: {js}; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' data: blob: {cn}; frame-src {fr}; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
+
+# cabeçalhos que só a Cloudflare consegue mandar
+CABECALHOS = '''/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), hid=(), midi=()
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+
+https://:projeto.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:versao.:projeto.pages.dev/*
+  X-Robots-Tag: noindex
+'''
+def enxuga():
+    """Tira do que vai ao ar os comentários internos e os espaços à toa dos arquivos JS e CSS. O original fica só no projeto."""
+    import rjsmin
+    for d_ in (OUT, os.path.join(OUT, 'assets')):
+        for f_ in sorted(os.listdir(d_)):
+            if f_ == 'supabase.js' or not f_.endswith(('.js', '.css')): continue
+            c_ = os.path.join(d_, f_); t_ = open(c_, encoding='utf-8').read()
+            t_ = rjsmin._make_jsmin(python_only=True)(t_) if f_.endswith('.js') else re.sub(r'/\*.*?\*/', '', t_, flags=re.S)
+            open(c_, 'w', encoding='utf-8').write(t_)
 
 def PLATS_BUSCA(L):
     f = 'pt/jogos/' if L == 'pt' else 'en/games/'
@@ -1837,5 +1868,11 @@ if __name__ == '__main__':
     open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8').write(json.dumps(dict(name='PRO Dragon Hub', short_name='Dragon Hub', description='Notícias, quizzes e comunidade de Dragon Ball', id='pro-dragon-hub', lang='pt-BR', categories=['entertainment', 'games', 'news'], start_url='./', scope='./', display='standalone', background_color='#07070b', theme_color='#07070b', icons=[dict(src='assets/' + a_, sizes=t_, type='image/png', purpose=u_) for a_, t_, u_ in (('icone-192.png', '192x192', 'any'), ('icone-512.png', '512x512', 'any'), ('icone-mascara-512.png', '512x512', 'maskable'))]), ensure_ascii=False))
     open(os.path.join(OUT, 'sem-internet.html'), 'w', encoding='utf-8').write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sem internet | PRO Dragon Hub</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:14px;padding:24px;background:#0B1026;color:#f5f8ff;font:17px/1.5 Arial,sans-serif;text-align:center}h1{margin:0;color:#FFB81C}button{justify-self:center;padding:12px 22px;border:0;background:#FF6B00;color:#030717;font:700 17px Arial;cursor:pointer}</style><h1>Sem internet</h1><p>Confira a conexão e tente de novo.<br>You are offline. Check your connection and try again.</p><button onclick="location.reload()">Tentar de novo / Retry</button></html>')
     shutil.copy(os.path.join(ROOT, 'static', 'sw.js'), os.path.join(OUT, 'sw.js'))
+    if NA_CF:
+        open(os.path.join(OUT, '_headers'), 'w').write(CABECALHOS)
+        os.makedirs(os.path.join(OUT, '.well-known'), exist_ok=True)
+        vence = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=330)).strftime('%Y-%m-%dT00:00:00Z')
+        open(os.path.join(OUT, '.well-known', 'security.txt'), 'w').write(f'Contact: {DOMAIN}/{P["pt"]["contact"]}\nExpires: {vence}\nPreferred-Languages: pt, en\nCanonical: {DOMAIN}/.well-known/security.txt\n')
+    enxuga()
     open(os.path.join(OUT, 'assets', 'versao.json'), 'w').write(json.dumps({'v': VER}))
     print('ok', n, 'arquivos;', len(ART), 'matérias;', len(VIDEOS['pt']), 'vídeos PT;', len(VIDEOS['en']), 'vídeos EN;', len(SHORTS['pt']), 'shorts PT;', len(SHORTS['en']), 'shorts EN;', len(urls), 'no sitemap;', DOMAIN or 'sem domínio')

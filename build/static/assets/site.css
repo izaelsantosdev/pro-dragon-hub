@@ -3018,3 +3018,12 @@ html:has(.mainnav.open) .a11y-btn,html:has(.mainnav.open) .totop,html:has(.mainn
 @media print{.sp,.sp-btn{display:none}}@media(prefers-reduced-motion:reduce){.sp,.sp-d i{animation:none}}
 
 img{-webkit-user-drag:none;-webkit-touch-callout:none}a img,.prose img{-webkit-touch-callout:default}
+
+/* pdh106: no perfil o palco tem a altura do boneco inteiro, então a cabeça nunca sai do quadro */
+.cena>.luta{aspect-ratio:1/1.2;max-height:none;width:min(100%,526px);margin-top:20px}
+.subiu .luta,.gsem .luta{aspect-ratio:1/1.2;max-height:none}.subiu .luta{width:min(80%,400px)}.gsem .luta{margin-top:14px;max-width:430px;justify-self:center}
+.cena .feixe{height:20px;clip-path:none;overflow:hidden;border-radius:99px;margin-right:0}
+.cena .feixe span{inset:0 auto 0 0;border-radius:99px;min-width:20px}
+.cena .feixe span::after{right:-6px;top:-8px}
+@media(max-width:700px){.cena>.luta{width:min(100%,380px)}}
+@media(max-width:560px){.cena:has(>.forma)>.luta{translate:-9.5cqw}.cena .forma{right:8px;width:96px}.cena .forma span{width:62px}.cena .forma b,.cena .forma small{color:#fff;text-shadow:0 1px 2px #000,0 0 8px #000c}}

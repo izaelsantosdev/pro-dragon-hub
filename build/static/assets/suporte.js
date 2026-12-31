@@ -106,7 +106,7 @@
   function guarda(){ try{ sessionStorage.setItem(CH, JSON.stringify(H.slice(-30))); }catch(_){} }
   function equipe(a, x){ try{ sessionStorage.setItem('pdh-suporte', JSON.stringify({as: a || 'outro', x: String(x || '').slice(0, 600)})); }catch(_){} location.href = url('contato'); }
   function balao(de, r){
-    var li = el('li', 'sp-m sp-' + de); li.appendChild(el('p', '', r.t));
+    var li = el('div', 'sp-m sp-' + de); li.appendChild(el('p', '', r.t));
     if(de === 'ele'){ var b = el('div', 'sp-b'), n = 0;
       if(r.l){ var a; if(r.l[0] === 'contato'){ a = el('button', 'cta', r.l[1]); a.type = 'button'; a.onclick = function(){ equipe(r.a, r.p); }; } else { a = el('a', 'cta', r.l[1]); a.href = url(r.l[0], r.l[2]); } b.appendChild(a); n++; }
       if(r.busca){ var s = el('a', 'cta ghost', T('Procurar no site', 'Search the site')); s.href = url('busca', '?q=' + encodeURIComponent(r.busca)); b.appendChild(s); n++; }
@@ -121,14 +121,14 @@
   function diz(x, pronta){
     x = String(x).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, 300); if(!x) return; var r = Object.assign({}, pronta || responde(x)), sig = r.k === 'segredo'; if(!pronta && !sig && r.a) r.p = x;
     var u = {t: sig ? T('(mensagem apagada por segurança)', '(message removed for your safety)') : x}; balao('eu', u); H.push(['eu', u]); IN.value = '';
-    var d = el('li', 'sp-m sp-ele sp-d'); d.setAttribute('aria-hidden', 'true'); d.appendChild(el('i')); d.appendChild(el('i')); d.appendChild(el('i')); LOG.appendChild(d); LOG.scrollTop = LOG.scrollHeight;
+    var d = el('div', 'sp-m sp-ele sp-d'); d.setAttribute('aria-hidden', 'true'); d.appendChild(el('i')); d.appendChild(el('i')); d.appendChild(el('i')); LOG.appendChild(d); LOG.scrollTop = LOG.scrollHeight;
     setTimeout(function(){ d.remove(); balao('ele', r); H.push(['ele', r]); guarda(); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 60 : 420);
   }
   function cria(){
     EL = el('section', 'sp'); EL.id = 'suporte'; EL.setAttribute('role', 'dialog'); EL.setAttribute('aria-label', NOME); EL.hidden = true;
     var h = el('header'), im = el('span', 'sp-f'), tx = el('div'), n = el('h2', '', NOME), s = el('small', '', T('Assistente automático', 'Automatic assistant')), x = el('button', 'sp-x', '×'), i = new Image(); i.src = BASE.replace(/(pt|en)\/$/, '') + 'assets/av/ab-comunidade.webp'; i.alt = ''; im.appendChild(i);
     x.type = 'button'; x.setAttribute('aria-label', T('Fechar', 'Close')); x.onclick = fecha; tx.appendChild(n); tx.appendChild(s); h.appendChild(im); h.appendChild(tx); h.appendChild(x);
-    LOG = el('ol', 'sp-l'); LOG.setAttribute('role', 'log'); LOG.setAttribute('aria-live', 'polite'); LOG.tabIndex = 0; LOG.setAttribute('aria-label', T('Conversa', 'Conversation'));
+    LOG = el('div', 'sp-l'); LOG.setAttribute('role', 'log'); LOG.setAttribute('aria-live', 'polite'); LOG.tabIndex = 0; LOG.setAttribute('aria-label', T('Conversa', 'Conversation'));
     var f = el('form', 'sp-e'); IN = el('input'); IN.type = 'text'; IN.maxLength = 300; IN.autocomplete = 'off'; IN.placeholder = T('Escreva a sua dúvida', 'Type your question'); IN.setAttribute('aria-label', IN.placeholder); IN.enterKeyHint = 'send';
     var v = el('button', 'cta', T('Enviar', 'Send')); v.type = 'submit'; f.appendChild(IN); f.appendChild(v); f.onsubmit = function(e){ e.preventDefault(); diz(IN.value); };
     var p = el('p', 'sp-n', T('A conversa some quando você fecha a aba. Não escreva senhas.', 'The chat is gone when you close the tab. Do not type passwords.'));

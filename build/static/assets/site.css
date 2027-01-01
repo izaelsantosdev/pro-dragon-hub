@@ -3034,3 +3034,9 @@ img{-webkit-user-drag:none;-webkit-touch-callout:none}a img,.prose img{-webkit-t
 .cor li{display:grid;gap:2px;min-width:0}
 .cor span{color:var(--muted,#a9aec1);font-size:15px}
 .cor a{display:flex;align-items:center;min-height:44px;font-weight:700;overflow-wrap:anywhere}
+
+.vivo{opacity:0;pointer-events:none;transition:opacity .18s}
+@keyframes vivo3d{0%,100%{translate:0 0;rotate:0deg}30%{translate:0 -5px;rotate:-3deg}70%{translate:0 -3px;rotate:3deg}}
+@media (hover:hover) and (pointer:fine){main :is(a,button,article):hover img[src*="/av/"]:not([src*="ava"]){animation:vivo3d 1.7s ease-in-out infinite}}
+@media (prefers-reduced-motion:reduce){main :is(a,button,article):hover img[src*="/av/"]{animation:none}}
+.a11y-motion main :is(a,button,article):hover img[src*="/av/"]{animation:none}

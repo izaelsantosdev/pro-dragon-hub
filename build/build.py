@@ -43,7 +43,7 @@ TODAY = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3))).d
 e = html.escape
 EQUIPE = json.load(open(os.path.join(ROOT, 'data', 'equipe.json'), encoding='utf-8'))['pessoas']
 DISCORD = 'https://discord.gg/Ts6YqhWeEM'  # convite do servidor, não expira
-VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js', 'avatar.js', 'comunidade.js', 'arena.js', 'admin.js', 'admin.css', 'bonecos.json', 'supabase.js', 'duelo.js', 'duelo.css', 'batalha.js', 'batalha.css', 'social.js', 'social.css', 'relogio.js', 'relogio.css', 'fas.js', 'fas.css', 'boas.js', 'boas.css', 'guiado.js', 'guiado.css', 'passe.js', 'passe.css', 'novo.js', 'suporte.js'))).hexdigest()[:8]
+VER = hashlib.md5(b''.join(open(os.path.join(ROOT, 'static', 'assets', f), 'rb').read() for f in ('site.css', 'site.js', 'config.js', 'loja.js', 'avatar.js', 'comunidade.js', 'arena.js', 'admin.js', 'admin.css', 'bonecos.json', 'supabase.js', 'duelo.js', 'duelo.css', 'batalha.js', 'batalha.css', 'social.js', 'social.css', 'relogio.js', 'relogio.css', 'fas.js', 'fas.css', 'boas.js', 'boas.css', 'guiado.js', 'guiado.css', 'passe.js', 'passe.css', 'novo.js', 'vivo.js', 'suporte.js'))).hexdigest()[:8]
 POSTS = json.load(open(os.path.join(ROOT, 'data', 'posts.json'), encoding='utf-8'))
 try: GV = json.load(open(os.path.join(ROOT, 'google.json'), encoding='utf-8'))
 except Exception: GV = {}
@@ -457,7 +457,7 @@ def page(L, key, path, title, desc, body, alt_path, aside=None, og_img=None, ext
 {scripts}
 <script src="{r}assets/config.js"></script>
 <script src="{r}assets/site.js" defer></script>
-<script src="{r}assets/novo.js" defer></script>
+<script src="{r}assets/novo.js" defer></script><script src="{r}assets/vivo.js" defer></script>
 <script>window.PDH={{v:"{VER}",root:"{r}",lang:"{L}",profile:"{p['profile']}",ranking:"{p['ranking']}",community:"{p['community']}",avatar:"{p['avatar']}",start:"{p['start']}",arena:"{p['arena']}",quiz:"{p['quiz']}",login:"{p['login']}",shop:"{p['shop']}",trail:"{p['trail']}",home:"{p['home']}",news:"{p['news']}",ads:"{p['ads']}",painel:"{p['painel']}",dc:"{DISCORD}",terms:"{p['terms']}",privacy:"{p['privacy']}",yt:"{'@rafapro1' if L == 'pt' else '@proenglish1'}"}};</script>
 <script src="{r}assets/avatares.js" defer></script>
 <script src="{r}assets/avatar.js" defer></script>
